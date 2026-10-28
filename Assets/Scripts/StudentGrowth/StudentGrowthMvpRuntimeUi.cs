@@ -16,9 +16,9 @@ namespace StudentGrowth
         private const float SceneMapHeight = 420f;
         private const float SceneMapMoveSpeed = 190f;
         private const float SceneMapPlayerRadius = 16f;
-        private const string SceneMapPlayerSpriteSheetPath = "Assets/Art/Characters/Player/player_main_walk_4dir_48x48.png";
-        private const int SceneMapPlayerFrameSize = 48;
-        private const int SceneMapPlayerFrameCount = 4;
+        private const string SceneMapPlayerSpriteSheetPath = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/pink_player_walk_32x32.png";
+        private const int SceneMapPlayerFrameSize = 32;
+        private const int SceneMapPlayerFrameCount = 3;
         private const float SceneMapPlayerWalkFrameDuration = 0.14f;
 
         [SerializeField] private BattleUIConfig battleUiConfig;
