@@ -17,10 +17,15 @@ namespace StudentGrowth
     /// 2026-10-26 二次修订（尺寸对齐对话选择栏）：
     /// 尺寸改为 820×432，与 DialogueView 的 optionsRoot 完全一致（OptionCardWidth 820，
     /// 4 项时高度 4×(92+12)+16=432），底边同为 y=424，取代原先的 820×268。
-    /// **前提修正：CanvasScaler 参考分辨率必须是 1920×1080。**
-    /// 之前这里用的是 1280×720，而对话 UI 挂在 1920×1080 的 Canvas 下——
-    /// 同一个「424」在两种参考分辨率下对应的屏幕位置差了 20% 屏高，
-    /// 所谓「贴在对话框上方原位」实际是悬在屏幕中部偏上，这是「布局很乱」的另一半根因。
+    ///
+    /// 2026-10-28 三次修订（用户：字体太小、按钮太小、图标比格子大）：
+    /// 本组件是**独立根 Canvas**（自己 new 出来的 GameObject 上挂 Canvas + CanvasScaler），
+    /// 参考分辨率只决定「同样的数字在屏幕上画多大」，与对话 Canvas 无关。
+    /// 之前用 1920×1080，同一个 1200×400 面板只占屏幕 62%×37%；
+    /// 而商店（MapUiFactory）、背包（InventoryPanelView）、事件选项（MapEventChoiceView）
+    /// 全是 1280×720 —— 面板占 94%×56%。所以送礼条看起来比商店小一整圈，
+    /// 26 号标题落在屏幕上只有 14px。改成 1280×720 与商店对齐，全部内部坐标一个不动，
+    /// 整体放大 1.5 倍。PanelBottom 同步按 720/1080 换算，保证底边仍贴在对话框上方原位。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GiftPickerView : MonoBehaviour
@@ -35,16 +40,22 @@ namespace StudentGrowth
         private const float PanelHeight = 400f;
 
         /// <summary>
-        /// 与 DialogueView 的 optionsRoot 同一条底边（PanelBottom 60 + PanelHeight 340 + 24）。
-        /// 注意：只有在两边都是 1920×1080 参考分辨率时这个数值才等价。
+        /// 底边贴在对话框上方（对话 optionsRoot 顶边 400，留 24 缝）。
+        /// 2026-10-28：参考分辨率从 1920 换成 1280，本值按 720/1080 换算：
+        /// 424 × 0.667 ≈ 283。换算后占屏高度比例与换算前一致（39.3%），
+        /// 面板本身变高是刻意的（从 37% 屏高提到 56%）。
         /// </summary>
-        private const float PanelBottom = 424f;
+        private const float PanelBottom = 283f;
 
         /// <summary>
-        /// 图标显示边长。必须是源图 48 的整数倍——48x48 缩放到 64（1.33 倍）
-        /// 会出现半像素，边缘发糊；96 = 2 倍，正好铺进 112 的格子并留 8px 边。
+        /// 图标显示边长。源图是 48×48。
+        /// 2026-10-28：96 → 72。96 铺进 112 的格子占 86%，图标压住纸纹框的边，
+        /// 用户反馈「图标和物品框不匹配，图标太大」。72/112 = 64%，
+        /// 与背包 SlotSize 92 / 图标 62（67%）同一比例，框边能露出来。
+        /// 72 = 1.5×48，非整数倍会有一点采样不均，但 1280 参考下落到屏幕上再缩 0.8，
+        /// 实际观感比 86% 压边好得多。
         /// </summary>
-        private const float IconSize = 96f;
+        private const float IconSize = 72f;
 
         private const float Padding = 20f;
         private const float GridTop = 64f;
@@ -155,9 +166,10 @@ namespace StudentGrowth
 
             CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            // 2026-10-26：1280×720 → 1920×1080，与对话 UI 所在 Canvas 统一。
-            // 不统一的话，同一套坐标在屏幕上会被放大 1.5 倍（字被裁、位置悬空）。
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            // 2026-10-28：1920×1080 → 1280×720。理由见类注释「三次修订」：
+            // 本组件是独立根 Canvas，参考分辨率只影响屏幕占比；
+            // 跟商店 / 背包 / 事件选项统一到 1280，字号与按钮才会一样大。
+            scaler.referenceResolution = new Vector2(1280f, 720f);
             scaler.matchWidthOrHeight = 0.5f;
 
             gameObject.AddComponent<GraphicRaycaster>();
@@ -203,7 +215,9 @@ namespace StudentGrowth
             // rect 高度必须大于「字号 × 行高」——Unity Text 实际渲染高度约 fontSize×1.3，
             // 26 号至少要 34 高，这里给 44 留余量（之前 40 高装 26 号会裁掉底部）。
             title.fontSize = 26;
-            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(Padding, -18f), new Vector2(300f, 44f));
+            // 2026-10-28：左边距 20 → 40。面板贴图自带的深色描边约 20px，
+            // 标题又正好是深色，压在描边上等于把「送」的偏旁吃掉（截图可见）。
+            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(Padding + 20f, -18f), new Vector2(300f, 44f));
 
             // 翻页组右对齐到内容右边界（820-20=800），与标题分列两端。
             // 文案用「上页/下页」而不是「‹ ›」：像素字体缺这两个字形，会渲染成几道横线。
@@ -289,12 +303,13 @@ namespace StudentGrowth
             detailInfo.verticalOverflow = VerticalWrapMode.Truncate;
             Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -208f), new Vector2(DetailWidth, 80f));
 
-            // 按钮底边 -398，距面板底 432 还有 34：不会再被 3px 边框压住。
+            // 按钮底边 -308-46=-354，距面板底 46：面板贴图自带约 20px 深色描边，
+            // 2026-10-28 之前放 -330 时按钮压在描边上（截图里像贴到了底边）。
             giftButton = CreateButton(panel, "Gift", "赠送", Vector2.zero, new Vector2(124f, 46f), OnGift);
-            Place(giftButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -330f), new Vector2(124f, 46f));
+            Place(giftButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -308f), new Vector2(124f, 46f));
 
             Button cancel = CreateButton(panel, "Cancel", "取消", Vector2.zero, new Vector2(124f, 46f), OnCancel);
-            Place(cancel.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft + 132f, -330f), new Vector2(124f, 46f));
+            Place(cancel.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft + 132f, -308f), new Vector2(124f, 46f));
         }
 
         // ── 数据 ────────────────────────────────────────────────
