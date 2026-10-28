@@ -4642,25 +4642,8 @@ namespace StudentGrowth
 
         private static Sprite LoadSprite(string assetPath)
         {
-            string path = GetFullPath(assetPath);
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            {
-                return null;
-            }
-
-            byte[] bytes = File.ReadAllBytes(path);
-            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            if (!texture.LoadImage(bytes))
-            {
-                Destroy(texture);
-                return null;
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
+            // 统一走 GameArtAssetCatalog：Resources 通道优先，磁盘通道作编辑器兜底。
+            return GameArtAssetCatalog.LoadSprite(assetPath);
         }
 
         private static string GetFullPath(string assetPath)

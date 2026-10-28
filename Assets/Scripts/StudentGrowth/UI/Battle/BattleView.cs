@@ -45,11 +45,18 @@ namespace StudentGrowth
             Label("Title",content,state.Definition.Name,new Vector2(0,455),new Vector2(1300,56),36,Color.white);
             Label("Turns",content,"回合 "+state.Turn+" / "+state.Definition.MaxTurns+"    行动能量 "+state.Energy,
                 new Vector2(0,400),new Vector2(1200,45),25,new Color(1,.82f,.36f));
-            var player=Panel("Player",content,new Vector2(-535,150),new Vector2(650,370),"hud_tooltip_panel");
+            var player=Panel("Player",content,new Vector2(-560,150),new Vector2(620,370),"hud_tooltip_panel");
             Label("PlayerStats",player,"学生\n\n耐力 "+state.Hp+" / "+state.MaxHp+"    格挡 "+state.Block
                 +"\n\n体力 "+state.LegacyStats[PlayerStatKey.Energy]+" / "+state.LegacyStats[PlayerStatKey.MaxEnergy],
                 new Vector2(0,40),new Vector2(570,230),30,ink);
-            target=Panel("BattleTarget",content,new Vector2(490,150),new Vector2(780,370),"hud_tooltip_panel");
+            // 主角立绘：占据左右两块面板之间的中间空区，260×300 的头像按比例放大到 340×340。
+            var portraitSprite=GameArtAssetCatalog.TryGetPortraitSprite("char_player_student");
+            if(portraitSprite!=null)
+            {
+                var portrait=Rect("PlayerPortrait",content,new Vector2(0,152),new Vector2(340,340)).gameObject.AddComponent<Image>();
+                portrait.sprite=portraitSprite;portrait.preserveAspect=true;portrait.raycastTarget=false;
+            }
+            target=Panel("BattleTarget",content,new Vector2(515,150),new Vector2(730,370),"hud_tooltip_panel");
             var predicted=engine.GetIntentPreview();
             string intent=state.Turn>=state.Definition.MaxTurns?"最后一回合，结束后直接判定结果。":
                 (state.Intent?.Name??"等待")+"\n"+(state.Intent==null?"":BattlePresentationText.Effects(state.Intent.Effects))
