@@ -29,6 +29,11 @@ namespace StudentGrowth.Editor
         private const string MollySheet = "Assets/Art/Characters/ModernInteriors/48x48/molly_48x48.png";
         private const string LucySheet = "Assets/Art/Characters/ModernInteriors/48x48/lucy_48x48.png";
 
+        // 当前主角：New2_0 的 PinkPlayer，32×32 帧。图集 96×128 = 3 列 × 4 行，
+        // 行序为 下(y=0) / 右(y=32) / 左(y=64) / 上(y=96)。
+        private const string PinkPlayerSheet = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/pink_player_walk_32x32.png";
+        private const int PinkPlayerFrameSize = 32;
+
         [MenuItem("Tools/Student Growth/Maps/Rebuild Home RPG Map")]
         public static void BuildHomeMapScene()
         {
@@ -171,13 +176,12 @@ namespace StudentGrowth.Editor
             assets.deskSprite = CropSprite(BedroomSheet, GeneratedSpriteRoot + "/home_desk_wood.png", 574, 18, 190, 126, 48);
             assets.diningTableSprite = CropSprite(KitchenSheet, GeneratedSpriteRoot + "/home_dining_table.png", 160, 610, 210, 150, 48);
             assets.exitDoorSprite = CropSprite(DoorSheet, GeneratedSpriteRoot + "/home_exit_door.png", 0, 0, 48, 96, 48);
-            assets.playerIdleSprite = CropSprite(MollySheet, GeneratedCharacterRoot + "/home_player_idle_down.png", 144, 0, 48, 48, 48);
+            assets.playerIdleSprite = CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_idle_down.png", 0, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize);
             assets.playerWalkSprites = new[]
             {
-                CropSprite(MollySheet, GeneratedCharacterRoot + "/home_player_walk_0.png", 0, 96, 48, 48, 48),
-                CropSprite(MollySheet, GeneratedCharacterRoot + "/home_player_walk_1.png", 48, 96, 48, 48, 48),
-                CropSprite(MollySheet, GeneratedCharacterRoot + "/home_player_walk_2.png", 96, 96, 48, 48, 48),
-                CropSprite(MollySheet, GeneratedCharacterRoot + "/home_player_walk_3.png", 144, 96, 48, 48, 48)
+                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_0.png", 0, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize),
+                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_1.png", PinkPlayerFrameSize, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize),
+                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_2.png", PinkPlayerFrameSize * 2, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize)
             };
             assets.familyNpcSprite = CropSprite(LucySheet, GeneratedCharacterRoot + "/home_family_npc_lucy.png", 144, 0, 48, 48, 48);
 

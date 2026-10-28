@@ -16,9 +16,9 @@ namespace StudentGrowth
         private const float SceneMapHeight = 420f;
         private const float SceneMapMoveSpeed = 190f;
         private const float SceneMapPlayerRadius = 16f;
-        private const string SceneMapPlayerSpriteSheetPath = "Assets/Art/Characters/Player/player_main_walk_4dir_48x48.png";
-        private const int SceneMapPlayerFrameSize = 48;
-        private const int SceneMapPlayerFrameCount = 4;
+        private const string SceneMapPlayerSpriteSheetPath = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/pink_player_walk_32x32.png";
+        private const int SceneMapPlayerFrameSize = 32;
+        private const int SceneMapPlayerFrameCount = 3;
         private const float SceneMapPlayerWalkFrameDuration = 0.14f;
 
         [SerializeField] private BattleUIConfig battleUiConfig;
@@ -4642,25 +4642,8 @@ namespace StudentGrowth
 
         private static Sprite LoadSprite(string assetPath)
         {
-            string path = GetFullPath(assetPath);
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            {
-                return null;
-            }
-
-            byte[] bytes = File.ReadAllBytes(path);
-            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            if (!texture.LoadImage(bytes))
-            {
-                Destroy(texture);
-                return null;
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
+            // 统一走 GameArtAssetCatalog：Resources 通道优先，磁盘通道作编辑器兜底。
+            return GameArtAssetCatalog.LoadSprite(assetPath);
         }
 
         private static string GetFullPath(string assetPath)

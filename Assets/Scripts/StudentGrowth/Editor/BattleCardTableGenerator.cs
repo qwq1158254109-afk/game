@@ -12,7 +12,7 @@ namespace StudentGrowth.EditorTools
     public static class BattleCardTableGenerator
     {
         private const string TargetFolder = "Assets/Resources/StudentGrowth/Battle/Cards";
-        private const string ArtRoot = "Assets/Art/CardReferences/FanworkPixel/Generated/PNG/";
+        private const string ArtRoot = "StudentGrowth/Art/Cards/";
 
         private sealed class Spec
         {

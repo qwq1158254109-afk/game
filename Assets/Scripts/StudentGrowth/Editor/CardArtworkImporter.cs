@@ -10,7 +10,7 @@ namespace StudentGrowth.EditorTools
     /// </summary>
     public static class CardArtworkImporter
     {
-        private const string ArtFolder = "Assets/Art/CardReferences/FanworkPixel/Generated/PNG";
+        private const string ArtFolder = "Assets/Resources/StudentGrowth/Art/Cards";
 
         [MenuItem("Tools/Student Growth/Art/Fix Card Artwork Import Settings")]
         public static void FixImportSettings()

@@ -1,17 +1,22 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace StudentGrowth
 {
     public static class GameArtAssetCatalog
     {
         public const string CardReferenceRoot = "Assets/Art/CardReferences/SVG";
-        public const string CardPixelRoot = "Assets/Art/CardReferences/FanworkPixel/Generated/PNG";
         public const string PixelArtRoot = "Assets/Art/Pixel";
         public const string OldUiArtRoot = PixelArtRoot + "/UI_Old/LegacyPixelUI";
-        public const string CharacterPortraitRoot = "Assets/Art/CharacterReferences/Portraits";
-        public const string CharacterPixelPortraitRoot = "Assets/Art/CharacterReferences/FanworkPixel/Generated/Portraits";
-        public const string CharacterPixelBossRoot = "Assets/Art/CharacterReferences/FanworkPixel/Generated/Bosses";
-        public const string CharacterPixelStatusRoot = "Assets/Art/CharacterReferences/FanworkPixel/Generated/Status";
+
+        // 运行时美术资源根路径。以下四个根目录位于 Assets/Resources 下，
+        // 加载统一走 Resources.Load，保证打包后可用（磁盘绝对路径在 build 中不存在）。
+        public const string RuntimeArtRoot = "StudentGrowth/Art";
+        public const string CardPixelRoot = RuntimeArtRoot + "/Cards";
+        public const string CharacterPortraitRoot = RuntimeArtRoot + "/Portraits";
+        public const string CharacterPixelPortraitRoot = CharacterPortraitRoot;
+        public const string CharacterPixelBossRoot = RuntimeArtRoot + "/Bosses";
+        public const string CharacterPixelStatusRoot = RuntimeArtRoot + "/Status";
 
         public static readonly IReadOnlyDictionary<string, string> CardImagePaths = new Dictionary<string, string>
         {
@@ -163,7 +168,8 @@ namespace StudentGrowth
             { "char_parent_anxious_mother", CharacterPixelPortraitRoot + "/char_parent_anxious_mother.png" },
             { "char_parent_strict_father", CharacterPixelPortraitRoot + "/char_parent_strict_father.png" },
             { "char_parent_supportive", CharacterPixelPortraitRoot + "/char_parent_supportive.png" },
-            { "char_player_student", CharacterPixelPortraitRoot + "/char_player_student_avatar_pixel.png" },
+            { "char_player_student", CharacterPixelPortraitRoot + "/pink_player_idle_256.png" },
+            { "player_pink", CharacterPixelPortraitRoot + "/pink_player_idle_256.png" },
             { "char_shop_owner", CharacterPixelPortraitRoot + "/char_shop_owner.png" },
             { "char_system_observer", CharacterPixelPortraitRoot + "/char_system_observer.png" },
             { "char_teacher_counselor", CharacterPixelPortraitRoot + "/char_teacher_counselor.png" },
@@ -207,6 +213,80 @@ namespace StudentGrowth
         public static bool TryGetChallengeIconPath(string challengeId, out string path)
         {
             return ChallengeIconPaths.TryGetValue(challengeId, out path);
+        }
+
+        // 统一图集加载入口：Resources 相对路径走 Resources.Load（打包后可用），
+        // 以 Assets/ 开头的旧路径保留磁盘读取，仅在编辑器中兜底。
+        private static readonly Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
+
+        public static Sprite LoadSprite(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath))
+            {
+                return null;
+            }
+
+            if (!assetPath.StartsWith("Assets/", System.StringComparison.Ordinal))
+            {
+                string resourcePath = assetPath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)
+                    ? assetPath.Substring(0, assetPath.Length - 4)
+                    : assetPath;
+
+                Sprite cached;
+                if (spriteCache.TryGetValue(resourcePath, out cached) && cached != null)
+                {
+                    return cached;
+                }
+
+                Sprite loaded = Resources.Load<Sprite>(resourcePath);
+                if (loaded == null)
+                {
+                    Sprite[] sprites = Resources.LoadAll<Sprite>(resourcePath);
+                    if (sprites != null && sprites.Length > 0)
+                    {
+                        loaded = sprites[0];
+                    }
+                }
+
+                if (loaded != null)
+                {
+                    spriteCache[resourcePath] = loaded;
+                }
+
+                return loaded;
+            }
+
+            return LoadSpriteFromDisk(assetPath);
+        }
+
+        public static Sprite TryGetPortraitSprite(string portraitKey)
+        {
+            string path;
+            return CharacterPortraitPaths.TryGetValue(portraitKey, out path) ? LoadSprite(path) : null;
+        }
+
+        private static Sprite LoadSpriteFromDisk(string assetPath)
+        {
+            string relative = assetPath.Substring("Assets/".Length);
+            string full = System.IO.Path.Combine(UnityEngine.Application.dataPath, relative);
+            if (!System.IO.File.Exists(full))
+            {
+                return null;
+            }
+
+            byte[] bytes = System.IO.File.ReadAllBytes(full);
+            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            if (!texture.LoadImage(bytes))
+            {
+                UnityEngine.Object.Destroy(texture);
+                return null;
+            }
+
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
         }
     }
 }
