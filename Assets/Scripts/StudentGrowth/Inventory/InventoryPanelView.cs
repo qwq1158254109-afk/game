@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,6 +37,13 @@ namespace StudentGrowth
         private const float DropConfirmSeconds = 2.5f;
 
         private static InventoryPanelView instance;
+
+        /// <summary>
+        /// 道具图标缓存（2026-10-28）：运行时道具由工厂用代码建，只填 imagePath、icon 恒为 null，
+        /// 必须从 PNG 现读。Refresh 每次开关/翻页都会调，不缓存会反复读盘。
+        /// 与 GiftPickerView 同一份做法（那边 10-28 已修，背包当时漏了）。
+        /// </summary>
+        private static readonly Dictionary<string, Sprite> iconCache = new Dictionary<string, Sprite>();
 
         private GameSessionState session;
         private UIThemeConfig theme;
@@ -226,6 +234,8 @@ namespace StudentGrowth
             icon.raycastTarget = false;
 
             Text title = CreateLabel(panel, "Title", "背包", GameUiTextStyle.Subtitle, false, TextAnchor.MiddleLeft);
+            // 2026-10-28：Subtitle 24 → 26（用户：「背包的字体也太小了」）。
+            title.fontSize = 26;
             Place(title.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 36f, -16f), new Vector2(220f, 34f));
 
             Button close = CreateButton(panel, "Close", "关闭", new Vector2(-24f, -18f), new Vector2(76f, 32f), Close);
@@ -266,7 +276,8 @@ namespace StudentGrowth
                 slotIcon.preserveAspect = true;
 
                 Text count = CreateLabel(slot, "Count", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.LowerRight);
-                Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-6f, 4f), new Vector2(48f, 20f));
+                count.fontSize = 16;
+                Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-6f, 4f), new Vector2(48f, 22f));
 
                 slots.Add(button);
                 slotBackgrounds.Add(image);
@@ -288,22 +299,30 @@ namespace StudentGrowth
             background.raycastTarget = false;
 
             detailName = CreateLabel(detail, "Name", "未选择", GameUiTextStyle.Subtitle, true, TextAnchor.UpperLeft);
-            Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(12f, -10f), new Vector2(DetailWidth - 24f, 32f));
+            // 2026-10-28：整套字号上调，12 号小字在 800 宽的面板里只有屏幕 10px 左右。
+            detailName.fontSize = 26;
+            Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(12f, -10f), new Vector2(DetailWidth - 24f, 36f));
 
             detailMeta = CreateLabel(detail, "Meta", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(12f, -48f), new Vector2(DetailWidth - 24f, 62f));
+            detailMeta.fontSize = 18;
+            detailMeta.lineSpacing = 1.15f;
+            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(12f, -50f), new Vector2(DetailWidth - 24f, 80f));
 
             detailInfo = CreateLabel(detail, "Info", "点上面的格子查看道具。", GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(12f, -118f), new Vector2(DetailWidth - 24f, 150f));
+            detailInfo.fontSize = 18;
+            detailInfo.lineSpacing = 1.15f;
+            Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(12f, -138f), new Vector2(DetailWidth - 24f, 128f));
 
             feedback = CreateLabel(detail, "Feedback", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            Place(feedback.rectTransform, TopLeft, TopLeft, new Vector2(12f, -272f), new Vector2(DetailWidth - 24f, 30f));
+            feedback.fontSize = 16;
+            Place(feedback.rectTransform, TopLeft, TopLeft, new Vector2(12f, -272f), new Vector2(DetailWidth - 24f, 28f));
 
-            useButton = CreateButton(detail, "Use", "使用", Vector2.zero, new Vector2(96f, 38f), OnUse);
-            Place(useButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(12f, -320f), new Vector2(96f, 38f));
+            // 两个按钮并排：12..108 + 116..212，正好塞进 224 宽的详情列。
+            useButton = CreateButton(detail, "Use", "使用", Vector2.zero, new Vector2(96f, 42f), OnUse);
+            Place(useButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(12f, -312f), new Vector2(96f, 42f));
 
-            dropButton = CreateButton(detail, "Drop", "丢弃", Vector2.zero, new Vector2(100f, 38f), OnDrop);
-            Place(dropButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(112f, -320f), new Vector2(100f, 38f));
+            dropButton = CreateButton(detail, "Drop", "丢弃", Vector2.zero, new Vector2(96f, 42f), OnDrop);
+            Place(dropButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(116f, -312f), new Vector2(96f, 42f));
             dropLabel = dropButton.GetComponentInChildren<Text>(true);
         }
 
@@ -313,13 +332,15 @@ namespace StudentGrowth
             Place(prevButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(GridLeft, -FooterTop), new Vector2(40f, 32f));
 
             pageLabel = CreateLabel(panel, "PageLabel", "第 1 / 1 页", GameUiTextStyle.SmallText, false, TextAnchor.MiddleCenter);
-            Place(pageLabel.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 48f, -FooterTop), new Vector2(120f, 32f));
+            pageLabel.fontSize = 16;
+            Place(pageLabel.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 48f, -FooterTop), new Vector2(140f, 32f));
 
             nextButton = CreateButton(panel, "NextPage", "›", Vector2.zero, new Vector2(40f, 32f), () => ChangePage(1));
             Place(nextButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 176f, -FooterTop), new Vector2(40f, 32f));
 
             Text hint = CreateLabel(panel, "FooterHint", "点击道具使用 · 6 / B 开关 · Esc 关闭", GameUiTextStyle.SmallText, false, TextAnchor.MiddleRight);
-            Place(hint.rectTransform, TopRight, TopRight, new Vector2(-24f, -FooterTop), new Vector2(420f, 32f));
+            hint.fontSize = 16;
+            Place(hint.rectTransform, TopRight, TopRight, new Vector2(-24f, -FooterTop), new Vector2(460f, 32f));
         }
 
         // ── 交互 ────────────────────────────────────────────────
@@ -478,8 +499,8 @@ namespace StudentGrowth
                 bool hasItem = global < entries.Count;
                 InventoryEntry entry = hasItem ? entries[global] : default;
                 ItemData entryItem = hasItem ? entry.item : null;
-                Sprite icon = ResolveIcon(entryItem);
-                bool fallback = entryItem != null && entryItem.icon == null;
+                Sprite icon = ResolveIcon(entryItem, out bool usedFallback);
+                bool fallback = entryItem != null && usedFallback;
 
                 slotIcons[i].enabled = icon != null;
                 slotIcons[i].sprite = icon;
@@ -565,11 +586,16 @@ namespace StudentGrowth
         }
 
         /// <summary>
-        /// 运行时生成的道具（商店默认 4 件）没有 icon 资产，只有 imagePath。
-        /// 不兜底的话背包格子全是空的 —— 这里按类型借主题图标，再用稳定色相区分同款。
+        /// 道具图标：icon 资产 → imagePath 现读 → 资产目录表 → 主题兜底图标。
+        ///
+        /// 2026-10-28：之前只走「icon → 主题兜底」，于是同一个道具在商店 / 送礼条里是真实图标，
+        /// 到背包里变成统一的木箱 / 卡牌轮廓（用户：「背包里面的图标还是没有同步」）。
+        /// 现在与 GiftPickerView.ResolveIcon 走同一条链路；usedFallback 为真时才按 itemId 染色，
+        /// 避免把真实图标也染成一块色。
         /// </summary>
-        private Sprite ResolveIcon(ItemData item)
+        private Sprite ResolveIcon(ItemData item, out bool usedFallback)
         {
+            usedFallback = false;
             if (item == null)
             {
                 return null;
@@ -580,7 +606,89 @@ namespace StudentGrowth
                 return item.icon;
             }
 
+            Sprite loaded = LoadIconSprite(item.imagePath);
+            if (loaded == null
+                && !string.IsNullOrEmpty(item.itemId)
+                && GameArtAssetCatalog.TryGetItemIconPath(item.itemId, out string catalogPath))
+            {
+                loaded = LoadIconSprite(catalogPath);
+            }
+
+            if (loaded != null)
+            {
+                return loaded;
+            }
+
+            usedFallback = true;
             return item.itemType == ItemType.Passive ? theme.cardsIcon : theme.inventoryIcon;
+        }
+
+        /// <summary>
+        /// 从 Assets 下的 PNG 现读图标（与 GiftPickerView.LoadIconSprite 同一实现）。
+        /// 缓存命中必须验活：域重载 / 场景切换后 Sprite 已被销毁，字典里是「伪 null」，
+        /// 不验活会让图标从此永久消失（商店、送礼条都踩过这个坑）。
+        /// </summary>
+        private static Sprite LoadIconSprite(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath))
+            {
+                return null;
+            }
+
+            if (iconCache.TryGetValue(assetPath, out Sprite cached))
+            {
+                if (cached != null)
+                {
+                    return cached;
+                }
+
+                iconCache.Remove(assetPath);
+            }
+
+            Sprite sprite = null;
+            try
+            {
+                string fullPath = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
+                    ? Path.Combine(Application.dataPath, assetPath.Substring("Assets/".Length))
+                    : assetPath;
+
+                if (File.Exists(fullPath))
+                {
+                    byte[] bytes = File.ReadAllBytes(fullPath);
+                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+                    {
+                        filterMode = FilterMode.Point,
+                        wrapMode = TextureWrapMode.Clamp
+                    };
+
+                    if (texture.LoadImage(bytes))
+                    {
+                        texture.filterMode = FilterMode.Point;
+                        texture.wrapMode = TextureWrapMode.Clamp;
+                        // 运行时贴图没有资产引用，会被 Resources.UnloadUnusedAssets 收走，
+                        // 之后缓存里的 Sprite 变伪 null。标住不让卸。
+                        texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                        sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
+                    }
+                    else
+                    {
+                        Destroy(texture);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Inventory] 读取图标失败：" + assetPath + " / " + exception.Message);
+                sprite = null;
+            }
+
+            // 读失败不写缓存：一次临时失败不能变成永久缺图。
+            if (sprite != null)
+            {
+                iconCache[assetPath] = sprite;
+            }
+
+            return sprite;
         }
 
         /// <summary>同一道具永远得到同一个颜色，让共用的兜底图标也能一眼区分。</summary>
@@ -659,7 +767,10 @@ namespace StudentGrowth
             text.text = content;
             text.alignment = alignment;
             text.raycastTarget = false;
-            GameUiStyle.ApplyPixelText(text, theme, style, inverse);
+            // 2026-10-28：改用 ApplyText（不挂 PixelText 组件）。挂上组件后 OnEnable 会用
+            // 样式里的字号再刷一遍，下面所有「显式调大字号」都会被抹回 12 / 24。
+            // GiftPickerView 2026-10-26 踩过同一个坑，注释在那边。
+            GameUiStyle.ApplyText(text, theme, style, inverse);
             return text;
         }
 
