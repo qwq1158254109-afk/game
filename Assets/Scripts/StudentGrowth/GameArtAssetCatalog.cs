@@ -169,6 +169,7 @@ namespace StudentGrowth
             { "char_parent_strict_father", CharacterPixelPortraitRoot + "/char_parent_strict_father.png" },
             { "char_parent_supportive", CharacterPixelPortraitRoot + "/char_parent_supportive.png" },
             { "char_player_student", CharacterPixelPortraitRoot + "/char_player_student_avatar_pixel.png" },
+            { "player_pink", CharacterPixelPortraitRoot + "/pink_player_idle_256.png" },
             { "char_shop_owner", CharacterPixelPortraitRoot + "/char_shop_owner.png" },
             { "char_system_observer", CharacterPixelPortraitRoot + "/char_system_observer.png" },
             { "char_teacher_counselor", CharacterPixelPortraitRoot + "/char_teacher_counselor.png" },

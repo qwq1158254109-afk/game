@@ -49,8 +49,9 @@ namespace StudentGrowth
             Label("PlayerStats",player,"学生\n\n耐力 "+state.Hp+" / "+state.MaxHp+"    格挡 "+state.Block
                 +"\n\n体力 "+state.LegacyStats[PlayerStatKey.Energy]+" / "+state.LegacyStats[PlayerStatKey.MaxEnergy],
                 new Vector2(0,40),new Vector2(570,230),30,ink);
-            // 主角立绘：占据左右两块面板之间的中间空区，260×300 的头像按比例放大到 340×340。
-            var portraitSprite=GameArtAssetCatalog.TryGetPortraitSprite("char_player_student");
+            // 主角立绘：占中间空区。当前主角是 New2_0 的 PinkPlayer（32×32 帧），
+            // 立绘用其正面帧 8 倍最近邻放大到 256×256，保证与地图精灵完全一致。
+            var portraitSprite=GameArtAssetCatalog.TryGetPortraitSprite("player_pink");
             if(portraitSprite!=null)
             {
                 var portrait=Rect("PlayerPortrait",content,new Vector2(0,152),new Vector2(340,340)).gameObject.AddComponent<Image>();
