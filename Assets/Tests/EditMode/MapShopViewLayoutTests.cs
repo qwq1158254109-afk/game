@@ -154,6 +154,31 @@ namespace StudentGrowth.Tests
         }
 
         [Test]
+        public void StockStatusTextStaysInsideCell()
+        {
+            view.Show();
+
+            RectTransform listRect = view.stockListRoot;
+            Assert.IsNotNull(listRect, "商品列表区必须存在");
+
+            Button[] cells = listRect.GetComponentsInChildren<Button>(true);
+            Assert.Greater(cells.Length, 0, "第一页必须至少有一件商品");
+
+            foreach (Button cell in cells)
+            {
+                RectTransform cellRect = cell.transform as RectTransform;
+                Text status = cell.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.name == "Status");
+                Assert.IsNotNull(status, "每个格子都要有「可购买 / 金钱不足」状态字");
+                RectTransform statusRect = status.transform as RectTransform;
+                Assert.GreaterOrEqual(Left(statusRect), 0f,
+                    "状态字左边缘 " + Left(statusRect) + " 跑出了格子左边界");
+                Assert.LessOrEqual(Right(statusRect), cellRect.sizeDelta.x + 0.5f,
+                    "状态字右边缘 " + Right(statusRect) + " 跑出了格子宽度 " + cellRect.sizeDelta.x
+                    + "（2026-10-28 用户截图：可购买飞到屏幕右侧被裁）");
+            }
+        }
+
+        [Test]
         public void MoneyIconSitsLeftOfMoneyText()
         {
             view.Show();

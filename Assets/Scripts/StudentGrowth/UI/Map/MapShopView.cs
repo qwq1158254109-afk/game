@@ -641,7 +641,11 @@ namespace StudentGrowth
 
             bool affordable = CanAfford(item);
             Text statusText = CreateText("Status", rect, affordable ? "可购买" : "金钱不足", 14, FontStyle.Bold, TextAnchor.MiddleRight);
-            SetRect(statusText.rectTransform, new Vector2(278f, -116f), new Vector2(66f, 26f), new Vector2(0f, 1f));
+            // 2026-10-28：状态字原来是 x=278 宽 66（右边缘 344），这是 T6 把格子从 372
+            // 缩到 292 后漏改的坐标 —— 文字右对齐到格子外 52px，第三列直接被屏幕裁掉，
+            // 用户看到的就是「可购买飞出去了」。改成占满内容区（74..274，右对齐），
+            // 与价格列（214..278）同一条右边线，整块落在格子内。
+            SetRect(statusText.rectTransform, new Vector2(74f, -118f), new Vector2(200f, 26f), new Vector2(0f, 1f));
             GameUiStyle.ApplyPixelText(statusText, resolved, GameUiTextStyle.SmallText, true);
             statusText.fontSize = 13;
             statusText.color = affordable ? resolved.success : resolved.danger;
@@ -723,7 +727,8 @@ namespace StudentGrowth
                 label.alignment = TextAnchor.MiddleLeft;
                 // 木牌有 5px 的上边框（九宫格拉伸后约 9px），内容从 -10 起会被压住，
                 // 统一往下挪到 -24。
-                SetRect(label.rectTransform, new Vector2(92f, -24f), new Vector2(190f, 34f), new Vector2(0f, 1f));
+                // 2026-10-28：名字宽度 190 → 118，右边缘收到 210，给价格（214 起）让位。
+                SetRect(label.rectTransform, new Vector2(92f, -24f), new Vector2(118f, 34f), new Vector2(0f, 1f));
                 GameUiStyle.ApplyPixelText(label, resolved, GameUiTextStyle.ButtonText, true);
                 label.fontSize = 20;
             }
@@ -734,20 +739,24 @@ namespace StudentGrowth
             Text priceText = CreateText("Price", rect, "$" + ShopPurchaseService.ResolveCardPrice(card), 15, FontStyle.Bold, TextAnchor.MiddleRight);
             // 2026-10-27：价格贴着格子右边缘，$98 这种三位数看起来溢出。
             // 框右边缘从 358 收到 344，字号 18 -> 16。
-            SetRect(priceText.rectTransform, new Vector2(278f, -24f), new Vector2(66f, 34f), new Vector2(0f, 1f));
+            // 2026-10-28：价格右边缘原来到 344（格子只有 292），与道具页的 214..278 对齐。
+            SetRect(priceText.rectTransform, new Vector2(214f, -24f), new Vector2(60f, 34f), new Vector2(0f, 1f));
             GameUiStyle.ApplyPixelText(priceText, resolved, GameUiTextStyle.StatText, true);
             priceText.fontSize = 16;
             priceText.color = resolved.gold;
 
             Text detailText = CreateText("Detail", rect, BuildCardDetail(card), 14, FontStyle.Normal, TextAnchor.UpperLeft);
-            SetRect(detailText.rectTransform, new Vector2(92f, -62f), new Vector2(268f, 50f), new Vector2(0f, 1f));
+            // 2026-10-28：detail 原来 92 宽 268（右边缘 360），超出格子 68px；
+            // 收到 84..274，与道具页同一条右边线。
+            SetRect(detailText.rectTransform, new Vector2(84f, -62f), new Vector2(190f, 50f), new Vector2(0f, 1f));
             GameUiStyle.ApplyPixelText(detailText, resolved, GameUiTextStyle.SmallText, true);
             detailText.fontSize = 14;
             detailText.lineSpacing = 1f;
 
             bool affordable = CanAffordCard(card);
             Text statusText = CreateText("Status", rect, affordable ? "可购买" : "金钱不足", 14, FontStyle.Bold, TextAnchor.MiddleRight);
-            SetRect(statusText.rectTransform, new Vector2(278f, -116f), new Vector2(66f, 26f), new Vector2(0f, 1f));
+            // 2026-10-28：与道具页同一个漏改，收到格子内（84..274）。
+            SetRect(statusText.rectTransform, new Vector2(84f, -118f), new Vector2(190f, 26f), new Vector2(0f, 1f));
             GameUiStyle.ApplyPixelText(statusText, resolved, GameUiTextStyle.SmallText, true);
             statusText.fontSize = 13;
             statusText.color = affordable ? resolved.success : resolved.danger;
