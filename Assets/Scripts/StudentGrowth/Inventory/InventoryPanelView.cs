@@ -7,52 +7,78 @@ using UnityEngine.UI;
 namespace StudentGrowth
 {
     /// <summary>
-    /// 背包面板：5×4 网格（20 格/页）+ 翻页 + 右侧详情 + 使用 / 丢弃。
+    /// 背包面板（2026-10-28 重做）。
     ///
-    /// 2026-10-22 第二版：
-    /// ① 视觉统一走 UIThemeConfig —— PixelPanel 底板与描边、PixelButton 按钮、PixelText 字体，
-    ///    不再用内置 LegacyRuntime.ttf + 手写色值。
-    /// ② 网格支持翻页（每页 20 格），页脚显示「第 n / m 页」。
-    /// ③ 打开面板时占用 GameplayInputGate：旧版只拦按键不拦移动，
-    ///    面板开着时角色仍会在后面走（RpgPlayerController 只认闸门）。
-    /// ④ 丢弃改二次确认（2.5 秒内再点一次才真丢），避免误点。
+    /// ① 「道具 / 卡牌」两页：卡牌页翻看主卡组（deckState.masterDeck）的卡面与效果，
+    ///    道具页保留使用 / 丢弃。
+    /// ② 面板 800×560 → 1120×620，与商店（1200×540）、送礼条（1200×400）同一视觉尺度；
+    ///    原来 800 宽在 1280 参考下只有 62% 屏宽，12 号小字落到屏幕上约 10px。
+    /// ③ 图标与格子终于对齐：图标按 PNG 的**实际像素包围盒**裁切再缩放，
+    ///    不再受源图四周透明留白影响 —— 钢笔内容只有 10px 宽、茶壶 32px 宽，
+    ///    之前都塞进同一个 62×62 框，看起来一个占满一个缩成一条。
+    /// ④ 道具格 / 卡牌格统一用同一张纸纹格（theme.quickbarSlotSprite）做底，
+    ///    选中才换暖金，不再出现「空格浅、有物品的格深」两套外观。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InventoryPanelView : MonoBehaviour
     {
-        private const int Columns = 5;
-        private const int Rows = 4;
-        private const int PageSize = Columns * Rows;
+        // ── 尺寸（画布参考 1280×720）─────────────────────────────
+        private const float PanelWidth = 1120f;
+        private const float PanelHeight = 620f;
+        private const float Padding = 28f;
 
-        private const float SlotSize = 92f;
-        private const float SlotGap = 10f;
-        private const float PanelWidth = 800f;
-        private const float PanelHeight = 560f;
-        private const float GridLeft = 28f;
-        private const float GridTop = 76f;
-        private const float DetailLeft = 548f;
-        private const float DetailWidth = 224f;
-        private const float DetailHeight = 398f;
-        private const float FooterTop = 500f;
+        private const int ItemColumns = 6;
+        private const int ItemRows = 4;
+        private const int ItemPageSize = ItemColumns * ItemRows;
+        private const float SlotSize = 96f;
+        private const float SlotGap = 12f;
+
+        /// <summary>道具图标边长：格子 96 去掉两侧各 15，留出纸纹框的边。</summary>
+        private const float SlotIconSize = 70f;
+
+        private const int CardColumns = 5;
+        private const int CardRows = 2;
+        private const int CardPageSize = CardColumns * CardRows;
+        private const float CardWidth = 112f;
+        private const float CardArtHeight = 152f;
+        private const float CardCaptionHeight = 26f;
+        private const float CardGapX = 12f;
+        private const float CardGapY = 10f;
+
+        private const float BodyTop = 92f;
+        private const float BodyHeight = 420f;
+        private const float DetailLeft = 688f;
+        private const float DetailWidth = 404f;
+        private const float FooterTop = 536f;
         private const float DropConfirmSeconds = 2.5f;
+
+        private const string TabItemLabel = "道具";
+        private const string TabCardLabel = "卡牌";
+        private const string FooterHintItem = "点击格子选中 · 6 / B 开关 · Esc 关闭";
+        private const string FooterHintCard = "点击卡牌查看效果 · 6 / B 开关 · Esc 关闭";
 
         private static InventoryPanelView instance;
 
         /// <summary>
-        /// 道具图标缓存（2026-10-28）：运行时道具由工厂用代码建，只填 imagePath、icon 恒为 null，
-        /// 必须从 PNG 现读。Refresh 每次开关/翻页都会调，不缓存会反复读盘。
-        /// 与 GiftPickerView 同一份做法（那边 10-28 已修，背包当时漏了）。
+        /// 图片缓存：运行时道具由工厂用代码建，只填 imagePath、icon 恒为 null，必须从 PNG 现读。
+        /// 缓存命中要验活（域重载后 Sprite 已销毁，字典里是「伪 null」）。
         /// </summary>
-        private static readonly Dictionary<string, Sprite> iconCache = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
 
         private GameSessionState session;
         private UIThemeConfig theme;
 
         private GameObject root;
-        private readonly List<Button> slots = new List<Button>();
-        private readonly List<Image> slotBackgrounds = new List<Image>();
-        private readonly List<Image> slotIcons = new List<Image>();
-        private readonly List<Text> slotCounts = new List<Text>();
+        private RectTransform gridRoot;
+        private readonly List<Button> cells = new List<Button>();
+        private readonly List<Image> cellFrames = new List<Image>();
+        private readonly List<Image> cellIcons = new List<Image>();
+        private readonly List<Text> cellCaptions = new List<Text>();
+
+        private Button tabItemButton;
+        private Button tabCardButton;
+        private PixelButton tabItemPixel;
+        private PixelButton tabCardPixel;
 
         private Text pageLabel;
         private Text detailName;
@@ -60,16 +86,19 @@ namespace StudentGrowth
         private Text detailInfo;
         private Text feedback;
         private Text emptyHint;
+        private Text footerHint;
         private Button prevButton;
         private Button nextButton;
         private Button useButton;
         private Button dropButton;
         private Text dropLabel;
 
-        private ItemData selected;
+        private ItemData selectedItem;
+        private CardData selectedCard;
         private ItemData dropArmedItem;
         private float dropArmedUntil;
         private int page;
+        private int tab;
         private bool ownsGate;
         private Action<ItemData> selectionCallback;
 
@@ -99,10 +128,13 @@ namespace StudentGrowth
             }
 
             page = 0;
-            selected = null;
+            tab = 0;
+            selectedItem = null;
+            selectedCard = null;
             ClearDropArm();
             ClearFeedback();
             AcquireGate();
+            RebuildGrid();
             Refresh();
         }
 
@@ -126,9 +158,7 @@ namespace StudentGrowth
             ClearDropArm();
 
             // 2026-10-24：还挂着选择回调时，关闭面板 = 玩家取消选择，必须以 null 回调
-            // 让调用方收尾（对话送礼流程靠它复位输入锁并回到菜单）。之前直接丢弃回调，
-            // 取消送礼后对话面板被 suppressAdvance 锁死，永远点不动。
-            // 选中道具的路径在 Close 之前已清空回调，不会双重触发。
+            // 让调用方收尾（对话送礼流程靠它复位输入锁并回到菜单）。
             Action<ItemData> pending = selectionCallback;
             selectionCallback = null;
             ReleaseGate();
@@ -217,8 +247,7 @@ namespace StudentGrowth
             ApplyInventoryPanelSprite(background);
 
             BuildHeader(panel);
-            BuildGrid(panel);
-            BuildDetail(panel);
+            BuildBody(panel);
             BuildFooter(panel);
 
             root.SetActive(false);
@@ -228,127 +257,283 @@ namespace StudentGrowth
         private void BuildHeader(RectTransform panel)
         {
             Image icon = CreateImage("InventoryIcon", panel);
-            Place(icon.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft, -20f), new Vector2(26f, 26f));
+            Place(icon.rectTransform, TopLeft, TopLeft, new Vector2(Padding, -24f), new Vector2(28f, 28f));
             icon.sprite = theme.inventoryIcon;
             icon.enabled = theme.inventoryIcon != null;
             icon.raycastTarget = false;
 
             Text title = CreateLabel(panel, "Title", "背包", GameUiTextStyle.Subtitle, false, TextAnchor.MiddleLeft);
-            // 2026-10-28：Subtitle 24 → 26（用户：「背包的字体也太小了」）。
-            title.fontSize = 26;
-            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 36f, -16f), new Vector2(220f, 34f));
+            title.fontSize = 30;
+            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(Padding + 40f, -18f), new Vector2(160f, 44f));
 
-            Button close = CreateButton(panel, "Close", "关闭", new Vector2(-24f, -18f), new Vector2(76f, 32f), Close);
-            Place(close.transform as RectTransform, TopRight, TopRight, new Vector2(-24f, -18f), new Vector2(76f, 32f));
+            tabItemButton = CreateButton(panel, "TabItem", TabItemLabel, Vector2.zero, new Vector2(112f, 44f), () => SetTab(0), 18);
+            Place(tabItemButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(232f, -20f), new Vector2(112f, 44f));
+            tabItemPixel = tabItemButton.GetComponent<PixelButton>();
+
+            tabCardButton = CreateButton(panel, "TabCard", TabCardLabel, Vector2.zero, new Vector2(112f, 44f), () => SetTab(1), 18);
+            Place(tabCardButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(352f, -20f), new Vector2(112f, 44f));
+            tabCardPixel = tabCardButton.GetComponent<PixelButton>();
+
+            Button close = CreateButton(panel, "Close", "关闭", Vector2.zero, new Vector2(96f, 44f), Close, 18);
+            Place(close.transform as RectTransform, TopRight, TopRight, new Vector2(-24f, -20f), new Vector2(96f, 44f));
         }
 
-        private void BuildGrid(RectTransform panel)
+        private void BuildBody(RectTransform panel)
         {
-            float gridWidth = Columns * SlotSize + (Columns - 1) * SlotGap;
-            float gridHeight = Rows * SlotSize + (Rows - 1) * SlotGap;
+            // 2026-10-28：先铺一张实心「内容纸」。面板贴图 inventory_window.png 的两条金色
+            // 装饰线落在九宫格的**可拉伸区**里，拉到 1120×620 会被拉成横穿屏幕两条金带，
+            // 正好从格子与详情标题中间穿过去。铺一层同色不透明底把中段盖掉，
+            // 只留外圈 3px 描边和 16px 纸边。
+            RectTransform sheet = CreateRect("ContentSheet", panel, new Vector2(PanelWidth - 32f, 520f), Vector2.zero);
+            Place(sheet, TopLeft, TopLeft, new Vector2(16f, -80f), new Vector2(PanelWidth - 32f, 520f));
+            Image sheetImage = sheet.gameObject.AddComponent<Image>();
+            sheetImage.sprite = GameUiStyle.GetSolidSprite();
+            sheetImage.type = Image.Type.Simple;
+            sheetImage.color = theme.panelBackground;
+            sheetImage.raycastTarget = false;
 
-            RectTransform grid = CreateRect("Grid", panel, new Vector2(gridWidth, gridHeight), Vector2.zero);
-            Place(grid, TopLeft, TopLeft, new Vector2(GridLeft, -GridTop), new Vector2(gridWidth, gridHeight));
+            float gridWidth = ItemColumns * SlotSize + (ItemColumns - 1) * SlotGap;
+            gridRoot = CreateRect("Grid", panel, new Vector2(gridWidth, BodyHeight), Vector2.zero);
+            Place(gridRoot, TopLeft, TopLeft, new Vector2(Padding, -BodyTop), new Vector2(gridWidth, BodyHeight));
 
-            for (int i = 0; i < PageSize; i++)
-            {
-                int index = i;
-                int col = i % Columns;
-                int row = i / Columns;
+            emptyHint = CreateLabel(panel, "Empty", string.Empty, GameUiTextStyle.Body, false, TextAnchor.MiddleCenter);
+            Place(emptyHint.rectTransform, TopLeft, TopLeft, new Vector2(Padding, -BodyTop), new Vector2(gridWidth, 120f));
+            emptyHint.gameObject.SetActive(false);
 
-                RectTransform slot = CreateRect("Slot" + i, grid, new Vector2(SlotSize, SlotSize), Vector2.zero);
-                Place(slot, TopLeft, TopLeft,
-                    new Vector2(col * (SlotSize + SlotGap), -row * (SlotSize + SlotGap)),
-                    new Vector2(SlotSize, SlotSize));
+            RectTransform detail = CreateRect("Detail", panel, new Vector2(DetailWidth, BodyHeight), Vector2.zero);
+            Place(detail, TopLeft, TopLeft, new Vector2(DetailLeft, -BodyTop), new Vector2(DetailWidth, BodyHeight));
 
-                Image image = slot.gameObject.AddComponent<Image>();
-                image.color = theme.panelDarkBackground;
-
-                Button button = slot.gameObject.AddComponent<Button>();
-                button.targetGraphic = image;
-                button.transition = Selectable.Transition.None;
-                button.onClick.AddListener(() => SelectSlot(index));
-
-                Image slotIcon = CreateImage("Icon", slot);
-                Place(slotIcon.rectTransform, Center, Center, Vector2.zero, new Vector2(SlotSize - 30f, SlotSize - 30f));
-                slotIcon.enabled = false;
-                slotIcon.raycastTarget = false;
-                slotIcon.preserveAspect = true;
-
-                Text count = CreateLabel(slot, "Count", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.LowerRight);
-                count.fontSize = 16;
-                Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-6f, 4f), new Vector2(48f, 22f));
-
-                slots.Add(button);
-                slotBackgrounds.Add(image);
-                slotIcons.Add(slotIcon);
-                slotCounts.Add(count);
-            }
-
-            emptyHint = CreateLabel(grid, "Empty", "背包是空的。", GameUiTextStyle.Body, false, TextAnchor.MiddleCenter);
-            Place(emptyHint.rectTransform, Center, Center, Vector2.zero, new Vector2(gridWidth - 40f, 40f));
-        }
-
-        private void BuildDetail(RectTransform panel)
-        {
-            RectTransform detail = CreateRect("Detail", panel, new Vector2(DetailWidth, DetailHeight), Vector2.zero);
-            Place(detail, TopLeft, TopLeft, new Vector2(DetailLeft, -GridTop), new Vector2(DetailWidth, DetailHeight));
-
-            Image background = detail.gameObject.AddComponent<Image>();
-            GameUiStyle.ApplyPanelSprite(background, null, new Color(0f, 0f, 0f, 0.26f));
-            background.raycastTarget = false;
+            Image detailBackground = detail.gameObject.AddComponent<Image>();
+            // 2026-10-28：原来用 0.26 的黑色蒙版，太淡 —— 面板贴图自带两条金色装饰线，
+            // 直接从中穿过「未选择」标题。改成实心暖深棕，把装饰线压住。
+            detailBackground.sprite = GameUiStyle.GetSolidSprite();
+            detailBackground.type = Image.Type.Simple;
+            detailBackground.color = CellRestColor;
+            detailBackground.raycastTarget = false;
 
             detailName = CreateLabel(detail, "Name", "未选择", GameUiTextStyle.Subtitle, true, TextAnchor.UpperLeft);
-            // 2026-10-28：整套字号上调，12 号小字在 800 宽的面板里只有屏幕 10px 左右。
             detailName.fontSize = 26;
-            Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(12f, -10f), new Vector2(DetailWidth - 24f, 36f));
+            Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(16f, -14f), new Vector2(DetailWidth - 32f, 38f));
 
             detailMeta = CreateLabel(detail, "Meta", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
             detailMeta.fontSize = 18;
             detailMeta.lineSpacing = 1.15f;
-            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(12f, -50f), new Vector2(DetailWidth - 24f, 80f));
+            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(16f, -58f), new Vector2(DetailWidth - 32f, 84f));
 
-            detailInfo = CreateLabel(detail, "Info", "点上面的格子查看道具。", GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
+            detailInfo = CreateLabel(detail, "Info", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
             detailInfo.fontSize = 18;
             detailInfo.lineSpacing = 1.15f;
-            Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(12f, -138f), new Vector2(DetailWidth - 24f, 128f));
+            detailInfo.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailInfo.verticalOverflow = VerticalWrapMode.Truncate;
+            Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(16f, -150f), new Vector2(DetailWidth - 32f, 190f));
 
             feedback = CreateLabel(detail, "Feedback", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
             feedback.fontSize = 16;
-            Place(feedback.rectTransform, TopLeft, TopLeft, new Vector2(12f, -272f), new Vector2(DetailWidth - 24f, 28f));
+            Place(feedback.rectTransform, TopLeft, TopLeft, new Vector2(16f, -348f), new Vector2(DetailWidth - 32f, 28f));
 
-            // 两个按钮并排：12..108 + 116..212，正好塞进 224 宽的详情列。
-            useButton = CreateButton(detail, "Use", "使用", Vector2.zero, new Vector2(96f, 42f), OnUse);
-            Place(useButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(12f, -312f), new Vector2(96f, 42f));
+            useButton = CreateButton(detail, "Use", "使用", Vector2.zero, new Vector2(120f, 44f), OnUse, 20);
+            Place(useButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(16f, -386f), new Vector2(120f, 44f));
 
-            dropButton = CreateButton(detail, "Drop", "丢弃", Vector2.zero, new Vector2(96f, 42f), OnDrop);
-            Place(dropButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(116f, -312f), new Vector2(96f, 42f));
+            dropButton = CreateButton(detail, "Drop", "丢弃", Vector2.zero, new Vector2(120f, 44f), OnDrop, 20);
+            Place(dropButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(148f, -386f), new Vector2(120f, 44f));
             dropLabel = dropButton.GetComponentInChildren<Text>(true);
         }
 
         private void BuildFooter(RectTransform panel)
         {
-            prevButton = CreateButton(panel, "PrevPage", "‹", Vector2.zero, new Vector2(40f, 32f), () => ChangePage(-1));
-            Place(prevButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(GridLeft, -FooterTop), new Vector2(40f, 32f));
+            prevButton = CreateButton(panel, "PrevPage", "上页", Vector2.zero, new Vector2(84f, 38f), () => ChangePage(-1), 16);
+            Place(prevButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(Padding, -FooterTop), new Vector2(84f, 38f));
 
             pageLabel = CreateLabel(panel, "PageLabel", "第 1 / 1 页", GameUiTextStyle.SmallText, false, TextAnchor.MiddleCenter);
             pageLabel.fontSize = 16;
-            Place(pageLabel.rectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 48f, -FooterTop), new Vector2(140f, 32f));
+            Place(pageLabel.rectTransform, TopLeft, TopLeft, new Vector2(Padding + 96f, -FooterTop), new Vector2(120f, 38f));
 
-            nextButton = CreateButton(panel, "NextPage", "›", Vector2.zero, new Vector2(40f, 32f), () => ChangePage(1));
-            Place(nextButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(GridLeft + 176f, -FooterTop), new Vector2(40f, 32f));
+            nextButton = CreateButton(panel, "NextPage", "下页", Vector2.zero, new Vector2(84f, 38f), () => ChangePage(1), 16);
+            Place(nextButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(Padding + 224f, -FooterTop), new Vector2(84f, 38f));
 
-            Text hint = CreateLabel(panel, "FooterHint", "点击道具使用 · 6 / B 开关 · Esc 关闭", GameUiTextStyle.SmallText, false, TextAnchor.MiddleRight);
-            hint.fontSize = 16;
-            Place(hint.rectTransform, TopRight, TopRight, new Vector2(-24f, -FooterTop), new Vector2(460f, 32f));
+            footerHint = CreateLabel(panel, "FooterHint", FooterHintItem, GameUiTextStyle.SmallText, false, TextAnchor.MiddleRight);
+            footerHint.fontSize = 16;
+            Place(footerHint.rectTransform, TopRight, TopRight, new Vector2(-24f, -FooterTop), new Vector2(520f, 36f));
+        }
+
+        /// <summary>
+        /// 按当前页签重建格子。道具格 96×96（6×4=24），卡牌格 112×178（5×2=10）。
+        /// 两种格都用同一张纸纹底，选中才换暖金 —— 之前「空格浅、有物品的格深」
+        /// 是两套外观，同一屏看着不像同一个控件。
+        /// </summary>
+        private void RebuildGrid()
+        {
+            for (int i = gridRoot.childCount - 1; i >= 0; i--)
+            {
+                Destroy(gridRoot.GetChild(i).gameObject);
+            }
+
+            cells.Clear();
+            cellFrames.Clear();
+            cellIcons.Clear();
+            cellCaptions.Clear();
+
+            if (tab == 0)
+            {
+                for (int i = 0; i < ItemPageSize; i++)
+                {
+                    BuildItemCell(i);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < CardPageSize; i++)
+                {
+                    BuildCardCell(i);
+                }
+            }
+        }
+
+        private void BuildItemCell(int index)
+        {
+            int col = index % ItemColumns;
+            int row = index / ItemColumns;
+
+            Button button = CreateCell("Slot" + index, new Vector2(SlotSize, SlotSize),
+                new Vector2(col * (SlotSize + SlotGap), -row * (SlotSize + SlotGap)), () => SelectCell(index));
+
+            cellFrames.Add(button.GetComponent<Image>());
+
+            Image icon = CreateImage("Icon", button.transform);
+            Place(icon.rectTransform, Center, Center, Vector2.zero, new Vector2(SlotIconSize, SlotIconSize));
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            icon.enabled = false;
+            cellIcons.Add(icon);
+
+            Text count = CreateLabel(button.transform, "Count", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.LowerRight);
+            count.fontSize = 16;
+            Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-8f, 4f), new Vector2(48f, 22f));
+            cellCaptions.Add(count);
+        }
+
+        private void BuildCardCell(int index)
+        {
+            int col = index % CardColumns;
+            int row = index / CardColumns;
+            float height = CardArtHeight + CardCaptionHeight;
+
+            Button button = CreateCell("Card" + index, new Vector2(CardWidth, height),
+                new Vector2(col * (CardWidth + CardGapX), -row * (height + CardGapY)), () => SelectCell(index));
+
+            cellFrames.Add(button.GetComponent<Image>());
+
+            Image art = CreateImage("Art", button.transform);
+            Place(art.rectTransform, TopLeft, TopLeft, new Vector2(8f, -8f), new Vector2(CardWidth - 16f, CardArtHeight - 16f));
+            art.preserveAspect = true;
+            art.raycastTarget = false;
+            art.enabled = false;
+            cellIcons.Add(art);
+
+            Text caption = CreateLabel(button.transform, "Caption", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.MiddleCenter);
+            caption.fontSize = 15;
+            caption.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(caption.rectTransform, TopLeft, TopLeft, new Vector2(4f, -(CardArtHeight - 8f)), new Vector2(CardWidth - 8f, CardCaptionHeight));
+            cellCaptions.Add(caption);
+        }
+
+        private Button CreateCell(string name, Vector2 size, Vector2 pos, UnityEngine.Events.UnityAction onClick)
+        {
+            RectTransform rect = CreateRect(name, gridRoot, size, Vector2.zero);
+            Place(rect, TopLeft, TopLeft, pos, size);
+
+            // 2026-10-28：格子改成「实心暖深棕凹槽」，不再用 theme.quickbarSlotSprite。
+            // 那张纸纹格只有 32×32、九宫格边框极粗，拉到 96×96 会退化成「两侧铁夹 + 一道金条」
+            // 的相机形状（截图可证），24 个排在一起就是一片噪点 —— 用户说的
+            // 「图标和物品框不匹配」有一半是它。凹槽 + 图标的关系最稳，也不受格数影响。
+            Image frame = rect.gameObject.AddComponent<Image>();
+            frame.sprite = GameUiStyle.GetSolidSprite();
+            frame.type = Image.Type.Simple;
+            frame.color = CellRestColor;
+
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(onClick);
+            cells.Add(button);
+            return button;
+        }
+
+        // ── 页签与翻页 ──────────────────────────────────────────
+
+        private void SetTab(int next)
+        {
+            if (tab == next)
+            {
+                return;
+            }
+
+            tab = next;
+            page = 0;
+            if (tab == 0)
+            {
+                selectedCard = null;
+            }
+            else
+            {
+                selectedItem = null;
+            }
+
+            ClearDropArm();
+            ClearFeedback();
+            RebuildGrid();
+            Refresh();
+            Sfx.Ui.Click();
+        }
+
+        private void ChangePage(int delta)
+        {
+            int pageCount = PageCount();
+            int next = Mathf.Clamp(page + delta, 0, pageCount - 1);
+            if (next == page)
+            {
+                return;
+            }
+
+            page = next;
+            ClearDropArm();
+            ClearFeedback();
+            Sfx.World.PageFlip();
+            Refresh();
+        }
+
+        private int PageCount()
+        {
+            if (tab == 0)
+            {
+                IReadOnlyList<InventoryEntry> entries = InventoryModel.Entries(session);
+                return Mathf.Max(1, (entries.Count + ItemPageSize - 1) / ItemPageSize);
+            }
+
+            return Mathf.Max(1, (Deck().Count + CardPageSize - 1) / CardPageSize);
         }
 
         // ── 交互 ────────────────────────────────────────────────
 
-        private void SelectSlot(int index)
+        private void SelectCell(int index)
         {
+            if (tab != 0)
+            {
+                List<CardData> cards = Deck();
+                int cardIndex = page * CardPageSize + index;
+                if (cardIndex < 0 || cardIndex >= cards.Count)
+                {
+                    return;
+                }
+
+                selectedCard = cards[cardIndex];
+                Sfx.Ui.Click();
+                Refresh();
+                return;
+            }
+
             IReadOnlyList<InventoryEntry> entries = InventoryModel.Entries(session);
-            int global = page * PageSize + index;
+            int global = page * ItemPageSize + index;
             if (global < 0 || global >= entries.Count)
             {
                 return;
@@ -364,39 +549,21 @@ namespace StudentGrowth
                 return;
             }
 
-            selected = entries[global].item;
+            selectedItem = entries[global].item;
             ClearDropArm();
             ClearFeedback();
             Sfx.Ui.Click();
             Refresh();
         }
 
-        private void ChangePage(int delta)
-        {
-            IReadOnlyList<InventoryEntry> entries = InventoryModel.Entries(session);
-            int pageCount = Mathf.Max(1, (entries.Count + PageSize - 1) / PageSize);
-            int next = Mathf.Clamp(page + delta, 0, pageCount - 1);
-            if (next == page)
-            {
-                return;
-            }
-
-            page = next;
-            selected = FirstEntryOnPage(entries, page);
-            ClearDropArm();
-            ClearFeedback();
-            Sfx.World.PageFlip();
-            Refresh();
-        }
-
         private void OnUse()
         {
-            if (selected == null)
+            if (selectedItem == null)
             {
                 return;
             }
 
-            bool ok = InventoryModel.TryUse(session, selected, out string message);
+            bool ok = InventoryModel.TryUse(session, selectedItem, out string message);
             if (ok)
             {
                 Sfx.Ui.Confirm();
@@ -412,19 +579,19 @@ namespace StudentGrowth
 
         private void OnDrop()
         {
-            if (selected == null)
+            if (selectedItem == null)
             {
                 return;
             }
 
-            if (dropArmedItem == selected && Time.unscaledTime <= dropArmedUntil)
+            if (dropArmedItem == selectedItem && Time.unscaledTime <= dropArmedUntil)
             {
-                bool removed = InventoryModel.Drop(session, selected);
+                bool removed = InventoryModel.Drop(session, selectedItem);
                 Sfx.Ui.Back();
                 ClearDropArm();
                 if (removed)
                 {
-                    selected = null;
+                    selectedItem = null;
                 }
 
                 ShowFeedback(removed ? "已丢弃一件。" : "丢弃失败。");
@@ -432,7 +599,7 @@ namespace StudentGrowth
                 return;
             }
 
-            dropArmedItem = selected;
+            dropArmedItem = selectedItem;
             dropArmedUntil = Time.unscaledTime + DropConfirmSeconds;
             UpdateDropLabel();
             Sfx.Ui.Click();
@@ -470,104 +637,217 @@ namespace StudentGrowth
 
         private void Refresh()
         {
-            if (root == null || !root.activeSelf)
+            if (root == null)
             {
                 return;
             }
 
-            IReadOnlyList<InventoryEntry> entries = InventoryModel.Entries(session);
-            int pageCount = Mathf.Max(1, (entries.Count + PageSize - 1) / PageSize);
+            int pageCount = PageCount();
             page = Mathf.Clamp(page, 0, pageCount - 1);
 
-            if (selected != null && InventoryModel.CountOf(session, selected) == 0)
+            if (tab == 0)
             {
-                selected = null;
-            }
-
-            if (selected == null && entries.Count > 0)
-            {
-                selected = FirstEntryOnPage(entries, page);
-                if (selected == null)
-                {
-                    selected = entries[0].item;
-                }
-            }
-
-            for (int i = 0; i < PageSize; i++)
-            {
-                int global = page * PageSize + i;
-                bool hasItem = global < entries.Count;
-                InventoryEntry entry = hasItem ? entries[global] : default;
-                ItemData entryItem = hasItem ? entry.item : null;
-                Sprite icon = ResolveIcon(entryItem, out bool usedFallback);
-                bool fallback = entryItem != null && usedFallback;
-
-                slotIcons[i].enabled = icon != null;
-                slotIcons[i].sprite = icon;
-                slotIcons[i].color = fallback ? TintFor(entryItem) : Color.white;
-                slotCounts[i].text = hasItem && entry.count > 1 ? entry.count.ToString() : string.Empty;
-                slots[i].interactable = hasItem;
-                ApplySlotVisual(i, hasItem, hasItem && entry.item == selected);
-            }
-
-            emptyHint.enabled = entries.Count == 0;
-            pageLabel.text = "第 " + (page + 1) + " / " + pageCount + " 页";
-            prevButton.interactable = page > 0;
-            nextButton.interactable = page < pageCount - 1;
-
-            bool hasSelection = selected != null;
-            detailName.text = hasSelection ? DisplayName(selected) : "未选择";
-            detailMeta.text = hasSelection ? BuildMeta(selected) : string.Empty;
-            detailInfo.text = hasSelection ? BuildDetail(selected) : "点上面的格子查看道具。";
-            useButton.interactable = hasSelection && CanUseOnMap(selected);
-            dropButton.interactable = hasSelection;
-        }
-
-        private static ItemData FirstEntryOnPage(IReadOnlyList<InventoryEntry> entries, int pageIndex)
-        {
-            int start = Mathf.Max(0, pageIndex) * PageSize;
-            int end = Mathf.Min(entries.Count, start + PageSize);
-            for (int i = start; i < end; i++)
-            {
-                if (entries[i].IsValid)
-                {
-                    return entries[i].item;
-                }
-            }
-
-            return null;
-        }
-
-        private void ApplySlotVisual(int index, bool hasItem, bool isSelected)
-        {
-            Image background = slotBackgrounds[index];
-            if (theme.quickbarSlotSprite != null)
-            {
-                background.sprite = theme.quickbarSlotSprite;
-                background.type = Image.Type.Sliced;
-                background.color = isSelected
-                    ? theme.buttonHover
-                    : hasItem ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                RefreshItems();
             }
             else
             {
-                background.sprite = GameUiStyle.GetSolidSprite();
-                background.type = Image.Type.Simple;
-                background.color = isSelected
-                    ? theme.buttonSelected
-                    : hasItem ? theme.panelDarkBackground : new Color(0f, 0f, 0f, 0.35f);
+                RefreshCards();
+            }
+
+            pageLabel.text = "第 " + (page + 1) + " / " + pageCount + " 页";
+            prevButton.interactable = page > 0;
+            nextButton.interactable = page < pageCount - 1;
+            footerHint.text = tab == 0 ? FooterHintItem : FooterHintCard;
+
+            RefreshTabVisual();
+            RefreshDetail();
+        }
+
+        private void RefreshItems()
+        {
+            IReadOnlyList<InventoryEntry> entries = InventoryModel.Entries(session);
+            int start = page * ItemPageSize;
+
+            for (int i = 0; i < cells.Count; i++)
+            {
+                int global = start + i;
+                bool hasItem = global < entries.Count;
+                InventoryEntry entry = hasItem ? entries[global] : default;
+                ItemData item = hasItem ? entry.item : null;
+
+                Sprite icon = ResolveItemIcon(item, out bool usedFallback);
+                cellIcons[i].enabled = icon != null;
+                cellIcons[i].sprite = icon;
+                cellIcons[i].color = usedFallback ? TintFor(item) : Color.white;
+
+                bool showCount = hasItem && entry.count > 1;
+                cellCaptions[i].text = showCount ? entry.count.ToString() : string.Empty;
+                cellCaptions[i].gameObject.SetActive(showCount);
+
+                cells[i].interactable = hasItem;
+                cellFrames[i].color = FrameColor(item != null && item == selectedItem);
+            }
+
+            bool empty = entries.Count == 0;
+            emptyHint.gameObject.SetActive(empty);
+            emptyHint.text = "背包是空的。";
+
+            useButton.gameObject.SetActive(true);
+            dropButton.gameObject.SetActive(true);
+            useButton.interactable = selectedItem != null && CanUseOnMap(selectedItem);
+            dropButton.interactable = selectedItem != null;
+        }
+
+        private void RefreshCards()
+        {
+            List<CardData> cards = Deck();
+            int start = page * CardPageSize;
+
+            for (int i = 0; i < cells.Count; i++)
+            {
+                int global = start + i;
+                bool hasCard = global < cards.Count;
+                CardData card = hasCard ? cards[global] : null;
+
+                Sprite art = hasCard ? ResolveCardArt(card) : null;
+                cellIcons[i].enabled = art != null;
+                cellIcons[i].sprite = art;
+                cellIcons[i].color = Color.white;
+
+                cellCaptions[i].text = hasCard ? ResolveCardName(card) : string.Empty;
+                cellCaptions[i].gameObject.SetActive(hasCard);
+
+                cells[i].interactable = hasCard;
+                cellFrames[i].color = FrameColor(hasCard && card == selectedCard);
+            }
+
+            bool empty = cards.Count == 0;
+            emptyHint.gameObject.SetActive(empty);
+            emptyHint.text = "卡组里还没有卡牌。";
+
+            // 卡牌页不给使用 / 丢弃入口。
+            useButton.gameObject.SetActive(false);
+            dropButton.gameObject.SetActive(false);
+        }
+
+        private static Color FrameColor(bool selected)
+        {
+            return selected ? CellSelectedColor : CellRestColor;
+        }
+
+        /// <summary>格子 / 详情区的常态底色：暖深棕，压在米黄纸纹面板上像凹槽。</summary>
+        private static readonly Color CellRestColor = new Color(0.20f, 0.145f, 0.10f, 0.88f);
+
+        /// <summary>选中态：暖金（与商店选中、送礼格同一套金）。</summary>
+        private static readonly Color CellSelectedColor = new Color(0.84f, 0.62f, 0.26f, 0.88f);
+
+        private void RefreshTabVisual()
+        {
+            if (tabItemPixel != null)
+            {
+                tabItemPixel.SetSelected(tab == 0);
+            }
+
+            if (tabCardPixel != null)
+            {
+                tabCardPixel.SetSelected(tab == 1);
             }
         }
 
-        private string BuildMeta(ItemData item)
+        private void RefreshDetail()
+        {
+            if (tab == 0)
+            {
+                bool has = selectedItem != null;
+                detailName.text = has ? DisplayName(selectedItem) : "未选择";
+                detailMeta.text = has ? BuildItemMeta(selectedItem) : string.Empty;
+                detailInfo.text = has ? BuildItemDetail(selectedItem) : "点上面的格子查看道具。";
+                return;
+            }
+
+            bool hasCard = selectedCard != null;
+            detailName.text = hasCard ? ResolveCardName(selectedCard) : "未选择";
+            detailMeta.text = hasCard ? BuildCardMeta(selectedCard) : string.Empty;
+            detailInfo.text = hasCard ? BuildCardDetail(selectedCard) : "点上面的卡牌查看效果。";
+        }
+
+        // ── 数据 ────────────────────────────────────────────────
+
+        private List<CardData> Deck()
+        {
+            if (session == null || session.deckState == null || session.deckState.masterDeck == null)
+            {
+                return new List<CardData>();
+            }
+
+            return session.deckState.masterDeck;
+        }
+
+        private string BuildItemMeta(ItemData item)
         {
             int count = InventoryModel.CountOf(session, item);
             return "类型：" + TypeName(item.itemType) + "\n数量：" + count + "\n价格：" + item.price;
         }
 
-        private string BuildDetail(ItemData item)
+        private static string BuildItemDetail(ItemData item)
         {
             return string.IsNullOrEmpty(item.description) ? "（无描述）" : item.description;
+        }
+
+        private static string BuildCardMeta(CardData card)
+        {
+            string exhaust = card.exhaust ? "　消耗" : string.Empty;
+            return "费用：" + card.cost + "　类型：" + CardTypeName(card.cardType)
+                + "\n稀有度：" + RarityName(card.rarity) + exhaust;
+        }
+
+        private static string BuildCardDetail(CardData card)
+        {
+            return string.IsNullOrEmpty(card.description) ? "（这张卡没有说明）" : card.description;
+        }
+
+        private static string ResolveCardName(CardData card)
+        {
+            if (card == null)
+            {
+                return "未知卡牌";
+            }
+
+            return string.IsNullOrEmpty(card.displayName) ? card.cardId : card.displayName;
+        }
+
+        private static string CardTypeName(CardType type)
+        {
+            switch (type)
+            {
+                case CardType.Rest:
+                    return "休息";
+                case CardType.Social:
+                    return "社交";
+                case CardType.Family:
+                    return "家庭";
+                case CardType.Interest:
+                    return "兴趣";
+                case CardType.Trait:
+                    return "特质";
+                case CardType.Status:
+                    return "状态";
+                default:
+                    return "学习";
+            }
+        }
+
+        private static string RarityName(CardRarity rarity)
+        {
+            switch (rarity)
+            {
+                case CardRarity.Rare:
+                    return "稀有";
+                case CardRarity.Uncommon:
+                    return "进阶";
+                default:
+                    return "普通";
+            }
         }
 
         private static string TypeName(ItemType type)
@@ -585,15 +865,28 @@ namespace StudentGrowth
             }
         }
 
+        private static string DisplayName(ItemData item)
+        {
+            if (item == null)
+            {
+                return "未知道具";
+            }
+
+            return string.IsNullOrEmpty(item.displayName) ? item.itemId : item.displayName;
+        }
+
+        private static bool CanUseOnMap(ItemData item)
+        {
+            return item != null && (item.itemType == ItemType.Consumable || item.canUseInStageScreen);
+        }
+
+        // ── 图片 ────────────────────────────────────────────────
+
         /// <summary>
-        /// 道具图标：icon 资产 → imagePath 现读 → 资产目录表 → 主题兜底图标。
-        ///
-        /// 2026-10-28：之前只走「icon → 主题兜底」，于是同一个道具在商店 / 送礼条里是真实图标，
-        /// 到背包里变成统一的木箱 / 卡牌轮廓（用户：「背包里面的图标还是没有同步」）。
-        /// 现在与 GiftPickerView.ResolveIcon 走同一条链路；usedFallback 为真时才按 itemId 染色，
-        /// 避免把真实图标也染成一块色。
+        /// 道具图标：icon 资产 → imagePath 现读 → 美术目录表 → 主题兜底。
+        /// 与 GiftPickerView 同一条链路；usedFallback 为真时才染色。
         /// </summary>
-        private Sprite ResolveIcon(ItemData item, out bool usedFallback)
+        private Sprite ResolveItemIcon(ItemData item, out bool usedFallback)
         {
             usedFallback = false;
             if (item == null)
@@ -606,12 +899,12 @@ namespace StudentGrowth
                 return item.icon;
             }
 
-            Sprite loaded = LoadIconSprite(item.imagePath);
+            Sprite loaded = LoadSprite(item.imagePath);
             if (loaded == null
                 && !string.IsNullOrEmpty(item.itemId)
                 && GameArtAssetCatalog.TryGetItemIconPath(item.itemId, out string catalogPath))
             {
-                loaded = LoadIconSprite(catalogPath);
+                loaded = LoadSprite(catalogPath);
             }
 
             if (loaded != null)
@@ -623,26 +916,53 @@ namespace StudentGrowth
             return item.itemType == ItemType.Passive ? theme.cardsIcon : theme.inventoryIcon;
         }
 
+        /// <summary>卡面：cardSprite → imagePath → 美术目录表 → 主题兜底卡背。</summary>
+        private Sprite ResolveCardArt(CardData card)
+        {
+            if (card == null)
+            {
+                return null;
+            }
+
+            if (card.cardSprite != null)
+            {
+                return card.cardSprite;
+            }
+
+            Sprite loaded = LoadSprite(card.imagePath);
+            if (loaded == null
+                && !string.IsNullOrEmpty(card.cardId)
+                && GameArtAssetCatalog.TryGetCardImagePath(card.cardId, out string catalogPath))
+            {
+                loaded = LoadSprite(catalogPath);
+            }
+
+            return loaded != null ? loaded : theme.cardsIcon;
+        }
+
         /// <summary>
-        /// 从 Assets 下的 PNG 现读图标（与 GiftPickerView.LoadIconSprite 同一实现）。
-        /// 缓存命中必须验活：域重载 / 场景切换后 Sprite 已被销毁，字典里是「伪 null」，
-        /// 不验活会让图标从此永久消失（商店、送礼条都踩过这个坑）。
+        /// 读 PNG 并**按不透明像素的包围盒**裁出 Sprite。
+        ///
+        /// 这一步是「图标和物品框不匹配」的真解：源图都是 48×48，但内容大小差很远
+        /// （钢笔 10×37、茶壶 32×35、饮料 23×38）。按整张 48 图缩放，
+        /// 同一个框里钢笔只剩一条、茶壶快撑满。紧裁之后每个道具按内容最长边铺满，
+        /// 视觉重量才一致。
         /// </summary>
-        private static Sprite LoadIconSprite(string assetPath)
+        private static Sprite LoadSprite(string assetPath)
         {
             if (string.IsNullOrEmpty(assetPath))
             {
                 return null;
             }
 
-            if (iconCache.TryGetValue(assetPath, out Sprite cached))
+            if (spriteCache.TryGetValue(assetPath, out Sprite cached))
             {
                 if (cached != null)
                 {
                     return cached;
                 }
 
-                iconCache.Remove(assetPath);
+                spriteCache.Remove(assetPath);
             }
 
             Sprite sprite = null;
@@ -668,7 +988,15 @@ namespace StudentGrowth
                         // 运行时贴图没有资产引用，会被 Resources.UnloadUnusedAssets 收走，
                         // 之后缓存里的 Sprite 变伪 null。标住不让卸。
                         texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
-                        sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
+                        Rect rect = ContentRect(texture);
+                        if (rect.width >= 1f && rect.height >= 1f)
+                        {
+                            sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f);
+                        }
+                        else
+                        {
+                            Destroy(texture);
+                        }
                     }
                     else
                     {
@@ -678,17 +1006,68 @@ namespace StudentGrowth
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[Inventory] 读取图标失败：" + assetPath + " / " + exception.Message);
+                Debug.LogWarning("[Inventory] 读取图片失败：" + assetPath + " / " + exception.Message);
                 sprite = null;
             }
 
             // 读失败不写缓存：一次临时失败不能变成永久缺图。
             if (sprite != null)
             {
-                iconCache[assetPath] = sprite;
+                spriteCache[assetPath] = sprite;
             }
 
             return sprite;
+        }
+
+        /// <summary>不透明像素（alpha &gt; 8）的包围盒；全透明返回零矩形。</summary>
+        private static Rect ContentRect(Texture2D texture)
+        {
+            Color32[] pixels = texture.GetPixels32();
+            int width = texture.width;
+            int height = texture.height;
+            int minX = width;
+            int minY = height;
+            int maxX = -1;
+            int maxY = -1;
+
+            for (int y = 0; y < height; y++)
+            {
+                int row = y * width;
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[row + x].a <= 8)
+                    {
+                        continue;
+                    }
+
+                    if (x < minX)
+                    {
+                        minX = x;
+                    }
+
+                    if (x > maxX)
+                    {
+                        maxX = x;
+                    }
+
+                    if (y < minY)
+                    {
+                        minY = y;
+                    }
+
+                    if (y > maxY)
+                    {
+                        maxY = y;
+                    }
+                }
+            }
+
+            if (maxX < minX || maxY < minY)
+            {
+                return new Rect(0f, 0f, 0f, 0f);
+            }
+
+            return new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
         }
 
         /// <summary>同一道具永远得到同一个颜色，让共用的兜底图标也能一眼区分。</summary>
@@ -710,20 +1089,7 @@ namespace StudentGrowth
             return Color.HSVToRGB(hue, 0.45f, 0.95f);
         }
 
-        private static bool CanUseOnMap(ItemData item)
-        {
-            return item != null && (item.itemType == ItemType.Consumable || item.canUseInStageScreen);
-        }
-
-        private static string DisplayName(ItemData item)
-        {
-            if (item == null)
-            {
-                return "未知道具";
-            }
-
-            return string.IsNullOrEmpty(item.displayName) ? item.itemId : item.displayName;
-        }
+        // ── 闸门与样式 ──────────────────────────────────────────
 
         private void AcquireGate()
         {
@@ -753,7 +1119,7 @@ namespace StudentGrowth
             GameUiStyle.ApplyPanelSprite(background, sprite, theme.panelBackground);
         }
 
-        // ── 小工具 ────────────────────────────────────────────────
+        // ── 小工具 ──────────────────────────────────────────────
 
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
@@ -767,9 +1133,8 @@ namespace StudentGrowth
             text.text = content;
             text.alignment = alignment;
             text.raycastTarget = false;
-            // 2026-10-28：改用 ApplyText（不挂 PixelText 组件）。挂上组件后 OnEnable 会用
-            // 样式里的字号再刷一遍，下面所有「显式调大字号」都会被抹回 12 / 24。
-            // GiftPickerView 2026-10-26 踩过同一个坑，注释在那边。
+            // 2026-10-28：用 ApplyText 而不是 ApplyPixelText。挂 PixelText 组件后
+            // OnEnable 会按样式字号再刷一遍，下面所有显式写死的字号都会被抹回 12 / 24。
             GameUiStyle.ApplyText(text, theme, style, inverse);
             return text;
         }
@@ -780,7 +1145,8 @@ namespace StudentGrowth
             return rect.gameObject.AddComponent<Image>();
         }
 
-        private Button CreateButton(Transform parent, string name, string label, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick)
+        private Button CreateButton(Transform parent, string name, string label, Vector2 pos, Vector2 size,
+            UnityEngine.Events.UnityAction onClick, int labelSize = 0)
         {
             RectTransform rect = CreateRect(name, parent, size, pos);
             Image image = rect.gameObject.AddComponent<Image>();
@@ -796,6 +1162,22 @@ namespace StudentGrowth
             pixel.background = image;
             pixel.labelText = text;
             pixel.ApplyStyle();
+
+            if (labelSize > 0)
+            {
+                // 2026-10-28：主题 ButtonText 是 24 号，塞进 36~44 高的按钮里，
+                // 两个汉字直接叠成一团（截图可见「关闭」「道具」「上页」）。
+                // 压小字号有两道拦截：PixelButton 的 OnEnable（applyOnAwake）
+                // 和 ApplyPixelText 顺手挂上的 PixelText 组件（它 OnEnable 会按样式刷回 24）。
+                pixel.applyOnAwake = false;
+                PixelText autoStyle = text.GetComponent<PixelText>();
+                if (autoStyle != null)
+                {
+                    autoStyle.enabled = false;
+                }
+
+                text.fontSize = labelSize;
+            }
 
             button.onClick.AddListener(onClick);
             return button;
