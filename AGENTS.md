@@ -37,7 +37,7 @@ V0.2 的九项验收（移动 / 碰撞 / 家具交互 / 活动 / 时间体力消
 
 当前真正的瓶颈**已经不在系统层，而在内容与美术一致性**：
 
-1. **角色尺度与碰撞不一致**——主角帧 48×48 @ PPU16 = 3.0 世界单位，碰撞体只有 0.68×1.05（家四房）/ 0.75×1.2（其余地图）；地图 NPC 之间也从 1.0（妈妈 Lucy）到 2.0（店长）不等。改任何角色尺寸前先统一基准（见 §21）。
+1. **角色尺度与碰撞不一致**——主角帧 64×64 @ PPU20 = 3.2 世界单位（2026-10-29 换素材后），碰撞体 0.68×1.705（家系与 `HomeMapScene`）/ 0.75×1.2（其余地图）；地图 NPC 之间也从 1.0（妈妈 Lucy）到 2.0（店长）不等。改任何角色尺寸前先统一基准（见 §21）。
 2. **NPC 立绘整批错配**——21 张立绘都是同一模板变体，性别/年龄/身份不分，与地图暖棕风格冲突，建议整批重做而不是修补。
 3. **内容量不足**——活动资产 15 个、卡 31 张；`RewardType` 有 7 类零使用（UpgradeCard / RemoveCard / ReducePlayerStat / RemoveItem / UnlockActivity / UnlockStage / AddStageTime），接口在、内容没喂。
 4. **两个明确空的系统**——成长报告界面（无 `GrowthReport` 代码）、商店买卡（无相关代码）。
@@ -1147,19 +1147,39 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 | 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
 | --- | --- | --- | --- |
-| 主角 12 帧（`PinkPlayer/Frames/pink_player_{down,up,left,right}_{0,1,2}.png`） | 48×48 | 16 | **3.0** |
+| 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle） | 64×64 | 20 | **3.2** |
 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
 | 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
 
-碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.68×1.05`；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.75×1.2`。**视觉高度 3.0 对碰撞 1.05，只有 35%**，下半身会插进墙体与家具。改尺寸时必须同时改这两处，否则碰撞与画面继续脱节。
+碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.68×1.705`、`offset (0,-0.6475)`（底边 −1.5）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.75×1.2`。**视觉高度 3.2 对碰撞 1.705，约 53%**，下半身会插进墙体与家具。改尺寸时必须同时改这两处，否则碰撞与画面继续脱节。
 
 主角美术链（改图必须按这条走，改别处等于没改）：
 
 ```text
 PlayerRpg → Animator.runtimeAnimatorController = New20_HomePlayer
   → Assets/Animations/StudentGrowth/New2_0/HomeMap/Player_{Idle,Walk,Run}_{Down,Up,Left,Right}.anim
-  → Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{0,1,2}.png（12 帧，48×48）
+      ↑ 由 Tools/build_player_clips.py 生成，帧序列与时长写在文件顶部 CYCLE 表
+  → Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{k}.png
+      ↑ 由 Tools/build_player_frames.py 生成，源图在 E:\文档\m，映射写在 FRAME_NAMES
 ```
+
+**两个脚本是唯一入口，不要手改 `.anim`、也不要直接改帧 PNG**——手改会让帧序列与 clip 时长再次脱节。四向统一 4 键：
+
+| 方向 | 帧数 | 键序列 | Walk 周期 | Run 周期 |
+| --- | --- | --- | --- | --- |
+| down | 3 | 0-1-2-1（接触 / 下沉 / 上升 / 下沉） | 0.5 s | 0.25 s |
+| up | 2 | 0-1-0-1（下沉 / 上升） | 0.5 s | 0.25 s |
+| left | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
+| right | 4 | 0-1-2-3（左向水平镜像） | 0.5 s | 0.25 s |
+
+idle 一律取「下沉」相——四向里唯一双脚都着地的姿势。此前按方向肉眼挑，导致 `left_idle` 取了抬腿相、与 `right_idle` 不成镜像，站着不动时左右两向姿态不一样。
+
+**素材缺口（改参数解决不了，只能补图）**：
+
+- `E:\文档\m` 的 14 张里，`背面行走接触姿态.png` 实为正面图（有眼睛和领结）→ 背面只剩 2 张真背面帧。
+- 正面 / 背面都缺「跨步接触」相 → 这两向的腿不会真正交替，读起来是「迈出-收拢-抬脚」而不是左右换脚。侧面有这一相，所以侧向走路明显比正 / 背向自然。
+- `Tools/player_source/back_contact.png`（上一批素材的背面接触）曾用来补背面第 0 帧，因发型下摆与裙摆形状都不同，循环时每 0.375 s 闪一次「换人」；2026-10-29 已停用，文件保留但不再被引用。
+
 
 `Assets/Art/Characters/HomeMap/home_player_*.png` 与 `Assets/Animations/HomeMap/*.anim` 是 `HomeMapSceneBuilder` 的**旁路产物**，场景不引用（GUID 只出现在那个 legacy anim 里）；改它们一定「没有变化」。
 
