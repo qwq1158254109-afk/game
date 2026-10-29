@@ -35,8 +35,9 @@ Enter a location
 
 ## Current status
 
-Work in progress, at the V0.2 "RPG map interaction" milestone — the goal being to make the
-home map a complete playable loop before replicating it to the other locations.
+V0.2 (RPG map interaction) and V0.3 (multi-scene navigation) are complete. V0.4 (card battle)
+is feature-complete except shop card purchases, and V0.5 / V0.6 (growth routes, story NPCs)
+are partially in.
 
 | Area | State |
 | --- | --- |
@@ -46,13 +47,18 @@ home map a complete playable loop before replicating it to the other locations.
 | Room-to-room doors (E key) | Done |
 | Activity system (time / stamina / stat cost) | Done |
 | Status HUD | Done |
-| Card battle | Partial |
+| Card battle (draw / discard / energy / intent / post-battle rewards) | Done |
 | Locations | Home (4 rooms), school, shop, library, park, club, stage hub |
-| Save / load | Partial |
-| Endings, NPC affinity, quests | Not started |
+| Save / load (JSON slots + thumbnails) | Done |
+| Endings (6 assets, threshold-based) | Done |
+| NPC dialogue / gifts / affinity | Done |
+| Capsule gacha | Done |
+| Shop card purchases | Not started |
+| Growth report UI | Not started |
+| Character art consistency (PPU / collider) | In progress — see `AGENTS.md` §21.2 |
 
-Content currently in the project: **31 cards**, **18 activity data assets**, 13 scenes in
-Build Settings, **197 C# files / ~40k lines**, **43 test files**.
+Content currently in the project: **31 cards**, **15 activity data assets**, **6 endings**,
+13 scenes in Build Settings, **214 C# files / ~48.7k lines**, **54 test files**.
 
 ---
 
@@ -61,7 +67,7 @@ Build Settings, **197 C# files / ~40k lines**, **43 test files**.
 Requirements:
 
 - **Unity 6** — the project pins `6000.4.6f1` (see `ProjectSettings/ProjectVersion.txt`)
-- The four UPM packages below are pulled from Git; they resolve automatically on first open
+- The Git-sourced UPM packages below resolve automatically on first open
 
 ```bash
 git clone https://github.com/qwq1158254109-afk/game.git
@@ -79,9 +85,11 @@ Open the folder in Unity Hub, let it import, then open
 | Package | Source |
 | --- | --- |
 | [LitMotion](https://github.com/annulusgames/LitMotion) | GitHub UPM |
+| [Tri-Inspector](https://github.com/codewriter-packages/Tri-Inspector) | GitHub UPM |
 | [UIEffect](https://github.com/mob-sakai/UIEffect) | GitHub UPM |
 | [NavMeshPlus](https://github.com/h8man/NavMeshPlus) | GitHub UPM |
 | [Yarn Spinner](https://github.com/YarnSpinnerTool/YarnSpinner-Unity) | GitHub UPM |
+| [SuperTiled2Unity](https://github.com/seanbaugher/SuperTiled2Unity) | local copy in `LoacalPackage/` (committed) |
 
 These are GitHub UPM packages, so they do **not** appear in Package Manager under
 "My Assets" (Asset Store only) or "Unity Registry" — look under **Packages: In Project**.
@@ -107,8 +115,10 @@ Tools/            Python toolchain: art generation, geometry validation, log ana
 Docs/             design notes and troubleshooting records
 ```
 
-Runtime code is split into `Core`, `Student`, `TimeSystem`, `Map`, `Interaction`,
-`Activity`, `Battle`, `Cards`, `Inventory`, `NPC`, `UI`, `Save`, `Utils`.
+Runtime code lives under `Assets/Scripts/StudentGrowth`, split into `Audio`, `Battle`,
+`Dialogue`, `Flow`, `Inventory`, `Map`, `NPC`, `Pause`, `Save`, `Scene`, `Settings`, `Stage`,
+`TimeSystem`, `UI`, with editor scene builders in `Editor/` (two assemblies:
+`StudentGrowth.Runtime` and `StudentGrowth.Editor`).
 
 ---
 
@@ -152,9 +162,10 @@ to run the game:
 
 ## Testing
 
-43 test files under `Assets/Tests/`, covering scene finalization, battle flow, activity
-resolution and UI behaviour. Run them from Unity's Test Runner (EditMode works; PlayMode
-tests are currently unreliable in this environment).
+54 test files under `Assets/Tests/` (53 EditMode, 1 PlayMode), covering scene finalization,
+battle flow, activity resolution, dialogue/gift flow and UI layout. Run them from Unity's
+Test Runner (EditMode works; PlayMode tests are currently unreliable in this environment,
+and batchmode `-runTests` does not start on this machine).
 
 ---
 
