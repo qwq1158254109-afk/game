@@ -43,6 +43,18 @@ DOWN = [1, 2, 3, 4]
 UP = [5, 6, 7, 8]
 LEFT = [9, 10, 11, 12]
 
+# The generated frames keep both feet on the ground in every phase, so the walk
+# reads as the legs scissoring in place.  Raise one foot in the two passing
+# frames (index 1 and 3); the cycle then has a real step.  Values are which half
+# of the lower body to raise, per frame index.
+LIFT_AMOUNT = 3
+LIFT_LEGS = {
+    "down": {1: "left", 3: "right"},
+    "up": {1: "left", 3: "right"},
+    "left": {1: "right", 3: "left"},
+}
+IDLE_FRAME = 1   # frame copied verbatim into pink_player_{dir}_idle.png
+
 
 def source_files():
     files = [f for f in sorted(glob.glob(os.path.join(SRC_DIR, "*.png"))) if "preview" not in f]
@@ -74,6 +86,49 @@ def save(img, path):
     return path
 
 
+def find_hem(a):
+    """Row of the skirt hem: last row with a wide run of dark skirt pixels."""
+    dark = (a[:, :, 0] < 90) & (a[:, :, 1] < 85) & (a[:, :, 2] < 95) & (a[:, :, 3] > 0)
+    rows = np.where(dark[40:60].sum(axis=1) >= 8)[0]
+    return int(rows.max()) + 40 if len(rows) else 50
+
+
+def split_x(a, top, bottom=63):
+    """Column that separates the two legs: first column right of the widest gap.
+
+    Side views put one leg directly behind the other, so on the passing frames
+    there is no empty column between them; fall back to the midpoint there.
+    """
+    cols = np.where((a[:, :, 3] > 0)[top:bottom, :].any(axis=0))[0]
+    if len(cols) < 2:
+        return None
+    gaps = np.diff(cols)
+    i = int(np.argmax(gaps))
+    if gaps[i] >= 2:
+        return int(cols[i]) + 1
+    return (int(cols.min()) + int(cols.max())) // 2
+
+
+def lift_leg(img, side, amount):
+    """Raise one half of the lower body by `amount` px so that foot leaves the ground."""
+    src = np.array(img).copy()
+    out = src.copy()
+    top = find_hem(src) + 1
+    sx = split_x(src, top) or split_x(src, 56)
+    if sx is None:
+        return img, None
+    x0, x1 = (0, sx - 1) if side == "left" else (sx, CANVAS - 1)
+
+    region = (src[:, :, 3] > 0)[top:64, x0:x1 + 1]
+    out[top:64, x0:x1 + 1][region] = 0
+    for r in range(top, 64):
+        for x in range(x0, x1 + 1):
+            if src[r, x, 3] > 0:
+                out[r - amount, x] = src[r, x]
+    out[:top] = src[:top]   # the skirt always wins over the raised leg
+    return Image.fromarray(out, "RGBA"), sx
+
+
 def main():
     files = source_files()
 
@@ -82,18 +137,38 @@ def main():
 
     groups = {"down": DOWN, "up": UP, "left": LEFT}
     written = []
+    idle_frames = {}
 
     for direction, indices in groups.items():
         for k, n in enumerate(indices):
             frame, shift = reseat(load(n))
+            if k == IDLE_FRAME:
+                idle_frames[direction] = frame.copy()   # both feet planted, for Idle
+            side = LIFT_LEGS.get(direction, {}).get(k)
+            if side:
+                frame, sx = lift_leg(frame, side, LIFT_AMOUNT)
+                if sx is None:
+                    print(f"  ! {direction}_{k}: legs not separated, no lift applied")
             rel = f"pink_player_{direction}_{k}.png"
             written.append((rel, n, shift, frame))
 
     # right = horizontal mirror of the left cycle
     for k in range(4):
         frame, shift = reseat(load(LEFT[k]))
+        if k == IDLE_FRAME:
+            idle_frames["right"] = frame.transpose(Image.FLIP_LEFT_RIGHT)
+        side = LIFT_LEGS["left"].get(k)
+        if side:
+            frame, sx = lift_leg(frame, side, LIFT_AMOUNT)
+            if sx is None:
+                print(f"  ! left_{k}: legs not separated, no lift applied")
         mirrored = frame.transpose(Image.FLIP_LEFT_RIGHT)
         written.append((f"pink_player_right_{k}.png", LEFT[k], shift, mirrored))
+
+    # one planted-foot frame per direction, used by the Idle clips: the passing
+    # pose has a foot raised after the walk surgery, which is wrong for standing.
+    for direction in ("down", "up", "left", "right"):
+        written.append((f"pink_player_{direction}_idle.png", -1, 0, idle_frames[direction]))
 
     os.makedirs(FRAME_DIR, exist_ok=True)
     for rel, n, shift, frame in written:
@@ -103,9 +178,9 @@ def main():
         print(f"{rel:28s} <- src {n:02d}  shiftY {shift:+d}  "
               f"bbox x{xs.min()}-{xs.max()} y{ys.min()}-{ys.max()}")
 
-    # portrait: 4x nearest of the down idle frame (frame index 1), same framing as
-    # the previous 256x256 portrait (content ~232px tall, centred, 16px top margin)
-    idle = Image.open(os.path.join(FRAME_DIR, "pink_player_down_1.png")).convert("RGBA")
+    # portrait: 4x nearest of the down idle frame, same framing as the previous
+    # 256x256 portrait (content ~232px tall, centred, 16px top margin)
+    idle = Image.open(os.path.join(FRAME_DIR, "pink_player_down_idle.png")).convert("RGBA")
     portrait = idle.resize((CANVAS * PORTRAIT_SCALE, CANVAS * PORTRAIT_SCALE), Image.NEAREST)
     save(portrait, PORTRAIT)
     op = np.array(portrait)[:, :, 3] > 0
