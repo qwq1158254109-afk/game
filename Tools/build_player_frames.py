@@ -9,7 +9,9 @@ Order is taken from the file names, not from guesswork:
 
 Defects in that folder and how they are handled:
 
-* 右行*.png is drawn facing LEFT (same art as 左行), so it is mirrored.
+* 左行 / 右行 sets are drawn inconsistently: only the 接触 frame faces LEFT, the
+  other three face RIGHT. Mirroring is therefore decided per frame (MIRROR_SLOTS),
+  not per direction.
 * 背面行走接触姿态.png is actually a FRONT view (it shows eyes and a bow), so it
   is NOT used. The back direction therefore has only two real back frames.
   Earlier builds patched the missing slot with a back-facing contact taken from
@@ -60,7 +62,21 @@ FRAME_NAMES = {
     "left": ["左行接触步态.png", "左行下沉步态.png", "左行跨步接触步态.png", "左行上升步态.png"],
     "right": ["右行接触步态.png", "右行下沉步态.png", "右行跨步接触步态.png", "右行上升步态.png"],
 }
-MIRROR = {"right"}
+
+# Per-frame horizontal mirror. The source folder is NOT consistently drawn: in both
+# the 左行 and the 右行 sets only the 接触 frame faces LEFT, while 下沉 / 跨步接触 /
+# 上升 face RIGHT. Mirroring a whole direction (the previous approach) therefore left
+# three of four frames facing the wrong way, which is what made the character appear
+# to "suddenly turn its head" while walking sideways.
+#   left  -> every slot must face LEFT  : mirror the three right-facing sources
+#   right -> every slot must face RIGHT : mirror the 接触 frame only
+MIRROR_SLOTS = {
+    "down": [False, False, False],
+    "up": [False, False, False],
+    "left": [False, True, True, True],
+    "right": [True, False, False, False],
+}
+
 IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 
 
@@ -112,9 +128,10 @@ def main():
 
     for direction in ("down", "up", "left", "right"):
         names = FRAME_NAMES[direction]
+        mirrors = MIRROR_SLOTS[direction]
         for k, name in enumerate(names):
             frame, shift = reseat(load_source(name))
-            if direction in MIRROR:
+            if mirrors[k]:
                 frame = frame.transpose(Image.FLIP_LEFT_RIGHT)
             if k == IDLE_INDEX[direction]:
                 idle_frames[direction] = frame.copy()
