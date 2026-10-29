@@ -846,8 +846,8 @@ namespace StudentGrowth.Editor
             body.gravityScale = 0f;
             body.freezeRotation = true;
             CapsuleCollider2D capsule = player.AddComponent<CapsuleCollider2D>();
-            capsule.size = new Vector2(0.68f, 1.05f);
-            capsule.offset = new Vector2(0f, -0.32f);
+            capsule.size = new Vector2(0.68f, 1.705f);
+            capsule.offset = new Vector2(0f, -0.6475f);
             Animator animator = player.AddComponent<Animator>();
             animator.runtimeAnimatorController = assets.playerAnimator;
             PlayerFacingInteractor interactor = player.AddComponent<PlayerFacingInteractor>();
