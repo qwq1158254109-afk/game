@@ -79,6 +79,13 @@ MIRROR_SLOTS = {
 
 IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 
+# 方向 -> (上半身参考帧, 切分行)。切分行取裙腰所在行：这一行以上（头、肩、白衬衫）
+# 锁死，这一行以下（百褶裙 + 腿）跟着各帧走，所以裙摆会自然摆动。
+#   down 裙腰在 y=39
+#   up   裙腰在 y=42
+# left / right 不在表里，不处理。
+LOCK_UPPER = {"down": (0, 39), "up": (0, 42)}
+
 
 def foot_row(img):
     """Lowest row carrying at least two opaque pixels (ignores stray single pixels)."""
@@ -101,6 +108,30 @@ def load_source(name):
     if not os.path.exists(path):
         sys.exit(f"missing source: {path}")
     return Image.open(path).convert("RGBA")
+
+
+def lock_upper_body(direction, frames):
+    """Keep the head + torso + skirt frozen on one reference frame; only legs move.
+
+    The down / up source frames were drawn independently, so the head sits at a
+    different row and a different width in each of them (head top rows 4 / 5 / 3,
+    skirt hem rows 46 / 49 / 45). Playing them as a cycle makes the whole body
+    wobble, which reads as the character bobbing instead of walking. Copying
+    everything above the seam from one frame removes that wobble entirely: the
+    only thing that changes between frames is the legs below the seam.
+    """
+    if direction not in LOCK_UPPER:
+        return
+    ref_index, seam = LOCK_UPPER[direction]
+    ref = frames[ref_index]
+    ref_px = ref.load()
+    for k, frame in enumerate(frames):
+        if k == ref_index:
+            continue
+        px = frame.load()
+        for y in range(seam):
+            for x in range(CANVAS):
+                px[x, y] = ref_px[x, y]
 
 
 def drop_stale_frames():
@@ -129,13 +160,17 @@ def main():
     for direction in ("down", "up", "left", "right"):
         names = FRAME_NAMES[direction]
         mirrors = MIRROR_SLOTS[direction]
+        built = []
         for k, name in enumerate(names):
             frame, shift = reseat(load_source(name))
             if mirrors[k]:
                 frame = frame.transpose(Image.FLIP_LEFT_RIGHT)
-            if k == IDLE_INDEX[direction]:
-                idle_frames[direction] = frame.copy()
+            built.append(frame)
             written.append((f"pink_player_{direction}_{k}.png", name, shift, frame))
+
+        # 正/背面：上半身锁定到同一帧，只让腿动（必须在 idle 取样之前做）
+        lock_upper_body(direction, built)
+        idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
     for direction in ("down", "up", "left", "right"):
         written.append((f"pink_player_{direction}_idle.png", "(idle)", 0, idle_frames[direction]))
