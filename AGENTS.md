@@ -663,6 +663,26 @@ Foreground
 UI
 ```
 
+### 10.1 素材来源与废案（2026-10-29）
+
+**现行美术只有一个来源：`Assets/Art/New2_0/`——目录名里的 NEW 就是「在用」的标记。**
+
+| 目录 | PNG 数 | 被场景/预制体/动画引用 | 判定 |
+| --- | ---: | ---: | --- |
+| `Assets/Art/New2_0` | 341 | **282** | ✅ 现行素材，唯一来源 |
+| `Assets/Art/Pixel`（`UI_New` / `Generated/HomeRooms` / `Backgrounds`） | 146 | **69** | ✅ 现行 UI 与房间底图 |
+| `Assets/Art/Characters/ModernInteriors`（含 `RpgMakerMV/`、`48x48/`） | 253 | **0** | ❌ 废案 |
+| `Assets/Art/Modern_Interiors` | 4 | **0** | ❌ 废案 |
+| `Assets/Art/_Archive` | 4 | **0** | ❌ 废案 |
+
+规则：
+
+1. **需要角色、道具、地块、家具素材时，只从 `Assets/Art/New2_0/` 取**；UI 与房间底图取 `Assets/Art/Pixel/`。用户明确指定的新素材除外。
+2. `ModernInteriors` / `Modern_Interiors` / `_Archive` 里的资源**不得进入场景、预制体或动画**，也不得拿来「换角色 / 换画风 / 提供备选方案」。它们只能作比对参考，不能成为可见产物。
+3. `ModernInteriors` 那套是 3 倍放大的伪像素（角色原生只有约 16×22），与现行 48px 角色差一个像素密度档，混用会立刻露馅。曾把 `new_characters_48x48.png` 当主角替代方案评估过，**结论是废案不可用**。
+4. 例外：`Assets/Art/Characters/HomeMap/home_player_*.png` 是 `HomeMapSceneBuilder` 的旁路产物（只被 `Animations/HomeMap/HomePlayer_*.anim` 引用，场景不引用），既不是现行素材，也不得当作主角源图。
+5. 新增素材入库前先跑 `python Tools/fix_pixel_art.py <路径>` 过门控（见 §20.6）。**注意该工具会把「真像素但大面积色块」误判成伪像素，输出 1/N 的残图**（2026-10-29 实测：48×48 主角帧被判成 12×10）。判成 `FIXED` 时先核对像素密度——`1px 连续段占比` 与现有帧同级（约 80%）就是误判，直接用原图。
+
 ---
 
 ## 11. 任务执行规则
