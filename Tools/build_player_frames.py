@@ -3,9 +3,12 @@
 Input: 16 x 64x64 PNGs, ordered as
     01-04  front (down)   4 phases
     05-08  back  (up)     4 phases
-    09-16  side  (left)   8 phases - the generator produced two near-duplicate
-                          left-facing cycles; we keep the one with the most
-                          consistent head height (13-16) and mirror it for right.
+    09-16  side  (left)   8 phases - the generator produced two left-facing
+                          cycles. Use 09-12: its leg spread alternates
+                          wide/narrow/wide/narrow, so it reads as contact-passing
+                          -contact-passing. 13-16 is wide/narrow/wide/WIDE - the
+                          fourth pose is another stride, which stutters the loop.
+                          Mirror 09-12 for the right direction.
 
 Every frame is re-seated so the lowest opaque row sits on BASE_ROW, which makes
 the feet stay on one world-space line once the sprite is centred on the player
@@ -38,7 +41,7 @@ PORTRAIT_SCALE = 4
 # source index (1-based, as in the file name prefix) -> output frame index
 DOWN = [1, 2, 3, 4]
 UP = [5, 6, 7, 8]
-LEFT = [13, 14, 15, 16]
+LEFT = [9, 10, 11, 12]
 
 
 def source_files():
