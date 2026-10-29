@@ -1000,7 +1000,8 @@ namespace StudentGrowth.Editor
             controller.movementMin = new Vector2(-10.6f, -7.2f);
             controller.movementMax = new Vector2(10.4f, 5.2f);
             MapObjectYSorter sorter = player.AddComponent<MapObjectYSorter>();
-            sorter.useRendererCenterAsSortY = true;
+            sorter.useRendererCenterAsSortY = false;
+            sorter.sortYOffset = -1.5f;
             sorter.renderers = new[] { renderer };
             return player;
         }

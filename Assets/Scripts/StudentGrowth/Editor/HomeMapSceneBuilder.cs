@@ -783,6 +783,8 @@ namespace StudentGrowth.Editor
                 sorter = player.AddComponent<MapObjectYSorter>();
             }
 
+            sorter.useRendererCenterAsSortY = false;
+            sorter.sortYOffset = -1.5f;
             sorter.renderers = new[] { renderer };
         }
 

@@ -3683,8 +3683,8 @@ MonoBehaviour:
   - {fileID: 743810816}
   baseOrder: 1000
   orderScale: 100
-  sortYOffset: 0
-  useRendererCenterAsSortY: 1
+  sortYOffset: -1.5
+  useRendererCenterAsSortY: 0
 --- !u!114 &743810811
 MonoBehaviour:
   m_ObjectHideFlags: 0

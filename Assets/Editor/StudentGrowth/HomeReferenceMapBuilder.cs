@@ -865,7 +865,7 @@ namespace StudentGrowth.Editor
             controller.movementMax = new Vector2(10.3f, 4.85f);
             MapObjectYSorter sorter = player.AddComponent<MapObjectYSorter>();
             sorter.renderers = new[] { renderer };
-            sorter.sortYOffset = -0.85f;
+            sorter.sortYOffset = -1.5f;
             return player;
         }
 
