@@ -56,12 +56,12 @@ PORTRAIT_SCALE = 4
 
 FRAME_NAMES = {
     "down": ["正面行走接触姿态.png", "正面行走下沉姿态.png", "正面行走上升姿态.png"],
-    "up": ["背面行走下沉姿态.png", "背面行走上升姿态.png"],
+    "up": ["背面行走接触姿态.png", "背面行走下沉姿态.png", "背面行走上升姿态.png"],
     "left": ["左行接触步态.png", "左行下沉步态.png", "左行跨步接触步态.png", "左行上升步态.png"],
     "right": ["右行接触步态.png", "右行下沉步态.png", "右行跨步接触步态.png", "右行上升步态.png"],
 }
 MIRROR = {"right"}
-IDLE_INDEX = {"down": 1, "up": 0, "left": 1, "right": 1}
+IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 
 
 def foot_row(img):

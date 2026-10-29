@@ -37,7 +37,7 @@ RUN_KEYS = [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 1)]
 # direction -> (sprite index sequence for walk/run, cycle length in seconds)
 CYCLE = {
     "down": [0, 1, 2, 1],
-    "up": [0, 1, 0, 1],
+    "up": [0, 1, 2, 1],
     "left": [0, 1, 2, 3],
     "right": [0, 1, 2, 3],
 }
