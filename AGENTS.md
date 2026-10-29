@@ -30,25 +30,19 @@
 
 ## 3. 当前优先方向
 
-当前阶段重点是：
+> 当前阶段：**V0.4 收尾 + V0.5 / V0.6 混合推进**（V0.2、V0.3 已完成）
+> 最后核对：2026-10-29（实测口径见 §21）
 
-> V0.2 RPG 地图交互重构阶段
+V0.2 的九项验收（移动 / 碰撞 / 家具交互 / 活动 / 时间体力消耗 / 属性变化 / 门切换 / 遮挡层级 / 行走跑步动画）**全部已达成**，家四房间是完整闭环；V0.3 的多地点也已铺开（Build Settings 13 个场景）。
 
-目标是先把“家地图”做成完整可玩的 RPG 场景，然后再复制扩展到学校、商店、公园等地点。
+当前真正的瓶颈**已经不在系统层，而在内容与美术一致性**：
 
-优先完成：
+1. **角色尺度与碰撞不一致**——主角帧 48×48 @ PPU16 = 3.0 世界单位，碰撞体只有 0.68×1.05（家四房）/ 0.75×1.2（其余地图）；同图 NPC 从 1.0 到 2.0 不等。改任何角色尺寸前先统一基准（见 §21）。
+2. **NPC 立绘整批错配**——21 张立绘都是同一模板变体，性别/年龄/身份不分，与地图暖棕风格冲突，建议整批重做而不是修补。
+3. **内容量不足**——活动资产 15 个、卡 31 张；`RewardType` 有 7 类零使用（UpgradeCard / RemoveCard / ReducePlayerStat / RemoveItem / UnlockActivity / UnlockStage / AddStageTime），接口在、内容没喂。
+4. **两个明确空的系统**——成长报告界面（无 `GrowthReport` 代码）、商店买卡（无相关代码）。
 
-1. 玩家可以在家地图中自由移动。
-2. 家具、墙体、门具有正确碰撞。
-3. 床、电脑、书桌、门等对象可以交互。
-4. 交互可以触发活动、对话或场景切换。
-5. 活动会消耗时间、体力或其他资源。
-6. 活动会改变学生属性。
-7. 门口可以返回主界面或切换到其他地图。
-8. 地图物体支持基础遮挡和层级显示。
-9. 玩家行走 / 跑步动画可以正常播放。
-
-不要在 V0.2 阶段优先开发大量新地图、复杂剧情或过多 Boss。先保证一个地图完整闭环。
+不要再按 V0.2 清单做重复功；新增系统前先确认它是否已经存在。
 
 ---
 
@@ -86,7 +80,7 @@
 
 ## 5. 版本路线
 
-### V0.2：RPG 地图交互版
+### V0.2：RPG 地图交互版（✅ 已完成）
 
 目标：让家地图成为完整可玩的 RPG 场景。
 
@@ -105,7 +99,7 @@
 
 ---
 
-### V0.3：多场景切换版
+### V0.3：多场景切换版（✅ 已完成）
 
 目标：多个地点都可以进入并交互。
 
@@ -122,7 +116,7 @@
 
 ---
 
-### V0.4：卡牌战斗强化版
+### V0.4：卡牌战斗强化版（🔶 主体完成，缺商店买卡）
 
 目标：让战斗系统具有基础策略性。
 
@@ -140,9 +134,11 @@
 - 战斗奖励选牌
 - 商店买卡
 
+> **现状（2026-10-29）**：抽/弃/手牌/能量/攻击/防御/能力/意图/状态/战后选牌均已在 `Assets/Scripts/StudentGrowth/Battle/`（30 个脚本）与 `UI/Battle/` 落地；**商店买卡未实现**（全工程无相关代码），`RewardType.UpgradeCard` / `RemoveCard` 零使用。
+
 ---
 
-### V0.5：成长路线版
+### V0.5：成长路线版（🔶 部分完成）
 
 目标：让属性影响长期路线和结局。
 
@@ -156,9 +152,11 @@
 - 成长报告界面
 - 多结局判断
 
+> **现状（2026-10-29）**：多属性、压力、心情、每日动作时间（`TimeSystem/TimeActionController`）、6 个结局资产与阈值判定、存档（`Save/SaveLoadService` + 槽位 + 缩略图）已落地；**成长报告界面未实现**（全工程无 `GrowthReport` 代码）。
+
 ---
 
-### V0.6：剧情 NPC 版
+### V0.6：剧情 NPC 版（🔶 部分完成）
 
 目标：让游戏拥有角色、关系和支线。
 
@@ -171,9 +169,11 @@
 - 特殊事件
 - 隐藏结局
 
+> **现状（2026-10-29）**：对话 / 选项 / 送礼 / 好感度（`SaveModels` 有 NPC 好感整表，按 `npcId` 记账）已落地，另有扭蛋活动；**支线任务与隐藏结局未实现**。
+
 ---
 
-### V1.0：完整展示版
+### V1.0：完整展示版（⬜ 未开始）
 
 目标：可以作为课程项目、比赛作品或作品集展示。
 
@@ -189,6 +189,8 @@
 - 设置界面
 - 音效和 BGM
 - 可打包发布
+
+> **现状（2026-10-29）**：数量门槛部分已达（6 个地点 / 31 张卡 / 6 个结局），但完整开场、设置界面、音效 BGM 统一、打包发布均未核对，不能宣称进入 V1.0。
 
 ---
 
@@ -848,7 +850,9 @@ RequiredFlags
 
 ---
 
-## 15. V0.2 验收标准
+## 15. V0.2 验收标准（历史，已达成）
+
+> V0.2 已于 2026-10 验收；本节保留作为回归对照清单，新功能不要按它排期。
 
 V0.2 完成时，应满足：
 
@@ -866,7 +870,9 @@ V0.2 完成时，应满足：
 
 ---
 
-## 16. 推荐开发顺序
+## 16. 推荐开发顺序（V0.2 历史清单）
+
+> 下列顺序对应 V0.2 建设期，已全部走完；新任务按 §3 的当前瓶颈排序。
 
 V0.2 推荐顺序：
 
@@ -959,7 +965,7 @@ V0.2 推荐顺序：
 
 ### 20.1 开工
 
-- 先看工作区根目录最新的 `handoff-*.md`（截至 2026-10-19 尚无该文件；出现即必读）。
+- 先看 `Docs/` 下最新的 `handoff-*.md`（**不是根目录**，根目录没有 handoff；2026-10-29 时最新一份是 `Docs/handoff-20261028-234842.md`）。交接文档落后于工作区是常态，数字与结论一律现场实测后再采信（参见 §21）。
 - 再读本文件第 1–19 节的系统规范。
 - 设计依据取实际存在的文档：`CODEX_GAME_SPEC_STAGE_MVP.md`、`CODEX_GAME_SPEC_STAGE_V2_SCENE_OPTIMIZATION.md`、`Docs/`、`ScriptCodeDocs/`。清单里提到的 GDD html 与“卡牌系统设计方案”文件当前不在仓库中，不要假装读过。
 - dsh 工作区固定为 `E:\大创项目`，命令一律在此目录执行。
@@ -981,6 +987,7 @@ V0.2 推荐顺序：
 
 - Unity 版本 6000.4.6f1（`ProjectSettings/ProjectVersion.txt`）。
 - mcp-unity 1.5.0，端口 **8095**（`ProjectSettings/McpUnitySettings.json`，2026-10-23 核对；早期文档与日志里写的 8096 是旧值，以本行为准），桥接令牌 `Library/McpUnity/bridge-token`。WorkBuddy 客户端配置在 `C:\Users\cyl\.workbuddy-ai\mcp.json`，dsh 的配置在 `C:\Users\cyl\.dsh\profiles\desktop\cordis.patch.yml`，两者各起一个 node 桥接进程，同一时间只建议一个客户端连。
+- **第二个 MCP 包已于 2026-10-29 出现在 `Packages/manifest.json`（当时未提交）**：`com.coplaydev.unity-mcp`（GitHub 源）与嵌入版 `com.gamelovers.mcp-unity` 并存。实测只有 8095 在听，CoplayDev 默认的 6400 未起服务 —— 属「装了没跑」的潜伏冲突。**同一时间只允许一条控制通道生效**；要留哪一条必须先写进本文件，不要两个都启。
 - **recompile 曾必然把 MCP 打半残**（2026-10-19 三次复现）：任何一次 recompile（含保存脚本触发的域重载）都会让 mcp-unity 的 WebSocket 重绑失败，日志写 `Failed to start WebSocket server: Port 8095 is already in use`，表现为端口在听、握手超时。**2026-10-26 已在嵌入包里修掉**（`McpUnityServer.cs` 的 `ForceReleaseListenerPort` + `TryEnableReuseAddress`，见 20.7）；修后连续 3 次 reload 实测零失败。若升级 `com.gamelovers.mcp-unity` 会覆盖该补丁，升级后须重新打上并复测。
 - **僵尸端口**：强杀 Unity 会留下「pid 已不存在、netstat 仍显示 LISTENING」的 8095。此时新启动的 Unity 会静默失去 MCP 服务（NO_LISTENER），且不自动重试。必须等 `netstat -ano | findstr :8095` 完全为空再启动。
 - 因此：**一次性把代码改完再编译**，编译后统一「重启 Unity → 跑菜单 → 截图验证」，不要边改边验。
@@ -1082,6 +1089,8 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 **为什么不重启 Unity**：重启要 10–50s 冷启动，且 `Temp/UnityLockfile` 残留会让新实例自杀；桥在 domain reload 后 200ms 内自动重建，代价几乎为零。**只有当 `--probe` 报 `recommend: "none"` 且桥心跳也不动时，才走重启流程。**
 
+**2026-10-29 实测补充**：`python Tools/unity_cmd.py ping` 报「桥心跳已过期（416s 未更新）」，但同一时刻 `--probe` 的 `mcp` 段握手成功、Unity 进程在（pid 14784，HomeMapScene）。**桥心跳停更 ≠ Unity 死了**——判据只看 `--probe` 的 `recommend`：返回 `mcp` 时桥本来就处于休眠，不要据此重启 Unity，也不要据此判定环境异常。
+
 #### 20.7.1 MCP 端口假活的修复（2026-10-26）
 
 `Packages/mcp-unity/Editor/UnityBridge/McpUnityServer.cs` 有两处本地补丁，**升级该包会被覆盖**：
@@ -1094,3 +1103,54 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 修复前实测：一天内 MCP 成功绑定 **0 次**、失败 **276 次**。修复后：连续 3 次主动 recompile，每次 reload 的 `already in use` 增量均为 **0**，`--probe` 三次全返回 `recommend: mcp`。
 
 若哪天又开始假活，先跑 `python Tools/unity_cmd.py --probe` 看 `mcp.reason`：`timeout-zombie` 说明补丁失效（多半是包被升级了），按上表重打即可。
+
+---
+
+## 21. 当前状态快照（2026-10-29）
+
+本节目的是让下一个 agent 不必现场重测就能判断规模。**数字会过时**，用之前先按右列复核。
+
+### 21.1 规模
+
+| 指标 | 实测值 | 复核方式 |
+| --- | --- | --- |
+| 运行时 / 编辑器脚本 | 214 个 `.cs`，48,750 行 | 递归统计 `Assets/Scripts` |
+| 测试 | 54 个文件，7,212 行（EditMode 53 / PlayMode 1） | 递归统计 `Assets/Tests` |
+| 超过 500 行的脚本 | **19 个** | 同上（最长见下行） |
+| 最长脚本 | `StudentGrowthMvpRuntimeUi.cs` **4,795 行** | 后续依次 1,748 / 1,709 / 1,461 |
+| Build Settings 场景 | 13 个 | `ProjectSettings/EditorBuildSettings.asset` |
+| 内容资产 | 活动 15 / 卡 31 / 结局 6 / NPC 4 / 对话 10 | `Assets/Data`、`Assets/Resources` |
+
+### 21.2 角色像素尺度（改角色前必须读）
+
+三套基准并存，这是「角色看起来诡异」的直接原因：
+
+| 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
+| --- | --- | --- | --- |
+| 主角 12 帧（`PinkPlayer/Frames/pink_player_{down,up,left,right}_{0,1,2}.png`） | 48×48 | 16 | **3.0** |
+| 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
+| 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
+
+碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.68×1.05`；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.75×1.2`。**视觉高度 3.0 对碰撞 1.05，只有 35%**，下半身会插进墙体与家具。改尺寸时必须同时改这两处，否则碰撞与画面继续脱节。
+
+主角美术链（改图必须按这条走，改别处等于没改）：
+
+```text
+PlayerRpg → Animator.runtimeAnimatorController = New20_HomePlayer
+  → Assets/Animations/StudentGrowth/New2_0/HomeMap/Player_{Idle,Walk,Run}_{Down,Up,Left,Right}.anim
+  → Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{0,1,2}.png（12 帧，48×48）
+```
+
+`Assets/Art/Characters/HomeMap/home_player_*.png` 与 `Assets/Animations/HomeMap/*.anim` 是 `HomeMapSceneBuilder` 的**旁路产物**，场景不引用（GUID 只出现在那个 legacy anim 里）；改它们一定「没有变化」。
+
+### 21.3 已知悬空风险（2026-10-29）
+
+- `Assets/Scripts/StudentGrowth/Editor/HomeMapSceneBuilder.cs` 的 `PinkPlayerSheet` 指向 `Assets/Art/New2_0/Characters/Home/New/PinkPlayer48/pink_player48_walk_sheet.png`，**该目录当时未入库**；同文件的 `CropSprite` 直接 `File.ReadAllBytes` 不判空 → 按那份状态提交后，任何人跑 `Tools/Student Growth/Maps/Rebuild Home RPG Map` 都会抛 `FileNotFoundException`。
+- `HomeMapScene.unity` 在 Build Settings index 3，但内容体检判为「归不到任何地点」的死场景（见 `Docs/ContentHealthReport.md` §1「数据源清点」）。
+- 仓库体积：`.git` **200 MB**；`Assets/_Recovery` 44.4 MB（12 个已入库）、`Assets/Scenes/StudentGrowth/Maps/Backups` 10.1 MB（60 个已入库）。
+
+### 21.4 验证能力现状
+
+- 编译闸门可用：`python Tools/extract_compile_errors.py`（读 tundra，0 error 才算过）。
+- 批量测试**不可用**：batchmode 全量回归起不来；编辑期反射跑批器不展开 `[TestCase]`，只能参考，不能当权威。
+- 文件桥常处于休眠（见 §20.7 的 2026-10-29 补充），判定只看 `--probe` 的 `recommend`。
