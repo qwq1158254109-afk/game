@@ -31,16 +31,24 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAME_DIR = os.path.join(PROJECT, "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames")
 CLIP_DIR = os.path.join(PROJECT, "Assets/Animations/StudentGrowth/New2_0/HomeMap")
 
-WALK_KEYS = [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 1)]
-RUN_KEYS = [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 1)]
-
-# direction -> (sprite index sequence for walk/run, cycle length in seconds)
-CYCLE = {
-    "down": [0, 1, 2, 1],
-    "up": [0, 1, 2, 1],
-    "left": [0, 1, 2, 3],
-    "right": [0, 1, 2, 3],
+# 每方向的键表（时间, 帧序号）。down / up 只有 3 个相位，若硬凑成 4 键就必须把
+# 「下沉」放两遍（0-1-2-1），一个周期里身体会下沉两次，看起来像在颠。
+# 所以 down / up 用 3 键、周期 0.375 s；left / right 是 4 个真相位，周期 0.5 s。
+# 两个周期不一致是素材本身决定的（正/背面缺「跨步接触」），不是笔误。
+WALK_KEYS = {
+    "down": [(0.0, 0), (0.125, 1), (0.25, 2)],
+    "up": [(0.0, 0), (0.125, 1), (0.25, 2)],
+    "left": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
+    "right": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
 }
+RUN_KEYS = {
+    "down": [(0.0, 0), (0.0625, 1), (0.125, 2)],
+    "up": [(0.0, 0), (0.0625, 1), (0.125, 2)],
+    "left": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
+    "right": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
+}
+STOP_WALK = {"down": 0.375, "up": 0.375, "left": 0.5, "right": 0.5}
+STOP_RUN = {"down": 0.1875, "up": 0.1875, "left": 0.25, "right": 0.25}
 
 IDLE_FRAME = {
     "down": "pink_player_down_idle.png",
@@ -163,15 +171,13 @@ def build_clip(name, keys, sample_rate, stop_time, loop):
 def main():
     written = []
 
-    for direction, indices in CYCLE.items():
-        frames = [f"pink_player_{direction}_{i}.png" for i in indices]
-
-        walk_keys = [(t, frames[i]) for t, i in [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)]]
-        run_keys = [(t, frames[i]) for t, i in [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)]]
+    for direction in ("down", "up", "left", "right"):
+        def resolve(table):
+            return [(t, f"pink_player_{direction}_{i}.png") for t, i in table[direction]]
 
         for prefix, keys, rate, stop in (
-            ("Walk", walk_keys, 8, 0.5),
-            ("Run", run_keys, 16, 0.25),
+            ("Walk", resolve(WALK_KEYS), 8, STOP_WALK[direction]),
+            ("Run", resolve(RUN_KEYS), 16, STOP_RUN[direction]),
         ):
             clip_name = f"Player_{prefix}_{direction.capitalize()}"
             text = build_clip(clip_name, keys, rate, stop, 1)
