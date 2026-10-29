@@ -58,7 +58,7 @@ PORTRAIT_SCALE = 4
 
 FRAME_NAMES = {
     "down": ["正面行走接触姿态.png", "正面行走下沉姿态.png", "正面行走上升姿态.png"],
-    "up": ["背面行走接触姿态.png", "背面行走下沉姿态.png", "背面行走上升姿态.png"],
+    "up": ["背面行走下沉姿态.png", "背面行走上升姿态.png"],
     "left": ["左行接触步态.png", "左行下沉步态.png", "左行跨步接触步态.png", "左行上升步态.png"],
     "right": ["右行接触步态.png", "右行下沉步态.png", "右行跨步接触步态.png", "右行上升步态.png"],
 }
@@ -72,12 +72,12 @@ FRAME_NAMES = {
 #   right -> every slot must face RIGHT : mirror the 接触 frame only
 MIRROR_SLOTS = {
     "down": [False, False, False],
-    "up": [False, False, False],
+    "up": [False, False],
     "left": [False, True, True, True],
     "right": [True, False, False, False],
 }
 
-IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
+IDLE_INDEX = {"down": 1, "up": 0, "left": 1, "right": 1}
 
 # 方向 -> (上半身参考帧, 切分行)。切分行取该方向所有帧里裙摆下缘最低的那一行 +1：
 #   down 裙摆最低到 y=49  -> 切 50
