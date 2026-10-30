@@ -100,6 +100,16 @@ LOCK_UPPER = {"down": (1, 55), "up": (1, 47)}
 LEG_PAIR_SOURCE = {"down": 1}
 LEG_LIFT = {"down": {0: ("left", 3), 2: ("right", 3)}}
 
+# 方向 -> 身体上移行数。down 那套生图的裙摆比其余三向低 4 行（下缘第 54 行，只留 9 行腿；
+# up 留 15 行、left 留 13 行），看起来永远是「缩着腿」。把切分线以上的身体整体上移 4 行，
+# 裙摆下缘落到第 50 行（与 left 一致），腿相应向上延长 4 行变成 13 行。
+BODY_RAISE = {"down": 4}
+
+# 四向统一到的「包围盒顶行到脚底行」高度。BODY_RAISE 之后实测 down 60 / up 58 / left 59 / right 61，
+# 脚底全部钉在第 62 行，所以身高差直接表现在头顶，转向时会忽高忽低。取 59 作目标，
+# 四向的缩放幅度都不超过 2 行。
+TARGET_BODY_HEIGHT = 59
+
 # 方向 -> [(x0, x1, y0, y1)]：袖子 + 手的包围盒，坐标是 64x64 帧坐标（脚底已在第 62 行）。
 # 锁定上半身会把手臂一起冻住（手臂正好在切分线上方），所以先按这些矩形把各帧自己的
 # 手臂存下来，锁完再按身体偏移贴回去。矩形取实测值：正面左臂 x21-25、右臂 x39-42，
@@ -239,6 +249,50 @@ def rebuild_legs(direction, frames):
         frame.paste(right_leg, (split + 1, seam + dy_right), right_leg)
 
 
+def raise_body(direction, frames):
+    """Lift the locked body so more leg shows, keeping the feet on row 62.
+
+    down was generated with a skirt hem four rows lower than the other directions,
+    which left only nine rows of leg and made the character look permanently crouched.
+    Moving rows 0..seam-1 up and duplicating the top of the leg band fills the gap, so
+    the hem lands where the other directions' hem sits and the legs get the same length.
+    """
+    shift = BODY_RAISE.get(direction)
+    if not shift:
+        return
+    seam = LOCK_UPPER[direction][1]
+    for frame in frames:
+        body = frame.crop((0, 0, CANVAS, seam))
+        frame.paste(Image.new("RGBA", (CANVAS, seam), (0, 0, 0, 0)), (0, 0))
+        frame.paste(body, (0, -shift), body)
+        leg_top = frame.crop((0, seam, CANVAS, seam + shift))
+        frame.paste(leg_top, (0, seam - shift), leg_top)
+
+
+def normalize_height(direction, frames, target=TARGET_BODY_HEIGHT):
+    """Stretch or squash each direction vertically so every one is the same body height.
+
+    All four feet lines already sit on row 62, so a direction drawn shorter shows up as
+    a lower head and the character visibly changes height when the player turns. The
+    crop row is taken from the whole direction (not per frame) and the same scale factor
+    is applied to all its frames, so the frames cannot drift apart from each other.
+    """
+    tops = []
+    for frame in frames:
+        opaque = np.array(frame)[:, :, 3] > 0
+        rows = np.where(opaque.sum(axis=1) >= 2)[0]
+        tops.append(int(rows.min()))
+    top = min(tops)
+    height = BASE_ROW - top + 1
+    if height == target:
+        return
+    for frame in frames:
+        band = frame.crop((0, top, CANVAS, BASE_ROW + 1))
+        fitted = band.resize((CANVAS, target), Image.NEAREST)
+        frame.paste(Image.new("RGBA", (CANVAS, height), (0, 0, 0, 0)), (0, top))
+        frame.paste(fitted, (0, BASE_ROW - target + 1), fitted)
+
+
 def ensure_meta(png_path, template_meta):
     """Write a .meta for a newly added frame by cloning another frame's importer.
 
@@ -311,6 +365,8 @@ def main():
         rebuild_legs(direction, built)
         lock_upper_body(direction, built)
         paste_arms(built, arms)
+        raise_body(direction, built)
+        normalize_height(direction, built)
         idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
     for direction in ("down", "up", "left", "right"):
