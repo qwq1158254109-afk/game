@@ -81,52 +81,14 @@ MIRROR_SLOTS = {
     "right": [True, False, False, False],
 }
 
-# idle 取「双脚都落地」的那一帧，而不是一律取下沉相：
-#   down / up：只有下沉与上升两相两只脚都踩在第 62 行（第 62 行有 12 / 10 个不透明像素），取 1。
-#   left / right：四张源帧全是走路中途——最接近站姿的第 3 帧（上升相）也是一条腿站、
-#                 另一条腿在裙摆下向后翘起，仍不是「并腿、平脚」。所以左右 idle 不取帧，
-#                 按骨骼拼装（见 assemble_side_idle），body 仍用第 3 帧。
-FLAT_IDLE = ("left", "right")
-
-IDLE_INDEX = {"down": 1, "up": 1, "left": 3, "right": 3}
-
-# 侧向 idle 拼装参数（每个数都是对第 3 帧实测的，依据见 Docs/PlayerWalkFrames-20261030.md）：
-#   SIDE_HEM_MIN_WIDTH 裙摆下缘判据：不透明宽度 ≥ 13 的最下一行（实测第 50 行 15 列、
-#                      第 51 行 11 列，所以阈值落在 13 上就没有歧义）
-#   SIDE_LEG_FILL_W    近腿填充列数，两侧各 1 列描边 → 整条腿 6 列
-#   SIDE_LEG_FAR_SHIFT 远腿向背后偏移的列数（侧视站姿只该露出远腿一条边）
-#   SIDE_SOCK_TOP      白袜起始行（实测第 55 行）
-#   SIDE_SHOE_TOP      鞋起始行（实测第 59 行，鞋占 59..62 四行）
-#   SIDE_SHOE_TOE      鞋尖朝前伸出的列数（第 3 帧鞋实宽 8 列，脚踝只有 4 列）
-SIDE_HEM_MIN_WIDTH = 13
-SIDE_LEG_FILL_W = 4
-SIDE_LEG_FAR_SHIFT = 3
-SIDE_SHOE_TOE = 2
-SIDE_SOCK_TOP = BASE_ROW - 7
-SIDE_SHOE_TOP = BASE_ROW - 3
-
-# 拼装腿用的颜色，按方向实测（全部取自第 3 帧自己的调色板，不引入新色）。
-# 不能从帧里「猜主色」：第 3 帧第 55-58 行同时含站立腿的白袜和后翘那条腿的红鞋，
-# 猜出来的主色会把远腿的袜子画成红色（右侧实测就踩过这个坑）。
-#   outline 描边 / skin 裙下大腿 / sock 白袜 / dim 远腿（阴影）/ shoe 鞋 / dark_shoe 暗红
-SIDE_LEG_COLOURS = {
-    "left": {
-        "outline": (11, 4, 6),
-        "skin": (249, 222, 226),
-        "sock": (255, 254, 255),
-        "dim": (204, 198, 216),
-        "shoe": (158, 46, 62),
-        "dark_shoe": (82, 29, 62),
-    },
-    "right": {
-        "outline": (18, 5, 8),
-        "skin": (251, 217, 221),
-        "sock": (255, 254, 255),
-        "dim": (205, 202, 219),
-        "shoe": (167, 43, 61),
-        "dark_shoe": (82, 30, 59),
-    },
-}
+# idle 一律取第 1 帧（下沉相）——**不做任何重画**，静止帧就是运动帧本身。
+# 取下沉相的理由：四向里它最接近站姿，第 62 行两只脚都落地（left 第 62 行是
+# x25-30 与 x33-35 两段、right 是 x33-38，另一只脚的鞋底描边落在第 61 行），
+# 两脚也靠得最近（left 只隔 2 列）。
+# 曾经试过左右单独挑帧（挑到第 3 帧上升相）并按骨骼重画腿：腿的粗细和描边立刻
+# 和运动帧对不上，用户直接指出「根本不是原角色」。**静止帧的腿必须逐像素等于
+# 运动帧的腿**，所以这里只挑帧，不重画。
+IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 
 # 方向 -> (上半身参考帧, 切分行)。切分行取参考帧裙摆下缘那一行 +1：
 #   down 四帧裙摆下缘实测 56/54/52/51，参考帧 1 下缘 54 -> 切 55
@@ -401,86 +363,6 @@ def normalize_height(direction, frames, target=TARGET_BODY_HEIGHT):
         frame.paste(fitted, (0, BASE_ROW - target + 1), fitted)
 
 
-def _widest_run(mask):
-    """Widest horizontal run of a 1-D boolean mask, as (x0, x1)."""
-    cols = np.where(mask)[0]
-    if not len(cols):
-        return None
-    runs, start = [], int(cols[0])
-    for i in range(1, len(cols)):
-        if cols[i] - cols[i - 1] > 1:
-            runs.append((start, int(cols[i - 1])))
-            start = int(cols[i])
-    runs.append((start, int(cols[-1])))
-    return max(runs, key=lambda r: r[1] - r[0])
-
-
-def assemble_side_idle(direction, frame):
-    """按骨骼拼装侧向站姿：两条腿并拢、两只脚都平踩在第 62 行。
-
-    left / right 的四张源帧全是走路中途：第 3 帧（上升相）虽然两只脚都落地，
-    但裙摆下面其实是「一条腿站着、另一条腿向后翘起」的一团，直接拿来当 idle
-    就是个歪腿站姿。这四帧里没有任何一张是站姿，所以旧做法（把最完整的那条腿
-    复制一条贴在旁边）也不行——那条腿只有 4 列白袜宽，错开 1 列就粘成一团。
-    只能按骨骼拼装：
-
-    1. 裙摆下缘那一行当髋线（该行最宽的一段 ≥ 13 列；实测第 50 行 15 列、
-       第 51 行 11 列，阈值落在 13 上没有歧义。不能用「该行总宽度」判——
-       第 3 帧第 54 行两条腿加起来正好 13 列，会把髋线判到第 54 行）；
-    2. 髋线以下整段清空，源帧里翘起的那条腿一点不留；
-    3. 在身体中线下面画近腿（肤色 → 白袜 → 带鞋尖的鞋），再画一条向背后
-       平移 SIDE_LEG_FAR_SHIFT 列、整体压暗的远腿垫在后面。
-
-    两条腿的鞋底都收在第 62 行，所以脚是平的、与 down / up 的 idle 同一落地线。
-    """
-    if direction not in FLAT_IDLE:
-        return frame
-    forward = -1 if direction == "left" else 1
-    arr = np.array(frame)
-    opaque = arr[:, :, 3] > 0
-
-    hem = None
-    for y in range(40, SIDE_SOCK_TOP):
-        run = _widest_run(opaque[y])
-        if run and run[1] - run[0] + 1 >= SIDE_HEM_MIN_WIDTH:
-            hem = y
-    if hem is None:
-        sys.exit(f"assemble_side_idle: {direction} 找不到裙摆下缘")
-
-    # 腿挂在身体中线下面（帧本来就以画布中心为枢轴、包围盒中心实测 31.5~32），
-    # 而不是挂在裙摆下缘的中心：裙摆是往前鼓的（下缘中心比裙腰靠前 2 列），
-    # 按下缘中心放腿会让整个人看起来往后仰。
-    ankle = CANVAS // 2 - SIDE_LEG_FILL_W // 2
-
-    colours = SIDE_LEG_COLOURS[direction]
-    outline = colours["outline"]
-
-    out = frame.copy()
-    out.paste(Image.new("RGBA", (CANVAS, CANVAS - hem - 1), (0, 0, 0, 0)), (0, hem + 1))
-
-    def paint_leg(x0, fill_upper, fill_sock, fill_shoe, sole):
-        """一条腿：髋线以下到第 62 行，两侧各一列描边，鞋底那一行用暗红。"""
-        x_lo, x_hi = x0 - 1, x0 + SIDE_LEG_FILL_W
-        for y in range(hem + 1, BASE_ROW + 1):
-            if y < SIDE_SOCK_TOP:
-                fill, lo, hi = fill_upper, x_lo, x_hi
-            elif y < SIDE_SHOE_TOP:
-                fill, lo, hi = fill_sock, x_lo, x_hi
-            else:
-                toe = 0 if y == SIDE_SHOE_TOP else SIDE_SHOE_TOE
-                fill = sole if y == BASE_ROW else fill_shoe
-                lo = x_lo - toe if forward < 0 else x_lo
-                hi = x_hi + toe if forward > 0 else x_hi
-            for x in range(lo, hi + 1):
-                edge = x in (lo, hi)
-                out.putpixel((x, y), (outline if edge else fill) + (255,))
-
-    paint_leg(ankle - forward * SIDE_LEG_FAR_SHIFT,
-              colours["dim"], colours["dim"], colours["dark_shoe"], outline)
-    paint_leg(ankle, colours["skin"], colours["sock"], colours["shoe"], colours["dark_shoe"])
-    return out
-
-
 def ensure_meta(png_path, template_meta):
     """Write a .meta for a newly added frame by cloning another frame's importer.
 
@@ -556,7 +438,7 @@ def main():
         lock_upper_body(direction, built)
         paste_arms(built, arms, rise)
         normalize_height(direction, built)
-        idle_frames[direction] = assemble_side_idle(direction, built[IDLE_INDEX[direction]]).copy()
+        idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
     for direction in ("down", "up", "left", "right"):
         written.append((f"pink_player_{direction}_idle.png", "(idle)", 0, idle_frames[direction]))
