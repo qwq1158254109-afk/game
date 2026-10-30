@@ -61,7 +61,7 @@ C:/Python314/python.exe Tools/build_player_clips.py
 | 2 | `MIRROR_SLOTS` | 逐帧水平镜像（只用于 left / right，见 §6） |
 | 3 | `capture_arms()` | **锁身前**把每帧自己的袖子+手存下来，同时用 `body_shift()` 算出该帧身体比参考帧高/低几行 |
 | 4 | `raise_body()` | 正面：切分线以上的身体整体上移 4 行（裙摆下缘 54 → 50） |
-| 5 | `rebuild_legs()` | 正面：四帧统一换成「并拢」帧那对竖直平行的腿，**同时向上延长 4 行**，再按 `LEG_LIFT` 抬脚 |
+| 5 | `rebuild_legs()` | 正面：四帧统一换成「并拢」帧那对竖直平行的腿，**同时向上延长 4 行、并用 `align_foot()` 把鞋对齐到小腿**，再按 `LEG_LIFT` 抬脚 |
 | 6 | `lock_upper_body()` | 把（抬身后）切分行以上整块换成参考帧，消除身体扭动 |
 | 7 | `paste_arms()` | 把第 3 步存下的手臂按「身体偏移 − 抬身行数」贴回，落在肩膀原位 |
 | 8 | `normalize_height()` | 四向按同一目标高度缩放，消除转向时的高低差 |
