@@ -228,63 +228,40 @@ def extend_top(block, rows):
     return out
 
 
-def align_foot(block):
-    """Slide a leg block's foot under its own shin.
+SHOE_RED = (179, 56, 67)
+SHOE_SOLE = (133, 39, 57)
+OUTLINE = (28, 15, 27)
 
-    The source art draws the left shoe one pixel to the left of the shin, so the leg
-    reads as a bent stub with the foot pointing outward. Centring the foot on the
-    shin turns each leg into one straight vertical column.
+
+def rebuild_shoe(block):
+    """Redraw a leg block's shoe as a clean symmetric block exactly as wide as the sock.
+
+    Every attempt to align the source shoe landed within one pixel of the sock and
+    could not stop reading as "curled inward": the shoe is 6 px wide against a 7 px
+    sock, so whichever way it was nudged there was a 1 px overhang on one side.
+    Drawing the shoe at the sock's exact column span removes the choice entirely —
+    a 3-row block, outline at both edges, red fill, dark red sole.
     """
-    width, height = block.size
     opaque = np.array(block)[:, :, 3] > 0
     rows = np.where(opaque.any(axis=1))[0]
     if not len(rows):
         return block
-    foot_top = max(0, rows.max() - 2)
-    shin = opaque[:foot_top - 1]
-    foot = opaque[foot_top:rows.max() + 1]
-    if not (shin.any() and foot.any()):
-        return block
-    shin_cols = np.where(shin.any(axis=0))[0]
-    foot_cols = np.where(foot.any(axis=0))[0]
-    shift = int(round(((shin_cols.min() + shin_cols.max()) - (foot_cols.min() + foot_cols.max())) / 2.0))
-    if shift == 0:
+    shoe_top = max(0, rows.max() - 2)
+    sock_cols = np.where(opaque[:shoe_top].any(axis=0))[0]
+    if not len(sock_cols):
         return block
 
-    foot_img = block.crop((0, foot_top, width, height))
+    x0, x1 = int(sock_cols.min()), int(sock_cols.max())
     out = block.copy()
-    out.paste(Image.new("RGBA", foot_img.size, (0, 0, 0, 0)), (0, foot_top))
-    # Clamp against the foot's own extent, not the block width: the foot image spans
-    # the whole block, so clamping to the block width would always force shift 0.
-    shift = max(-int(foot_cols.min()), min(width - 1 - int(foot_cols.max()), shift))
-    out.paste(foot_img, (shift, foot_top), foot_img)
-    return out
-
-
-def symmetrize_shoe(block, keep_left):
-    """Force a shoe to be left/right symmetric about its own centre.
-
-    The source art draws a small toe blob on the inner edge of each shoe, so both
-    shoes read as pointing at each other (內八). Keeping only the outer half and
-    mirroring it across the shoe's own centre removes that blob without narrowing
-    the shoe, and a symmetric shoe cannot point in or out.
-    """
-    data = np.array(block)
-    opaque = data[:, :, 3] > 0
-    rows = np.where(opaque.any(axis=1))[0]
-    if not len(rows):
-        return block
-    top = max(0, rows.max() - 2)
-    band = data[top:rows.max() + 1]
-    cols = np.where((band[:, :, 3] > 0).any(axis=0))[0]
-    x0, x1 = int(cols.min()), int(cols.max())
-    for i in range((x1 - x0 + 1) // 2):
-        src = x0 + i if keep_left else x1 - i
-        dst = x1 - i if keep_left else x0 + i
-        band[:, dst] = band[:, src]
-
-    out = block.copy()
-    out.paste(Image.fromarray(np.ascontiguousarray(band)), (0, top))
+    out.paste(Image.new("RGBA", (block.size[0], block.size[1] - shoe_top), (0, 0, 0, 0)), (0, shoe_top))
+    for dy in range(3):
+        y = shoe_top + dy
+        if y >= block.size[1]:
+            break
+        fill = SHOE_SOLE if dy == 2 else SHOE_RED
+        for x in range(x0, x1 + 1):
+            colour = OUTLINE if (x == x0 or x == x1) else fill
+            out.putpixel((x, y), colour + (255,))
     return out
 
 
@@ -319,8 +296,8 @@ def rebuild_legs(direction, frames):
     gap_left, gap_right = max(gaps, key=lambda g: g[1] - g[0])
     split = (gap_left + gap_right) // 2
 
-    left_leg = symmetrize_shoe(align_foot(extend_top(Image.fromarray(band[:, :split + 1]), rise)), True)
-    right_leg = symmetrize_shoe(align_foot(extend_top(Image.fromarray(band[:, split + 1:]), rise)), False)
+    left_leg = rebuild_shoe(extend_top(Image.fromarray(band[:, :split + 1]), rise))
+    right_leg = rebuild_shoe(extend_top(Image.fromarray(band[:, split + 1:]), rise))
     blank = Image.new("RGBA", (CANVAS, CANVAS - base), (0, 0, 0, 0))
 
     for k, frame in enumerate(frames):
