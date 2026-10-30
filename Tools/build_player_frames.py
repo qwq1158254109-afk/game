@@ -57,7 +57,7 @@ BASE_ROW = 62
 PORTRAIT_SCALE = 4
 
 FRAME_NAMES = {
-    "down": ["正面行走接触姿态.png", "正面行走下沉姿态.png", "正面行走上升姿态.png"],
+    "down": ["正面行走接触姿态.png", "正面行走下沉姿态.png", "正面行走跨步接触姿态.png", "正面行走上升姿态.png"],
     "up": ["背面行走下沉姿态.png", "背面行走上升姿态.png"],
     "left": ["左行接触步态.png", "左行下沉步态.png", "左行跨步接触步态.png", "左行上升步态.png"],
     "right": ["右行接触步态.png", "右行下沉步态.png", "右行跨步接触步态.png", "右行上升步态.png"],
@@ -71,7 +71,7 @@ FRAME_NAMES = {
 #   left  -> every slot must face LEFT  : mirror the three right-facing sources
 #   right -> every slot must face RIGHT : mirror the 接触 frame only
 MIRROR_SLOTS = {
-    "down": [False, False, False],
+    "down": [False, False, False, False],
     "up": [False, False],
     "left": [False, True, True, True],
     "right": [True, False, False, False],
@@ -85,7 +85,7 @@ IDLE_INDEX = {"down": 1, "up": 0, "left": 1, "right": 1}
 # 切分行以上（头、肩、白衬衫、百褶裙）全部锁死，只有腿跟着各帧动。
 # 试过把切分线上移到裙腰（39 / 42）让裙摆摆动，用户看后要求「裙摆还是不动吧」，
 # 所以最终冻结到裙摆下缘。left / right 不在表里，不处理。
-LOCK_UPPER = {"down": (0, 50), "up": (0, 52)}
+LOCK_UPPER = {"up": (0, 52)}
 
 
 def foot_row(img):
