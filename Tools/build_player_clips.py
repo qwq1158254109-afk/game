@@ -1,15 +1,14 @@
 """Rebuild the eight player Walk/Run clips (plus the four Idle clips) from a table.
 
 Why this exists: the clips were previously hand-edited, so the four directions
-ended up with different key counts and therefore different cycle lengths —
-down/up had 3 keys over 0.375 s while left/right had 4 keys over 0.5 s. The
+ended up with different key counts and therefore different cycle lengths. The
 animator switches states with zero blend time, so turning a corner changed the
 cadence mid-stride. Keeping the timing in one table makes that impossible.
 
 Key pattern per direction (sprite index into pink_player_{dir}_{k}.png):
 
-    down   接触 下沉 上升 下沉     0 1 2 1     no second contact in the source art
-    up     下沉 上升 下沉 上升     0 1 0 1     only two real back frames
+    down   接触 下沉 跨步 上升     0 1 2 3     second contact mirrored from the first
+    up     接触 下沉 跨步 上升     0 1 2 3     same, from the generated back sheet
     left   接触 下沉 跨步 上升     0 1 2 3     full alternating cycle
     right  接触 下沉 跨步 上升     0 1 2 3     mirrored copy of left
 
@@ -31,24 +30,23 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAME_DIR = os.path.join(PROJECT, "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames")
 CLIP_DIR = os.path.join(PROJECT, "Assets/Animations/StudentGrowth/New2_0/HomeMap")
 
-# 每方向的键表（时间, 帧序号）。down / up 只有 3 个相位，若硬凑成 4 键就必须把
-# 「下沉」放两遍（0-1-2-1），一个周期里身体会下沉两次，看起来像在颠。
-# 所以 down / up 用 3 键、周期 0.375 s；left / right 是 4 个真相位，周期 0.5 s。
-# 两个周期不一致是素材本身决定的（正/背面缺「跨步接触」），不是笔误。
+# 每方向的键表（时间, 帧序号）。四个方向现在都是 4 个真相位（正/背面的「跨步接触」
+# 由 Tools/prep_walk_sheet.py --mirror-from 或 Tools/build_player_frames.py 的
+# MIRROR_BELOW 把腿镜像得到），所以四向统一 4 键、周期 0.5 s。
 WALK_KEYS = {
     "down": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
-    "up": [(0.0, 0), (0.125, 1)],
+    "up": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
     "left": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
     "right": [(0.0, 0), (0.125, 1), (0.25, 2), (0.375, 3)],
 }
 RUN_KEYS = {
     "down": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
-    "up": [(0.0, 0), (0.0625, 1)],
+    "up": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
     "left": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
     "right": [(0.0, 0), (0.0625, 1), (0.125, 2), (0.1875, 3)],
 }
-STOP_WALK = {"down": 0.5, "up": 0.25, "left": 0.5, "right": 0.5}
-STOP_RUN = {"down": 0.25, "up": 0.125, "left": 0.25, "right": 0.25}
+STOP_WALK = {"down": 0.5, "up": 0.5, "left": 0.5, "right": 0.5}
+STOP_RUN = {"down": 0.25, "up": 0.25, "left": 0.25, "right": 0.25}
 
 IDLE_FRAME = {
     "down": "pink_player_down_idle.png",
