@@ -261,6 +261,33 @@ def align_foot(block):
     return out
 
 
+def symmetrize_shoe(block, keep_left):
+    """Force a shoe to be left/right symmetric about its own centre.
+
+    The source art draws a small toe blob on the inner edge of each shoe, so both
+    shoes read as pointing at each other (內八). Keeping only the outer half and
+    mirroring it across the shoe's own centre removes that blob without narrowing
+    the shoe, and a symmetric shoe cannot point in or out.
+    """
+    data = np.array(block)
+    opaque = data[:, :, 3] > 0
+    rows = np.where(opaque.any(axis=1))[0]
+    if not len(rows):
+        return block
+    top = max(0, rows.max() - 2)
+    band = data[top:rows.max() + 1]
+    cols = np.where((band[:, :, 3] > 0).any(axis=0))[0]
+    x0, x1 = int(cols.min()), int(cols.max())
+    for i in range((x1 - x0 + 1) // 2):
+        src = x0 + i if keep_left else x1 - i
+        dst = x1 - i if keep_left else x0 + i
+        band[:, dst] = band[:, src]
+
+    out = block.copy()
+    out.paste(Image.fromarray(np.ascontiguousarray(band)), (0, top))
+    return out
+
+
 def rebuild_legs(direction, frames):
     """Replace every frame's legs with one shared vertical leg pair, lifted per phase.
 
@@ -292,8 +319,8 @@ def rebuild_legs(direction, frames):
     gap_left, gap_right = max(gaps, key=lambda g: g[1] - g[0])
     split = (gap_left + gap_right) // 2
 
-    left_leg = align_foot(extend_top(Image.fromarray(band[:, :split + 1]), rise))
-    right_leg = align_foot(extend_top(Image.fromarray(band[:, split + 1:]), rise))
+    left_leg = symmetrize_shoe(align_foot(extend_top(Image.fromarray(band[:, :split + 1]), rise)), True)
+    right_leg = symmetrize_shoe(align_foot(extend_top(Image.fromarray(band[:, split + 1:]), rise)), False)
     blank = Image.new("RGBA", (CANVAS, CANVAS - base), (0, 0, 0, 0))
 
     for k, frame in enumerate(frames):
