@@ -143,6 +143,11 @@ def load_source(name):
     return Image.open(path).convert("RGBA")
 
 
+def locked_seam(direction):
+    """Row the body lock actually ends on, after the direction's body raise."""
+    return LOCK_UPPER[direction][1] - BODY_RAISE.get(direction, 0)
+
+
 def lock_upper_body(direction, frames):
     """Keep the head + torso + skirt frozen on one reference frame; only legs move.
 
@@ -155,7 +160,8 @@ def lock_upper_body(direction, frames):
     """
     if direction not in LOCK_UPPER:
         return
-    ref_index, seam = LOCK_UPPER[direction]
+    ref_index = LOCK_UPPER[direction][0]
+    seam = locked_seam(direction)
     ref = frames[ref_index]
     ref_px = ref.load()
     for k, frame in enumerate(frames):
@@ -204,11 +210,22 @@ def capture_arms(direction, frames, ref_index):
     return [(box, [frame.crop(box) for frame in frames], shifts) for box in boxes]
 
 
-def paste_arms(frames, captured):
+def paste_arms(frames, captured, raise_rows=0):
     """Put the sleeves back at the shoulder the body lock actually left them at."""
     for box, crops, shifts in captured:
         for frame, crop, dy in zip(frames, crops, shifts):
-            frame.paste(crop, (box[0], max(0, box[1] + dy)), crop)
+            frame.paste(crop, (box[0], max(0, box[1] + dy - raise_rows)), crop)
+
+
+def extend_top(block, rows):
+    """Grow a sprite block upward by repeating its own first row."""
+    width, height = block.size
+    out = Image.new("RGBA", (width, height + rows), (0, 0, 0, 0))
+    out.paste(block, (0, rows))
+    top = block.crop((0, 0, width, 1))
+    for y in range(rows):
+        out.paste(top, (0, y), top)
+    return out
 
 
 def rebuild_legs(direction, frames):
@@ -220,11 +237,17 @@ def rebuild_legs(direction, frames):
     becomes the single base for all four phases and the gait is expressed by lifting
     one foot instead of splaying the legs. Every frame gets the same pair, so the
     legs cannot jitter against the locked body either.
+
+    The pair is also grown upward by the direction's body raise, because the raised
+    body leaves that many rows of extra leg to fill. Doing the growth here (once, on
+    the shared pair) is why the raise cannot knock a lifted leg out of alignment.
     """
     source_index = LEG_PAIR_SOURCE.get(direction)
     if source_index is None:
         return
+    rise = BODY_RAISE.get(direction, 0)
     seam = LOCK_UPPER[direction][1]
+    base = seam - rise
     band = np.array(frames[source_index].crop((0, seam, CANVAS, CANVAS)).convert("RGBA"))
     opaque = band[:, :, 3] > 0
     cols = np.where(opaque.any(axis=0))[0]
@@ -236,26 +259,28 @@ def rebuild_legs(direction, frames):
     gap_left, gap_right = max(gaps, key=lambda g: g[1] - g[0])
     split = (gap_left + gap_right) // 2
 
-    left_leg = Image.fromarray(band[:, :split + 1])
-    right_leg = Image.fromarray(band[:, split + 1:])
-    blank = Image.new("RGBA", (CANVAS, CANVAS - seam), (0, 0, 0, 0))
+    left_leg = extend_top(Image.fromarray(band[:, :split + 1]), rise)
+    right_leg = extend_top(Image.fromarray(band[:, split + 1:]), rise)
+    blank = Image.new("RGBA", (CANVAS, CANVAS - base), (0, 0, 0, 0))
 
     for k, frame in enumerate(frames):
-        frame.paste(blank, (0, seam))
+        frame.paste(blank, (0, base))
         lift = LEG_LIFT.get(direction, {}).get(k)
         dy_left = -lift[1] if lift and lift[0] == "left" else 0
         dy_right = -lift[1] if lift and lift[0] == "right" else 0
-        frame.paste(left_leg, (0, seam + dy_left), left_leg)
-        frame.paste(right_leg, (split + 1, seam + dy_right), right_leg)
+        frame.paste(left_leg, (0, base + dy_left), left_leg)
+        frame.paste(right_leg, (split + 1, base + dy_right), right_leg)
 
 
 def raise_body(direction, frames):
-    """Lift the locked body so more leg shows, keeping the feet on row 62.
+    """Move the body up so the skirt hem sits where the other directions' hem sits.
 
     down was generated with a skirt hem four rows lower than the other directions,
     which left only nine rows of leg and made the character look permanently crouched.
-    Moving rows 0..seam-1 up and duplicating the top of the leg band fills the gap, so
-    the hem lands where the other directions' hem sits and the legs get the same length.
+    This only moves rows 0..seam-1; the gap it opens below the hem is filled by
+    rebuild_legs, which grows the shared leg pair by the same number of rows. Growing
+    the legs here instead would double up on a lifted leg, because a lifted leg already
+    starts several rows above the seam.
     """
     shift = BODY_RAISE.get(direction)
     if not shift:
@@ -265,8 +290,6 @@ def raise_body(direction, frames):
         body = frame.crop((0, 0, CANVAS, seam))
         frame.paste(Image.new("RGBA", (CANVAS, seam), (0, 0, 0, 0)), (0, 0))
         frame.paste(body, (0, -shift), body)
-        leg_top = frame.crop((0, seam, CANVAS, seam + shift))
-        frame.paste(leg_top, (0, seam - shift), leg_top)
 
 
 def normalize_height(direction, frames, target=TARGET_BODY_HEIGHT):
@@ -359,13 +382,14 @@ def main():
             built.append(frame)
             written.append((f"pink_player_{direction}_{k}.png", name, shift, frame))
 
-        # 正/背面：先存手臂（要连同身体偏移一起存），再统一重建腿，最后锁上半身并贴回手臂
+        # 正/背面：存手臂 → 抬身 → 重建腿（顺手把腿延长）→ 锁上半身 → 贴回手臂 → 统一身高
         ref_index = IDLE_INDEX[direction]
+        rise = BODY_RAISE.get(direction, 0)
         arms = capture_arms(direction, built, ref_index)
+        raise_body(direction, built)
         rebuild_legs(direction, built)
         lock_upper_body(direction, built)
-        paste_arms(built, arms)
-        raise_body(direction, built)
+        paste_arms(built, arms, rise)
         normalize_height(direction, built)
         idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
