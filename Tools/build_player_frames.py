@@ -15,9 +15,10 @@ Defects in that folder and how they are handled:
 * The 正面 and 背面 folders were generated as 2x2 sprite sheets (one character,
   four poses) and cut with Tools/prep_walk_sheet.py. Generating them as a sheet is
   the only way to keep the character identical across the four phases; single
-  images always drift. Both sheets drew the two contact poses with the SAME
-  leading leg, so the second contact is produced by mirroring (see MIRROR_BELOW
-  and the --mirror-from step in prep_walk_sheet.py).
+  images always drift. Both sheets drew the two contact poses with the SAME leading
+  leg, so the second contact is produced by mirroring (see the --mirror-from step
+  in prep_walk_sheet.py), and the front sheet also splayed both legs outward, which
+  is why the front legs are rebuilt from the passing pose instead (LEG_PAIR_SOURCE).
 * The old 背面行走接触姿态.png was a FRONT view (eyes and bow visible) and has
   been replaced by the generated sheet.
 
@@ -90,11 +91,23 @@ IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 # 所以最终冻结到裙摆下缘。left / right 不在表里，不处理。
 LOCK_UPPER = {"down": (1, 55), "up": (1, 47)}
 
-# 方向 -> [(帧序号, 切分行)]。把该帧切分线以下整块水平镜像。
-# 正面四帧的腿实测只有两个姿势：0 与 2 都是「左脚在前」（红鞋 x 范围完全相同），
-# 1 与 3 都是「并拢」。照原样回放等于两条腿从不交替，所以把第 2 帧的腿镜像成
-# 「右脚在前」。切分线落在裙摆下缘，镜像只翻腿，不动裙子和身体。
-MIRROR_BELOW = {"down": [(2, 55)]}
+# 方向 -> {帧序号: ("left" | "right", 抬起行数)}。该方向的腿对统一取自
+# LEG_PAIR_SOURCE 那一帧，然后按相位抬起其中一条腿。
+#
+# 为什么正面要重建腿：生图那张表里两个「接触」格的腿是斜着向外甩的（左腿从裙摆
+# 往左下 45° 伸出去，红鞋跟着倾斜），在 64px 上就是明显的外八。而「并拢」帧的
+# 两条腿是竖直平行的，所以用它的腿对做底板，靠抬脚表达步态，外八就没了。
+LEG_PAIR_SOURCE = {"down": 1}
+LEG_LIFT = {"down": {0: ("left", 3), 2: ("right", 3)}}
+
+# 方向 -> [(x0, x1, y0, y1)]：袖子 + 手的包围盒，坐标是 64x64 帧坐标（脚底已在第 62 行）。
+# 锁定上半身会把手臂一起冻住（手臂正好在切分线上方），所以先按这些矩形把各帧自己的
+# 手臂存下来，锁完再按身体偏移贴回去。矩形取实测值：正面左臂 x21-25、右臂 x39-42，
+# 行 39-50；背面左臂 x21-23、右臂 x40-41，行 39-45（背面手臂大部分被头发挡住）。
+ARM_BANDS = {
+    "down": [(20, 26, 39, 50), (37, 43, 39, 50)],
+    "up": [(19, 25, 39, 46), (38, 44, 39, 46)],
+}
 
 
 def foot_row(img):
@@ -144,27 +157,86 @@ def lock_upper_body(direction, frames):
                 px[x, y] = ref_px[x, y]
 
 
-def mirror_below(direction, frames):
-    """Mirror the band below the seam so the other leg leads.
+def body_shift(frame, ref, y0=8, y1=38, limit=4):
+    """How far this frame's body sits from the reference body, in rows.
 
-    The generator drew the same leading leg in both contact cells, so without this
-    the cycle plays "step, close, the-same-step, close". The skirt hides the hips,
-    so swapping the legs under its hem reads as a real step change.
-
-    The flip is applied inside the band's own opaque bounding box, not the canvas:
-    the stance sits a couple of pixels off centre, so a canvas-wide flip would slide
-    the legs sideways and read as the body drifting left and right.
+    The four source frames were drawn at different heights (the collar bow alone
+    lands on rows 30 / 33 / 32 / 31), so the body lock has to move each frame by a
+    different amount. The arms have to move with it, otherwise they get pasted back
+    at their original row and float above the shoulders. Rows 8-38 are the cleanest
+    anchor because no arm ever reaches that high.
     """
-    for index, seam in MIRROR_BELOW.get(direction, []):
-        frame = frames[index]
-        band = frame.crop((0, seam, CANVAS, CANVAS))
-        bbox = band.getbbox()
-        if not bbox:
-            continue
-        x0, _, x1, _ = bbox
-        flipped = band.crop(bbox).transpose(Image.FLIP_LEFT_RIGHT)
-        frame.paste(Image.new("RGBA", (x1 - x0, CANVAS - seam), (0, 0, 0, 0)), (x0, seam))
-        frame.paste(flipped, (x0, seam))
+    a = np.array(frame.crop((0, y0, CANVAS, y1)).convert("RGBA")).astype(int)
+    b = np.array(ref.crop((0, y0, CANVAS, y1)).convert("RGBA")).astype(int)
+    best_cost, best_shift = None, 0
+    for shift in range(-limit, limit + 1):
+        if shift > 0:
+            moved = np.zeros_like(a)
+            moved[shift:] = a[:-shift]
+        elif shift < 0:
+            moved = np.zeros_like(a)
+            moved[:shift] = a[-shift:]
+        else:
+            moved = a
+        cost = int((np.abs(moved - b).sum(axis=2) > 0).sum())
+        if best_cost is None or cost < best_cost:
+            best_cost, best_shift = cost, shift
+    return best_shift
+
+
+def capture_arms(direction, frames, ref_index):
+    """Snapshot each frame's own sleeve + hand bands, plus how far its body sits."""
+    boxes = [(x0, y0, x1 + 1, y1 + 1) for x0, x1, y0, y1 in ARM_BANDS.get(direction, [])]
+    if not boxes:
+        return []
+    ref = frames[ref_index]
+    shifts = [body_shift(frame, ref) for frame in frames]
+    return [(box, [frame.crop(box) for frame in frames], shifts) for box in boxes]
+
+
+def paste_arms(frames, captured):
+    """Put the sleeves back at the shoulder the body lock actually left them at."""
+    for box, crops, shifts in captured:
+        for frame, crop, dy in zip(frames, crops, shifts):
+            frame.paste(crop, (box[0], max(0, box[1] + dy)), crop)
+
+
+def rebuild_legs(direction, frames):
+    """Replace every frame's legs with one shared vertical leg pair, lifted per phase.
+
+    The front sheet draws both contact poses with the legs flung out sideways (the
+    left leg leaves the hem at ~45 degrees and the shoe tilts with it), which reads
+    as duck feet at 64 px. The passing pose has a clean vertical pair, so that pair
+    becomes the single base for all four phases and the gait is expressed by lifting
+    one foot instead of splaying the legs. Every frame gets the same pair, so the
+    legs cannot jitter against the locked body either.
+    """
+    source_index = LEG_PAIR_SOURCE.get(direction)
+    if source_index is None:
+        return
+    seam = LOCK_UPPER[direction][1]
+    band = np.array(frames[source_index].crop((0, seam, CANVAS, CANVAS)).convert("RGBA"))
+    opaque = band[:, :, 3] > 0
+    cols = np.where(opaque.any(axis=0))[0]
+    if not len(cols):
+        return
+    gaps = [(cols[i], cols[i + 1]) for i in range(len(cols) - 1) if cols[i + 1] - cols[i] > 1]
+    if not gaps:
+        sys.exit(f"rebuild_legs: {direction} legs never separate, no gap to split on")
+    gap_left, gap_right = max(gaps, key=lambda g: g[1] - g[0])
+    split = (gap_left + gap_right) // 2
+
+    left_leg = Image.fromarray(band[:, :split + 1])
+    right_leg = Image.fromarray(band[:, split + 1:])
+    blank = Image.new("RGBA", (CANVAS, CANVAS - seam), (0, 0, 0, 0))
+
+    for k, frame in enumerate(frames):
+        frame.paste(blank, (0, seam))
+        lift = LEG_LIFT.get(direction, {}).get(k)
+        dy_left = -lift[1] if lift and lift[0] == "left" else 0
+        dy_right = -lift[1] if lift and lift[0] == "right" else 0
+        frame.paste(left_leg, (0, seam + dy_left), left_leg)
+        frame.paste(right_leg, (split + 1, seam + dy_right), right_leg)
 
 
 def ensure_meta(png_path, template_meta):
@@ -233,9 +305,12 @@ def main():
             built.append(frame)
             written.append((f"pink_player_{direction}_{k}.png", name, shift, frame))
 
-        # 正/背面：上半身锁定到同一帧，只让腿动（必须在 idle 取样之前做）
+        # 正/背面：先存手臂（要连同身体偏移一起存），再统一重建腿，最后锁上半身并贴回手臂
+        ref_index = IDLE_INDEX[direction]
+        arms = capture_arms(direction, built, ref_index)
+        rebuild_legs(direction, built)
         lock_upper_body(direction, built)
-        mirror_below(direction, built)
+        paste_arms(built, arms)
         idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
     for direction in ("down", "up", "left", "right"):
