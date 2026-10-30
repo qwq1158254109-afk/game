@@ -228,6 +228,39 @@ def extend_top(block, rows):
     return out
 
 
+def align_foot(block):
+    """Slide a leg block's foot under its own shin.
+
+    The source art draws the left shoe one pixel to the left of the shin, so the leg
+    reads as a bent stub with the foot pointing outward. Centring the foot on the
+    shin turns each leg into one straight vertical column.
+    """
+    width, height = block.size
+    opaque = np.array(block)[:, :, 3] > 0
+    rows = np.where(opaque.any(axis=1))[0]
+    if not len(rows):
+        return block
+    foot_top = max(0, rows.max() - 2)
+    shin = opaque[:foot_top - 1]
+    foot = opaque[foot_top:rows.max() + 1]
+    if not (shin.any() and foot.any()):
+        return block
+    shin_cols = np.where(shin.any(axis=0))[0]
+    foot_cols = np.where(foot.any(axis=0))[0]
+    shift = int(round(((shin_cols.min() + shin_cols.max()) - (foot_cols.min() + foot_cols.max())) / 2.0))
+    if shift == 0:
+        return block
+
+    foot_img = block.crop((0, foot_top, width, height))
+    out = block.copy()
+    out.paste(Image.new("RGBA", foot_img.size, (0, 0, 0, 0)), (0, foot_top))
+    # Clamp against the foot's own extent, not the block width: the foot image spans
+    # the whole block, so clamping to the block width would always force shift 0.
+    shift = max(-int(foot_cols.min()), min(width - 1 - int(foot_cols.max()), shift))
+    out.paste(foot_img, (shift, foot_top), foot_img)
+    return out
+
+
 def rebuild_legs(direction, frames):
     """Replace every frame's legs with one shared vertical leg pair, lifted per phase.
 
@@ -259,8 +292,8 @@ def rebuild_legs(direction, frames):
     gap_left, gap_right = max(gaps, key=lambda g: g[1] - g[0])
     split = (gap_left + gap_right) // 2
 
-    left_leg = extend_top(Image.fromarray(band[:, :split + 1]), rise)
-    right_leg = extend_top(Image.fromarray(band[:, split + 1:]), rise)
+    left_leg = align_foot(extend_top(Image.fromarray(band[:, :split + 1]), rise))
+    right_leg = align_foot(extend_top(Image.fromarray(band[:, split + 1:]), rise))
     blank = Image.new("RGBA", (CANVAS, CANVAS - base), (0, 0, 0, 0))
 
     for k, frame in enumerate(frames):
