@@ -247,11 +247,10 @@ def rebuild_shoe(block):
     if not len(rows):
         return block
     shoe_top = max(0, rows.max() - 2)
-    # Use the shin directly under the hem, not the whole leg: the source legs drift
-    # outward near the ankle, so a whole-leg span is one pixel wider than the shin and
-    # the extra column lands on the outer side, which reads as the foot splaying out.
-    sock = opaque[:max(1, min(shoe_top, rows.min() + 3))]
-    sock_cols = np.where(sock.any(axis=0))[0]
+    # 以脚踝对齐：取鞋上方那两行。取小腿上段会得到裙摆正下方那几行的跨度，而源素材的
+    # 小腿上段比踝部靠右一列，按上段对齐会让鞋反过来偏右。
+    ankle = opaque[max(0, shoe_top - 2):shoe_top]
+    sock_cols = np.where(ankle.any(axis=0))[0]
     if not len(sock_cols):
         return block
 
