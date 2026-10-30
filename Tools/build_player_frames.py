@@ -247,7 +247,11 @@ def rebuild_shoe(block):
     if not len(rows):
         return block
     shoe_top = max(0, rows.max() - 2)
-    sock_cols = np.where(opaque[:shoe_top].any(axis=0))[0]
+    # Use the shin directly under the hem, not the whole leg: the source legs drift
+    # outward near the ankle, so a whole-leg span is one pixel wider than the shin and
+    # the extra column lands on the outer side, which reads as the foot splaying out.
+    sock = opaque[:max(1, min(shoe_top, rows.min() + 3))]
+    sock_cols = np.where(sock.any(axis=0))[0]
     if not len(sock_cols):
         return block
 
