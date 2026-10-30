@@ -302,7 +302,10 @@ namespace StudentGrowth
                 panelView.DefaultsRequested -= ResetSettings;
                 panelView.RetryRequested -= RetrySettings;
                 panelView.SafeGraphicsChanged -= EditSafeGraphics;
-                settingsService.StateChanged -= RefreshSettingsState;
+                // Awake 撞到单例重复时会先 Destroy 再 return，那个实例的 settingsService 仍是 null，
+                // 但它的 OnDestroy 照样会走到这里；此外退出 Play 时销毁顺序不保证。
+                // 没有 settingsService 就说明 BindView 也没订阅过，这里跳过即可。
+                if (settingsService != null) settingsService.StateChanged -= RefreshSettingsState;
             }
         }
 
