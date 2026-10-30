@@ -81,14 +81,25 @@ MIRROR_SLOTS = {
     "right": [True, False, False, False],
 }
 
-# idle 一律取第 1 帧（下沉相）——**不做任何重画**，静止帧就是运动帧本身。
-# 取下沉相的理由：四向里它最接近站姿，第 62 行两只脚都落地（left 第 62 行是
-# x25-30 与 x33-35 两段、right 是 x33-38，另一只脚的鞋底描边落在第 61 行），
-# 两脚也靠得最近（left 只隔 2 列）。
-# 曾经试过左右单独挑帧（挑到第 3 帧上升相）并按骨骼重画腿：腿的粗细和描边立刻
-# 和运动帧对不上，用户直接指出「根本不是原角色」。**静止帧的腿必须逐像素等于
-# 运动帧的腿**，所以这里只挑帧，不重画。
+# idle 一律取第 1 帧（下沉相）：四向里它最接近站姿，两只脚都落地，两脚也靠得最近。
+# 左右方向的第 1 帧仍是「一前一后迈半步」的画法，所以侧向 idle 在这一帧的基础上再
+# 拼一次站姿（standing_side_idle，只搬原画像素、不新画笔），其余方向直接拷贝。
 IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
+
+# 侧向站姿的拼装参数（全部对第 1 帧实测；依据见 Docs/PlayerWalkFrames-20261030.md §4.6）：
+#   template  取哪条腿当模板（都是「白袜 + 亮红靴」那条，画得最完整）
+#   sock_top  该腿的袜口行：从这一行往下是干净的袜子+靴子，往上用 extend_top 补齐
+#             （left 55 / right 56：再往上就混进裙摆阴影或另一条腿的像素）
+#   place     近腿的贴入列（左向贴 25、右向贴 33，等于源帧里那条前腿的位置）
+IDLE_LEG = {
+    "left": {"template": (31, 37), "sock_top": 55, "place": 25},
+    "right": {"template": (33, 38), "sock_top": 56, "place": 33},
+}
+# 后腿相对前腿向背后偏移的列数：偏移 3 时两条鞋之间只隔一列描边（并脚），
+# 整条腿宽 10 列，仍在裙摆（15 列）之内。
+IDLE_LEG_SHIFT = 3
+# 判定裙摆下缘用的「最宽一段」阈值：实测第 50 行 15 列、第 51 行 11 列。
+IDLE_HEM_MIN_WIDTH = 13
 
 # 方向 -> (上半身参考帧, 切分行)。切分行取参考帧裙摆下缘那一行 +1：
 #   down 四帧裙摆下缘实测 56/54/52/51，参考帧 1 下缘 54 -> 切 55
@@ -363,6 +374,64 @@ def normalize_height(direction, frames, target=TARGET_BODY_HEIGHT):
         frame.paste(fitted, (0, BASE_ROW - target + 1), fitted)
 
 
+def standing_side_idle(direction, frame):
+    """侧向静止帧：把运动帧里那条踩实的腿整块复制成两条并排的腿。
+
+    左右第 1 帧两只脚虽然都落地，但画的是「一前一后迈半步」，后脚跟还抬着一行；
+    要让静止帧并脚、鞋底绝对齐平，只能拼一次站姿。这里**只搬原画像素**：
+
+    1. 取「白袜 + 亮红靴」那条腿的整块（列范围、袜口行都是实测值）；
+    2. 从袜口行向上用 extend_top 复制到裙摆下缘——袜口那一行是纯袜色 + 描边，
+       复制上去就是小腿，不会带进裙摆阴影或另一条腿的像素；
+    3. 裙摆以下整段清空，把腿贴在身体中线下方，再复制一条向背后偏移
+       IDLE_LEG_SHIFT 列垫在后面（先贴后腿、再贴前腿，前腿压住交叠处）；
+    4. 两条腿的底边都收在第 62 行 → 两只鞋底绝对齐平。
+    """
+    spec = IDLE_LEG.get(direction)
+    if spec is None:
+        return frame
+    forward = -1 if direction == "left" else 1
+    x0, x1 = spec["template"]
+    sock_top = spec["sock_top"]
+    place = spec["place"]
+
+    opaque = np.array(frame)[:, :, 3] > 0
+    hem = None
+    for y in range(40, sock_top):
+        cols = np.where(opaque[y])[0]
+        if not len(cols):
+            continue
+        runs, start = [], int(cols[0])
+        for i in range(1, len(cols)):
+            if cols[i] - cols[i - 1] > 1:
+                runs.append((start, int(cols[i - 1])))
+                start = int(cols[i])
+        runs.append((start, int(cols[-1])))
+        if max(r[1] - r[0] + 1 for r in runs) >= IDLE_HEM_MIN_WIDTH:
+            hem = y
+    if hem is None:
+        sys.exit(f"standing_side_idle: {direction} 找不到裙摆下缘")
+
+    block = frame.crop((x0, sock_top, x1 + 1, BASE_ROW + 1))
+    block = extend_top(block, sock_top - (hem + 1))
+
+    # 裙摆以下还垂着发梢（亮粉），整段清空会把它一起擦掉，所以先记下这些像素，
+    # 拼完腿再贴回。判据：R ≥ 200 且 R−G ≥ 50 —— 发梢 239/164/186 命中，
+    # 肤色 251/217/221（R−G=34）和袜子、靴子都不命中。
+    band = np.array(frame)[hem + 1:, :, :3].astype(int)
+    hair = (band[:, :, 0] >= 200) & (band[:, :, 0] - band[:, :, 1] >= 50)
+
+    out = frame.copy()
+    out.paste(Image.new("RGBA", (CANVAS, CANVAS - hem - 1), (0, 0, 0, 0)), (0, hem + 1))
+    out.paste(block, (place - forward * IDLE_LEG_SHIFT, hem + 1), block)
+    out.paste(block, (place, hem + 1), block)
+
+    source = np.array(frame)
+    for y, x in zip(*np.where(hair)):
+        out.putpixel((int(x), int(y) + hem + 1), tuple(int(v) for v in source[y + hem + 1, x, :3]) + (255,))
+    return out
+
+
 def ensure_meta(png_path, template_meta):
     """Write a .meta for a newly added frame by cloning another frame's importer.
 
@@ -438,7 +507,7 @@ def main():
         lock_upper_body(direction, built)
         paste_arms(built, arms, rise)
         normalize_height(direction, built)
-        idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
+        idle_frames[direction] = standing_side_idle(direction, built[IDLE_INDEX[direction]].copy())
 
     for direction in ("down", "up", "left", "right"):
         written.append((f"pink_player_{direction}_idle.png", "(idle)", 0, idle_frames[direction]))
