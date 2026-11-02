@@ -164,8 +164,6 @@ namespace StudentGrowth
 
         private void Build()
         {
-            UIThemeConfig theme = GameUiStyle.ResolveTheme(null);
-
             Canvas canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32765;
@@ -187,29 +185,28 @@ namespace StudentGrowth
             blackGroup.blocksRaycasts = false;
             blackGroup.interactable = false;
 
-            RectTransform textRoot = CreateRect("DayCard", transform, new Vector2(600f, 160f), Vector2.zero);
+            // 原型版式：黑场中央一张 360×140 纸卡，标题 + 金线 + 一行说明。
+            RectTransform textRoot = CreateRect("DayCard", transform, new Vector2(360f, 140f), Vector2.zero);
             textRoot.anchorMin = new Vector2(0.5f, 0.5f);
             textRoot.anchorMax = new Vector2(0.5f, 0.5f);
             textRoot.pivot = new Vector2(0.5f, 0.5f);
             textRoot.anchoredPosition = Vector2.zero;
+            Image card = PrototypeUiKit.Fill(textRoot, PrototypeUiKit.Paper, false);
+            PrototypeUiKit.ApplyPaper(card);
+
             textGroup = textRoot.gameObject.AddComponent<CanvasGroup>();
             textGroup.alpha = 0f;
             textGroup.blocksRaycasts = false;
             textGroup.interactable = false;
 
-            dayText = CreateText("Day", textRoot, "第 1 天", GameUiTextStyle.Title, theme, new Vector2(0f, 28f), new Vector2(560f, 56f));
-            subText = CreateText("Sub", textRoot, string.Empty, GameUiTextStyle.Body, theme, new Vector2(0f, -30f), new Vector2(600f, 32f));
-        }
+            dayText = PrototypeUiKit.Label(textRoot, "Day", 20f, 22f, 320f, 44f,
+                "第 1 天", PrototypeUiKit.TitleSize, PrototypeUiKit.Ink, TextAnchor.MiddleCenter);
+            dayText.fontStyle = FontStyle.Bold;
 
-        private static Text CreateText(string name, Transform parent, string content, GameUiTextStyle style, UIThemeConfig theme, Vector2 pos, Vector2 size)
-        {
-            RectTransform rect = CreateRect(name, parent, size, pos);
-            Text text = rect.gameObject.AddComponent<Text>();
-            text.text = content;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
-            GameUiStyle.ApplyPixelText(text, theme, style, true);
-            return text;
+            PrototypeUiKit.Solid(textRoot, "Rule", 24f, 72f, 312f, 1f, PrototypeUiKit.Gold);
+
+            subText = PrototypeUiKit.Label(textRoot, "Sub", 20f, 82f, 320f, 30f,
+                string.Empty, PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.MiddleCenter);
         }
 
         private static RectTransform CreateRect(string name, Transform parent, Vector2 size, Vector2 pos)
