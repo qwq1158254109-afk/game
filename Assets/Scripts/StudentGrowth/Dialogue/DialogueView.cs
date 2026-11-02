@@ -373,11 +373,14 @@ namespace StudentGrowth
             button.targetGraphic = background;
             button.transition = Selectable.Transition.None;
 
+            Text keyLabel = null;
             if (index < 9)
             {
-                Image key = PrototypeUiKit.Solid(rect, "Key", 6f, 6f, 24f, 24f, PrototypeUiKit.Gold);
-                PrototypeUiKit.Label(key.rectTransform, "KeyLabel", 0f, 0f, 24f, 24f,
-                    (index + 1).ToString(), PrototypeUiKit.SmallSize, PrototypeUiKit.Ink, TextAnchor.MiddleCenter);
+                PrototypeUiKit.Solid(rect, "Key", 6f, 6f, 24f, 24f, PrototypeUiKit.Gold);
+                keyLabel = CreateText("KeyLabel", rect, (index + 1).ToString(), PrototypeUiKit.SmallSize,
+                    FontStyle.Bold, TextAnchor.MiddleCenter);
+                SetRect(keyLabel.rectTransform, new Vector2(6f, -6f), new Vector2(24f, 24f), new Vector2(0f, 1f));
+                keyLabel.color = PrototypeUiKit.Ink;
             }
 
             Text label = CreateText("Text", rect, string.IsNullOrEmpty(option.text) ? "（未命名选项）" : option.text,
@@ -400,6 +403,16 @@ namespace StudentGrowth
             label.fontSize = PrototypeUiKit.SmallSize;
             label.color = PrototypeUiKit.Paper;
             PrototypeUiKit.StripPixelText(label);
+
+            // PixelButton 在 Awake 时 labelText 还是空的，会抓走先建出来的 KeyLabel
+            // 并按 ButtonText（24 号）刷一遍；24 号在 24px 高的键帽里会被整行裁掉，
+            // 表现就是「金色方块里没有数字」。这里按最终样式复位一次。
+            if (keyLabel != null)
+            {
+                keyLabel.fontSize = PrototypeUiKit.SmallSize;
+                keyLabel.fontStyle = FontStyle.Bold;
+                keyLabel.color = PrototypeUiKit.Ink;
+            }
 
             bool unlocked = EvaluateRequirements(option.requirements);
             button.interactable = unlocked;
