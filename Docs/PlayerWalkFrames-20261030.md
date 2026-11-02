@@ -46,8 +46,8 @@ C:/Python314/python.exe Tools/build_player_clips.py
 | 脚底行（源图） | 第 **60** 行（`prep_walk_sheet.py` / `prep_walk_frame.py` 的 `FOOT_ROW`） |
 | 水平中心 | x ≈ 31.5 |
 | 调色板 | 固定 16 色，`Tools/prep_walk_frame.py` 的 `PALETTE` |
-| 导入设置 | Point 采样、无压缩、PPU 20、pivot 居中（克隆自同目录已有帧） |
-| 世界高度 | 64px / PPU20 = 3.2 单位；碰撞体高度见 `AGENTS.md` §21.2 |
+| 导入设置 | Point 采样、无压缩、PPU 36、pivot 居中（克隆自同目录已有帧） |
+| 世界高度 | 64px / PPU36 = 1.78 单位（绘制部分约 1.64）；碰撞体高度见 `AGENTS.md` §21.2 |
 
 ---
 

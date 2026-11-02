@@ -476,7 +476,7 @@ def ensure_meta(png_path, template_meta):
     Tools/build_player_clips.py reads sprite GUIDs out of the .meta files, so a new
     frame without one aborts the clip build. Unity would create it on import, but
     then the pipeline only works with the editor open and after a manual refresh.
-    The importer settings (Point filter, no compression, PPU 20, centred pivot) must
+    The importer settings (Point filter, no compression, PPU 36, centred pivot) must
     match the other frames exactly, so they are copied from the template rather
     than written out by hand.
     """
