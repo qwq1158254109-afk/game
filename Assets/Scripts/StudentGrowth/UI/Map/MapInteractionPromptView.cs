@@ -6,14 +6,13 @@ namespace StudentGrowth
 {
     public sealed class MapInteractionPromptView : MonoBehaviour
     {
-        // 提示栏视觉参数集中在常量里：后续调高低/字号/留白只改这里，不再散落魔法数字。
-        // 高度推导：单行文字行高 ≈ 字号 × 1.2（26 × 1.2 ≈ 31），上下留白各 32，得 95 → 取 8 的倍数 96。
-        // 左右留白同为 32：横竖留白一致，条内的"呼吸感"才不会一边紧一边松。
-        private const float PromptBarWidth = 640f;
-        private const float PromptBarMinHeight = 96f;
-        private const float PromptBarMaxHeight = 136f;
-        private const float PromptBarPadding = 32f;
-        private const int PromptFontSize = 26;
+        // 提示栏视觉参数集中在常量里：原型 192×30 @640，按 1.5 倍 → 288×45，取偶数 48；
+        // 字号 8 → 12，左右/上下留白统一 6。后续调高低/字号只改这里。
+        private const float PromptBarWidth = 288f;
+        private const float PromptBarMinHeight = 48f;
+        private const float PromptBarMaxHeight = 72f;
+        private const float PromptBarPadding = 6f;
+        private const int PromptFontSize = 12;
         private const float PromptLineSpacing = 1.1f;
 
         // ---- 入场 / 出场动效（LitMotion，2026-10-20 接入） ----
@@ -103,15 +102,15 @@ namespace StudentGrowth
                 panel.ApplyStyle();
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background, resolved.promptBarSprite, GameUiStyle.ResolvePanelColor(resolved, GameUiPanelVariant.Dark));
-                    ApplyPixelPerfectSlice(panel.background, resolved.promptBarSprite);
+                    GameUiStyle.ApplyPanelSprite(panel.background, null, resolved.panelDarkBackground);
+                    EnsureOutline(panel.background, resolved.gold);
                 }
             }
 
             // promptBarSprite 接入 UI_New 后是浅色纸面。沿用原来的浅色字（inverseText）
             // 会变成浅底浅字——整条提示栏看上去就是一条空白横条。以面板是否使用贴图
             // 判断底色深浅，贴图在时改用深色正文色。
-            bool lightPanel = resolved.promptBarSprite != null;
+            bool lightPanel = false;
             GameUiStyle.ApplyPixelText(promptText, resolved, GameUiTextStyle.HintText, !lightPanel);
             if (promptText != null)
             {
@@ -135,7 +134,7 @@ namespace StudentGrowth
                 promptText.lineSpacing = PromptLineSpacing;
                 // 两行时不允许被裁：撑高由 FitPanelHeightToText 负责。
                 promptText.verticalOverflow = VerticalWrapMode.Overflow;
-                promptText.color = lightPanel ? resolved.bodyText : resolved.inverseText;
+                promptText.color = resolved.gold;
 
                 // 样式归本视图所有：PromptText 上的 PixelText 若保留 applyOnAwake，会在地图 UI
                 // 被激活时（OnEnable）二次应用它自己的 inverse 样式，把这里刚设好的深色文字
@@ -572,30 +571,22 @@ namespace StudentGrowth
             }
         }
 
-        /// <summary>
-        /// 把九宫格边框恢复成贴图原始像素宽。Unity 的 UI 边宽 = spriteBorder /
-        /// (pixelsPerUnitMultiplier × spritePPU / canvas.referencePixelsPerUnit)；
-        /// 像素贴图 PPU 通常是 16 而画布是 100，不修正的话边框会被放大 6.25 倍。
-        /// </summary>
-        private static void ApplyPixelPerfectSlice(Image target, Sprite sprite)
+        private static void EnsureOutline(Image target, Color color)
         {
             if (target == null)
             {
                 return;
             }
 
-            if (sprite == null)
+            Outline outline = target.GetComponent<Outline>();
+            if (outline == null)
             {
-                target.pixelsPerUnitMultiplier = 1f;
-                return;
+                outline = target.gameObject.AddComponent<Outline>();
             }
 
-            Canvas canvas = target.canvas;
-            float referencePPU = canvas != null && canvas.referencePixelsPerUnit > 0f
-                ? canvas.referencePixelsPerUnit
-                : 100f;
-            float spritePPU = sprite.pixelsPerUnit > 0f ? sprite.pixelsPerUnit : 100f;
-            target.pixelsPerUnitMultiplier = Mathf.Max(0.01f, referencePPU / spritePPU);
+            outline.effectColor = color;
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.useGraphicAlpha = false;
         }
 
         private static ActivityData ResolveActivity(MapInteractionTarget target)
