@@ -12,8 +12,8 @@ namespace StudentGrowth
     /// </summary>
     public sealed class CardChoiceView : MonoBehaviour
     {
-        private static readonly Color Ink = new Color(.22f, .14f, .08f);
-        private static readonly Color Selected = new Color(1f, .84f, .4f);
+        private static readonly Color Ink = PrototypeUiKit.Ink;
+        private static readonly Color Selected = new Color(.95f, .88f, .70f, 1f);
 
         /// <summary>
         /// 工程只启用新 Input System（activeInputHandler=1）时读旧 Input 会抛异常。
@@ -78,17 +78,17 @@ namespace StudentGrowth
         {
             RectTransform root = Rect("CardChoiceRoot", transform, Vector2.zero, new Vector2(1920, 1080));
             Image backdrop = root.gameObject.AddComponent<Image>();
-            backdrop.color = new Color(.06f, .05f, .04f, .86f);
+            backdrop.color = new Color(PrototypeUiKit.Deep.r, PrototypeUiKit.Deep.g, PrototypeUiKit.Deep.b, .92f);
             backdrop.raycastTarget = true;
 
             RectTransform panel = Panel("CardChoicePanel", root, new Vector2(0, 10), new Vector2(1240, 660), "hud_tooltip_panel");
-            Label("Title", panel, "选择一张卡加入牌组", new Vector2(0, 262), new Vector2(1100, 60), 34, Ink);
+            Label("Title", panel, "选择一张卡加入牌组", new Vector2(0, 262), new Vector2(1100, 60), 24, Ink);
             Label("Hint", panel, "←/→ 切换　Enter/E 确认　Esc 跳过（跳过没有补偿）",
-                new Vector2(0, 214), new Vector2(1100, 40), 21, new Color(.42f, .32f, .2f));
+                new Vector2(0, 214), new Vector2(1100, 40), 12, PrototypeUiKit.WoodDark);
 
             if (offer.Count == 0)
             {
-                Label("Empty", panel, "牌组里没有可选的卡。", new Vector2(0, 20), new Vector2(900, 60), 26, Ink);
+                Label("Empty", panel, "牌组里没有可选的卡。", new Vector2(0, 20), new Vector2(900, 60), 18, Ink);
             }
             else
             {
@@ -136,12 +136,12 @@ namespace StudentGrowth
             }
 
             Label("Name", slot, string.IsNullOrEmpty(card.displayName) ? card.name : card.displayName,
-                new Vector2(0, -34), new Vector2(290, 44), 24, Color.white);
-            Label("Cost", slot, "费用 " + card.cost, new Vector2(0, -76), new Vector2(290, 30), 20, Color.yellow);
+                new Vector2(0, -34), new Vector2(290, 44), 18, PrototypeUiKit.Deep);
+            Label("Cost", slot, "费用 " + card.cost, new Vector2(0, -76), new Vector2(290, 30), 14, PrototypeUiKit.WoodDark);
 
             string body = string.IsNullOrEmpty(card.description) ? "（无描述）" : card.description;
             string keywords = (card.exhaust ? "\n消耗：用后移出本场" : "") + (card.retain ? "\n保留" : "");
-            Label("Body", slot, body + keywords, new Vector2(0, -150), new Vector2(290, 110), 19, Color.white);
+            Label("Body", slot, body + keywords, new Vector2(0, -150), new Vector2(290, 110), 12, PrototypeUiKit.Deep);
         }
 
         private void Move(int delta)
@@ -161,9 +161,7 @@ namespace StudentGrowth
             {
                 if (frames[i] != null)
                 {
-                    frames[i].color = i == selected
-                        ? Selected
-                        : (frames[i].sprite != null ? Color.white : new Color(.94f, .90f, .77f));
+                    frames[i].color = i == selected ? Selected : Color.white;
                 }
             }
         }
@@ -275,11 +273,10 @@ namespace StudentGrowth
 
         private RectTransform Panel(string name, Transform parent, Vector2 position, Vector2 size, string key)
         {
+            // 原型版式：纸面 + 墨边 + 金内框，贴图与 key 都不再参与。
             RectTransform rect = Rect(name, parent, position, size);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = key == null ? null : config.GetArtwork(key);
-            image.type = Image.Type.Sliced;
-            image.color = image.sprite != null ? Color.white : key == null ? new Color(.94f, .90f, .77f) : new Color(.94f, .90f, .77f);
+            PrototypeUiKit.ApplyPaper(image);
             return rect;
         }
 
@@ -305,15 +302,28 @@ namespace StudentGrowth
         private Button Button(string name, string label, Transform parent, Vector2 position, Vector2 size, Action action)
         {
             RectTransform rect = Panel(name, parent, position, size, null);
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = rect.GetComponent<Image>();
-            if (config != null)
-            {
-                BattleArtStyler.Button(button, config);
-            }
+            Image background = rect.GetComponent<Image>();
+            PrototypeUiKit.ApplyWood(background);
 
-            Text text = Label("Label", rect, label, Vector2.zero, size - Vector2.one * 12, 24, Color.white);
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.transition = Selectable.Transition.None;
+
+            Text text = Label("Label", rect, label, Vector2.zero, size - Vector2.one * 12, 18, PrototypeUiKit.Paper);
             text.raycastTarget = false;
+
+            PixelButton pixel = rect.gameObject.AddComponent<PixelButton>();
+            pixel.applyOnAwake = false;
+            pixel.solidBackground = true;
+            pixel.solidNormal = PrototypeUiKit.Wood;
+            pixel.solidHover = PrototypeUiKit.Tan;
+            pixel.solidDisabled = PrototypeUiKit.WoodDark;
+            pixel.background = background;
+            pixel.labelText = text;
+            pixel.ApplyStyle();
+            text.fontSize = 18;
+            text.color = PrototypeUiKit.Paper;
+
             button.onClick.AddListener(() => action());
             return button;
         }
