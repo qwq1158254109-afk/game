@@ -30,14 +30,12 @@ namespace StudentGrowth
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
             if (panel != null)
             {
+                // 原型 HUD 卡片：木底 + 墨边，不用任务面板贴图；OnEnable 不再回刷。
                 panel.theme = resolved;
-                panel.variant = GameUiPanelVariant.Dark;
-                panel.ApplyStyle();
+                panel.applyOnAwake = false;
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background,
-                        resolved.taskPanelSprite != null ? resolved.taskPanelSprite : resolved.hudPlateSprite,
-                        resolved.panelDarkBackground);
+                    PrototypeUiKit.ApplyWood(panel.background);
                 }
 
                 SetRect(panel.transform as RectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f),
@@ -46,10 +44,13 @@ namespace StudentGrowth
 
             ConfigureText(titleText, GameUiTextStyle.SmallText, FontStyle.Bold,
                 new Vector2(14f, -10f), new Vector2(264f, 20f));
+            titleText.color = PrototypeUiKit.Gold;
             ConfigureText(objectiveText, GameUiTextStyle.SmallText, FontStyle.Normal,
                 new Vector2(14f, -32f), new Vector2(264f, 22f));
+            objectiveText.color = PrototypeUiKit.Paper;
             ConfigureText(remainingText, GameUiTextStyle.SmallText, FontStyle.Normal,
                 new Vector2(14f, -54f), new Vector2(264f, 18f));
+            remainingText.color = PrototypeUiKit.Tan;
         }
 
         public void Refresh(StageState stageState)
@@ -86,6 +87,12 @@ namespace StudentGrowth
             }
 
             GameUiStyle.ApplyPixelText(text, theme, style, true);
+            PixelText pixel = text.GetComponent<PixelText>();
+            if (pixel != null)
+            {
+                pixel.applyOnAwake = false;
+            }
+
             text.fontSize = style == GameUiTextStyle.SmallText ? 13 : text.fontSize;
             text.fontStyle = fontStyle;
             text.alignment = TextAnchor.MiddleLeft;
