@@ -42,7 +42,7 @@ namespace StudentGrowth
             Stretch(overlayRect);
             Image overlayImage = overlayObject.AddComponent<Image>();
             overlayImage.sprite = GameUiStyle.GetSolidSprite();
-            overlayImage.color = new Color(0.02f, 0.025f, 0.04f, 0.78f);
+            overlayImage.color = new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0.78f);
             overlayImage.raycastTarget = true;
             CanvasGroup canvasGroup = overlayObject.AddComponent<CanvasGroup>();
 
@@ -61,11 +61,12 @@ namespace StudentGrowth
             panelStyle.variant = GameUiPanelVariant.Dark;
             panelStyle.background = panelImage;
             panelStyle.createBorder = true;
-            panelStyle.ApplyStyle();
-            GameUiStyle.ApplyPanelSprite(
-                panelImage,
-                theme.menuWindowSprite,
-                GameUiStyle.ResolvePanelColor(theme, GameUiPanelVariant.Dark));
+            panelStyle.applyOnAwake = false;
+            // 原型设置卡：深木底 + 金描边，纸色文字直接可读。
+            panelImage.sprite = GameUiStyle.GetSolidSprite();
+            panelImage.type = Image.Type.Simple;
+            panelImage.color = PrototypeUiKit.WoodDark;
+            PrototypeUiKit.AddOutline(panelRect, PrototypeUiKit.Gold, 1f);
 
             Text title = CreateText(
                 "Title",
@@ -285,9 +286,16 @@ namespace StudentGrowth
 
             PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
             pixelButton.theme = theme;
+            pixelButton.applyOnAwake = false;
+            pixelButton.solidBackground = true;
+            pixelButton.solidNormal = PrototypeUiKit.Wood;
+            pixelButton.solidHover = PrototypeUiKit.Tan;
+            pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
             pixelButton.background = image;
             pixelButton.labelText = text;
             pixelButton.ApplyStyle();
+            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
+            text.color = PrototypeUiKit.Paper;
             return button;
         }
 
