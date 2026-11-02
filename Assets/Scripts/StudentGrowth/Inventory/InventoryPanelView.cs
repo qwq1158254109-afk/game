@@ -231,7 +231,7 @@ namespace StudentGrowth
             RectTransform backdrop = CreateRect("Backdrop", root.transform, Vector2.zero, Vector2.zero);
             Stretch(backdrop);
             Image backdropImage = backdrop.gameObject.AddComponent<Image>();
-            backdropImage.color = new Color(0f, 0f, 0f, 0.55f);
+            backdropImage.color = new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0.55f);
             Button backdropButton = backdrop.gameObject.AddComponent<Button>();
             backdropButton.transition = Selectable.Transition.None;
             backdropButton.onClick.AddListener(Close);
@@ -243,8 +243,12 @@ namespace StudentGrowth
             panelStyle.background = background;
             panelStyle.variant = GameUiPanelVariant.Standard;
             panelStyle.createBorder = true;
-            panelStyle.ApplyStyle();
-            ApplyInventoryPanelSprite(background);
+            panelStyle.applyOnAwake = false;
+            // 原型版式：深木底 + 金描边，不再用带旧配色的背包面板贴图。
+            background.sprite = GameUiStyle.GetSolidSprite();
+            background.type = Image.Type.Simple;
+            background.color = PrototypeUiKit.WoodDark;
+            PrototypeUiKit.AddOutline(panel, PrototypeUiKit.Gold, 1f);
 
             BuildHeader(panel);
             BuildBody(panel);
@@ -263,7 +267,8 @@ namespace StudentGrowth
             icon.raycastTarget = false;
 
             Text title = CreateLabel(panel, "Title", "背包", GameUiTextStyle.Subtitle, false, TextAnchor.MiddleLeft);
-            title.fontSize = 30;
+            title.fontSize = 24;
+            title.color = PrototypeUiKit.Gold;
             Place(title.rectTransform, TopLeft, TopLeft, new Vector2(Padding + 40f, -18f), new Vector2(160f, 44f));
 
             tabItemButton = CreateButton(panel, "TabItem", TabItemLabel, Vector2.zero, new Vector2(112f, 44f), () => SetTab(0), 18);
@@ -289,7 +294,7 @@ namespace StudentGrowth
             Image sheetImage = sheet.gameObject.AddComponent<Image>();
             sheetImage.sprite = GameUiStyle.GetSolidSprite();
             sheetImage.type = Image.Type.Simple;
-            sheetImage.color = theme.panelBackground;
+            sheetImage.color = PrototypeUiKit.WoodDark;
             sheetImage.raycastTarget = false;
 
             float gridWidth = ItemColumns * SlotSize + (ItemColumns - 1) * SlotGap;
@@ -306,29 +311,27 @@ namespace StudentGrowth
             Image detailBackground = detail.gameObject.AddComponent<Image>();
             // 2026-10-28：原来用 0.26 的黑色蒙版，太淡 —— 面板贴图自带两条金色装饰线，
             // 直接从中穿过「未选择」标题。改成实心暖深棕，把装饰线压住。
-            detailBackground.sprite = GameUiStyle.GetSolidSprite();
-            detailBackground.type = Image.Type.Simple;
-            detailBackground.color = CellRestColor;
-            detailBackground.raycastTarget = false;
+            PrototypeUiKit.ApplyPaper(detailBackground);
 
-            detailName = CreateLabel(detail, "Name", "未选择", GameUiTextStyle.Subtitle, true, TextAnchor.UpperLeft);
-            detailName.fontSize = 26;
+            detailName = CreateLabel(detail, "Name", "未选择", GameUiTextStyle.Subtitle, false, TextAnchor.UpperLeft);
+            detailName.fontSize = 20;
             Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(16f, -14f), new Vector2(DetailWidth - 32f, 38f));
 
-            detailMeta = CreateLabel(detail, "Meta", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            detailMeta.fontSize = 18;
+            detailMeta = CreateLabel(detail, "Meta", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.UpperLeft);
+            detailMeta.fontSize = 14;
             detailMeta.lineSpacing = 1.15f;
             Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(16f, -58f), new Vector2(DetailWidth - 32f, 84f));
 
-            detailInfo = CreateLabel(detail, "Info", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            detailInfo.fontSize = 18;
+            detailInfo = CreateLabel(detail, "Info", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.UpperLeft);
+            detailInfo.fontSize = 14;
             detailInfo.lineSpacing = 1.15f;
             detailInfo.horizontalOverflow = HorizontalWrapMode.Wrap;
             detailInfo.verticalOverflow = VerticalWrapMode.Truncate;
             Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(16f, -150f), new Vector2(DetailWidth - 32f, 190f));
 
-            feedback = CreateLabel(detail, "Feedback", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.UpperLeft);
-            feedback.fontSize = 16;
+            feedback = CreateLabel(detail, "Feedback", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.UpperLeft);
+            feedback.fontSize = 12;
+            feedback.color = PrototypeUiKit.Red;
             Place(feedback.rectTransform, TopLeft, TopLeft, new Vector2(16f, -348f), new Vector2(DetailWidth - 32f, 28f));
 
             useButton = CreateButton(detail, "Use", "使用", Vector2.zero, new Vector2(120f, 44f), OnUse, 20);
@@ -406,8 +409,9 @@ namespace StudentGrowth
             icon.enabled = false;
             cellIcons.Add(icon);
 
-            Text count = CreateLabel(button.transform, "Count", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.LowerRight);
-            count.fontSize = 16;
+            Text count = CreateLabel(button.transform, "Count", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.LowerRight);
+            count.fontSize = 14;
+            count.color = PrototypeUiKit.Deep;
             Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-8f, 4f), new Vector2(48f, 22f));
             cellCaptions.Add(count);
         }
@@ -430,8 +434,9 @@ namespace StudentGrowth
             art.enabled = false;
             cellIcons.Add(art);
 
-            Text caption = CreateLabel(button.transform, "Caption", string.Empty, GameUiTextStyle.SmallText, true, TextAnchor.MiddleCenter);
-            caption.fontSize = 15;
+            Text caption = CreateLabel(button.transform, "Caption", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.MiddleCenter);
+            caption.fontSize = 14;
+            caption.color = PrototypeUiKit.Deep;
             caption.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(caption.rectTransform, TopLeft, TopLeft, new Vector2(4f, -(CardArtHeight - 8f)), new Vector2(CardWidth - 8f, CardCaptionHeight));
             cellCaptions.Add(caption);
@@ -447,9 +452,7 @@ namespace StudentGrowth
             // 的相机形状（截图可证），24 个排在一起就是一片噪点 —— 用户说的
             // 「图标和物品框不匹配」有一半是它。凹槽 + 图标的关系最稳，也不受格数影响。
             Image frame = rect.gameObject.AddComponent<Image>();
-            frame.sprite = GameUiStyle.GetSolidSprite();
-            frame.type = Image.Type.Simple;
-            frame.color = CellRestColor;
+            PrototypeUiKit.ApplyPaper(frame);
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = frame;
@@ -736,21 +739,43 @@ namespace StudentGrowth
         }
 
         /// <summary>格子 / 详情区的常态底色：暖深棕，压在米黄纸纹面板上像凹槽。</summary>
-        private static readonly Color CellRestColor = new Color(0.20f, 0.145f, 0.10f, 0.88f);
+        private static readonly Color CellRestColor = PrototypeUiKit.Paper;
 
-        /// <summary>选中态：暖金（与商店选中、送礼格同一套金）。</summary>
-        private static readonly Color CellSelectedColor = new Color(0.84f, 0.62f, 0.26f, 0.88f);
+        /// <summary>选中态：亮纸（金内框由 PrototypeUiKit 画在每格上）。</summary>
+        private static readonly Color CellSelectedColor = PrototypeUiKit.PaperHi;
 
         private void RefreshTabVisual()
         {
-            if (tabItemPixel != null)
+            StyleTab(tabItemPixel, tab == 0);
+            StyleTab(tabCardPixel, tab == 1);
+        }
+
+        /// <summary>原型页签：选中纸底深字，未选中木底纸字；悬停只提亮不改字形。</summary>
+        private static void StyleTab(PixelButton pixel, bool active)
+        {
+            if (pixel == null)
             {
-                tabItemPixel.SetSelected(tab == 0);
+                return;
             }
 
-            if (tabCardPixel != null)
+            Image background = pixel.background;
+            Color tint = active ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
+            if (background != null)
             {
-                tabCardPixel.SetSelected(tab == 1);
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
+                background.color = tint;
+            }
+
+            pixel.hoverOnlyVisual = true;
+            pixel.restingSprite = null;
+            pixel.hoverSprite = null;
+            pixel.hoverWarmth = 0.25f;
+            pixel.SetRestingColor(tint);
+
+            if (pixel.labelText != null)
+            {
+                pixel.labelText.color = active ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
             }
         }
 
@@ -1157,11 +1182,18 @@ namespace StudentGrowth
             Text text = CreateLabel(rect, "Label", label, GameUiTextStyle.ButtonText, true, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
 
+            // 原型按钮：木底纸字，悬停提亮到浅木，不用主题里的旧配色贴图。
             PixelButton pixel = rect.gameObject.AddComponent<PixelButton>();
             pixel.theme = theme;
+            pixel.applyOnAwake = false;
+            pixel.solidBackground = true;
+            pixel.solidNormal = PrototypeUiKit.Wood;
+            pixel.solidHover = PrototypeUiKit.Tan;
+            pixel.solidDisabled = PrototypeUiKit.WoodDark;
             pixel.background = image;
             pixel.labelText = text;
             pixel.ApplyStyle();
+            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
 
             if (labelSize > 0)
             {
@@ -1169,7 +1201,6 @@ namespace StudentGrowth
                 // 两个汉字直接叠成一团（截图可见「关闭」「道具」「上页」）。
                 // 压小字号有两道拦截：PixelButton 的 OnEnable（applyOnAwake）
                 // 和 ApplyPixelText 顺手挂上的 PixelText 组件（它 OnEnable 会按样式刷回 24）。
-                pixel.applyOnAwake = false;
                 PixelText autoStyle = text.GetComponent<PixelText>();
                 if (autoStyle != null)
                 {
@@ -1177,6 +1208,7 @@ namespace StudentGrowth
                 }
 
                 text.fontSize = labelSize;
+                text.color = PrototypeUiKit.Paper;
             }
 
             button.onClick.AddListener(onClick);
