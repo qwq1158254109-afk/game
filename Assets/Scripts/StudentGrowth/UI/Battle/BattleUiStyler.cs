@@ -99,8 +99,9 @@ namespace StudentGrowth
 
             if (background != null)
             {
-                background.sprite = theme.panelSprite != null ? theme.panelSprite : GameUiStyle.GetSolidSprite();
-                background.type = theme.panelSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+                // 原型卡面是纸底 + 金内框，不用带旧配色的九宫格贴图。
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
                 background.color = GetCardBaseColor(config);
                 button.targetGraphic = background;
             }
