@@ -156,12 +156,12 @@ namespace StudentGrowth.EditorTools
         /// </summary>
         private static void ValidateSpawnClearance(RoomSpec spec, GameObject doorRoot)
         {
-            // 与 PlayerRpg 场景里的 CapsuleCollider2D 一致：size (0.3778, 0.9472)，offset (0, -0.3597)。
-            // 2026-11-02：主角帧 PPU 20 → 36（世界身高 3.2 → 1.78），碰撞体等比缩到 5/9；
-            // 底边 -0.8333 正好落在脚底（第 62 行 / PPU36），上沿 +0.1139。
-            const float PlayerHalfW = .1889f;
-            const float PlayerBottom = -0.8333f;   // -0.3597 - 0.9472/2
-            const float PlayerTop = .1139f;        // -0.3597 + 0.9472/2
+            // 与 PlayerRpg 场景里的 CapsuleCollider2D 一致：size (0.425, 1.0656)，offset (0, -0.4047)。
+            // 2026-11-02：主角帧 PPU 20 → 32（世界身高 3.2 → 2.0），碰撞体等比缩到 5/8；
+            // 底边 -0.9375 正好落在脚底（第 62 行 / PPU32），上沿 +0.1281。
+            const float PlayerHalfW = .2125f;
+            const float PlayerBottom = -0.9375f;   // -0.4047 - 1.0656/2
+            const float PlayerTop = .1281f;        // -0.4047 + 1.0656/2
 
             foreach (SpawnSpec spawn in spec.spawns)
             {

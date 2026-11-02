@@ -741,8 +741,8 @@ namespace StudentGrowth.Editor
             if (collider == null)
             {
                 CapsuleCollider2D capsule = player.AddComponent<CapsuleCollider2D>();
-                capsule.size = new Vector2(0.3778f, 0.9472f);
-                capsule.offset = new Vector2(0f, -0.3597f);
+                capsule.size = new Vector2(0.425f, 1.0656f);
+                capsule.offset = new Vector2(0f, -0.4047f);
                 collider = capsule;
             }
 
