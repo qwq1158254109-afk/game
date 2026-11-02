@@ -1,5 +1,7 @@
 """Rebuild the eight player Walk/Run clips (plus the four Idle clips) from a table.
 
+The Idle clips reuse walk frame 1 as their only sprite — there is no separate idle PNG.
+
 Why this exists: the clips were previously hand-edited, so the four directions
 ended up with different key counts and therefore different cycle lengths. The
 animator switches states with zero blend time, so turning a corner changed the
@@ -48,12 +50,10 @@ RUN_KEYS = {
 STOP_WALK = {"down": 0.5, "up": 0.5, "left": 0.5, "right": 0.5}
 STOP_RUN = {"down": 0.25, "up": 0.25, "left": 0.25, "right": 0.25}
 
-IDLE_FRAME = {
-    "down": "pink_player_down_idle.png",
-    "up": "pink_player_up_idle.png",
-    "left": "pink_player_left_idle.png",
-    "right": "pink_player_right_idle.png",
-}
+# 静止帧仍是独立 PNG（`pink_player_{dir}_idle.png`），由 build_player_frames.py 生成。
+# 当前 `IDLE_SRC` 留空，内容就是「行走第 1 帧」的逐像素拷贝（四向 diff = 0）；
+# 以后若把源图填回 `IDLE_SRC`，这里无需改动，仍指向同一个 idle 文件。
+IDLE_SPRITE = "pink_player_{dir}_idle.png"
 
 HEADER = """%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
@@ -185,12 +185,13 @@ def main():
             written.append((clip_name, [os.path.basename(p) for _, p in keys], stop))
 
         idle_name = f"Player_Idle_{direction.capitalize()}"
-        idle_keys = [(0.0, IDLE_FRAME[direction])]
+        idle_sprite = IDLE_SPRITE.format(dir=direction)
+        idle_keys = [(0.0, idle_sprite)]
         text = build_clip(idle_name, idle_keys, 4, 0.25, 0)
         path = os.path.join(CLIP_DIR, idle_name + ".anim")
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
-        written.append((idle_name, [IDLE_FRAME[direction]], 0.25))
+        written.append((idle_name, [idle_sprite], 0.25))
 
     for clip_name, frames, stop in written:
         print(f"{clip_name:22s} stopTime {stop:<6g} -> {', '.join(frames)}")

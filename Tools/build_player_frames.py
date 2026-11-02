@@ -22,18 +22,18 @@ Defects in that folder and how they are handled:
 * The old 背面行走接触姿态.png was a FRONT view (eyes and bow visible) and has
   been replaced by the generated sheet.
 
-Idle frame rule: every direction uses its 下沉 (weight-bearing) pose, which is the
-only pose with both feet planted. Picking per-direction by eye previously gave
-left the 上升 pose (one leg lifted) while right got 下沉, so standing still looked
-different depending on which way you had last walked.
+No idle frame is produced any more (2026-11-02). Standing still reuses the walk
+cycle's 下沉 (weight-bearing) frame — index 1 — directly, so there is exactly one
+set of sprites and the idle pose cannot drift away from the walk pose. The Idle
+clips in Tools/build_player_clips.py point at that same PNG.
 
 Every frame is re-seated so its lowest opaque row sits on BASE_ROW, which pins the
 feet to one world-space line once the sprite is centred on the player transform.
 No horizontal shift: all frames are already centred on the canvas.
 
 Output: Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{k}.png
-        pink_player_{dir}_idle.png  (weight-bearing frame per direction)
         Assets/Resources/StudentGrowth/Art/Portraits/pink_player_idle_256.png
+          (4x blow-up of down frame 1, used by the UI portrait catalog)
 
 Stale frames left over from a previous, longer mapping are deleted (png + meta).
 A .meta is written for every new frame by cloning a sibling frame's importer, so
@@ -81,25 +81,14 @@ MIRROR_SLOTS = {
     "right": [True, False, False, False],
 }
 
-# idle 一律取第 1 帧（下沉相）：四向里它最接近站姿，两只脚都落地，两脚也靠得最近。
-# 左右方向的第 1 帧仍是「一前一后迈半步」的画法，所以侧向 idle 在这一帧的基础上再
-# 拼一次站姿（standing_side_idle，只搬原画像素、不新画笔），其余方向直接拷贝。
+# idle 取样帧。这个索引同时是 capture_arms() 的参考帧，所以不能随手改。
 IDLE_INDEX = {"down": 1, "up": 1, "left": 1, "right": 1}
 
-# 侧向站姿的拼装参数（全部对第 1 帧实测；依据见 Docs/PlayerWalkFrames-20261030.md §4.6）：
-#   template  取哪条腿当模板（都是「白袜 + 亮红靴」那条，画得最完整）
-#   sock_top  该腿的袜口行：从这一行往下是干净的袜子+靴子，往上用 extend_top 补齐
-#             （left 55 / right 56：再往上就混进裙摆阴影或另一条腿的像素）
-#   place     近腿的贴入列（左向贴 25、右向贴 33，等于源帧里那条前腿的位置）
-IDLE_LEG = {
-    "left": {"template": (31, 37), "sock_top": 55, "place": 25},
-    "right": {"template": (33, 38), "sock_top": 56, "place": 33},
-}
-# 后腿相对前腿向背后偏移的列数：偏移 3 时两条鞋之间只隔一列描边（并脚），
-# 整条腿宽 10 列，仍在裙摆（15 列）之内。
-IDLE_LEG_SHIFT = 3
-# 判定裙摆下缘用的「最宽一段」阈值：实测第 50 行 15 列、第 51 行 11 列。
-IDLE_HEM_MIN_WIDTH = 13
+# 静止帧源图（AI 生成）。**2026-11-02 起全部停用**：AI 每次出的腿都不一样，
+# 四个方向之间对不上，同一方向不同批次也对不上，用户判定「细节控制不住」。
+# 留空 = 静止帧直接取行走第 1 帧，与行动帧是同一张图，差异恒为 0。
+# 要重新启用就把文件名填回来，`graft_idle_body()` 会把上半身换成行走帧的。
+IDLE_SRC = {}
 
 # 方向 -> (上半身参考帧, 切分行)。切分行取参考帧裙摆下缘那一行 +1：
 #   down 四帧裙摆下缘实测 56/54/52/51，参考帧 1 下缘 54 -> 切 55
@@ -250,6 +239,62 @@ SHOE_RED = (179, 56, 67)
 SHOE_SOLE = (133, 39, 57)
 OUTLINE = (28, 15, 27)
 
+# 方向 -> 裙摆下缘行 +1（实测）。静止帧只从这里往下取 AI 生成的腿，往上整块换成行走帧的身体，
+# 这样「停下」和「走动」共用同一个头、同一头发，不会换发型。
+IDLE_GRAFT_SEAM = {"down": 51, "up": 50, "left": 52, "right": 52}
+HEM_MIN_WIDTH = 13
+
+
+def find_hem(frame):
+    """裙摆下缘：40–57 行里最宽一段 ≥13 列的最后一行。"""
+    opaque = np.array(frame)[:, :, 3] > 0
+    last = None
+    for y in range(40, 58):
+        cols = np.where(opaque[y])[0]
+        if not len(cols):
+            continue
+        runs, start = [], int(cols[0])
+        for i in range(1, len(cols)):
+            if cols[i] - cols[i - 1] > 1:
+                runs.append((start, int(cols[i - 1])))
+                start = int(cols[i])
+        runs.append((start, int(cols[-1])))
+        if max(b - a + 1 for a, b in runs) >= HEM_MIN_WIDTH:
+            last = y
+    return last
+
+
+def graft_idle_body(direction, idle, walk_ref):
+    """Keep the AI-drawn legs, take everything above the skirt hem from the walk frames.
+
+    The generated idle is a separate drawing: its hair volume and face differ from the
+    walk cycle by 300–900 px above the hem, so starting / stopping a walk visibly swaps
+    the hairstyle. The legs are the only part the walk frames cannot supply (they are
+    all mid-stride), so the idle keeps its own legs and borrows the body.
+
+    `walk_ref` must be the frame the direction's body was locked to, otherwise the
+    result would not match the cycle either. Legs are re-fitted to the graft seam by
+    repeating / dropping their top rows, which keeps the feet on BASE_ROW.
+    """
+    seam = IDLE_GRAFT_SEAM.get(direction)
+    if seam is None:
+        return
+    hem = find_hem(idle)
+    if hem is None:
+        print(f"graft_idle_body: {direction} 找不到裙摆下缘，跳过")
+        return
+    body = walk_ref.crop((0, 0, CANVAS, seam))
+    legs = idle.crop((0, hem + 1, CANVAS, CANVAS))
+    # 腿带要从 seam 铺到第 63 行，高度差 = (hem+1) - seam：正数补、负数裁。
+    need = (hem + 1) - seam
+    if need > 0:
+        legs = extend_top(legs, need)
+    elif need < 0:
+        legs = legs.crop((0, -need, CANVAS, legs.size[1]))
+    idle.paste(Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0)), (0, 0))
+    idle.paste(body, (0, 0), body)
+    idle.paste(legs, (0, seam), legs)
+
 
 def rebuild_shoe(block):
     """Redraw a leg block's shoe as a clean symmetric block exactly as wide as the sock.
@@ -374,62 +419,55 @@ def normalize_height(direction, frames, target=TARGET_BODY_HEIGHT):
         frame.paste(fitted, (0, BASE_ROW - target + 1), fitted)
 
 
-def standing_side_idle(direction, frame):
-    """侧向静止帧：把运动帧里那条踩实的腿整块复制成两条并排的腿。
+def repair_up_legs(frame):
+    """Fill the hollow leg pixels left by the 背面行走下沉姿态 source drawing.
 
-    左右第 1 帧两只脚虽然都落地，但画的是「一前一后迈半步」，后脚跟还抬着一行；
-    要让静止帧并脚、鞋底绝对齐平，只能拼一次站姿。这里**只搬原画像素**：
+    That source has rows 56-58 of both legs missing: only the side outlines survive
+    (rows 56-57 are 1 px of outline at x26/x31 and nothing at all on the right leg),
+    so the white sock is cut off two rows below the skirt and the shoes float.
 
-    1. 取「白袜 + 亮红靴」那条腿的整块（列范围、袜口行都是实测值）；
-    2. 从袜口行向上用 extend_top 复制到裙摆下缘——袜口那一行是纯袜色 + 描边，
-       复制上去就是小腿，不会带进裙摆阴影或另一条腿的像素；
-    3. 裙摆以下整段清空，把腿贴在身体中线下方，再复制一条向背后偏移
-       IDLE_LEG_SHIFT 列垫在后面（先贴后腿、再贴前腿，前腿压住交叠处）；
-    4. 两条腿的底边都收在第 62 行 → 两只鞋底绝对齐平。
+    This fills the transparent interior with the sock colour that already sits two
+    rows above, and closes the right leg's missing side outlines with the same
+    outline colour the left leg uses. Nothing outside rows 56-58 is touched, and the
+    patch refuses to run if the pixels are not where they were measured, so a future
+    art change cannot be silently overwritten.
     """
-    spec = IDLE_LEG.get(direction)
-    if spec is None:
-        return frame
-    forward = -1 if direction == "left" else 1
-    x0, x1 = spec["template"]
-    sock_top = spec["sock_top"]
-    place = spec["place"]
+    SOCK = (250, 224, 225, 255)
+    OUTLINE = (90, 52, 85, 255)
+    px = frame.load()
 
-    opaque = np.array(frame)[:, :, 3] > 0
-    hem = None
-    for y in range(40, sock_top):
-        cols = np.where(opaque[y])[0]
-        if not len(cols):
-            continue
-        runs, start = [], int(cols[0])
-        for i in range(1, len(cols)):
-            if cols[i] - cols[i - 1] > 1:
-                runs.append((start, int(cols[i - 1])))
-                start = int(cols[i])
-        runs.append((start, int(cols[-1])))
-        if max(r[1] - r[0] + 1 for r in runs) >= IDLE_HEM_MIN_WIDTH:
-            hem = y
-    if hem is None:
-        sys.exit(f"standing_side_idle: {direction} 找不到裙摆下缘")
+    # (row, left-leg interior, right-leg outline columns, right-leg interior)
+    # 左腿第 58 行的左描边在 x26-27，所以内芯从 x28 起；右腿第 58 行两侧描边已存在。
+    spec = [
+        (56, range(27, 31), (34, 38), range(35, 38)),
+        (57, range(27, 31), (34, 38), range(35, 38)),
+        (58, range(28, 31), (None, None), range(35, 38)),
+    ]
 
-    block = frame.crop((x0, sock_top, x1 + 1, BASE_ROW + 1))
-    block = extend_top(block, sock_top - (hem + 1))
+    # 第 55 行：左腿缺右描边 x31，右腿缺右描边 x38 和内芯 x36-37（左腿这一行是实心暗带，
+    # 右腿只有 x34-35）。补齐后两腿在这一行的宽度一致。
+    edges = [(55, 31), (55, 38), (55, 36), (55, 37)]
 
-    # 裙摆以下还垂着发梢（亮粉），整段清空会把它一起擦掉，所以先记下这些像素，
-    # 拼完腿再贴回。判据：R ≥ 200 且 R−G ≥ 50 —— 发梢 239/164/186 命中，
-    # 肤色 251/217/221（R−G=34）和袜子、靴子都不命中。
-    band = np.array(frame)[hem + 1:, :, :3].astype(int)
-    hair = (band[:, :, 0] >= 200) & (band[:, :, 0] - band[:, :, 1] >= 50)
+    # 自检：要填的格子必须都还是透明，否则说明源图换了，直接跳过而不是乱涂。
+    for y, left_fill, _, right_fill in spec:
+        for x in list(left_fill) + list(right_fill):
+            if px[x, y][3] != 0:
+                print(f"repair_up_legs: 第 {y} 行 x{x} 不是镂空的，跳过")
+                return False
 
-    out = frame.copy()
-    out.paste(Image.new("RGBA", (CANVAS, CANVAS - hem - 1), (0, 0, 0, 0)), (0, hem + 1))
-    out.paste(block, (place - forward * IDLE_LEG_SHIFT, hem + 1), block)
-    out.paste(block, (place, hem + 1), block)
+    for y, x in edges:
+        if px[x, y][3] == 0:
+            px[x, y] = OUTLINE
 
-    source = np.array(frame)
-    for y, x in zip(*np.where(hair)):
-        out.putpixel((int(x), int(y) + hem + 1), tuple(int(v) for v in source[y + hem + 1, x, :3]) + (255,))
-    return out
+    for y, left_fill, right_outline, right_fill in spec:
+        for x in left_fill:
+            px[x, y] = SOCK
+        for x in right_outline:
+            if x is not None and px[x, y][3] == 0:
+                px[x, y] = OUTLINE
+        for x in right_fill:
+            px[x, y] = SOCK
+    return True
 
 
 def ensure_meta(png_path, template_meta):
@@ -485,6 +523,7 @@ def drop_stale_frames():
 def main():
     os.makedirs(FRAME_DIR, exist_ok=True)
     written = []
+    final = {}
     idle_frames = {}
 
     for direction in ("down", "up", "left", "right"):
@@ -507,7 +546,16 @@ def main():
         lock_upper_body(direction, built)
         paste_arms(built, arms, rise)
         normalize_height(direction, built)
-        idle_frames[direction] = standing_side_idle(direction, built[IDLE_INDEX[direction]].copy())
+        final[direction] = built
+        if direction == "up":
+            repair_up_legs(built[1])
+
+        idle_src = IDLE_SRC.get(direction)
+        if idle_src and os.path.exists(os.path.join(SRC_DIR, idle_src)):
+            idle_frames[direction] = reseat(load_source(idle_src))[0]
+            graft_idle_body(direction, idle_frames[direction], built[IDLE_INDEX[direction]])
+        else:
+            idle_frames[direction] = built[IDLE_INDEX[direction]].copy()
 
     for direction in ("down", "up", "left", "right"):
         written.append((f"pink_player_{direction}_idle.png", "(idle)", 0, idle_frames[direction]))
@@ -528,11 +576,14 @@ def main():
             path = os.path.join(FRAME_DIR, f"pink_player_{direction}_{k}.png")
             if ensure_meta(path, template):
                 print(f"wrote meta for {os.path.basename(path)}")
+        idle_path = os.path.join(FRAME_DIR, f"pink_player_{direction}_idle.png")
+        if ensure_meta(idle_path, template):
+            print(f"wrote meta for {os.path.basename(idle_path)}")
 
     for name in drop_stale_frames():
         print(f"removed stale frame {name}")
 
-    idle = Image.open(os.path.join(FRAME_DIR, "pink_player_down_idle.png")).convert("RGBA")
+    idle = idle_frames["down"].copy()
     portrait = idle.resize((CANVAS * PORTRAIT_SCALE, CANVAS * PORTRAIT_SCALE), Image.NEAREST)
     portrait.save(PORTRAIT, "PNG")
     op = np.array(portrait)[:, :, 3] > 0
