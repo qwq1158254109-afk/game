@@ -30,11 +30,11 @@ namespace StudentGrowth
             resume.gameObject.SetActive(!model.IsTitleContext);
             Set(resume,text.Pick("继续游戏","Continue"));
             float offset = model.IsTitleContext ? -100f : 0f;
-            MenuUi.Place((RectTransform)save.transform,650,280 + offset,620,76);
-            MenuUi.Place((RectTransform)load.transform,650,380 + offset,620,76);
-            MenuUi.Place((RectTransform)settings.transform,650,480 + offset,620,76);
-            MenuUi.Place((RectTransform)toTitle.transform,650,580 + offset,620,76);
-            MenuUi.Place((RectTransform)quit.transform,650,680 + offset,620,76);
+            MenuUi.Place((RectTransform)save.transform,70,230 + offset,620,76);
+            MenuUi.Place((RectTransform)load.transform,70,330 + offset,620,76);
+            MenuUi.Place((RectTransform)settings.transform,70,430 + offset,620,76);
+            MenuUi.Place((RectTransform)toTitle.transform,70,530 + offset,620,76);
+            MenuUi.Place((RectTransform)quit.transform,70,630 + offset,620,76);
             Set(save,text.Pick("保存游戏","Save game")); Set(load,text.Pick("读取游戏","Load game")); Set(settings,text.Pick("设置","Settings"));
             Set(toTitle,text.Pick("返回主菜单","Return to title")); Set(quit,text.Pick("退出游戏","Quit game"));
             save.interactable = !model.IsTitleContext; toTitle.interactable = !model.IsTitleContext;
@@ -64,23 +64,29 @@ namespace StudentGrowth
             root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; root.GetComponent<Canvas>().sortingOrder = 6000;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080);
             root.AddComponent<SettingsCanvasFitView>(); var view = root.AddComponent<PauseMenuView>();
-            var main = MenuUi.Panel("PausePanel",view.Root,new Color(0.05f,0.08f,0.13f,0.97f)); view.main = main.gameObject;
-            view.title = MenuUi.Label(main,font,600,55,720,90,44);
-            view.resume = MenuUi.Button(main,font,650,180,620,76,() => view.ContinueRequested?.Invoke());
-            view.save = MenuUi.Button(main,font,650,280,620,76,() => view.SaveRequested?.Invoke());
-            view.load = MenuUi.Button(main,font,650,380,620,76,() => view.LoadRequested?.Invoke());
-            view.settings = MenuUi.Button(main,font,650,480,620,76,() => view.SettingsRequested?.Invoke());
-            view.toTitle = MenuUi.Button(main,font,650,580,620,76,() => view.TitleRequested?.Invoke());
-            view.quit = MenuUi.Button(main,font,650,680,620,76,() => view.QuitRequested?.Invoke());
-            view.notice = MenuUi.Label(main,font,200,820,1520,100,25);
-            var busyPanel = MenuUi.Panel("BusyPanel",view.Root,new Color(0.05f,0.08f,0.13f,0.97f));
-            view.busy = busyPanel.gameObject; view.busyText = MenuUi.Label(busyPanel,font,300,430,1320,180,34);
+            var main = MenuUi.Panel("PausePanel",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.82f)); view.main = main.gameObject;
+            var card = MenuUi.Card(main,"PauseCard",580,80,760,880);
+            PrototypeUiKit.ApplyPaper(card.GetComponent<Image>());
+            view.title = MenuUi.Label(card,font,20,24,720,72,36); view.title.color = PrototypeUiKit.Ink;
+            view.resume = MenuUi.Button(card,font,70,130,620,76,() => view.ContinueRequested?.Invoke());
+            view.save = MenuUi.Button(card,font,70,230,620,76,() => view.SaveRequested?.Invoke());
+            view.load = MenuUi.Button(card,font,70,330,620,76,() => view.LoadRequested?.Invoke());
+            view.settings = MenuUi.Button(card,font,70,430,620,76,() => view.SettingsRequested?.Invoke());
+            view.toTitle = MenuUi.Button(card,font,70,530,620,76,() => view.TitleRequested?.Invoke());
+            view.quit = MenuUi.Button(card,font,70,630,620,76,() => view.QuitRequested?.Invoke());
+            view.notice = MenuUi.Label(card,font,40,750,680,100,16); view.notice.color = PrototypeUiKit.WoodDark;
+            view.notice.alignment = TextAnchor.UpperLeft;
+            var busyPanel = MenuUi.Panel("BusyPanel",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.92f));
+            view.busy = busyPanel.gameObject; view.busyText = MenuUi.Label(busyPanel,font,300,430,1320,180,24);
             view.busy.SetActive(false);
-            var confirm = MenuUi.Panel("PauseConfirmation",view.Root,new Color(0.06f,0.09f,0.15f,0.99f)); view.confirmation = confirm.gameObject;
-            view.prompt = MenuUi.Label(confirm,font,300,300,1320,180,34);
-            view.yes = MenuUi.Button(confirm,font,500,580,400,85,() => view.ConfirmRequested?.Invoke());
-            view.no = MenuUi.Button(confirm,font,1020,580,400,85,() => view.CancelRequested?.Invoke());
-            view.saveFirst=MenuUi.Button(confirm,font,700,700,520,85,() => view.model.SaveBeforeLeaving());
+            var confirm = MenuUi.Panel("PauseConfirmation",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.72f)); view.confirmation = confirm.gameObject;
+            var confirmCard = MenuUi.Card(confirm,"ConfirmCard",640,300,640,420);
+            PrototypeUiKit.ApplyPaper(confirmCard.GetComponent<Image>());
+            view.prompt = MenuUi.Label(confirmCard,font,24,24,592,150,18); view.prompt.color = PrototypeUiKit.Deep;
+            view.prompt.alignment = TextAnchor.UpperLeft;
+            view.yes = MenuUi.Button(confirmCard,font,24,330,280,64,() => view.ConfirmRequested?.Invoke());
+            view.no = MenuUi.Button(confirmCard,font,336,330,280,64,() => view.CancelRequested?.Invoke());
+            view.saveFirst=MenuUi.Button(confirmCard,font,120,250,400,60,() => view.model.SaveBeforeLeaving());
             Set(view.saveFirst,"保存后继续"); view.saveFirst.gameObject.SetActive(false);
             confirm.gameObject.SetActive(false); root.GetComponent<Canvas>().enabled = false; return view;
         }
@@ -93,17 +99,29 @@ namespace StudentGrowth
             var r = (RectTransform)go.transform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
             go.GetComponent<Image>().color = color; return r;
         }
+        public static RectTransform Card(RectTransform parent,string name,float x,float y,float w,float h)
+        {
+            var go = new GameObject(name,typeof(RectTransform),typeof(Image)); go.transform.SetParent(parent,false);
+            var r = (RectTransform)go.transform; Place(r,x,y,w,h);
+            go.GetComponent<Image>().raycastTarget = true; return r;
+        }
         public static Text Label(RectTransform parent,Font font,float x,float y,float w,float h,int size)
         {
             var go = new GameObject("Text",typeof(RectTransform),typeof(Text)); go.transform.SetParent(parent,false);
-            Place((RectTransform)go.transform,x,y,w,h); var label = go.GetComponent<Text>(); label.font = font; label.fontSize = size; label.color = Color.white;
+            Place((RectTransform)go.transform,x,y,w,h); var label = go.GetComponent<Text>(); label.font = font; label.fontSize = size; label.color = PrototypeUiKit.Paper;
             label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false; return label;
         }
         public static Button Button(RectTransform parent,Font font,float x,float y,float w,float h,Action click)
         {
             var go = new GameObject("Button",typeof(RectTransform),typeof(Image),typeof(Button)); go.transform.SetParent(parent,false); Place((RectTransform)go.transform,x,y,w,h);
-            go.GetComponent<Image>().color = new Color(0.2f,0.3f,0.43f); var b = go.GetComponent<Button>(); b.targetGraphic = go.GetComponent<Image>();
-            Label((RectTransform)go.transform,font,0,0,w,h,28); b.onClick.AddListener(() => click()); return b;
+            var image = go.GetComponent<Image>(); image.color = PrototypeUiKit.Wood;
+            PrototypeUiKit.AddOutline((RectTransform)go.transform, PrototypeUiKit.Ink, 1f);
+            var b = go.GetComponent<Button>(); b.targetGraphic = image; b.transition = Selectable.Transition.None;
+            var label = Label((RectTransform)go.transform,font,0,0,w,h,28); label.color = PrototypeUiKit.Paper;
+            var pixel = go.AddComponent<PixelButton>(); pixel.applyOnAwake = false; pixel.solidBackground = true;
+            pixel.solidNormal = PrototypeUiKit.Wood; pixel.solidHover = PrototypeUiKit.Tan; pixel.solidDisabled = PrototypeUiKit.WoodDark;
+            pixel.background = image; pixel.labelText = label; pixel.ApplyStyle(); label.fontSize = 28; label.color = PrototypeUiKit.Paper;
+            b.onClick.AddListener(() => click()); return b;
         }
         public static void Place(RectTransform r,float x,float y,float w,float h)
         { r.anchorMin = r.anchorMax = r.pivot = new Vector2(0,1); r.anchoredPosition = new Vector2(x,-y); r.sizeDelta = new Vector2(w,h); }
