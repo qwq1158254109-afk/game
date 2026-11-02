@@ -94,15 +94,19 @@ def projection_runs(mask, axis):
 
 
 def split_grid(rgba):
-    """2x2 split by blank column / row projection."""
+    """Split a sheet into cells by blank column / row projection.
+
+    Accepts any C x R grid, not just 2x2: a 1x5 strip or a 3x2 block both work.
+    Generating every pose of one direction in a single image is the only reliable
+    way to keep the character identical across them — separate generations always
+    drift in hair volume, eye size and leg width. Cells come back in reading order
+    (row by row, left to right).
+    """
     solid = rgba[:, :, 3] > 0
     cols = projection_runs(solid, axis=0)
     rows = projection_runs(solid, axis=1)
-    if len(cols) != 2 or len(rows) != 2:
-        sys.exit(
-            "expected a 2x2 sheet, got %d column runs %s and %d row runs %s"
-            % (len(cols), cols, len(rows), rows)
-        )
+    if not cols or not rows:
+        sys.exit("split_grid: no cell found (blank sheet?)")
     cells = []
     for (y0, y1) in rows:
         for (x0, x1) in cols:
