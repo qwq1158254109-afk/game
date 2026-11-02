@@ -45,7 +45,8 @@ namespace StudentGrowth
         /// 424 × 0.667 ≈ 283。换算后占屏高度比例与换算前一致（39.3%），
         /// 面板本身变高是刻意的（从 37% 屏高提到 56%）。
         /// </summary>
-        private const float PanelBottom = 283f;
+        // 2026-11-03：对话框改为原型版式后顶边降到 204，送礼条底边同步改到 216（留 12 缝）。
+        private const float PanelBottom = 216f;
 
         /// <summary>
         /// 图标显示边长。源图是 48×48。
