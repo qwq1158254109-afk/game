@@ -109,6 +109,7 @@ namespace StudentGrowth
         public void Initialize()
         {
             ResolveRuntimeReferences();
+            StageHubPixelSkin.Apply(transform);
             CollectPortals();
             hubController?.RefreshPortals();
             BindNodes();
