@@ -17,16 +17,22 @@ namespace StudentGrowth
     [DisallowMultipleComponent]
     public sealed class MapEventChoiceView : MonoBehaviour
     {
-        private const float PanelWidth = 720f;
-        private const float PanelHeight = 460f;
-        private const float ButtonHeight = 62f;
-        private const float ButtonGap = 10f;
+        // 640×480 原型 → 1280×720（1.5×）：事件卡 240×160 → 360×240，选项行 24 → 36。
+        private const float CardWidth = 360f;
+        private const float CardLeft = 300f;
+        private const float CardTop = 96f;
+        private const float CardPadding = 12f;
+        private const float ButtonHeight = 36f;
+        private const float ButtonGap = 6f;
+        private const float ActionHeight = 36f;
 
         private static MapEventChoiceView instance;
 
-        private UIThemeConfig theme;
         private GameObject root;
         private RectTransform panelRect;
+        private RectTransform cardShadow;
+        private RectTransform cancelRect;
+        private RectTransform hintRect;
         private Text titleText;
         private Text bodyText;
         private RectTransform choiceRoot;
@@ -103,12 +109,28 @@ namespace StudentGrowth
 
             int safeCount = Mathf.Max(1, count);
             float listHeight = safeCount * ButtonHeight + (safeCount - 1) * ButtonGap;
-            // 160 = 标题(58) + 正文(92) + 间距；68 = 底部取消按钮区。
-            float panelHeight = 160f + listHeight + 68f;
-            panelRect.sizeDelta = new Vector2(PanelWidth, panelHeight);
+            // 104 = 标题 + 金线 + 正文；底部留给「提示 + 取消」一行。
+            float panelHeight = 104f + listHeight + 12f + ActionHeight + CardPadding;
+            panelRect.sizeDelta = new Vector2(CardWidth, panelHeight);
+            if (cardShadow != null)
+            {
+                cardShadow.sizeDelta = new Vector2(CardWidth, panelHeight);
+            }
+
             if (choiceRoot != null)
             {
-                choiceRoot.sizeDelta = new Vector2(PanelWidth - 48f, listHeight);
+                choiceRoot.sizeDelta = new Vector2(CardWidth - CardPadding * 2f, listHeight);
+            }
+
+            float actionsTop = 104f + listHeight + 12f;
+            if (cancelRect != null)
+            {
+                cancelRect.anchoredPosition = new Vector2(CardWidth - CardPadding - 96f, -actionsTop);
+            }
+
+            if (hintRect != null)
+            {
+                hintRect.anchoredPosition = new Vector2(CardPadding, -actionsTop);
             }
         }
 
@@ -202,7 +224,6 @@ namespace StudentGrowth
 
         private void Build()
         {
-            theme = GameUiStyle.ResolveTheme(null);
             EnsureEventSystem();
 
             Canvas canvas = gameObject.AddComponent<Canvas>();
@@ -211,47 +232,83 @@ namespace StudentGrowth
 
             CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(PrototypeUiKit.CanvasWidth, PrototypeUiKit.CanvasHeight);
             scaler.matchWidthOrHeight = 0.5f;
             gameObject.AddComponent<GraphicRaycaster>();
 
-            RectTransform rootRect = CreateRect("ChoiceRoot", transform, Vector2.zero, Vector2.zero);
+            RectTransform rootRect = PrototypeUiKit.NewRect(transform as RectTransform, "ChoiceRoot");
             Stretch(rootRect);
             root = rootRect.gameObject;
 
-            RectTransform backdrop = CreateRect("Backdrop", root.transform, Vector2.zero, Vector2.zero);
-            Stretch(backdrop);
-            Image backdropImage = backdrop.gameObject.AddComponent<Image>();
-            backdropImage.color = new Color(0f, 0f, 0f, 0.55f);
-            Button backdropButton = backdrop.gameObject.AddComponent<Button>();
+            BuildRoomBackdrop(rootRect);
+
+            // 透明遮罩：点卡片外面取消，但不压暗原型里的墙面与地板。
+            Image backdropImage = PrototypeUiKit.Fill(rootRect, new Color(0f, 0f, 0f, 0f), true);
+            Button backdropButton = backdropImage.gameObject.AddComponent<Button>();
             backdropButton.transition = Selectable.Transition.None;
             backdropButton.onClick.AddListener(Cancel);
 
-            RectTransform panel = CreateRect("Window", root.transform, new Vector2(PanelWidth, PanelHeight), Vector2.zero);
-            Image background = panel.gameObject.AddComponent<Image>();
-            PixelPanel style = panel.gameObject.AddComponent<PixelPanel>();
-            style.theme = theme;
-            style.background = background;
-            style.variant = GameUiPanelVariant.Standard;
-            style.createBorder = true;
-            style.ApplyStyle();
-            GameUiStyle.ApplyPanelSprite(background,
-                theme.dialoguePanelSprite != null ? theme.dialoguePanelSprite : theme.panelSprite,
-                theme.panelBackground);
+            RectTransform shadow = PrototypeUiKit.Place(rootRect, "CardShadow", CardLeft + 6f, CardTop + 6f, CardWidth, 240f);
+            PrototypeUiKit.Fill(shadow, new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0.35f), false);
+            cardShadow = shadow;
 
-            titleText = CreateLabel(panel, "Title", "选择做法", GameUiTextStyle.Subtitle, false, TextAnchor.MiddleLeft);
-            Place(titleText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -18f), new Vector2(PanelWidth - 48f, 34f));
+            panelRect = PrototypeUiKit.Place(rootRect, "EventCard", CardLeft, CardTop, CardWidth, 240f);
+            Image background = PrototypeUiKit.Fill(panelRect, PrototypeUiKit.Paper, true);
+            PrototypeUiKit.ApplyPaper(background);
 
-            bodyText = CreateLabel(panel, "Body", string.Empty, GameUiTextStyle.Body, false, TextAnchor.UpperLeft);
-            Place(bodyText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -58f), new Vector2(PanelWidth - 48f, 92f));
+            titleText = PrototypeUiKit.Label(panelRect, "Title", CardPadding, 8f, CardWidth - CardPadding * 2f, 22f,
+                "选择做法", PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
+            titleText.fontStyle = FontStyle.Bold;
 
-            choiceRoot = CreateRect("Choices", panel, new Vector2(PanelWidth - 48f, 292f), Vector2.zero);
-            Place(choiceRoot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -160f), new Vector2(PanelWidth - 48f, 292f));
+            PrototypeUiKit.Solid(panelRect, "TitleRule", CardPadding, 32f, CardWidth - CardPadding * 2f, 1f, PrototypeUiKit.Gold);
 
-            Button cancel = CreateButton(panel, "Cancel", "取消", new Vector2(-24f, 20f), new Vector2(96f, 36f), Cancel);
-            Place(cancel.transform as RectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 20f), new Vector2(96f, 36f));
+            bodyText = PrototypeUiKit.Label(panelRect, "Body", CardPadding, 38f, CardWidth - CardPadding * 2f, 60f,
+                string.Empty, PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.UpperLeft);
+            bodyText.lineSpacing = 1.4f;
+
+            choiceRoot = PrototypeUiKit.Place(panelRect, "Choices", CardPadding, 104f, CardWidth - CardPadding * 2f, 120f);
+
+            Text hint = PrototypeUiKit.Label(panelRect, "Hint", CardPadding, 0f, 200f, ActionHeight,
+                "Esc 取消 · 数字键选择", PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+            hintRect = hint.rectTransform;
+
+            Button cancelButton = PrototypeUiKit.WoodButton(panelRect, "Cancel",
+                CardWidth - CardPadding - 96f, 0f, 96f, ActionHeight, "取消", PrototypeUiKit.SmallSize, Cancel);
+            cancelRect = cancelButton.transform as RectTransform;
 
             root.SetActive(false);
+        }
+
+        /// <summary>原型事件页的走廊背景：墙 / 护墙板 / 地板 / 窗 / 海报，纯装饰、不拦点击。</summary>
+        private static void BuildRoomBackdrop(RectTransform parent)
+        {
+            RectTransform room = PrototypeUiKit.NewRect(parent, "RoomBackdrop");
+            Stretch(room);
+
+            PrototypeUiKit.Solid(room, "Wall", 0f, 0f, PrototypeUiKit.CanvasWidth, 480f, PrototypeUiKit.Paper);
+            PrototypeUiKit.Solid(room, "Wainscot", 0f, 444f, PrototypeUiKit.CanvasWidth, 36f, PrototypeUiKit.Tan);
+            PrototypeUiKit.AddOutline(room.Find("Wainscot") as RectTransform, PrototypeUiKit.Deep, 1f);
+            PrototypeUiKit.Solid(room, "Floor", 0f, 480f, PrototypeUiKit.CanvasWidth, 240f, PrototypeUiKit.Wood);
+
+            for (int i = 0; i < 3; i++)
+            {
+                PrototypeUiKit.Solid(room, "FloorLine" + i, 0f, 528f + i * 72f, PrototypeUiKit.CanvasWidth, 1f, PrototypeUiKit.WoodDark);
+            }
+
+            // 窗 128×96 → 192×144。
+            Image window = PrototypeUiKit.Solid(room, "Window", 648f, 96f, 192f, 144f, PrototypeUiKit.PaperHi);
+            PrototypeUiKit.AddOutline(window.rectTransform, PrototypeUiKit.Wood, 2f);
+            PrototypeUiKit.Solid(window.rectTransform, "WindowV", 95f, 2f, 1f, 140f, PrototypeUiKit.Wood);
+            PrototypeUiKit.Solid(window.rectTransform, "WindowH", 2f, 64f, 188f, 1f, PrototypeUiKit.Wood);
+
+            // 海报 64×80 → 96×120。
+            Image poster = PrototypeUiKit.PaperBox(room, "Poster", 144f, 120f, 96f, 120f);
+            PrototypeUiKit.AddOutline(poster.rectTransform, PrototypeUiKit.WoodDark, 1f);
+            PrototypeUiKit.Solid(poster.rectTransform, "PosterLine1", 18f, 24f, 60f, 6f, PrototypeUiKit.WoodDark);
+            PrototypeUiKit.Solid(poster.rectTransform, "PosterLine2", 18f, 39f, 48f, 6f, PrototypeUiKit.Gold);
+
+            PrototypeUiKit.Label(room, "Place", 36f, 36f, 240f, 20f, "校园 · 放学后",
+                PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
         }
 
         /// <summary>
@@ -285,28 +342,45 @@ namespace StudentGrowth
 
         private void CreateChoiceButton(EventChoiceData choice, int index)
         {
+            // 原型选项行：木底 + 墨边，左侧「1 选项文字」，右侧金色奖励标签。
             string label = string.IsNullOrEmpty(choice.choiceText) ? ("选项 " + (index + 1)) : choice.choiceText;
-            label = (index + 1) + ". " + label;
             string reward = BuildRewardLine(choice.rewards);
+            float rowWidth = CardWidth - CardPadding * 2f;
+
+            RectTransform row = PrototypeUiKit.Place(choiceRoot, "Choice" + index, 0f,
+                index * (ButtonHeight + ButtonGap), rowWidth, ButtonHeight);
+            Image background = PrototypeUiKit.Fill(row, PrototypeUiKit.Wood, true);
+            PrototypeUiKit.AddOutline(row, PrototypeUiKit.Ink, 1f);
+
+            float tagWidth = string.IsNullOrEmpty(reward) ? 0f : 116f;
+            Text text = PrototypeUiKit.Label(row, "Label", 8f, 0f,
+                rowWidth - 16f - (tagWidth > 0f ? tagWidth + 6f : 0f), ButtonHeight,
+                (index + 1) + "  " + label, PrototypeUiKit.SmallSize, PrototypeUiKit.Paper, TextAnchor.MiddleLeft);
             if (!string.IsNullOrEmpty(reward))
             {
-                label += "\n" + reward;
+                PrototypeUiKit.Label(row, "Tag", rowWidth - tagWidth - 8f, 0f, tagWidth, ButtonHeight,
+                    reward, PrototypeUiKit.SmallSize, PrototypeUiKit.Gold, TextAnchor.MiddleRight);
             }
 
-            Button button = CreateButton(choiceRoot, "Choice" + index, label, Vector2.zero,
-                new Vector2(PanelWidth - 48f, ButtonHeight), () => Pick(choice));
-            Place(button.transform as RectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, -index * (ButtonHeight + ButtonGap)),
-                new Vector2(PanelWidth - 48f, ButtonHeight));
+            Button button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.transition = Selectable.Transition.None;
 
-            Text text = button.GetComponentInChildren<Text>(true);
-            if (text != null)
-            {
-                text.alignment = TextAnchor.MiddleLeft;
-                text.lineSpacing = 0.95f;
-            }
+            PixelButton pixel = row.gameObject.AddComponent<PixelButton>();
+            pixel.applyOnAwake = false;
+            pixel.solidBackground = true;
+            pixel.solidNormal = PrototypeUiKit.Wood;
+            pixel.solidHover = PrototypeUiKit.Tan;
+            pixel.solidDisabled = PrototypeUiKit.WoodDark;
+            pixel.background = background;
+            pixel.labelText = text;
+            pixel.ApplyStyle();
+            text.fontSize = PrototypeUiKit.SmallSize;
+            text.color = PrototypeUiKit.Paper;
+            PrototypeUiKit.StripPixelText(text);
 
-            spawned.Add(button.gameObject);
+            button.onClick.AddListener(() => Pick(choice));
+            spawned.Add(row.gameObject);
         }
 
         private void Pick(EventChoiceData choice)
@@ -403,64 +477,6 @@ namespace StudentGrowth
 
             ownsGate = false;
             GameplayInputGate.Release(this, true);
-        }
-
-        private Text CreateLabel(Transform parent, string name, string content, GameUiTextStyle style, bool inverse, TextAnchor alignment)
-        {
-            RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.zero);
-            Text text = rect.gameObject.AddComponent<Text>();
-            text.text = content;
-            text.alignment = alignment;
-            text.raycastTarget = false;
-            GameUiStyle.ApplyPixelText(text, theme, style, inverse);
-            return text;
-        }
-
-        private Button CreateButton(Transform parent, string name, string label, Vector2 pos, Vector2 size, Action onClick)
-        {
-            RectTransform rect = CreateRect(name, parent, size, pos);
-            Image image = rect.gameObject.AddComponent<Image>();
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-
-            Text text = CreateLabel(rect, "Label", label, GameUiTextStyle.ButtonText, true, TextAnchor.MiddleCenter);
-            Stretch(text.rectTransform);
-
-            PixelButton pixel = rect.gameObject.AddComponent<PixelButton>();
-            pixel.theme = theme;
-            pixel.background = image;
-            pixel.labelText = text;
-            pixel.ApplyStyle();
-
-            button.onClick.AddListener(() => onClick());
-            return button;
-        }
-
-        private static RectTransform CreateRect(string name, Transform parent, Vector2 size, Vector2 pos)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform));
-            RectTransform rect = go.transform as RectTransform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = pos;
-            return rect;
-        }
-
-        private static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
-        {
-            if (rect == null)
-            {
-                return;
-            }
-
-            rect.anchorMin = anchor;
-            rect.anchorMax = anchor;
-            rect.pivot = pivot;
-            rect.anchoredPosition = pos;
-            rect.sizeDelta = size;
         }
 
         private static void Stretch(RectTransform rect)
