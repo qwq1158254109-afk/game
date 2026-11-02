@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 public static class MainMenuSceneBuilder
 {
+    [MenuItem("Tools/Student Growth/UI/Rebuild Main Menu Scene")]
     public static void Build()
     {
         var home=EditorSceneManager.OpenPreviewScene(GameApplicationRuntime.HomePath);

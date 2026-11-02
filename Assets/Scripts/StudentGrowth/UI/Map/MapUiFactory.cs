@@ -144,6 +144,7 @@ namespace StudentGrowth
             LayoutActionButtons(hud);
             actionPanel.gameObject.SetActive(false);
             hud.SetOptionalButtonsInteractable(false);
+            hud.prototypeHud = PrototypeMapHudView.Create(rootRect, null);
             return hud;
         }
 
