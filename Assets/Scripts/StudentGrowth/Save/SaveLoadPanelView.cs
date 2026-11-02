@@ -43,8 +43,10 @@ namespace StudentGrowth
         private void OnDestroy() { if (text != null) text.Changed -= RefreshText; PanelClosed?.Invoke(); }
         public static SaveLoadPanelView Create(RectTransform parent,Font font)
         {
-            var panel = MenuUi.Panel("SaveLoadPanel",parent,new Color(0.05f,0.08f,0.13f,1)); var view = panel.gameObject.AddComponent<SaveLoadPanelView>();
+            var panel = MenuUi.Panel("SaveLoadPanel",parent,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.88f)); var view = panel.gameObject.AddComponent<SaveLoadPanelView>();
+            PrototypeUiKit.AddOutline(panel, PrototypeUiKit.Gold, 1f);
             view.title = MenuUi.Label(panel,font,100,35,1720,70,38);
+            view.title.color = PrototypeUiKit.Gold;
             for(int i=0;i<10;i++)
             {
                 int index = i; float x = 100 + (i % 2) * 880; float y = 135 + (i / 2) * 155;
