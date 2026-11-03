@@ -66,6 +66,24 @@ namespace StudentGrowth
             prompt.text = action;
         }
         private static void Set(Button b,string label) => b.GetComponentInChildren<Text>().text = label;
+
+        /// <summary>
+        /// 暂停面板按钮统一只看真实鼠标的悬停：EventSystem 会把点过或自动选中的按钮记住
+        /// （确认框还会主动 no.Select()），沿用 selected 高亮时鼠标移到别的按钮会两个一起亮，
+        /// 看起来就是「悬停不跟鼠标」。
+        /// </summary>
+        private static Button PauseButton(RectTransform parent,Font font,float x,float y,float w,float h,Action click)
+        {
+            Button button = MenuUi.Button(parent,font,x,y,w,h,click);
+            PixelButton pixel = button.GetComponent<PixelButton>();
+            if (pixel != null)
+            {
+                pixel.hoverOnlyVisual = true;
+                pixel.RefreshSelectionVisual();
+            }
+
+            return button;
+        }
         public static PauseMenuView Create(Transform owner,Font font)
         {
             var root = new GameObject("PauseCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)); root.transform.SetParent(owner,false);
@@ -76,12 +94,12 @@ namespace StudentGrowth
             var card = MenuUi.Card(main,"PauseCard",580,80,760,880); view.card = card;
             PrototypeUiKit.ApplyPaper(card.GetComponent<Image>());
             view.title = MenuUi.Label(card,font,20,24,720,72,36); view.title.color = PrototypeUiKit.Ink;
-            view.resume = MenuUi.Button(card,font,70,130,620,76,() => view.ContinueRequested?.Invoke());
-            view.save = MenuUi.Button(card,font,70,230,620,76,() => view.SaveRequested?.Invoke());
-            view.load = MenuUi.Button(card,font,70,330,620,76,() => view.LoadRequested?.Invoke());
-            view.settings = MenuUi.Button(card,font,70,430,620,76,() => view.SettingsRequested?.Invoke());
-            view.toTitle = MenuUi.Button(card,font,70,530,620,76,() => view.TitleRequested?.Invoke());
-            view.quit = MenuUi.Button(card,font,70,630,620,76,() => view.QuitRequested?.Invoke());
+            view.resume = PauseButton(card,font,70,130,620,76,() => view.ContinueRequested?.Invoke());
+            view.save = PauseButton(card,font,70,230,620,76,() => view.SaveRequested?.Invoke());
+            view.load = PauseButton(card,font,70,330,620,76,() => view.LoadRequested?.Invoke());
+            view.settings = PauseButton(card,font,70,430,620,76,() => view.SettingsRequested?.Invoke());
+            view.toTitle = PauseButton(card,font,70,530,620,76,() => view.TitleRequested?.Invoke());
+            view.quit = PauseButton(card,font,70,630,620,76,() => view.QuitRequested?.Invoke());
             view.notice = MenuUi.Label(card,font,40,750,680,100,16); view.notice.color = PrototypeUiKit.WoodDark;
             view.notice.alignment = TextAnchor.UpperLeft;
             var busyPanel = MenuUi.Panel("BusyPanel",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.92f));
@@ -94,9 +112,9 @@ namespace StudentGrowth
             // 「返回主菜单？请先保存当前进度。」几乎看不清。提到 26 号并加高文本框。
             view.prompt = MenuUi.Label(confirmCard,font,24,20,592,190,26); view.prompt.color = PrototypeUiKit.Deep;
             view.prompt.alignment = TextAnchor.UpperLeft;
-            view.yes = MenuUi.Button(confirmCard,font,24,330,280,64,() => view.ConfirmRequested?.Invoke());
-            view.no = MenuUi.Button(confirmCard,font,336,330,280,64,() => view.CancelRequested?.Invoke());
-            view.saveFirst=MenuUi.Button(confirmCard,font,120,250,400,60,() => view.model.SaveBeforeLeaving());
+            view.yes = PauseButton(confirmCard,font,24,330,280,64,() => view.ConfirmRequested?.Invoke());
+            view.no = PauseButton(confirmCard,font,336,330,280,64,() => view.CancelRequested?.Invoke());
+            view.saveFirst=PauseButton(confirmCard,font,120,250,400,60,() => view.model.SaveBeforeLeaving());
             Set(view.saveFirst,"保存后继续"); view.saveFirst.gameObject.SetActive(false);
             confirm.gameObject.SetActive(false); root.GetComponent<Canvas>().enabled = false; return view;
         }
