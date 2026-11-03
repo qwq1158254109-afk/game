@@ -157,8 +157,8 @@ namespace StudentGrowth
             }
 
             stageTimeCard = PrototypeUiKit.Place(parent, "StageTimeCard", 24f, 24f, 420f, 112f);
-            Image background = PrototypeUiKit.Fill(stageTimeCard, PrototypeUiKit.Paper, false);
-            PrototypeUiKit.ApplyPaper(background);
+            Image background = PrototypeUiKit.Fill(stageTimeCard, PrototypeUiKit.WoodDark, false);
+            PrototypeUiKit.AddOutline(stageTimeCard, PrototypeUiKit.Gold, 1f);
 
             RectTransform badge = PrototypeUiKit.Solid(stageTimeCard, "Badge", 12f, 20f, 64f, 64f, PrototypeUiKit.PaperHi).rectTransform;
             PrototypeUiKit.AddOutline(badge, PrototypeUiKit.Deep, 1f);
@@ -166,9 +166,9 @@ namespace StudentGrowth
                 "晨", 30, PrototypeUiKit.Ink, TextAnchor.MiddleCenter);
 
             stageTimeDate = PrototypeUiKit.Label(stageTimeCard, "Date", 90f, 18f, 300f, 32f,
-                "第 1 天 · 早晨", 24, PrototypeUiKit.Ink, TextAnchor.MiddleLeft);
+                "第 1 天 · 早晨", 24, PrototypeUiKit.PaperHi, TextAnchor.MiddleLeft);
             stageTimeActions = PrototypeUiKit.Label(stageTimeCard, "Actions", 90f, 56f, 300f, 26f,
-                "剩余行动 3 / 3", 16, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+                "剩余行动 3", 16, PrototypeUiKit.Tan, TextAnchor.MiddleLeft);
         }
 
         private void RefreshStageTimeCard()

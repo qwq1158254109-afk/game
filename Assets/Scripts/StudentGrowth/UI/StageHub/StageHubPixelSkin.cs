@@ -32,41 +32,10 @@ namespace StudentGrowth
                 }
             }
 
-            // 预制体底层是旧版深色世界地图 + 压暗渐变；整层隐藏，换成原型式纸面地图。
-            SetLayerActive(root, "Layer_00_Background", false);
-            EnsurePaperBackdrop(root);
+            // 深色世界地图背景按用户要求保留；只清理叠在上面的旧图标与旧面板。
             StyleLocationNodes(root);
             StyleLocationInfoPanel(root);
-        }
-
-        private static void EnsurePaperBackdrop(Transform root)
-        {
-            RectTransform rootRect = root as RectTransform;
-            if (rootRect == null || rootRect.Find("PaperBackdrop") != null)
-            {
-                return;
-            }
-
-            RectTransform backdrop = PrototypeUiKit.NewRect(rootRect, "PaperBackdrop");
-            backdrop.anchorMin = Vector2.zero;
-            backdrop.anchorMax = Vector2.one;
-            backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
-            Image image = PrototypeUiKit.Fill(backdrop, PrototypeUiKit.Paper, false);
-            image.raycastTarget = false;
-            backdrop.SetAsFirstSibling();
-        }
-
-        private static void SetLayerActive(Transform root, string name, bool active)
-        {
-            Transform[] children = root.GetComponentsInChildren<Transform>(true);
-            for (int i = 0; i < children.Length; i++)
-            {
-                if (children[i].name == name)
-                {
-                    children[i].gameObject.SetActive(active);
-                    return;
-                }
-            }
+            StyleStatusBadge(root);
         }
 
         private static void StyleLocationNodes(Transform root)
@@ -102,7 +71,7 @@ namespace StudentGrowth
             Image panel = FindImage(root, "Panel_LocationInfo");
             if (panel != null)
             {
-                PrototypeUiKit.ApplyWood(panel);
+                SetSolidPanel(panel, PrototypeUiKit.WoodDark, PrototypeUiKit.Gold, 1f);
             }
 
             Image confirm = FindImage(root, "Button_Confirm");
@@ -115,6 +84,23 @@ namespace StudentGrowth
                     label.color = PrototypeUiKit.Paper;
                 }
             }
+        }
+
+        private static void StyleStatusBadge(Transform root)
+        {
+            Image badge = FindImage(root, "Panel_StatusBadge");
+            if (badge != null)
+            {
+                SetSolidPanel(badge, PrototypeUiKit.WoodDark, PrototypeUiKit.Gold, 1f);
+            }
+        }
+
+        private static void SetSolidPanel(Image image, Color fill, Color border, float thickness)
+        {
+            image.sprite = GameUiStyle.GetSolidSprite();
+            image.type = Image.Type.Simple;
+            image.color = fill;
+            PrototypeUiKit.AddOutline(image.rectTransform, border, thickness);
         }
 
         private static Image FindImage(Transform root, string name)
