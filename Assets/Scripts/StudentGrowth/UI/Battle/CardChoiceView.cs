@@ -125,6 +125,7 @@ namespace StudentGrowth
                 selected = index;
                 RefreshSelection();
             });
+            HoverLiftEffect.Attach(slot.gameObject, 1.03f);
 
             Sprite art = config != null ? config.GetCardArtwork(card) : null;
             if (art != null)

@@ -276,6 +276,7 @@ namespace StudentGrowth
                 CardWidth - CardPadding - 96f, 0f, 96f, ActionHeight, "取消", PrototypeUiKit.SmallSize, Cancel);
             cancelRect = cancelButton.transform as RectTransform;
 
+            PanelIntroEffect.Attach(panelRect.gameObject, 8f);
             root.SetActive(false);
         }
 

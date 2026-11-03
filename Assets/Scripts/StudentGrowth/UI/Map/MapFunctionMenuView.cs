@@ -15,10 +15,12 @@ namespace StudentGrowth
 
     public sealed class MapFunctionMenuView : MonoBehaviour
     {
-        private const string HeaderColor = "#42D6A4";
-        private const string LabelColor = "#9DA7B3";
-        private const string ValueColor = "#E9EDF2";
-        private const string HintColor = "#73E7C1";
+        // 2026-11-03：旧配色 #42D6A4 / #73E7C1（青绿）与 #9DA7B3 / #E9EDF2（冷灰）已清掉，
+        // 正文改用原型 9 色板：分节标题金、字段名纸、数值纸亮、提示纸半透明。
+        private const string HeaderColor = "#C9A66B";
+        private const string LabelColor = "#E8DCC0";
+        private const string ValueColor = "#F2E8D2";
+        private const string HintColor = "#E8DCC0B3";
         private const float ListRowHeight = 44f;
         private const float ListRowSpacing = 4f;
         private const int MaxVisibleListItems = 4;
@@ -210,6 +212,7 @@ namespace StudentGrowth
             SetRect(deckListRoot, new Vector2(22f, -176f), new Vector2(386f, 170f), new Vector2(0f, 1f));
             deckListRoot.gameObject.SetActive(false);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }
@@ -858,6 +861,14 @@ namespace StudentGrowth
             label.fontSize = fontSize;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.color = color;
+
+            // 2026-11-03：PixelText.OnEnable 会把显式颜色/字号刷回主题 ButtonText。
+            // 侧栏每次重新打开都会走一遍，之前的「打开背包（6）」就是这样从纸色退回木色的。
+            PixelText pixelText = label.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
         }
 
         private void ApplyButton(Button button)
@@ -882,7 +893,7 @@ namespace StudentGrowth
                 pixelButton.background = background;
                 pixelButton.labelText = label;
                 pixelButton.ApplyStyle();
-                ApplyMenuText(label, GameUiStyle.ResolveTheme(theme), 14, PrototypeUiKit.Paper, false);
+                ApplyMenuText(label, GameUiStyle.ResolveTheme(theme), 14, PrototypeUiKit.PaperHi, false);
                 if (background != null)
                 {
                     PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);

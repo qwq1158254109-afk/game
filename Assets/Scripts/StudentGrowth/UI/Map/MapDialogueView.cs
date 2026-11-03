@@ -136,6 +136,7 @@ namespace StudentGrowth
             SetRect(closeButton.transform as RectTransform, new Vector2(626f, 28f), new Vector2(104f, 38f), Vector2.zero);
             closeButton.onClick.AddListener(Hide);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }

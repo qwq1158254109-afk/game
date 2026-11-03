@@ -207,6 +207,7 @@ namespace StudentGrowth
             BuildHeader(panel);
             BuildGrid(panel);
             BuildDetail(panel);
+            PanelIntroEffect.Attach(panel.gameObject, 6f);
             root.SetActive(false);
         }
 
@@ -264,6 +265,7 @@ namespace StudentGrowth
                 button.transition = Selectable.Transition.None;
                 int captured = i;
                 button.onClick.AddListener(() => OnSlotClicked(captured));
+                HoverLiftEffect.Attach(slot.gameObject, 1.03f);
                 slots.Add(button);
 
                 Image icon = CreateImage("Icon", slot);

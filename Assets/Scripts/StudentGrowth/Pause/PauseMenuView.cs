@@ -14,12 +14,20 @@ namespace StudentGrowth
         private PauseConfirmation previousConfirmation;
         private MenuTextService text;
         private PauseMenuCoordinator model;
+        private PauseMenuState lastState;
+        private RectTransform card;
         public void Bind(PauseMenuCoordinator model,MenuTextService text)
         { this.model = model; this.text = text; text.Changed += Refresh; Refresh(); }
         private void OnDestroy() { if (text != null) text.Changed -= Refresh; }
         public void Refresh()
         {
             if (model == null) return;
+            if (model.State == PauseMenuState.Paused && lastState != PauseMenuState.Paused && card != null)
+            {
+                PanelIntroEffect.Attach(card.gameObject, 6f);
+            }
+
+            lastState = model.State;
             bool rootVisible = model.State != PauseMenuState.Gameplay && model.State != PauseMenuState.Settings;
             main.SetActive(model.State == PauseMenuState.Paused);
             var canvas = GetComponent<Canvas>(); canvas.enabled = rootVisible;
@@ -65,7 +73,7 @@ namespace StudentGrowth
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080);
             root.AddComponent<SettingsCanvasFitView>(); var view = root.AddComponent<PauseMenuView>();
             var main = MenuUi.Panel("PausePanel",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.82f)); view.main = main.gameObject;
-            var card = MenuUi.Card(main,"PauseCard",580,80,760,880);
+            var card = MenuUi.Card(main,"PauseCard",580,80,760,880); view.card = card;
             PrototypeUiKit.ApplyPaper(card.GetComponent<Image>());
             view.title = MenuUi.Label(card,font,20,24,720,72,36); view.title.color = PrototypeUiKit.Ink;
             view.resume = MenuUi.Button(card,font,70,130,620,76,() => view.ContinueRequested?.Invoke());

@@ -349,6 +349,7 @@ namespace StudentGrowth
             EnsureLayoutExpanded();
             EnsureDefaultStock();
             SetVisible(true);
+            PanelIntroEffect.Attach(panelRoot, 6f);
             Refresh();
         }
 

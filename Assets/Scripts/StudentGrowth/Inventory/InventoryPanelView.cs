@@ -254,6 +254,7 @@ namespace StudentGrowth
             BuildBody(panel);
             BuildFooter(panel);
 
+            PanelIntroEffect.Attach(panel.gameObject, 6f);
             root.SetActive(false);
             InventoryModel.Changed += Refresh;
         }
@@ -458,6 +459,7 @@ namespace StudentGrowth
             button.targetGraphic = frame;
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(onClick);
+            HoverLiftEffect.Attach(rect.gameObject, 1.03f);
             cells.Add(button);
             return button;
         }

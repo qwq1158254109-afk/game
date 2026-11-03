@@ -91,6 +91,7 @@ namespace StudentGrowth
             closeRect.sizeDelta = new Vector2(220f, 56f);
             closeButton.onClick.AddListener(Close);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             SetVisible(false);
         }

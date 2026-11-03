@@ -241,6 +241,7 @@ namespace StudentGrowth
             SetRect(confirmButton.transform as RectTransform, new Vector2(316f, 28f), new Vector2(136f, 48f), Vector2.zero);
             SetRect(cancelButton.transform as RectTransform, new Vector2(476f, 28f), new Vector2(136f, 48f), Vector2.zero);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }

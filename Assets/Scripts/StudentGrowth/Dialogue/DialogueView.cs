@@ -129,6 +129,7 @@ namespace StudentGrowth
             continueHint = CreateText("ContinueHint", rootRect, "▼", BodyFontSize, FontStyle.Bold, TextAnchor.MiddleRight);
             SetRect(continueHint.rectTransform, new Vector2(PanelWidth - 40f, -140f), new Vector2(16f, 16f), new Vector2(0f, 1f));
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             EnsureHeartsRow();
             SetVisible(false);
