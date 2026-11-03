@@ -110,6 +110,8 @@ namespace StudentGrowth
         {
             ResolveRuntimeReferences();
             StageHubPixelSkin.Apply(transform);
+            // 左下角旧版玩家状态框（精力/压力/心情三条）与新版 HUD 重复，整层隐藏。
+            HideBottomLeftStatusLayer();
             CollectPortals();
             hubController?.RefreshPortals();
             BindNodes();
@@ -119,6 +121,19 @@ namespace StudentGrowth
             initialized = true;
             SelectDefaultNode();
             RefreshStatusAndAvailability();
+        }
+
+        private void HideBottomLeftStatusLayer()
+        {
+            Transform[] children = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].name == "Layer_05_BottomLeftPlayerStatus")
+                {
+                    children[i].gameObject.SetActive(false);
+                    return;
+                }
+            }
         }
 
         public void HandleNodeClick(StageHubLocationNodeView node)
