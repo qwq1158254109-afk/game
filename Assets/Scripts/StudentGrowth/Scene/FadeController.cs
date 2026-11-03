@@ -13,10 +13,11 @@ namespace StudentGrowth
         // 淡入淡出时长交给调用方（SceneTransitionManager）传，这里只做兜底。
         private static FadeController instance;
 
-        public float defaultDuration = 0.35f;
+        public float defaultDuration = 0.3f;
         public Canvas canvas;
         public CanvasGroup canvasGroup;
         public Image fadeImage;
+        public Text placeText;
 
         // 补间句柄。
         //
@@ -72,6 +73,19 @@ namespace StudentGrowth
         public IEnumerator FadeOut(float duration = -1f)
         {
             yield return FadeTo(0f, duration);
+        }
+
+        /// <summary>
+        /// 黑场中央的地名（原型 .transition-place）：16 号 → 1280×720 画布用 24 号，
+        /// 随整块墨色一起淡入淡出。传空串即隐藏。
+        /// </summary>
+        public void SetPlaceName(string placeName)
+        {
+            EnsureCanvas();
+            if (placeText != null)
+            {
+                placeText.text = string.IsNullOrEmpty(placeName) ? string.Empty : placeName;
+            }
         }
 
         public void SetAlpha(float alpha)
@@ -242,8 +256,25 @@ namespace StudentGrowth
             imageRect.offsetMax = Vector2.zero;
 
             fadeImage = imageObject.AddComponent<Image>();
-            fadeImage.color = new Color(0f, 0f, 0f, 0f);
+            // 原型转场是墨色（--ink #2A1C12），不是纯黑。
+            fadeImage.color = new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0f);
             fadeImage.raycastTarget = true;
+
+            GameObject textObject = new GameObject("PlaceText", typeof(RectTransform));
+            RectTransform textRect = textObject.transform as RectTransform;
+            textRect.SetParent(canvasObject.transform, false);
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
+
+            placeText = textObject.AddComponent<Text>();
+            placeText.font = GameUiStyle.ResolveTheme(null).ResolveFont();
+            placeText.fontSize = 24;
+            placeText.alignment = TextAnchor.MiddleCenter;
+            placeText.color = PrototypeUiKit.Paper;
+            placeText.raycastTarget = false;
+            placeText.text = string.Empty;
         }
 
         private void SetImageAlpha(float alpha)
