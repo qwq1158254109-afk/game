@@ -10,6 +10,9 @@ namespace StudentGrowth
     /// </summary>
     public sealed class PrototypeMapHudView : MonoBehaviour
     {
+        // 2026-11-03：原型按 1.5× 排之后在 16:9 屏上偏小，整体再放大一档。
+        private const int DateSize = 16;
+        private const int LabelSize = 14;
         private const int SmallSize = 12;
         private const float Margin = 24f;
 
@@ -68,12 +71,30 @@ namespace StudentGrowth
             ApplyWood(transform.Find("EnergyPanel") as RectTransform, resolved);
             ApplyWood(transform.Find("MenuButton") as RectTransform, resolved);
 
-            ApplyLabel(dateText, resolved, SmallSize, PaperHi);
-            ApplyLabel(faceLabelText, resolved, SmallSize, PaperHi);
-            ApplyLabel(moneyText, resolved, SmallSize, Gold);
-            ApplyLabel(locationText, resolved, SmallSize, Gold);
-            ApplyLabel(energyValueText, resolved, SmallSize, PaperHi);
-            ApplyLabel(warningText, resolved, SmallSize, Red);
+            ApplyLabel(dateText, resolved, DateSize, PaperHi);
+            ApplyLabel(faceLabelText, resolved, LabelSize, PaperHi);
+            ApplyLabel(moneyText, resolved, DateSize, Gold);
+            ApplyLabel(locationText, resolved, DateSize, Gold);
+            ApplyLabel(energyValueText, resolved, LabelSize, PaperHi);
+            ApplyLabel(warningText, resolved, LabelSize, Red);
+            Text actionLabel = null;
+            Text menuLabel = null;
+            Transform identity = transform.Find("IdentityPanel");
+            if (identity != null)
+            {
+                Transform child = identity.Find("ActionLabel");
+                actionLabel = child == null ? null : child.GetComponent<Text>();
+            }
+
+            Transform menu = transform.Find("MenuButton");
+            if (menu != null)
+            {
+                Transform child = menu.Find("MenuLabel");
+                menuLabel = child == null ? null : child.GetComponent<Text>();
+            }
+
+            ApplyLabel(actionLabel, resolved, LabelSize, PaperHi);
+            ApplyLabel(menuLabel, resolved, SmallSize, PaperHi);
 
             portraitSprite = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
             periodIcons[0] = Resources.Load<Sprite>("StudentGrowth/TimeAction/morning-icon");
@@ -107,7 +128,7 @@ namespace StudentGrowth
             {
                 RectTransform fill = energyFill.rectTransform;
                 float ratio = Mathf.Clamp01((float)energy / maxEnergy);
-                fill.sizeDelta = new Vector2(154f * ratio, 8f);
+                fill.sizeDelta = new Vector2(198f * ratio, 10f);
             }
 
             int remaining = time == null ? 0 : time.RemainingDailyActionPoints;
@@ -154,44 +175,45 @@ namespace StudentGrowth
 
         private void Build(RectTransform root)
         {
-            RectTransform identity = Panel(root, "IdentityPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin, -Margin), new Vector2(168f, 60f));
-            periodIcon = RectImage(identity, "PeriodIcon", 8f, 8f, 32f, 32f, Color.white).GetComponent<Image>();
+            RectTransform identity = Panel(root, "IdentityPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin, -Margin), new Vector2(240f, 80f));
+            periodIcon = RectImage(identity, "PeriodIcon", 12f, 12f, 40f, 40f, Color.white).GetComponent<Image>();
             periodIcon.preserveAspect = true;
 
-            dateText = Label(identity, "DateText", new Vector2(48f, 8f), new Vector2(112f, 14f), "第 1 天 · 早晨", TextAnchor.MiddleLeft);
+            dateText = Label(identity, "DateText", new Vector2(64f, 10f), new Vector2(168f, 24f), "第 1 天 · 早晨", TextAnchor.MiddleLeft);
+            Label(identity, "ActionLabel", new Vector2(12f, 52f), new Vector2(48f, 16f), "行动", TextAnchor.MiddleLeft);
             for (int i = 0; i < dotFills.Length; i++)
             {
-                RectTransform dot = RectImage(identity, "Dot" + i, 48f + i * 18f, 34f, 12f, 12f, Ink);
-                dotFills[i] = RectImage(dot, "Fill", 1f, 1f, 10f, 10f, Gold).GetComponent<Image>();
+                RectTransform dot = RectImage(identity, "Dot" + i, 64f + i * 24f, 52f, 14f, 14f, Ink);
+                dotFills[i] = RectImage(dot, "Fill", 1f, 1f, 12f, 12f, Gold).GetComponent<Image>();
             }
 
-            RectTransform place = Panel(root, "PlacePanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(156f, 48f));
-            RectTransform coin = RectImage(place, "Coin", 8f, 8f, 10f, 10f, Gold);
-            RectImage(coin, "CoinInner", 2f, 2f, 6f, 6f, Ink);
-            moneyText = Label(place, "MoneyText", new Vector2(24f, 5f), new Vector2(120f, 14f), "¥0", TextAnchor.MiddleLeft);
-            locationText = Label(place, "LocationText", new Vector2(8f, 26f), new Vector2(140f, 14f), "地图", TextAnchor.MiddleLeft);
+            RectTransform place = Panel(root, "PlacePanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(224f, 64f));
+            RectTransform coin = RectImage(place, "Coin", 12f, 12f, 14f, 14f, Gold);
+            RectImage(coin, "CoinInner", 2f, 2f, 10f, 10f, Ink);
+            moneyText = Label(place, "MoneyText", new Vector2(34f, 6f), new Vector2(176f, 22f), "¥0", TextAnchor.MiddleLeft);
+            locationText = Label(place, "LocationText", new Vector2(12f, 36f), new Vector2(196f, 20f), "地图", TextAnchor.MiddleLeft);
 
-            RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(240f, 72f));
-            portraitImage = RectImage(energy, "Portrait", 8f, 8f, 56f, 56f, Color.white).GetComponent<Image>();
+            RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(300f, 88f));
+            portraitImage = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white).GetComponent<Image>();
             portraitImage.preserveAspect = true;
-            faceLabelText = Label(energy, "FaceLabel", new Vector2(72f, 8f), new Vector2(60f, 14f), "平静", TextAnchor.MiddleLeft);
-            energyValueText = Label(energy, "EnergyValue", new Vector2(132f, 8f), new Vector2(100f, 14f), "精力 0", TextAnchor.MiddleRight);
+            faceLabelText = Label(energy, "FaceLabel", new Vector2(92f, 12f), new Vector2(80f, 20f), "平静", TextAnchor.MiddleLeft);
+            energyValueText = Label(energy, "EnergyValue", new Vector2(176f, 12f), new Vector2(112f, 20f), "精力 0", TextAnchor.MiddleRight);
 
-            RectTransform track = RectImage(energy, "EnergyTrack", 72f, 42f, 156f, 10f, Ink);
-            RectImage(track, "EnergyTrackInner", 1f, 1f, 154f, 8f, Deep);
-            energyFill = RectImage(track, "EnergyFill", 1f, 1f, 0f, 8f, Gold).GetComponent<Image>();
+            RectTransform track = RectImage(energy, "EnergyTrack", 92f, 46f, 200f, 12f, Ink);
+            RectImage(track, "EnergyTrackInner", 1f, 1f, 198f, 10f, Deep);
+            energyFill = RectImage(track, "EnergyFill", 1f, 1f, 0f, 10f, Gold).GetComponent<Image>();
 
-            warningRoot = Panel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 108f), new Vector2(336f, 24f));
+            warningRoot = Panel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 124f), new Vector2(420f, 30f));
             warningRoot.GetComponent<Image>().color = Ink;
-            RectImage(warningRoot, "WarningBorderLeft", 0f, 0f, 2f, 24f, Red);
-            RectImage(warningRoot, "WarningBorderRight", 334f, 0f, 2f, 24f, Red);
-            warningText = Label(warningRoot, "WarningText", new Vector2(8f, 5f), new Vector2(320f, 14f), string.Empty, TextAnchor.MiddleLeft);
+            RectImage(warningRoot, "WarningBorderLeft", 0f, 0f, 3f, 30f, Red);
+            RectImage(warningRoot, "WarningBorderRight", 417f, 0f, 3f, 30f, Red);
+            warningText = Label(warningRoot, "WarningText", new Vector2(10f, 7f), new Vector2(400f, 16f), string.Empty, TextAnchor.MiddleLeft);
             warningRoot.gameObject.SetActive(false);
 
-            RectTransform menu = Panel(root, "MenuButton", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-Margin, Margin), new Vector2(96f, 24f));
+            RectTransform menu = Panel(root, "MenuButton", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-Margin, Margin), new Vector2(120f, 30f));
             menuButton = menu.gameObject.AddComponent<Button>();
             menuButton.targetGraphic = menu.GetComponent<Image>();
-            Label(menu, "MenuLabel", new Vector2(0f, 5f), new Vector2(96f, 14f), "[Esc] 菜单", TextAnchor.MiddleCenter);
+            Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "[Esc] 菜单", TextAnchor.MiddleCenter);
         }
 
         private Sprite TimeIcon(TimePeriod period)

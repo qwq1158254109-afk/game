@@ -6,14 +6,14 @@ namespace StudentGrowth
 {
     public sealed class MapInteractionPromptView : MonoBehaviour
     {
-        // 提示栏视觉参数集中在常量里：原型 192×30 @640，按 1.5 倍 → 288×45，取偶数 48；
-        // 字号 8 → 12，左右/上下留白统一 6。后续调高低/字号只改这里。
-        private const float PromptBarWidth = 288f;
-        private const float PromptBarMinHeight = 48f;
-        private const float PromptBarMaxHeight = 72f;
-        private const float PromptBarPadding = 6f;
-        private const int PromptFontSize = 12;
-        private const float PromptLineSpacing = 1.1f;
+        // 2026-11-03：1.5×（288×48）在 16:9 屏幕上偏小，按屏宽再放大到 420×64、字号 16；
+        // 左侧加 4px 金色竖条，呼应原型浮窗的 inset 高光。
+        private const float PromptBarWidth = 420f;
+        private const float PromptBarMinHeight = 64f;
+        private const float PromptBarMaxHeight = 96f;
+        private const float PromptBarPadding = 10f;
+        private const int PromptFontSize = 16;
+        private const float PromptLineSpacing = 1.15f;
 
         // ---- 入场 / 出场动效（LitMotion，2026-10-20 接入） ----
         // 时长刻意压到 0.15s 内：提示栏在移动中会随目标切换反复显隐，
@@ -104,6 +104,7 @@ namespace StudentGrowth
                 {
                     GameUiStyle.ApplyPanelSprite(panel.background, null, resolved.panelDarkBackground);
                     EnsureOutline(panel.background, resolved.gold);
+                    EnsureGoldAccent(panel.background.rectTransform, resolved.gold);
                 }
             }
 
@@ -587,6 +588,40 @@ namespace StudentGrowth
             outline.effectColor = color;
             outline.effectDistance = new Vector2(1f, -1f);
             outline.useGraphicAlpha = false;
+        }
+
+        /// <summary>原型交互浮窗左侧的 4px 金色内嵌高光。</summary>
+        private static void EnsureGoldAccent(RectTransform root, Color color)
+        {
+            if (root == null)
+            {
+                return;
+            }
+
+            Transform existing = root.Find("GoldAccent");
+            RectTransform accent;
+            if (existing == null)
+            {
+                GameObject go = new GameObject("GoldAccent", typeof(RectTransform));
+                accent = go.transform as RectTransform;
+                accent.SetParent(root, false);
+                accent.SetAsFirstSibling();
+                Image image = go.AddComponent<Image>();
+                image.raycastTarget = false;
+            }
+            else
+            {
+                accent = existing as RectTransform;
+            }
+
+            accent.anchorMin = new Vector2(0f, 0f);
+            accent.anchorMax = new Vector2(0f, 1f);
+            accent.pivot = new Vector2(0f, 0.5f);
+            accent.anchoredPosition = new Vector2(3f, 0f);
+            accent.sizeDelta = new Vector2(4f, -6f);
+            Image accentImage = accent.GetComponent<Image>();
+            accentImage.sprite = GameUiStyle.GetSolidSprite();
+            accentImage.color = color;
         }
 
         private static ActivityData ResolveActivity(MapInteractionTarget target)
