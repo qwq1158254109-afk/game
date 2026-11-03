@@ -90,7 +90,9 @@ namespace StudentGrowth
             var confirm = MenuUi.Panel("PauseConfirmation",view.Root,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.72f)); view.confirmation = confirm.gameObject;
             var confirmCard = MenuUi.Card(confirm,"ConfirmCard",640,300,640,420);
             PrototypeUiKit.ApplyPaper(confirmCard.GetComponent<Image>());
-            view.prompt = MenuUi.Label(confirmCard,font,24,24,592,150,18); view.prompt.color = PrototypeUiKit.Deep;
+            // 2026-11-03：提示文字原来 18 号，在 1920 参考画布上缩到屏幕上只剩约 10px，
+            // 「返回主菜单？请先保存当前进度。」几乎看不清。提到 26 号并加高文本框。
+            view.prompt = MenuUi.Label(confirmCard,font,24,20,592,190,26); view.prompt.color = PrototypeUiKit.Deep;
             view.prompt.alignment = TextAnchor.UpperLeft;
             view.yes = MenuUi.Button(confirmCard,font,24,330,280,64,() => view.ConfirmRequested?.Invoke());
             view.no = MenuUi.Button(confirmCard,font,336,330,280,64,() => view.CancelRequested?.Invoke());
