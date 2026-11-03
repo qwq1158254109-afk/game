@@ -1597,6 +1597,14 @@ namespace StudentGrowth
             text.alignment = anchor;
             text.raycastTarget = false;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            // 面板会反复 SetActive；PixelText.OnEnable 会把 ApplyShopText 设好的纸色刷回深色，
+            // 表现为「进商店后上方说明变成黑字」。这里关掉它的自动重刷。
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 

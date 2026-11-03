@@ -50,7 +50,7 @@ namespace StudentGrowth
                 }
             }
 
-            ApplyToastText(locationText, resolved, 24, PrototypeUiKit.Gold, true);
+            ApplyToastText(locationText, resolved, 22, PrototypeUiKit.Gold, true);
             ApplyToastText(stageText, resolved, 14, PrototypeUiKit.PaperHi, false);
             if (locationText != null)
             {
@@ -82,6 +82,13 @@ namespace StudentGrowth
             label.fontSize = fontSize;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.color = color;
+            // toast 每次 Show 都会 SetActive(true)，PixelText.OnEnable 会把颜色刷回 bodyText
+            // （深墨），在深木底上就是「黑字看不见」。关掉自动重刷。
+            PixelText pixelText = label.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
         }
 
         public void Show(string locationName, StageData stage, string activityName = null)
