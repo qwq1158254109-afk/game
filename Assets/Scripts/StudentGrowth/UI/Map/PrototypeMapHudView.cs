@@ -237,8 +237,12 @@ namespace StudentGrowth
             warningRoot.gameObject.SetActive(false);
 
             RectTransform menu = Panel(root, "MenuButton", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-Margin, Margin), new Vector2(120f, 30f));
+            Image menuBackground = menu.GetComponent<Image>();
+            // 2026-11-03：Panel() 默认把底图设成 raycastTarget=false（装饰面板不抢点击），
+            // 但这是按钮；不打开射线就收不到点击（文字也被 ApplyLabel 关掉，整块点不动）。
+            menuBackground.raycastTarget = true;
             menuButton = menu.gameObject.AddComponent<Button>();
-            menuButton.targetGraphic = menu.GetComponent<Image>();
+            menuButton.targetGraphic = menuBackground;
             Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "状态", TextAnchor.MiddleCenter);
         }
 

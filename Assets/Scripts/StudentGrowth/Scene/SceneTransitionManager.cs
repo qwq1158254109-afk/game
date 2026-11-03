@@ -12,7 +12,9 @@ namespace StudentGrowth
 
         private static SceneTransitionManager instance;
 
-        public float fadeDuration = 0.35f;
+        // 原型转场：0.3s 淡入 / 0.3s 墨场 / 0.3s 淡出，中央显示目的地名。
+        public float fadeDuration = 0.3f;
+        public float holdDuration = 0.3f;
         public bool IsTransitioning { get; private set; }
         public static bool HasActiveTransition => instance != null && instance.IsTransitioning;
 
@@ -96,6 +98,7 @@ namespace StudentGrowth
             InteractionPromptUI.HideAll();
 
             FadeController fadeController = FadeController.Instance;
+            fadeController.SetPlaceName(ResolveDisplayName(resolvedSceneName));
             yield return fadeController.FadeIn(fadeDuration);
 
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(resolvedSceneName, LoadSceneMode.Single);
@@ -103,11 +106,14 @@ namespace StudentGrowth
             {
                 Debug.LogWarning($"SceneTransitionManager failed to start loading scene '{resolvedSceneName}'.");
                 yield return fadeController.FadeOut(fadeDuration);
+                fadeController.SetPlaceName(string.Empty);
                 playerManager.SetInputLocked(false);
                 IsTransitioning = false;
                 yield break;
             }
 
+            // 墨场停留：先等 0.3s，再等加载完成（加载更慢时黑场一直保持）。
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, holdDuration));
             while (!loadOperation.isDone)
             {
                 yield return null;
@@ -123,6 +129,7 @@ namespace StudentGrowth
             }
 
             yield return fadeController.FadeOut(fadeDuration);
+            fadeController.SetPlaceName(string.Empty);
             playerManager.SetInputLocked(false);
             IsTransitioning = false;
         }
@@ -240,6 +247,27 @@ namespace StudentGrowth
             }
 
             return sceneName;
+        }
+
+        /// <summary>黑场中央显示的地名（与场景文件名一一对应，新增地图时在这里补一行）。</summary>
+        private static string ResolveDisplayName(string sceneName)
+        {
+            switch (sceneName)
+            {
+                case "HomeLivingRoomScene": return "家里 · 客厅";
+                case "HomeBedroomScene": return "家里 · 卧室";
+                case "HomeKitchenScene": return "家里 · 厨房";
+                case "HomeStudyRoomScene": return "家里 · 书房";
+                case "HomeMapScene": return "家";
+                case "SchoolMapScene": return "学校";
+                case "ShopMapScene": return "商店";
+                case "LibraryMapScene": return "图书馆";
+                case "ParkMapScene": return "公园";
+                case "ClubRoomMapScene": return "社团活动室";
+                case "StageHubMapScene": return "阶段地图";
+                case "MainMenuScene": return "主菜单";
+                default: return sceneName;
+            }
         }
 
         private static string ResolveAllowedSceneName(string requestedSceneName)

@@ -295,6 +295,9 @@ namespace StudentGrowth
             PixelText pixel = label.GetComponent<PixelText>();
             if (pixel != null)
             {
+                // Destroy 是延迟到帧末执行的；组件在父面板首次 SetActive(true) 时仍会 OnEnable，
+                // 把显式字号刷回主题字号。先关掉 applyOnAwake，再销毁。
+                pixel.applyOnAwake = false;
                 UnityEngine.Object.Destroy(pixel);
             }
         }

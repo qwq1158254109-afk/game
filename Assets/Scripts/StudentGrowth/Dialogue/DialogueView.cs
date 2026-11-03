@@ -27,17 +27,22 @@ namespace StudentGrowth
         private const float PortraitSize = 48f;
         // 2026-10-24：3 → 4。原先 BuildOptions 里硬编码 Min(count, 3)，第 4 个选项被静默吞掉。
         private const int MaxVisibleOptions = 4;
-        private const float OptionHeight = 36f;
+        // 2026-11-03 用户反馈：对话栏字号偏小。正文 12→18、说话人 12→16、
+        // 选项 12→16；选项行同步 36→40、键帽 24→28，对话框高度不变。
+        private const float OptionHeight = 40f;
         private const float OptionSpacing = 6f;
         private const float OptionCardWidth = 432f;
         private const float OptionCardPadding = 12f;
-        private const float OptionKickerHeight = 24f;
+        private const float OptionKickerHeight = 28f;
+        private const float OptionKeySize = 28f;
         private const float OptionBottomPadding = 6f;
         // 选项卡右边对齐对话框右边，底边在对话框顶边上方 12px。
         private const float OptionsLeft = PanelLeft + PanelWidth - OptionCardWidth;
         private const float OptionsBottom = PanelBottom + PanelHeight + 12f;
-        private const int BodyFontSize = 12;
-        private const int NameFontSize = 12;
+        private const int BodyFontSize = 18;
+        private const int NameFontSize = 16;
+        private const int NarrationFontSize = 16;
+        private const int OptionFontSize = 16;
         private const float TypewriterCharsPerSecond = 45f;
 
         public UIThemeConfig theme;
@@ -106,16 +111,16 @@ namespace StudentGrowth
             portraitImage = CreateImage("Portrait", rootRect, new Vector2(26f, -26f), new Vector2(PortraitSize - 4f, PortraitSize - 4f));
 
             speakerText = CreateText("Speaker", rootRect, string.Empty, NameFontSize, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(speakerText.rectTransform, new Vector2(84f, -24f), new Vector2(450f, 24f), new Vector2(0f, 1f));
+            SetRect(speakerText.rectTransform, new Vector2(84f, -24f), new Vector2(450f, 28f), new Vector2(0f, 1f));
 
-            narrationTag = CreateText("NarrationTag", rootRect, "旁白", NameFontSize, FontStyle.Normal, TextAnchor.MiddleLeft);
+            narrationTag = CreateText("NarrationTag", rootRect, "旁白", NarrationFontSize, FontStyle.Normal, TextAnchor.MiddleLeft);
             narrationTag.color = PrototypeUiKit.WoodDark;
-            SetRect(narrationTag.rectTransform, new Vector2(36f, -12f), new Vector2(80f, 20f), new Vector2(0f, 1f));
+            SetRect(narrationTag.rectTransform, new Vector2(36f, -10f), new Vector2(90f, 24f), new Vector2(0f, 1f));
             narrationTag.gameObject.SetActive(false);
 
             bodyText = CreateText("Body", rootRect, string.Empty, BodyFontSize, FontStyle.Normal, TextAnchor.UpperLeft);
             bodyText.supportRichText = true;
-            bodyText.lineSpacing = 1.6f;
+            bodyText.lineSpacing = 1.35f;
             SetRect(bodyText.rectTransform, new Vector2(84f, -60f), new Vector2(708f, 96f), new Vector2(0f, 1f));
 
             // 选项卡：右对齐对话框、贴在对话框上方 12px（原型 312,228 288×108）。
@@ -123,11 +128,11 @@ namespace StudentGrowth
             Image optionsBackdrop = PrototypeUiKit.Fill(optionsRoot, PrototypeUiKit.Paper, true);
             PrototypeUiKit.ApplyPaper(optionsBackdrop);
             PrototypeUiKit.Label(optionsRoot, "OptionsKicker", OptionCardPadding, OptionCardPadding,
-                OptionCardWidth - OptionCardPadding * 2f, OptionKickerHeight, "选择回应", PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+                OptionCardWidth - OptionCardPadding * 2f, OptionKickerHeight, "选择回应", OptionFontSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
             optionsRoot.gameObject.SetActive(false);
 
             continueHint = CreateText("ContinueHint", rootRect, "▼", BodyFontSize, FontStyle.Bold, TextAnchor.MiddleRight);
-            SetRect(continueHint.rectTransform, new Vector2(PanelWidth - 40f, -140f), new Vector2(16f, 16f), new Vector2(0f, 1f));
+            SetRect(continueHint.rectTransform, new Vector2(PanelWidth - 40f, -140f), new Vector2(26f, 26f), new Vector2(0f, 1f));
 
             PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
@@ -362,7 +367,7 @@ namespace StudentGrowth
 
         private Button CreateOptionButton(DialogueOption option, int index)
         {
-            // 原型选项行：木底、1px 墨边、左侧 16×16 金色数字键、右侧 8px 纸色文字。
+            // 原型选项行：木底、1px 墨边、左侧金色数字键、右侧纸色文字（字号 16）。
             RectTransform rect = PrototypeUiKit.Place(optionsRoot, "Option_" + index,
                 OptionCardPadding, OptionCardPadding + OptionKickerHeight + index * (OptionHeight + OptionSpacing),
                 OptionCardWidth - OptionCardPadding * 2f, OptionHeight);
@@ -377,15 +382,15 @@ namespace StudentGrowth
             Text keyLabel = null;
             if (index < 9)
             {
-                PrototypeUiKit.Solid(rect, "Key", 6f, 6f, 24f, 24f, PrototypeUiKit.Gold);
-                keyLabel = CreateText("KeyLabel", rect, (index + 1).ToString(), PrototypeUiKit.SmallSize,
+                PrototypeUiKit.Solid(rect, "Key", 6f, 6f, OptionKeySize, OptionKeySize, PrototypeUiKit.Gold);
+                keyLabel = CreateText("KeyLabel", rect, (index + 1).ToString(), OptionFontSize,
                     FontStyle.Bold, TextAnchor.MiddleCenter);
-                SetRect(keyLabel.rectTransform, new Vector2(6f, -6f), new Vector2(24f, 24f), new Vector2(0f, 1f));
+                SetRect(keyLabel.rectTransform, new Vector2(6f, -6f), new Vector2(OptionKeySize, OptionKeySize), new Vector2(0f, 1f));
                 keyLabel.color = PrototypeUiKit.Ink;
             }
 
             Text label = CreateText("Text", rect, string.IsNullOrEmpty(option.text) ? "（未命名选项）" : option.text,
-                PrototypeUiKit.SmallSize, FontStyle.Normal, TextAnchor.MiddleLeft);
+                OptionFontSize, FontStyle.Normal, TextAnchor.MiddleLeft);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(42f, 0f);
@@ -401,16 +406,16 @@ namespace StudentGrowth
             pixelButton.background = background;
             pixelButton.labelText = label;
             pixelButton.ApplyStyle();
-            label.fontSize = PrototypeUiKit.SmallSize;
+            label.fontSize = OptionFontSize;
             label.color = PrototypeUiKit.Paper;
             PrototypeUiKit.StripPixelText(label);
 
             // PixelButton 在 Awake 时 labelText 还是空的，会抓走先建出来的 KeyLabel
-            // 并按 ButtonText（24 号）刷一遍；24 号在 24px 高的键帽里会被整行裁掉，
+            // 并按 ButtonText（24 号）刷一遍；24 号在键帽里会被整行裁掉，
             // 表现就是「金色方块里没有数字」。这里按最终样式复位一次。
             if (keyLabel != null)
             {
-                keyLabel.fontSize = PrototypeUiKit.SmallSize;
+                keyLabel.fontSize = OptionFontSize;
                 keyLabel.fontStyle = FontStyle.Bold;
                 keyLabel.color = PrototypeUiKit.Ink;
             }
@@ -710,7 +715,7 @@ namespace StudentGrowth
             ApplyLabelStyle(speakerText, resolved, NameFontSize, FontStyle.Bold, PrototypeUiKit.WoodDark);
             ApplyLabelStyle(bodyText, resolved, BodyFontSize, FontStyle.Normal, PrototypeUiKit.Deep);
             ApplyLabelStyle(continueHint, resolved, BodyFontSize, FontStyle.Bold, PrototypeUiKit.Gold);
-            ApplyLabelStyle(narrationTag, resolved, NameFontSize, FontStyle.Normal, PrototypeUiKit.WoodDark);
+            ApplyLabelStyle(narrationTag, resolved, NarrationFontSize, FontStyle.Normal, PrototypeUiKit.WoodDark);
         }
 
         private static void ApplyLabelStyle(Text label, UIThemeConfig theme, int fontSize, FontStyle fontStyle, Color color)

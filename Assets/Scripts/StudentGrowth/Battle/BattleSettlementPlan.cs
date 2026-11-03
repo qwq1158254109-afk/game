@@ -18,7 +18,7 @@ namespace StudentGrowth
             // Set all final values together; SetStat would clamp against an intermediate cap.
             foreach(var f in typeof(PlayerState).GetFields(BindingFlags.Public|BindingFlags.Instance))
                 if(Enum.TryParse(f.Name,true,out PlayerStatKey key))f.SetValue(copy.playerState,result.Final.LegacyStats[key]);
-            var descriptions=new List<string>();var resolver=new RewardResolver();
+            var descriptions=new List<string>();var resolver=new RewardResolver { notifyItemToast = false };
             bool success=result.Outcome==BattleOutcome.Victory;
             bool boss=challenge.isBoss && copy.stageState.currentStage?.bossChallenge==challenge;
             void Apply(IEnumerable<RewardData> rewards)
