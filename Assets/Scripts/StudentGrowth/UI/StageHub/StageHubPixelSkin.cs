@@ -31,6 +31,104 @@ namespace StudentGrowth
                     SkinImage((Image)graphic);
                 }
             }
+
+            // 预制体底层是旧版深色世界地图 + 压暗渐变；整层隐藏，换成原型式纸面地图。
+            SetLayerActive(root, "Layer_00_Background", false);
+            EnsurePaperBackdrop(root);
+            StyleLocationNodes(root);
+            StyleLocationInfoPanel(root);
+        }
+
+        private static void EnsurePaperBackdrop(Transform root)
+        {
+            RectTransform rootRect = root as RectTransform;
+            if (rootRect == null || rootRect.Find("PaperBackdrop") != null)
+            {
+                return;
+            }
+
+            RectTransform backdrop = PrototypeUiKit.NewRect(rootRect, "PaperBackdrop");
+            backdrop.anchorMin = Vector2.zero;
+            backdrop.anchorMax = Vector2.one;
+            backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+            Image image = PrototypeUiKit.Fill(backdrop, PrototypeUiKit.Paper, false);
+            image.raycastTarget = false;
+            backdrop.SetAsFirstSibling();
+        }
+
+        private static void SetLayerActive(Transform root, string name, bool active)
+        {
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].name == name)
+                {
+                    children[i].gameObject.SetActive(active);
+                    return;
+                }
+            }
+        }
+
+        private static void StyleLocationNodes(Transform root)
+        {
+            StageHubLocationNodeView[] nodes = root.GetComponentsInChildren<StageHubLocationNodeView>(true);
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                StageHubLocationNodeView node = nodes[i];
+                if (node == null)
+                {
+                    continue;
+                }
+
+                if (node.nameLabelBackground != null)
+                {
+                    PrototypeUiKit.ApplyWood(node.nameLabelBackground);
+                }
+
+                if (node.locationNameText != null)
+                {
+                    node.locationNameText.color = PrototypeUiKit.PaperHi;
+                }
+
+                if (node.lockText != null)
+                {
+                    node.lockText.color = PrototypeUiKit.Gold;
+                }
+            }
+        }
+
+        private static void StyleLocationInfoPanel(Transform root)
+        {
+            Image panel = FindImage(root, "Panel_LocationInfo");
+            if (panel != null)
+            {
+                PrototypeUiKit.ApplyWood(panel);
+            }
+
+            Image confirm = FindImage(root, "Button_Confirm");
+            if (confirm != null)
+            {
+                PrototypeUiKit.ApplyWood(confirm);
+                Text label = confirm.GetComponentInChildren<Text>(true);
+                if (label != null)
+                {
+                    label.color = PrototypeUiKit.Paper;
+                }
+            }
+        }
+
+        private static Image FindImage(Transform root, string name)
+        {
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].name == name)
+                {
+                    return children[i].GetComponent<Image>();
+                }
+            }
+
+            return null;
         }
 
         private static void SkinText(Text text, UIThemeConfig theme)

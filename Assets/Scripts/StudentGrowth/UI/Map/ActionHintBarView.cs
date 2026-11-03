@@ -28,13 +28,14 @@ namespace StudentGrowth
             if (panel != null)
             {
                 panel.theme = resolved;
-                panel.variant = GameUiPanelVariant.Dark;
-                panel.ApplyStyle();
+                panel.applyOnAwake = false;
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background,
-                        resolved.quickbarSprite != null ? resolved.quickbarSprite : resolved.hudPlateSprite,
-                        resolved.panelDarkBackground);
+                    // 原型 HUD 统一的深木底 + 金描边，不用旧 quickbar 贴图。
+                    panel.background.sprite = GameUiStyle.GetSolidSprite();
+                    panel.background.type = Image.Type.Simple;
+                    panel.background.color = PrototypeUiKit.WoodDark;
+                    PrototypeUiKit.AddOutline(panel.background.rectTransform, PrototypeUiKit.Gold, 1f);
                 }
 
                 SetRect(panel.transform as RectTransform, Vector2.zero, Vector2.zero, Vector2.zero,
@@ -71,11 +72,13 @@ namespace StudentGrowth
                     Vector2.zero, Vector2.zero);
 
                 PixelPanel slotPanel = slot.GetComponent<PixelPanel>();
-                if (slotPanel != null)
+                if (slotPanel != null && slotPanel.background != null)
                 {
-                    slotPanel.theme = resolved;
-                    slotPanel.variant = GameUiPanelVariant.Dark;
-                    slotPanel.ApplyStyle();
+                    slotPanel.applyOnAwake = false;
+                    slotPanel.background.sprite = GameUiStyle.GetSolidSprite();
+                    slotPanel.background.type = Image.Type.Simple;
+                    slotPanel.background.color = PrototypeUiKit.Wood;
+                    PrototypeUiKit.AddOutline(slotPanel.background.rectTransform, PrototypeUiKit.Ink, 1f);
                 }
 
                 QuickbarTooltipTarget tooltip = slot.GetComponent<QuickbarTooltipTarget>();

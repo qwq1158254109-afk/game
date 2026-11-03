@@ -26,6 +26,10 @@ namespace StudentGrowth
         public Image moodFill;
         public Text residentsText;
         public Text eventsText;
+        private RectTransform stageTimeCard;
+        private Text stageTimeBadge;
+        private Text stageTimeDate;
+        private Text stageTimeActions;
         [Tooltip("是否允许玩家从阶段地图再次进入当前所在地点。")]
         public bool allowRepeatEnterCurrentLocation = true;
         public float refreshInterval = 0.2f;
@@ -110,8 +114,9 @@ namespace StudentGrowth
         {
             ResolveRuntimeReferences();
             StageHubPixelSkin.Apply(transform);
-            // 左下角旧版玩家状态框（精力/压力/心情三条）与新版 HUD 重复，整层隐藏。
-            HideBottomLeftStatusLayer();
+            // 左下旧状态框、左上旧时间卡（亮黄太阳+深色底）都换成纸卡体系。
+            HideLegacyLayers();
+            BuildStageTimeCard();
             CollectPortals();
             hubController?.RefreshPortals();
             BindNodes();
@@ -123,16 +128,78 @@ namespace StudentGrowth
             RefreshStatusAndAvailability();
         }
 
-        private void HideBottomLeftStatusLayer()
+        private void HideLegacyLayers()
+        {
+            HideLayer("Layer_05_BottomLeftPlayerStatus");
+            HideLayer("Layer_04_TopLeftTimeInfo");
+        }
+
+        private void HideLayer(string layerName)
         {
             Transform[] children = GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < children.Length; i++)
             {
-                if (children[i].name == "Layer_05_BottomLeftPlayerStatus")
+                if (children[i].name == layerName)
                 {
                     children[i].gameObject.SetActive(false);
                     return;
                 }
+            }
+        }
+
+        /// <summary>顶替旧时间卡的纸色卡：时段徽章 + 日期 + 剩余行动。</summary>
+        private void BuildStageTimeCard()
+        {
+            RectTransform parent = transform as RectTransform;
+            if (parent == null)
+            {
+                return;
+            }
+
+            stageTimeCard = PrototypeUiKit.Place(parent, "StageTimeCard", 24f, 24f, 420f, 112f);
+            Image background = PrototypeUiKit.Fill(stageTimeCard, PrototypeUiKit.Paper, false);
+            PrototypeUiKit.ApplyPaper(background);
+
+            RectTransform badge = PrototypeUiKit.Solid(stageTimeCard, "Badge", 12f, 20f, 64f, 64f, PrototypeUiKit.PaperHi).rectTransform;
+            PrototypeUiKit.AddOutline(badge, PrototypeUiKit.Deep, 1f);
+            stageTimeBadge = PrototypeUiKit.Label(badge, "BadgeText", 0f, 0f, 64f, 64f,
+                "晨", 30, PrototypeUiKit.Ink, TextAnchor.MiddleCenter);
+
+            stageTimeDate = PrototypeUiKit.Label(stageTimeCard, "Date", 90f, 18f, 300f, 32f,
+                "第 1 天 · 早晨", 24, PrototypeUiKit.Ink, TextAnchor.MiddleLeft);
+            stageTimeActions = PrototypeUiKit.Label(stageTimeCard, "Actions", 90f, 56f, 300f, 26f,
+                "剩余行动 3 / 3", 16, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+        }
+
+        private void RefreshStageTimeCard()
+        {
+            if (stageTimeCard == null)
+            {
+                return;
+            }
+
+            TimeActionState time = sessionState == null ? null : sessionState.timeActionState;
+            if (time == null)
+            {
+                SetText(stageTimeBadge, "晨");
+                SetText(stageTimeDate, "第 1 天 · 早晨");
+                SetText(stageTimeActions, "剩余行动 -");
+                return;
+            }
+
+            SetText(stageTimeBadge, PeriodBadge(time.currentPeriod));
+            SetText(stageTimeDate, "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod));
+            SetText(stageTimeActions, "剩余行动 " + time.RemainingDailyActionPoints);
+        }
+
+        private static string PeriodBadge(TimePeriod period)
+        {
+            switch (period)
+            {
+                case TimePeriod.Afternoon: return "午";
+                case TimePeriod.Evening: return "夕";
+                case TimePeriod.Night: return "夜";
+                default: return "晨";
             }
         }
 
@@ -461,6 +528,7 @@ namespace StudentGrowth
             SetText(pressureText, player == null ? "压力 -" : "压力 " + player.pressure);
             SetText(moodText, player == null ? "心情 -" : "心情 " + player.mood);
             SetText(moneyText, player == null ? "金币 -" : "金币 " + player.money);
+            RefreshStageTimeCard();
             SetFill(energyFill, player == null || player.maxEnergy <= 0 ? 0f : (float)player.energy / player.maxEnergy);
             SetFill(pressureFill, player == null ? 0f : player.pressure / 100f);
             SetFill(moodFill, player == null ? 0f : player.mood / 100f);
