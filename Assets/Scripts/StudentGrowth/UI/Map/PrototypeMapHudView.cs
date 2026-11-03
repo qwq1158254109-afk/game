@@ -66,16 +66,17 @@ namespace StudentGrowth
         {
             theme = config != null ? config : theme;
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            ApplyWood(transform.Find("IdentityPanel") as RectTransform, resolved);
-            ApplyWood(transform.Find("PlacePanel") as RectTransform, resolved);
-            ApplyWood(transform.Find("EnergyPanel") as RectTransform, resolved);
-            ApplyWood(transform.Find("MenuButton") as RectTransform, resolved);
+            // 2026-11-03：三张 HUD 卡改纸色卡 + 墨字，和深棕地图拉开对比。
+            ApplyCard(transform.Find("IdentityPanel") as RectTransform);
+            ApplyCard(transform.Find("PlacePanel") as RectTransform);
+            ApplyCard(transform.Find("EnergyPanel") as RectTransform);
+            ApplyCard(transform.Find("MenuButton") as RectTransform);
 
-            ApplyLabel(dateText, resolved, DateSize, PaperHi);
-            ApplyLabel(faceLabelText, resolved, LabelSize, PaperHi);
-            ApplyLabel(moneyText, resolved, DateSize, Gold);
-            ApplyLabel(locationText, resolved, DateSize, Gold);
-            ApplyLabel(energyValueText, resolved, LabelSize, PaperHi);
+            ApplyLabel(dateText, resolved, DateSize, Ink);
+            ApplyLabel(faceLabelText, resolved, LabelSize, Ink);
+            ApplyLabel(moneyText, resolved, DateSize, Ink);
+            ApplyLabel(locationText, resolved, DateSize, Ink);
+            ApplyLabel(energyValueText, resolved, LabelSize, Ink);
             ApplyLabel(warningText, resolved, LabelSize, Red);
             Text actionLabel = null;
             Text menuLabel = null;
@@ -93,8 +94,8 @@ namespace StudentGrowth
                 menuLabel = child == null ? null : child.GetComponent<Text>();
             }
 
-            ApplyLabel(actionLabel, resolved, LabelSize, PaperHi);
-            ApplyLabel(menuLabel, resolved, SmallSize, PaperHi);
+            ApplyLabel(actionLabel, resolved, LabelSize, WoodDark);
+            ApplyLabel(menuLabel, resolved, SmallSize, Ink);
 
             portraitSprite = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
             periodIcons[0] = Resources.Load<Sprite>("StudentGrowth/TimeAction/morning-icon");
@@ -196,6 +197,8 @@ namespace StudentGrowth
             RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(300f, 88f));
             portraitImage = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white).GetComponent<Image>();
             portraitImage.preserveAspect = true;
+            // 纸卡上给头像加 1px 墨框，和原型的 face-btn 一致。
+            PrototypeUiKit.AddOutline(portraitImage.rectTransform, Deep, 1f);
             faceLabelText = Label(energy, "FaceLabel", new Vector2(92f, 12f), new Vector2(80f, 20f), "平静", TextAnchor.MiddleLeft);
             energyValueText = Label(energy, "EnergyValue", new Vector2(176f, 12f), new Vector2(112f, 20f), "精力 0", TextAnchor.MiddleRight);
 
@@ -203,7 +206,7 @@ namespace StudentGrowth
             RectImage(track, "EnergyTrackInner", 1f, 1f, 198f, 10f, Deep);
             energyFill = RectImage(track, "EnergyFill", 1f, 1f, 0f, 10f, Gold).GetComponent<Image>();
 
-            warningRoot = Panel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 124f), new Vector2(420f, 30f));
+            warningRoot = PlainPanel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 124f), new Vector2(420f, 30f));
             warningRoot.GetComponent<Image>().color = Ink;
             RectImage(warningRoot, "WarningBorderLeft", 0f, 0f, 3f, 30f, Red);
             RectImage(warningRoot, "WarningBorderRight", 417f, 0f, 3f, 30f, Red);
@@ -278,7 +281,7 @@ namespace StudentGrowth
             return string.Empty;
         }
 
-        private static void ApplyWood(RectTransform target, UIThemeConfig theme)
+        private static void ApplyCard(RectTransform target)
         {
             if (target == null)
             {
@@ -288,9 +291,7 @@ namespace StudentGrowth
             Image image = target.GetComponent<Image>();
             if (image != null)
             {
-                image.sprite = GameUiStyle.GetSolidSprite();
-                image.type = Image.Type.Simple;
-                image.color = Wood;
+                PrototypeUiKit.ApplyPaper(image);
             }
         }
 
@@ -341,23 +342,27 @@ namespace StudentGrowth
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             Image image = go.AddComponent<Image>();
-            image.sprite = GameUiStyle.GetSolidSprite();
-            image.color = Ink;
             image.raycastTarget = false;
-            AddEdges(rect, size);
+            PrototypeUiKit.ApplyPaper(image);
             return rect;
         }
 
-        private static void AddEdges(RectTransform rect, Vector2 size)
+        /// <summary>无描边的深色底板（警告条用，避免和金内框打架）。</summary>
+        private static RectTransform PlainPanel(RectTransform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {
-            RectImage(rect, "EdgeTop", 0f, 0f, size.x, 1f, Ink);
-            RectImage(rect, "EdgeBottom", 0f, size.y - 1f, size.x, 1f, Ink);
-            RectImage(rect, "EdgeLeft", 0f, 0f, 1f, size.y, Ink);
-            RectImage(rect, "EdgeRight", size.x - 1f, 0f, 1f, size.y, Ink);
-            RectImage(rect, "HighlightTop", 1f, 1f, size.x - 2f, 1f, Tan);
-            RectImage(rect, "HighlightLeft", 1f, 1f, 1f, size.y - 2f, Tan);
-            RectImage(rect, "ShadeBottom", 1f, size.y - 2f, size.x - 2f, 1f, WoodDark);
-            RectImage(rect, "ShadeRight", size.x - 2f, 1f, 1f, size.y - 2f, WoodDark);
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            RectTransform rect = go.transform as RectTransform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Image image = go.AddComponent<Image>();
+            image.sprite = GameUiStyle.GetSolidSprite();
+            image.color = Ink;
+            image.raycastTarget = false;
+            return rect;
         }
 
         private static Text Label(RectTransform parent, string name, Vector2 position, Vector2 size, string value, TextAnchor alignment)
