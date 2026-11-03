@@ -7,10 +7,11 @@ using UnityEngine.UI;
 namespace StudentGrowth
 {
     /// <summary>
-    /// 事件选项面板：交互时先让玩家选，再把选择交给调用方结算。
+    /// 事件选项面板：按 640×480 原型的「事件交互」页实现两步选择——
+    /// 先点选项（纸底金框高亮），再点「确认」把选择交给调用方结算。
     ///
-    /// 背景：<see cref="ActivityController"/> 原来是「自动取第一个满足条件的选项」，
-    /// <see cref="MapDialogueView"/> 只是结果卡，玩家没有选择权。这个面板补上前置选择那一步。
+    /// 版面：走廊背景（墙 / 护墙板 / 地板 / 窗 / 海报）+ 中央偏上纸卡（1.5× 后 360×240 起），
+    /// 卡片内依次是标题 / 金线 / 正文 / 选项 / 底部「已选提示 + 确认」。
     ///
     /// 复用约定：代码搭建、走 UIThemeConfig 主题、打开时占用 GameplayInputGate。
     /// </summary>
@@ -22,22 +23,36 @@ namespace StudentGrowth
         private const float CardLeft = 300f;
         private const float CardTop = 96f;
         private const float CardPadding = 12f;
+        private const float TitleTop = 12f;
+        private const float TitleHeight = 30f;
+        private const float TitleSize = 24f;
+        private const float RuleTop = 42f;
+        private const float BodyTop = 50f;
+        private const float BodyMinHeight = 54f;
+        private const float BodyMaxHeight = 96f;
         private const float ButtonHeight = 36f;
         private const float ButtonGap = 6f;
         private const float ActionHeight = 36f;
+        private const float ConfirmWidth = 96f;
+        private const float TagWidth = 150f;
 
         private static MapEventChoiceView instance;
 
         private GameObject root;
         private RectTransform panelRect;
         private RectTransform cardShadow;
-        private RectTransform cancelRect;
-        private RectTransform hintRect;
+        private RectTransform reasonRect;
+        private RectTransform confirmRect;
         private Text titleText;
         private Text bodyText;
+        private Text reasonText;
+        private Text confirmText;
+        private Button confirmButton;
         private RectTransform choiceRoot;
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<EventChoiceData> current = new List<EventChoiceData>();
+        private readonly List<RowView> rows = new List<RowView>();
+        private int selectedIndex = -1;
         private Action<EventChoiceData> onPick;
         private Action onCancel;
         private bool ownsGate;
@@ -73,6 +88,10 @@ namespace StudentGrowth
             titleText.text = string.IsNullOrEmpty(title) ? "选择做法" : title;
             bodyText.text = body ?? string.Empty;
 
+            selectedIndex = -1;
+            reasonText.text = "先选择一个倾向";
+            SetConfirmEnabled(false);
+
             ClearChoices();
             current.Clear();
             int count = choices == null ? 0 : choices.Count;
@@ -84,21 +103,20 @@ namespace StudentGrowth
                     continue;
                 }
 
+                CreateChoiceButton(choice, current.Count);
                 current.Add(choice);
-                CreateChoiceButton(choice, current.Count - 1);
             }
 
             FitToChoiceCount(current.Count);
+            RefreshRowVisuals();
             root.SetActive(true);
             AcquireGate();
         }
 
         /// <summary>
-        /// 面板高度跟着选项数走。
-        ///
-        /// 原来是固定 460 高、选项区固定 292：4 个选项时最后一个按钮会压到右下角的「取消」上
-        /// （选项区底边距面板底只有 8px，而取消按钮占底部 20~56px）。改成按数量算，
-        /// 2 个选项时也不会留一大片空白。
+        /// 面板高度跟着正文与选项数走：正文按实际换行后的高度（54~96 之间），
+        /// 选项区在其下 8px，底部固定留「提示 + 确认」一行。
+        /// 2 个选项时整张卡约 238 高，与原型 240 基本同位。
         /// </summary>
         private void FitToChoiceCount(int count)
         {
@@ -108,9 +126,14 @@ namespace StudentGrowth
             }
 
             int safeCount = Mathf.Max(1, count);
+            float bodyHeight = Mathf.Clamp(bodyText.preferredHeight, BodyMinHeight, BodyMaxHeight);
+            bodyText.rectTransform.sizeDelta = new Vector2(CardWidth - CardPadding * 2f, bodyHeight);
+
+            float optionsTop = BodyTop + bodyHeight + 8f;
             float listHeight = safeCount * ButtonHeight + (safeCount - 1) * ButtonGap;
-            // 104 = 标题 + 金线 + 正文；底部留给「提示 + 取消」一行。
-            float panelHeight = 104f + listHeight + 12f + ActionHeight + CardPadding;
+            float panelHeight = optionsTop + listHeight + 10f + ActionHeight + CardPadding;
+            float actionsTop = panelHeight - CardPadding - ActionHeight;
+
             panelRect.sizeDelta = new Vector2(CardWidth, panelHeight);
             if (cardShadow != null)
             {
@@ -119,18 +142,18 @@ namespace StudentGrowth
 
             if (choiceRoot != null)
             {
+                choiceRoot.anchoredPosition = new Vector2(CardPadding, -optionsTop);
                 choiceRoot.sizeDelta = new Vector2(CardWidth - CardPadding * 2f, listHeight);
             }
 
-            float actionsTop = 104f + listHeight + 12f;
-            if (cancelRect != null)
+            if (reasonRect != null)
             {
-                cancelRect.anchoredPosition = new Vector2(CardWidth - CardPadding - 96f, -actionsTop);
+                reasonRect.anchoredPosition = new Vector2(CardPadding, -actionsTop);
             }
 
-            if (hintRect != null)
+            if (confirmRect != null)
             {
-                hintRect.anchoredPosition = new Vector2(CardPadding, -actionsTop);
+                confirmRect.anchoredPosition = new Vector2(CardWidth - CardPadding - ConfirmWidth, -actionsTop);
             }
         }
 
@@ -144,6 +167,7 @@ namespace StudentGrowth
             onPick = null;
             onCancel = null;
             current.Clear();
+            selectedIndex = -1;
             ReleaseGate();
         }
 
@@ -160,12 +184,18 @@ namespace StudentGrowth
                 return;
             }
 
-            // 数字键 1~4 直接选，键盘玩家不必切鼠标。
+            // 数字键 1~4 选中选项；回车确认，和原型的「先选再确认」一致。
+            if (IsKeyPressed(KeyCode.Return, "enterKey") || IsKeyPressed(KeyCode.KeypadEnter, "numpadEnterKey"))
+            {
+                ConfirmSelection();
+                return;
+            }
+
             for (int i = 0; i < current.Count && i < 9; i++)
             {
                 if (IsKeyPressed(KeyCode.Alpha1 + i, "digit" + (i + 1) + "Key"))
                 {
-                    Pick(current[i]);
+                    SelectChoice(i);
                     return;
                 }
             }
@@ -256,25 +286,34 @@ namespace StudentGrowth
             Image background = PrototypeUiKit.Fill(panelRect, PrototypeUiKit.Paper, true);
             PrototypeUiKit.ApplyPaper(background);
 
-            titleText = PrototypeUiKit.Label(panelRect, "Title", CardPadding, 8f, CardWidth - CardPadding * 2f, 22f,
-                "选择做法", PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
+            titleText = PrototypeUiKit.Label(panelRect, "Title", CardPadding, TitleTop,
+                CardWidth - CardPadding * 2f, TitleHeight, "选择做法", (int)TitleSize, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
             titleText.fontStyle = FontStyle.Bold;
+            // 这套像素字体 24 号的行高超过 30px，默认 Truncate 会把整行标题裁掉；
+            // 原型标题是 white-space:nowrap，这里同样固定单行、允许溢出。
+            titleText.verticalOverflow = VerticalWrapMode.Overflow;
+            titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            PrototypeUiKit.Solid(panelRect, "TitleRule", CardPadding, 32f, CardWidth - CardPadding * 2f, 1f, PrototypeUiKit.Gold);
+            PrototypeUiKit.Solid(panelRect, "TitleRule", CardPadding, RuleTop, CardWidth - CardPadding * 2f, 1f, PrototypeUiKit.Gold);
 
-            bodyText = PrototypeUiKit.Label(panelRect, "Body", CardPadding, 38f, CardWidth - CardPadding * 2f, 60f,
-                string.Empty, PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.UpperLeft);
-            bodyText.lineSpacing = 1.4f;
+            bodyText = PrototypeUiKit.Label(panelRect, "Body", CardPadding, BodyTop, CardWidth - CardPadding * 2f,
+                BodyMinHeight, string.Empty, PrototypeUiKit.SmallSize, PrototypeUiKit.Deep, TextAnchor.UpperLeft);
+            bodyText.lineSpacing = 1.3f;
 
-            choiceRoot = PrototypeUiKit.Place(panelRect, "Choices", CardPadding, 104f, CardWidth - CardPadding * 2f, 120f);
+            choiceRoot = PrototypeUiKit.Place(panelRect, "Choices", CardPadding, BodyTop + BodyMinHeight + 8f,
+                CardWidth - CardPadding * 2f, ButtonHeight * 2f + ButtonGap);
 
-            Text hint = PrototypeUiKit.Label(panelRect, "Hint", CardPadding, 0f, 200f, ActionHeight,
-                "Esc 取消 · 数字键选择", PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
-            hintRect = hint.rectTransform;
+            reasonText = PrototypeUiKit.Label(panelRect, "Reason", CardPadding, 0f,
+                CardWidth - CardPadding * 2f - ConfirmWidth - 8f, ActionHeight,
+                "先选择一个倾向", PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+            reasonRect = reasonText.rectTransform;
 
-            Button cancelButton = PrototypeUiKit.WoodButton(panelRect, "Cancel",
-                CardWidth - CardPadding - 96f, 0f, 96f, ActionHeight, "取消", PrototypeUiKit.SmallSize, Cancel);
-            cancelRect = cancelButton.transform as RectTransform;
+            confirmButton = PrototypeUiKit.WoodButton(panelRect, "Confirm",
+                CardWidth - CardPadding - ConfirmWidth, 0f, ConfirmWidth, ActionHeight,
+                "确认", PrototypeUiKit.SmallSize, ConfirmSelection);
+            confirmRect = confirmButton.transform as RectTransform;
+            confirmText = confirmButton.GetComponentInChildren<Text>(true);
+            SetConfirmEnabled(false);
 
             PanelIntroEffect.Attach(panelRect.gameObject, 8f);
             root.SetActive(false);
@@ -343,24 +382,26 @@ namespace StudentGrowth
 
         private void CreateChoiceButton(EventChoiceData choice, int index)
         {
-            // 原型选项行：木底 + 墨边，左侧「1 选项文字」，右侧金色奖励标签。
+            // 原型选项行：木底 + 墨边；选中后换纸底 + 金框 + 深字。
             string label = string.IsNullOrEmpty(choice.choiceText) ? ("选项 " + (index + 1)) : choice.choiceText;
             string reward = BuildRewardLine(choice.rewards);
+            bool risk = IsRiskChoice(choice);
             float rowWidth = CardWidth - CardPadding * 2f;
 
             RectTransform row = PrototypeUiKit.Place(choiceRoot, "Choice" + index, 0f,
                 index * (ButtonHeight + ButtonGap), rowWidth, ButtonHeight);
             Image background = PrototypeUiKit.Fill(row, PrototypeUiKit.Wood, true);
-            PrototypeUiKit.AddOutline(row, PrototypeUiKit.Ink, 1f);
+            PrototypeUiKit.ApplyWood(background);
 
-            float tagWidth = string.IsNullOrEmpty(reward) ? 0f : 116f;
-            Text text = PrototypeUiKit.Label(row, "Label", 8f, 0f,
-                rowWidth - 16f - (tagWidth > 0f ? tagWidth + 6f : 0f), ButtonHeight,
-                (index + 1) + "  " + label, PrototypeUiKit.SmallSize, PrototypeUiKit.Paper, TextAnchor.MiddleLeft);
+            float tagWidth = string.IsNullOrEmpty(reward) ? 0f : TagWidth;
+            Text text = PrototypeUiKit.Label(row, "Label", 10f, 0f,
+                rowWidth - 20f - (tagWidth > 0f ? tagWidth + 6f : 0f), ButtonHeight,
+                label, PrototypeUiKit.SmallSize, PrototypeUiKit.Paper, TextAnchor.MiddleLeft);
+            Text tag = null;
             if (!string.IsNullOrEmpty(reward))
             {
-                PrototypeUiKit.Label(row, "Tag", rowWidth - tagWidth - 8f, 0f, tagWidth, ButtonHeight,
-                    reward, PrototypeUiKit.SmallSize, PrototypeUiKit.Gold, TextAnchor.MiddleRight);
+                tag = PrototypeUiKit.Label(row, "Tag", rowWidth - tagWidth - 10f, 0f, tagWidth, ButtonHeight,
+                    reward, 10, risk ? PrototypeUiKit.Red : PrototypeUiKit.Gold, TextAnchor.MiddleRight);
             }
 
             Button button = row.gameObject.AddComponent<Button>();
@@ -375,20 +416,91 @@ namespace StudentGrowth
             pixel.solidDisabled = PrototypeUiKit.WoodDark;
             pixel.background = background;
             pixel.labelText = text;
+            pixel.animateScale = false;
+            pixel.hoverOnlyVisual = true;
             pixel.ApplyStyle();
             text.fontSize = PrototypeUiKit.SmallSize;
             text.color = PrototypeUiKit.Paper;
             PrototypeUiKit.StripPixelText(text);
 
-            button.onClick.AddListener(() => Pick(choice));
+            RowView view = new RowView
+            {
+                choice = choice,
+                background = background,
+                label = text,
+                tag = tag,
+                risk = risk,
+                pixel = pixel
+            };
+            int rowIndex = rows.Count;
+            rows.Add(view);
+            button.onClick.AddListener(() => SelectChoice(rowIndex));
             spawned.Add(row.gameObject);
         }
 
-        private void Pick(EventChoiceData choice)
+        private void SelectChoice(int index)
         {
+            if (!IsOpen || index < 0 || index >= rows.Count)
+            {
+                return;
+            }
+
+            selectedIndex = index;
+            RefreshRowVisuals();
+            SetConfirmEnabled(true);
+            reasonText.text = "已选：" + Compact(rows[index].choice.choiceText, 16);
+        }
+
+        private void ConfirmSelection()
+        {
+            if (!IsOpen || selectedIndex < 0 || selectedIndex >= rows.Count)
+            {
+                return;
+            }
+
+            EventChoiceData choice = rows[selectedIndex].choice;
             Action<EventChoiceData> pick = onPick;
             Close();
             pick?.Invoke(choice);
+        }
+
+        private void RefreshRowVisuals()
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                RowView row = rows[i];
+                bool selected = i == selectedIndex;
+                row.pixel.solidNormal = selected ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
+                row.pixel.solidHover = selected ? PrototypeUiKit.PaperHi : PrototypeUiKit.Tan;
+                row.pixel.RefreshSelectionVisual();
+                PrototypeUiKit.AddOutline((RectTransform)row.background.rectTransform,
+                    selected ? PrototypeUiKit.Gold : PrototypeUiKit.Ink, 1f);
+                row.label.color = selected ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
+                if (row.tag != null)
+                {
+                    row.tag.color = selected ? PrototypeUiKit.WoodDark : row.risk ? PrototypeUiKit.Red : PrototypeUiKit.Gold;
+                }
+            }
+        }
+
+        private void SetConfirmEnabled(bool enabled)
+        {
+            if (confirmButton == null)
+            {
+                return;
+            }
+
+            confirmButton.interactable = enabled;
+            PixelButton pixel = confirmButton.GetComponent<PixelButton>();
+            if (pixel != null)
+            {
+                pixel.RefreshSelectionVisual();
+            }
+
+            if (confirmText != null)
+            {
+                confirmText.color = enabled ? PrototypeUiKit.Paper : PrototypeUiKit.Tan;
+            }
         }
 
         private void ClearChoices()
@@ -402,6 +514,47 @@ namespace StudentGrowth
             }
 
             spawned.Clear();
+            rows.Clear();
+        }
+
+        private static bool IsRiskChoice(EventChoiceData choice)
+        {
+            if (choice == null || choice.rewards == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < choice.rewards.Count; i++)
+            {
+                RewardData reward = choice.rewards[i];
+                if (reward == null)
+                {
+                    continue;
+                }
+
+                if (reward.rewardType == RewardType.ReducePlayerStat)
+                {
+                    return true;
+                }
+
+                if ((reward.rewardType == RewardType.AddPlayerStat || reward.rewardType == RewardType.AddMoney)
+                    && reward.value < 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string Compact(string value, int maxLength)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return "已选择";
+            }
+
+            return value.Length <= maxLength ? value : value.Substring(0, Mathf.Max(0, maxLength - 1)) + "…";
         }
 
         private static string BuildRewardLine(List<RewardData> rewards)
@@ -492,6 +645,16 @@ namespace StudentGrowth
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
             rect.pivot = new Vector2(0.5f, 0.5f);
+        }
+
+        private sealed class RowView
+        {
+            public EventChoiceData choice;
+            public Image background;
+            public Text label;
+            public Text tag;
+            public bool risk;
+            public PixelButton pixel;
         }
     }
 }
