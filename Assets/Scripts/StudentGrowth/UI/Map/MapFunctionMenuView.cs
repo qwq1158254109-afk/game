@@ -243,7 +243,25 @@ namespace StudentGrowth
             WireButton(hudView.inventoryButton, ShowInventory);
             WireButton(hudView.deckButton, ShowDeck);
             WireButton(hudView.settingsButton, ShowSettings);
+            // SetOptionalButtonsInteractable 内部会 ApplyStyle → EnsurePrototypeHud，
+            // 所以必须排在它后面，才能拿到运行时新建的原型 HUD。
             hudView.SetOptionalButtonsInteractable(true);
+            // 原型 HUD 只保留右下「状态」按钮，点它开关状态侧栏（侧栏内再切背包/卡组/设置）。
+            if (hudView.prototypeHud != null)
+            {
+                WireButton(hudView.prototypeHud.menuButton, ToggleStatus);
+            }
+        }
+
+        private void ToggleStatus()
+        {
+            if (panelRoot != null && panelRoot.activeSelf)
+            {
+                Hide();
+                return;
+            }
+
+            ShowStatus();
         }
 
         private void UnwireHudButtons(FullscreenMapHudView hud)
@@ -257,6 +275,10 @@ namespace StudentGrowth
             UnwireButton(hud.inventoryButton, ShowInventory);
             UnwireButton(hud.deckButton, ShowDeck);
             UnwireButton(hud.settingsButton, ShowSettings);
+            if (hud.prototypeHud != null)
+            {
+                UnwireButton(hud.prototypeHud.menuButton, ToggleStatus);
+            }
         }
 
         private static void WireButton(Button button, UnityEngine.Events.UnityAction action)

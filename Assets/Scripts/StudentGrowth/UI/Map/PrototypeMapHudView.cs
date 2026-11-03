@@ -5,7 +5,7 @@ namespace StudentGrowth
 {
     /// <summary>
     /// 原型 HUD：左上身份卡（头像 / 日期 / 行动点）、右上金钱与地点、
-    /// 左下精力条 + 四档表情、条件警告、右下 Esc 菜单。
+    /// 左下精力条 + 四档表情、条件警告、右下状态菜单入口。
     /// 版式基准为 640×480 原型的 1.5 倍（地图画布 1280×720），字号 12 / 24。
     /// </summary>
     public sealed class PrototypeMapHudView : MonoBehaviour
@@ -239,7 +239,7 @@ namespace StudentGrowth
             RectTransform menu = Panel(root, "MenuButton", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-Margin, Margin), new Vector2(120f, 30f));
             menuButton = menu.gameObject.AddComponent<Button>();
             menuButton.targetGraphic = menu.GetComponent<Image>();
-            Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "[Esc] 菜单", TextAnchor.MiddleCenter);
+            Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "状态", TextAnchor.MiddleCenter);
         }
 
         private static string PeriodBadge(TimePeriod period)

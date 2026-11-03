@@ -290,10 +290,7 @@ namespace StudentGrowth
             SetPanelVisible(questPanel, false);
             SetPanelVisible(quickbarPanel, false);
             SetPanelVisible(actionPanel, false);
-            if (prototypeHud.menuButton != null)
-            {
-                prototypeHud.menuButton.gameObject.SetActive(false);
-            }
+            // 2026-11-03：原型 HUD 不再隐藏右下菜单按钮——它是状态/背包/卡组侧栏的唯一入口。
         }
 
         private void ApplySchoolPresentation()
