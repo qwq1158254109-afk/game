@@ -6,6 +6,12 @@ namespace StudentGrowth
 {
     public class RewardResolver
     {
+        /// <summary>
+        /// true = 真发奖励时弹「获得 xxx」toast。战斗结算的预览会克隆一份状态先试算，
+        /// 那条路径必须把这个开关关掉，否则没结算就先弹一串获得提示。
+        /// </summary>
+        public bool notifyItemToast = true;
+
         public void ApplyReward(RewardData reward, GameSessionState sessionState)
         {
             if (reward == null)
@@ -46,6 +52,10 @@ namespace StudentGrowth
                     break;
                 case RewardType.AddItem:
                     sessionState.itemInventory.AddItem(reward.item);
+                    if (notifyItemToast)
+                    {
+                        GameToastView.ShowItem(reward.item);
+                    }
                     break;
                 case RewardType.RemoveItem:
                     sessionState.itemInventory.RemoveItem(reward.item);
