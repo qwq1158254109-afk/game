@@ -74,6 +74,14 @@ namespace StudentGrowth
                 SetSolidPanel(panel, PrototypeUiKit.WoodDark, PrototypeUiKit.Gold, 1f);
             }
 
+            // 2026-11-03：预制体的缩略图底板用的是 ModernGameUi 的深蓝面板，
+            // 铺在木色信息栏里像一块冷色补丁；改成纸面框，地点图标直接落在纸上。
+            Image preview = FindImage(root, "Panel_Preview");
+            if (preview != null)
+            {
+                PrototypeUiKit.ApplyPaper(preview);
+            }
+
             Image confirm = FindImage(root, "Button_Confirm");
             if (confirm != null)
             {

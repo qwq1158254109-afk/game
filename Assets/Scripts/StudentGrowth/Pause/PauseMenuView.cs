@@ -79,6 +79,9 @@ namespace StudentGrowth
             if (pixel != null)
             {
                 pixel.hoverOnlyVisual = true;
+                // 2026-11-03：暂停面板的按钮很大，0.08s 的悬停缩放看着跟不上手；
+                // 这里只保留木色→暖金的即时变色，不做缩放。
+                pixel.animateScale = false;
                 pixel.RefreshSelectionVisual();
             }
 
