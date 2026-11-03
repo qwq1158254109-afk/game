@@ -32,15 +32,15 @@ namespace StudentGrowth
         public Text locationText;
         public Text energyValueText;
         public Text warningText;
+        public Text periodBadgeText;
         public Image energyFill;
         public Image[] dotFills = new Image[3];
         public RectTransform warningRoot;
         public Button menuButton;
         public Image periodIcon;
-        public Image portraitImage;
+        public RawImage portraitImage;
 
         private Sprite portraitSprite;
-        private Sprite[] periodIcons = new Sprite[4];
         private string activeWarning;
         private float warningHideAt;
 
@@ -98,16 +98,25 @@ namespace StudentGrowth
             ApplyLabel(menuLabel, resolved, SmallSize, Ink);
 
             portraitSprite = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
-            periodIcons[0] = Resources.Load<Sprite>("StudentGrowth/TimeAction/morning-icon");
-            periodIcons[1] = Resources.Load<Sprite>("StudentGrowth/TimeAction/afternoon-icon");
-            periodIcons[2] = Resources.Load<Sprite>("StudentGrowth/TimeAction/evening-icon");
-            periodIcons[3] = Resources.Load<Sprite>("StudentGrowth/TimeAction/night-icon");
+            // 时段图标是旧调色板的亮黄/青，和 9 色板冲突；改用纸底墨框 + 单字时段徽章。
+            ApplyLabel(periodBadgeText, resolved, 24, Ink);
 
-            if (portraitImage != null)
+            // 头像只取上半身：用 RawImage 的 uvRect 裁头部，避免整只小人缩在 68×68 里。
+            if (portraitImage != null && portraitSprite != null)
             {
-                portraitImage.sprite = portraitSprite;
-                portraitImage.enabled = portraitSprite != null;
-                portraitImage.preserveAspect = true;
+                Texture2D texture = portraitSprite.texture;
+                Rect tr = portraitSprite.textureRect;
+                portraitImage.texture = texture;
+                portraitImage.uvRect = new Rect(
+                    (tr.x + tr.width * 0.12f) / texture.width,
+                    (tr.y + tr.height * 0.32f) / texture.height,
+                    tr.width * 0.76f / texture.width,
+                    tr.height * 0.52f / texture.height);
+                portraitImage.enabled = true;
+            }
+            else if (portraitImage != null)
+            {
+                portraitImage.enabled = false;
             }
         }
 
@@ -141,11 +150,9 @@ namespace StudentGrowth
                 }
             }
 
-            if (periodIcon != null)
+            if (periodBadgeText != null)
             {
-                Sprite icon = TimeIcon(time == null ? TimePeriod.Morning : time.currentPeriod);
-                periodIcon.sprite = icon;
-                periodIcon.enabled = icon != null;
+                periodBadgeText.text = PeriodBadge(time == null ? TimePeriod.Morning : time.currentPeriod);
             }
 
             FaceState face = ResolveFace(player);
@@ -177,15 +184,22 @@ namespace StudentGrowth
         private void Build(RectTransform root)
         {
             RectTransform identity = Panel(root, "IdentityPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin, -Margin), new Vector2(240f, 80f));
-            periodIcon = RectImage(identity, "PeriodIcon", 12f, 12f, 40f, 40f, Color.white).GetComponent<Image>();
-            periodIcon.preserveAspect = true;
+            RectTransform badge = RectImage(identity, "PeriodBadge", 12f, 12f, 48f, 48f, PaperHi);
+            PrototypeUiKit.AddOutline(badge, Deep, 1f);
+            periodBadgeText = Label(badge, "PeriodText", Vector2.zero, new Vector2(48f, 48f), "晨", TextAnchor.MiddleCenter);
+            RectTransform badgeTextRect = periodBadgeText.rectTransform;
+            badgeTextRect.anchorMin = Vector2.zero;
+            badgeTextRect.anchorMax = Vector2.one;
+            badgeTextRect.offsetMin = badgeTextRect.offsetMax = Vector2.zero;
+            badgeTextRect.pivot = new Vector2(0.5f, 0.5f);
 
-            dateText = Label(identity, "DateText", new Vector2(64f, 10f), new Vector2(168f, 24f), "第 1 天 · 早晨", TextAnchor.MiddleLeft);
-            Label(identity, "ActionLabel", new Vector2(12f, 52f), new Vector2(48f, 16f), "行动", TextAnchor.MiddleLeft);
+            dateText = Label(identity, "DateText", new Vector2(72f, 12f), new Vector2(160f, 28f), "第 1 天 · 早晨", TextAnchor.MiddleLeft);
+            // 行动标签与行动点挪到日期下方，避开左侧 48×48 的时段徽章。
+            Label(identity, "ActionLabel", new Vector2(72f, 50f), new Vector2(44f, 16f), "行动", TextAnchor.MiddleLeft);
             for (int i = 0; i < dotFills.Length; i++)
             {
-                RectTransform dot = RectImage(identity, "Dot" + i, 64f + i * 24f, 52f, 14f, 14f, Ink);
-                dotFills[i] = RectImage(dot, "Fill", 1f, 1f, 12f, 12f, Gold).GetComponent<Image>();
+                RectTransform dot = RectImage(identity, "Dot" + i, 122f + i * 26f, 50f, 16f, 16f, Ink);
+                dotFills[i] = RectImage(dot, "Fill", 2f, 2f, 12f, 12f, Gold).GetComponent<Image>();
             }
 
             RectTransform place = Panel(root, "PlacePanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(224f, 64f));
@@ -195,10 +209,19 @@ namespace StudentGrowth
             locationText = Label(place, "LocationText", new Vector2(12f, 36f), new Vector2(196f, 20f), "地图", TextAnchor.MiddleLeft);
 
             RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(300f, 88f));
-            portraitImage = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white).GetComponent<Image>();
-            portraitImage.preserveAspect = true;
+            RectTransform portraitRect = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white);
+            portraitRect.GetComponent<Image>().enabled = false;
+            GameObject rawObject = new GameObject("PortraitFace", typeof(RectTransform), typeof(RawImage));
+            RectTransform rawRect = rawObject.transform as RectTransform;
+            rawRect.SetParent(portraitRect, false);
+            rawRect.anchorMin = Vector2.zero;
+            rawRect.anchorMax = Vector2.one;
+            rawRect.offsetMin = rawRect.offsetMax = Vector2.zero;
+            portraitImage = rawObject.GetComponent<RawImage>();
+            portraitImage.raycastTarget = false;
+            portraitImage.enabled = false;
             // 纸卡上给头像加 1px 墨框，和原型的 face-btn 一致。
-            PrototypeUiKit.AddOutline(portraitImage.rectTransform, Deep, 1f);
+            PrototypeUiKit.AddOutline(portraitRect, Deep, 1f);
             faceLabelText = Label(energy, "FaceLabel", new Vector2(92f, 12f), new Vector2(80f, 20f), "平静", TextAnchor.MiddleLeft);
             energyValueText = Label(energy, "EnergyValue", new Vector2(176f, 12f), new Vector2(112f, 20f), "精力 0", TextAnchor.MiddleRight);
 
@@ -219,10 +242,15 @@ namespace StudentGrowth
             Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "[Esc] 菜单", TextAnchor.MiddleCenter);
         }
 
-        private Sprite TimeIcon(TimePeriod period)
+        private static string PeriodBadge(TimePeriod period)
         {
-            int index = Mathf.Clamp((int)period, 0, periodIcons.Length - 1);
-            return periodIcons[index];
+            switch (period)
+            {
+                case TimePeriod.Afternoon: return "午";
+                case TimePeriod.Evening: return "夕";
+                case TimePeriod.Night: return "夜";
+                default: return "晨";
+            }
         }
 
         private static FaceState ResolveFace(PlayerState player)
@@ -292,6 +320,15 @@ namespace StudentGrowth
             if (image != null)
             {
                 PrototypeUiKit.ApplyPaper(image);
+                // 纸卡在浅色地砖上会“糊”进背景，补一圈 2px 半透明墨影把边缘拉出来。
+                Outline outline = image.GetComponent<Outline>();
+                if (outline == null)
+                {
+                    outline = image.gameObject.AddComponent<Outline>();
+                }
+
+                outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
+                outline.effectDistance = new Vector2(2f, -2f);
             }
         }
 
