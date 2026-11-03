@@ -983,8 +983,8 @@ namespace StudentGrowth.Editor
             body.gravityScale = 0f;
             body.freezeRotation = true;
             CapsuleCollider2D capsule = player.AddComponent<CapsuleCollider2D>();
-            capsule.size = new Vector2(0.75f, 1.2f);
-            capsule.offset = new Vector2(0f, -0.35f);
+            capsule.size = new Vector2(0.4688f, 1.0938f);
+            capsule.offset = new Vector2(0f, -0.3906f);
             Animator animator = player.AddComponent<Animator>();
             animator.runtimeAnimatorController = assets.playerAnimator;
             PlayerFacingInteractor interactor = player.AddComponent<PlayerFacingInteractor>();
@@ -1000,7 +1000,8 @@ namespace StudentGrowth.Editor
             controller.movementMin = new Vector2(-10.6f, -7.2f);
             controller.movementMax = new Vector2(10.4f, 5.2f);
             MapObjectYSorter sorter = player.AddComponent<MapObjectYSorter>();
-            sorter.useRendererCenterAsSortY = true;
+            sorter.useRendererCenterAsSortY = false;
+            sorter.sortYOffset = -1.5f;
             sorter.renderers = new[] { renderer };
             return player;
         }

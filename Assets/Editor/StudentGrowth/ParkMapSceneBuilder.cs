@@ -620,7 +620,7 @@ namespace StudentGrowthEditor
             sorter.renderers = player.GetComponentsInChildren<SpriteRenderer>(true);
             sorter.baseOrder = 1000;
             sorter.orderScale = 100f;
-            sorter.sortYOffset = 0f;
+            sorter.sortYOffset = -1.5f;
         }
 
         private static void ConfigureCamera(GameObject cameraObject, Transform player, Collider2D cameraBounds)

@@ -84,7 +84,8 @@ namespace StudentGrowth
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = new Vector2(0f, -12f);
-            panelRect.sizeDelta = new Vector2(560f, 300f);
+            // 2026-11-03：560×300 在 16:9 下偏小、三段文字挤在一起，放大到 720×400。
+            panelRect.sizeDelta = new Vector2(720f, 400f);
 
             Image background = panelRoot.GetComponent<Image>();
             if (background == null)
@@ -101,38 +102,41 @@ namespace StudentGrowth
 
             panelStyle.background = background;
             panelStyle.variant = GameUiPanelVariant.Standard;
+            panelStyle.applyOnAwake = false;
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(panelRoot);
 
             resultIcon = CreateIcon("ResultIcon", panelRect);
-            SetRect(resultIcon.rectTransform, new Vector2(24f, -24f), new Vector2(36f, 36f), new Vector2(0f, 1f));
+            SetRect(resultIcon.rectTransform, new Vector2(28f, -28f), new Vector2(44f, 44f), new Vector2(0f, 1f));
 
             titleText = CreateText("Title", panelRect, "行动完成", 24, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(titleText.rectTransform, new Vector2(72f, -22f), new Vector2(380f, 36f), new Vector2(0f, 1f));
+            SetRect(titleText.rectTransform, new Vector2(88f, -28f), new Vector2(560f, 44f), new Vector2(0f, 1f));
 
             RectTransform summaryPanel = CreateInfoPanel("SummaryPanel", panelRect, out summaryPanelStyle);
-            SetRect(summaryPanel, new Vector2(28f, -74f), new Vector2(504f, 76f), new Vector2(0f, 1f));
+            SetRect(summaryPanel, new Vector2(28f, -96f), new Vector2(664f, 100f), new Vector2(0f, 1f));
             actionIcon = CreateIcon("ActionIcon", summaryPanel);
-            SetRect(actionIcon.rectTransform, new Vector2(16f, -18f), new Vector2(26f, 26f), new Vector2(0f, 1f));
+            SetRect(actionIcon.rectTransform, new Vector2(18f, -22f), new Vector2(32f, 32f), new Vector2(0f, 1f));
 
-            summaryText = CreateText("Summary", summaryPanel, string.Empty, 17, FontStyle.Bold, TextAnchor.UpperLeft);
+            summaryText = CreateText("Summary", summaryPanel, string.Empty, 16, FontStyle.Bold, TextAnchor.UpperLeft);
             summaryText.lineSpacing = 1.12f;
-            SetRect(summaryText.rectTransform, new Vector2(54f, -14f), new Vector2(426f, 50f), new Vector2(0f, 1f));
+            SetRect(summaryText.rectTransform, new Vector2(60f, -18f), new Vector2(580f, 66f), new Vector2(0f, 1f));
 
             RectTransform detailPanel = CreateInfoPanel("DetailPanel", panelRect, out detailPanelStyle);
-            SetRect(detailPanel, new Vector2(28f, -164f), new Vector2(504f, 82f), new Vector2(0f, 1f));
+            SetRect(detailPanel, new Vector2(28f, -208f), new Vector2(664f, 110f), new Vector2(0f, 1f));
+            // 两行文字行高约 20px，图标改成 18 并逐行对齐，避免第二枚图标掉到文字下面。
             timeIcon = CreateIcon("TimeIcon", detailPanel);
-            SetRect(timeIcon.rectTransform, new Vector2(16f, -16f), new Vector2(22f, 22f), new Vector2(0f, 1f));
+            SetRect(timeIcon.rectTransform, new Vector2(18f, -16f), new Vector2(18f, 18f), new Vector2(0f, 1f));
             rewardIcon = CreateIcon("RewardIcon", detailPanel);
-            SetRect(rewardIcon.rectTransform, new Vector2(16f, -48f), new Vector2(22f, 22f), new Vector2(0f, 1f));
+            SetRect(rewardIcon.rectTransform, new Vector2(18f, -38f), new Vector2(18f, 18f), new Vector2(0f, 1f));
 
             detailText = CreateText("Detail", detailPanel, string.Empty, 16, FontStyle.Bold, TextAnchor.UpperLeft);
             detailText.lineSpacing = 1.08f;
-            SetRect(detailText.rectTransform, new Vector2(54f, -12f), new Vector2(426f, 58f), new Vector2(0f, 1f));
+            SetRect(detailText.rectTransform, new Vector2(60f, -16f), new Vector2(580f, 82f), new Vector2(0f, 1f));
 
             closeButton = CreateButton("CloseButton", panelRect, "知道了");
-            SetRect(closeButton.transform as RectTransform, new Vector2(436f, 24f), new Vector2(96f, 38f), Vector2.zero);
+            SetRect(closeButton.transform as RectTransform, new Vector2(552f, 28f), new Vector2(140f, 48f), Vector2.zero);
             closeButton.onClick.AddListener(Hide);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }
@@ -162,19 +166,18 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            if (panelStyle != null)
+            Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
+            if (background != null)
             {
-                panelStyle.theme = resolved;
-                panelStyle.variant = GameUiPanelVariant.Standard;
-                panelStyle.ApplyStyle();
-                ApplyResultSprite(resolved);
+                PrototypeUiKit.ApplyPaper(background);
+                background.raycastTarget = true;
             }
 
             ApplyInfoPanel(summaryPanelStyle, resolved);
             ApplyInfoPanel(detailPanelStyle, resolved);
-            GameUiStyle.ApplyPixelText(titleText, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(summaryText, resolved, GameUiTextStyle.ButtonText, true);
-            GameUiStyle.ApplyPixelText(detailText, resolved, GameUiTextStyle.ButtonText, true);
+            ApplyResultText(titleText, resolved, 24, PrototypeUiKit.Ink, true);
+            ApplyResultText(summaryText, resolved, 16, PrototypeUiKit.Paper, true);
+            ApplyResultText(detailText, resolved, 16, PrototypeUiKit.Paper, true);
             ApplyIcon(timeIcon, resolved.timeIcon, resolved.time);
             ApplyIcon(rewardIcon, resolved.inventoryIcon == null ? resolved.moneyIcon : resolved.inventoryIcon, resolved.gold);
             ApplyButton(closeButton);
@@ -200,15 +203,29 @@ namespace StudentGrowth
                 return;
             }
 
+            Image background = button.targetGraphic as Image;
             PixelButton pixelButton = button.GetComponent<PixelButton>();
             if (pixelButton != null)
             {
                 pixelButton.theme = theme;
+                pixelButton.applyOnAwake = false;
+                pixelButton.solidBackground = true;
+                pixelButton.solidNormal = PrototypeUiKit.Wood;
+                pixelButton.solidHover = PrototypeUiKit.Tan;
+                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
+                pixelButton.background = background;
+                pixelButton.labelText = button.GetComponentInChildren<Text>(true);
                 pixelButton.ApplyStyle();
+                if (background != null)
+                {
+                    PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
+                }
+
+                ApplyResultText(pixelButton.labelText, GameUiStyle.ResolveTheme(theme), 16, PrototypeUiKit.Paper, true);
                 return;
             }
 
-            GameUiStyle.ApplyButton(button, button.targetGraphic as Image, theme);
+            GameUiStyle.ApplyButton(button, background, theme);
             GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
         }
 
@@ -275,13 +292,23 @@ namespace StudentGrowth
                 return;
             }
 
-            panel.theme = theme;
-            panel.variant = GameUiPanelVariant.Dark;
-            panel.ApplyStyle();
             if (panel.background != null)
             {
-                GameUiStyle.ApplyPanelSprite(panel.background, theme.taskPanelSprite, GameUiStyle.ResolvePanelColor(theme, GameUiPanelVariant.Dark));
+                PrototypeUiKit.ApplyWood(panel.background);
             }
+        }
+
+        private static void ApplyResultText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
         }
 
         private static void ApplyIcon(Image icon, Sprite sprite, Color color)
@@ -321,7 +348,7 @@ namespace StudentGrowth
             panel = panelObject.AddComponent<PixelPanel>();
             panel.background = background;
             panel.variant = GameUiPanelVariant.Dark;
-            panel.ApplyStyle();
+            panel.applyOnAwake = false;
             return rect;
         }
 
@@ -335,6 +362,12 @@ namespace StudentGrowth
             text.alignment = anchor;
             text.raycastTarget = false;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 

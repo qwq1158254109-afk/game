@@ -29,10 +29,10 @@ namespace StudentGrowth.Editor
         private const string MollySheet = "Assets/Art/Characters/ModernInteriors/48x48/molly_48x48.png";
         private const string LucySheet = "Assets/Art/Characters/ModernInteriors/48x48/lucy_48x48.png";
 
-        // 当前主角：New2_0 的 PinkPlayer，32×32 帧。图集 96×128 = 3 列 × 4 行，
-        // 行序为 下(y=0) / 右(y=32) / 左(y=64) / 上(y=96)。
-        private const string PinkPlayerSheet = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/pink_player_walk_32x32.png";
-        private const int PinkPlayerFrameSize = 32;
+        // 当前主角：New2_0 的 PinkPlayer 48×48 版（由 Meowa 生成 + 程序补嘴）。
+        // 图集 192×48 = 4 帧横排，同一朝向（下），故只需一行。
+        private const string PinkPlayerSheet = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer48/pink_player48_walk_sheet.png";
+        private const int PinkPlayerFrameSize = 48;
 
         [MenuItem("Tools/Student Growth/Maps/Rebuild Home RPG Map")]
         public static void BuildHomeMapScene()
@@ -181,7 +181,8 @@ namespace StudentGrowth.Editor
             {
                 CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_0.png", 0, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize),
                 CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_1.png", PinkPlayerFrameSize, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize),
-                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_2.png", PinkPlayerFrameSize * 2, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize)
+                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_2.png", PinkPlayerFrameSize * 2, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize),
+                CropSprite(PinkPlayerSheet, GeneratedCharacterRoot + "/home_player_walk_3.png", PinkPlayerFrameSize * 3, 0, PinkPlayerFrameSize, PinkPlayerFrameSize, PinkPlayerFrameSize)
             };
             assets.familyNpcSprite = CropSprite(LucySheet, GeneratedCharacterRoot + "/home_family_npc_lucy.png", 144, 0, 48, 48, 48);
 
@@ -740,8 +741,8 @@ namespace StudentGrowth.Editor
             if (collider == null)
             {
                 CapsuleCollider2D capsule = player.AddComponent<CapsuleCollider2D>();
-                capsule.size = new Vector2(0.45f, 0.72f);
-                capsule.offset = new Vector2(0f, -0.08f);
+                capsule.size = new Vector2(0.425f, 1.0656f);
+                capsule.offset = new Vector2(0f, -0.4047f);
                 collider = capsule;
             }
 
@@ -782,6 +783,8 @@ namespace StudentGrowth.Editor
                 sorter = player.AddComponent<MapObjectYSorter>();
             }
 
+            sorter.useRendererCenterAsSortY = false;
+            sorter.sortYOffset = -1.5f;
             sorter.renderers = new[] { renderer };
         }
 

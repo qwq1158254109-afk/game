@@ -99,7 +99,8 @@ namespace StudentGrowth
 
             if (costText != null)
             {
-                BattleUiStyler.ApplyCardText(costText, config, GameUiTextStyle.SmallText, true);
+                // 卡面是纸底，费用必须用深色（原来 inverse=true 是给深色卡面用的，纸上会看不见）。
+                BattleUiStyler.ApplyCardText(costText, config, GameUiTextStyle.SmallText, false);
                 baseCostColor = costText.color;
                 unplayableCostColor = BattleUiStyler.GetWarningColor(config);
             }

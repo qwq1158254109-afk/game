@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 90c8164a6f654d03b571b1199bffee26
+guid: 96c1329e262e4217813c11dc5e5f4a67
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1675267360
-    second: pink_player_up_2
+      213: 1562078080
+    second: pink_player_up_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: pink_player_up_2
+      name: pink_player_up_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 32
-        height: 32
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 802d88ccf1f2473a914ba892e02f5c8f
-      internalID: 1675267360
+      spriteID: 06b770375a62419fa56dfae39076eb8c
+      internalID: 1562078080
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 8423eb16cee64738bc7217ae9ee23ad0
+    spriteID: e4cb55d342454df8a0c8071871ce6a31
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      pink_player_up_2: 1675267360
+      pink_player_up_0: 1562078080
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

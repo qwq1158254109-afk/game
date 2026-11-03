@@ -18,17 +18,26 @@ namespace StudentGrowth
     /// </summary>
     public sealed class DialogueView : MonoBehaviour
     {
-        // 参考分辨率 1920×1080，与存档提示栏同一个口径。
-        private const float PanelWidth = 1200f;
-        private const float PanelHeight = 340f;
-        private const float PanelBottom = 60f;
-        private const float PortraitSize = 200f;
+        // 参考分辨率 1280×720，版式取自 640×480 原型（1.5×）。
+        // 对话框 560×120 → 840×180；选项卡 288×108 → 432×162；字号 8 → 12。
+        private const float PanelWidth = 840f;
+        private const float PanelHeight = 180f;
+        private const float PanelBottom = 24f;
+        private const float PanelLeft = (PrototypeUiKit.CanvasWidth - PanelWidth) * 0.5f;
+        private const float PortraitSize = 48f;
         // 2026-10-24：3 → 4。原先 BuildOptions 里硬编码 Min(count, 3)，第 4 个选项被静默吞掉。
         private const int MaxVisibleOptions = 4;
-        private const float OptionHeight = 92f;
-        private const float OptionSpacing = 12f;
-        private const float OptionCardWidth = 820f;
-        private const float OptionCardPadding = 16f;
+        private const float OptionHeight = 36f;
+        private const float OptionSpacing = 6f;
+        private const float OptionCardWidth = 432f;
+        private const float OptionCardPadding = 12f;
+        private const float OptionKickerHeight = 24f;
+        private const float OptionBottomPadding = 6f;
+        // 选项卡右边对齐对话框右边，底边在对话框顶边上方 12px。
+        private const float OptionsLeft = PanelLeft + PanelWidth - OptionCardWidth;
+        private const float OptionsBottom = PanelBottom + PanelHeight + 12f;
+        private const int BodyFontSize = 12;
+        private const int NameFontSize = 12;
         private const float TypewriterCharsPerSecond = 45f;
 
         public UIThemeConfig theme;
@@ -50,6 +59,7 @@ namespace StudentGrowth
         public Text speakerText;
         public Text bodyText;
         public Text continueHint;
+        public Text narrationTag;
         public RectTransform optionsRoot;
         public Button advanceButton;
 
@@ -74,62 +84,52 @@ namespace StudentGrowth
                 return;
             }
 
-            GameObject rootObject = new GameObject("DialogueView", typeof(RectTransform));
-            RectTransform rootRect = rootObject.transform as RectTransform;
-            rootRect.SetParent(parent, false);
-            rootRect.anchorMin = new Vector2(0.5f, 0f);
-            rootRect.anchorMax = new Vector2(0.5f, 0f);
-            rootRect.pivot = new Vector2(0.5f, 0f);
-            rootRect.anchoredPosition = new Vector2(0f, PanelBottom);
-            rootRect.sizeDelta = new Vector2(PanelWidth, PanelHeight);
-            panelRoot = rootObject;
+            RectTransform rootRect = PrototypeUiKit.PlaceBottom(parent, "DialogueView", PanelLeft, PanelBottom, PanelWidth, PanelHeight);
+            panelRoot = rootRect.gameObject;
 
-            Image background = rootObject.AddComponent<Image>();
-            background.raycastTarget = true;
-            panelStyle = rootObject.AddComponent<PixelPanel>();
-            panelStyle.background = background;
-            panelStyle.variant = GameUiPanelVariant.Standard;
-            canvasGroup = UiAnimationHelper.EnsureCanvasGroup(rootObject);
+            Image background = PrototypeUiKit.Fill(rootRect, PrototypeUiKit.Paper, true);
+            PrototypeUiKit.ApplyPaper(background);
+            // 不用 PixelPanel：它的面板贴图带着旧调色板的烘焙颜色，和 9 色平涂冲突。
+            panelStyle = null;
+            canvasGroup = UiAnimationHelper.EnsureCanvasGroup(rootRect.gameObject);
 
             // 整条可点：点哪里都算「继续」，和传统 RPG 一致。
-            advanceButton = rootObject.AddComponent<Button>();
+            advanceButton = rootRect.gameObject.AddComponent<Button>();
             advanceButton.targetGraphic = background;
             advanceButton.transition = Selectable.Transition.None;
             advanceButton.onClick.AddListener(Advance);
 
-            portraitFrame = CreateImage("PortraitFrame", rootRect, new Vector2(24f, -24f), new Vector2(PortraitSize + 8f, PortraitSize + 8f));
-            portraitImage = CreateImage("Portrait", rootRect, new Vector2(28f, -28f), new Vector2(PortraitSize, PortraitSize));
+            // 头像 32→48，带 1px 木框；旁白时整块隐藏。
+            Image frame = PrototypeUiKit.Solid(rootRect, "PortraitFrame", 24f, 24f, PortraitSize, PortraitSize, PrototypeUiKit.PaperHi);
+            PrototypeUiKit.AddOutline(frame.rectTransform, PrototypeUiKit.Wood, 1f);
+            portraitFrame = frame;
+            portraitImage = CreateImage("Portrait", rootRect, new Vector2(26f, -26f), new Vector2(PortraitSize - 4f, PortraitSize - 4f));
 
-            speakerText = CreateText("Speaker", rootRect, string.Empty, 26, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(speakerText.rectTransform, new Vector2(260f, -24f), new Vector2(560f, 40f), new Vector2(0f, 1f));
+            speakerText = CreateText("Speaker", rootRect, string.Empty, NameFontSize, FontStyle.Bold, TextAnchor.MiddleLeft);
+            SetRect(speakerText.rectTransform, new Vector2(84f, -24f), new Vector2(450f, 24f), new Vector2(0f, 1f));
 
-            bodyText = CreateText("Body", rootRect, string.Empty, 24, FontStyle.Normal, TextAnchor.UpperLeft);
+            narrationTag = CreateText("NarrationTag", rootRect, "旁白", NameFontSize, FontStyle.Normal, TextAnchor.MiddleLeft);
+            narrationTag.color = PrototypeUiKit.WoodDark;
+            SetRect(narrationTag.rectTransform, new Vector2(36f, -12f), new Vector2(80f, 20f), new Vector2(0f, 1f));
+            narrationTag.gameObject.SetActive(false);
+
+            bodyText = CreateText("Body", rootRect, string.Empty, BodyFontSize, FontStyle.Normal, TextAnchor.UpperLeft);
             bodyText.supportRichText = true;
-            bodyText.lineSpacing = 1.15f;
-            SetRect(bodyText.rectTransform, new Vector2(260f, -76f), new Vector2(900f, 100f), new Vector2(0f, 1f));
+            bodyText.lineSpacing = 1.6f;
+            SetRect(bodyText.rectTransform, new Vector2(84f, -60f), new Vector2(708f, 96f), new Vector2(0f, 1f));
 
-            // 选项不再塞在对话框里，而是屏幕正中一块独立卡片：
-            // 对话时三项选择更醒目，也不会把正文挤掉。
-            GameObject optionsObject = new GameObject("Options", typeof(RectTransform));
-            optionsRoot = optionsObject.transform as RectTransform;
-            optionsRoot.SetParent(parent, false);
-            // 底部锚定：卡片底边固定在「对话框顶部 + 24px」，选项多时向上生长。
-            // 不能用居中+读父 rect 算偏移——视图创建的同一帧 rect 还没布局（读到 0），
-            // 会把卡片甩到屏幕顶端（2026-10-24 实测：第一次对话置顶、第二次才恢复）。
-            optionsRoot.anchorMin = new Vector2(0.5f, 0f);
-            optionsRoot.anchorMax = new Vector2(0.5f, 0f);
-            optionsRoot.pivot = new Vector2(0.5f, 0f);
-            optionsRoot.anchoredPosition = new Vector2(0f, PanelBottom + PanelHeight + 24f);
-            optionsRoot.sizeDelta = new Vector2(OptionCardWidth, MaxVisibleOptions * (OptionHeight + OptionSpacing) + OptionCardPadding);
+            // 选项卡：右对齐对话框、贴在对话框上方 12px（原型 312,228 288×108）。
+            optionsRoot = PrototypeUiKit.PlaceBottom(parent, "Options", OptionsLeft, OptionsBottom, OptionCardWidth, MaxVisibleOptions * (OptionHeight + OptionSpacing) + OptionCardPadding);
+            Image optionsBackdrop = PrototypeUiKit.Fill(optionsRoot, PrototypeUiKit.Paper, true);
+            PrototypeUiKit.ApplyPaper(optionsBackdrop);
+            PrototypeUiKit.Label(optionsRoot, "OptionsKicker", OptionCardPadding, OptionCardPadding,
+                OptionCardWidth - OptionCardPadding * 2f, OptionKickerHeight, "选择回应", PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
+            optionsRoot.gameObject.SetActive(false);
 
-            Image optionsBackdrop = optionsObject.AddComponent<Image>();
-            optionsBackdrop.color = new Color(0f, 0f, 0f, 0.8f);
-            optionsBackdrop.raycastTarget = true;
-            optionsObject.SetActive(false);
+            continueHint = CreateText("ContinueHint", rootRect, "▼", BodyFontSize, FontStyle.Bold, TextAnchor.MiddleRight);
+            SetRect(continueHint.rectTransform, new Vector2(PanelWidth - 40f, -140f), new Vector2(16f, 16f), new Vector2(0f, 1f));
 
-            continueHint = CreateText("ContinueHint", rootRect, "▼", 22, FontStyle.Bold, TextAnchor.MiddleRight);
-            SetRect(continueHint.rectTransform, new Vector2(1000f, -296f), new Vector2(160f, 30f), new Vector2(0f, 1f));
-
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             EnsureHeartsRow();
             SetVisible(false);
@@ -207,12 +207,28 @@ namespace StudentGrowth
             Sfx.World.PageFlip();
             RefreshNpcHearts();
 
+            string speaker = line.ResolveSpeaker(currentDialogue.speakerName);
+            bool narration = string.IsNullOrEmpty(speaker);
             if (speakerText != null)
             {
-                speakerText.text = line.ResolveSpeaker(currentDialogue.speakerName);
+                speakerText.text = speaker;
+                speakerText.gameObject.SetActive(!narration);
             }
 
-            ApplyPortrait(line.ResolvePortrait(currentDialogue.portrait));
+            if (narrationTag != null)
+            {
+                narrationTag.gameObject.SetActive(narration);
+            }
+
+            // 旁白：隐藏头像，正文居中、左右各留 36（原型 .dialogue-box.narration）。
+            if (bodyText != null)
+            {
+                bodyText.alignment = narration ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft;
+                SetRect(bodyText.rectTransform, narration ? new Vector2(36f, -36f) : new Vector2(84f, -60f),
+                    narration ? new Vector2(768f, 120f) : new Vector2(708f, 96f), new Vector2(0f, 1f));
+            }
+
+            ApplyPortrait(narration ? null : line.ResolvePortrait(currentDialogue.portrait));
             ClearOptions();
 
             bool hasOptions = line.HasOptions();
@@ -311,16 +327,17 @@ namespace StudentGrowth
             int visible = Mathf.Min(line.options.Count, MaxVisibleOptions);
             if (visible > 0 && optionsRoot != null)
             {
-                float height = visible * (OptionHeight + OptionSpacing) + OptionCardPadding;
+                float height = OptionCardPadding + OptionKickerHeight + visible * OptionHeight
+                    + (visible - 1) * OptionSpacing + OptionBottomPadding;
                 optionsRoot.sizeDelta = new Vector2(OptionCardWidth, height);
 
-                // 每次显示都重设锚点与位置（幂等）：底部锚定、底边固定在对话框顶部
-                // 上方 24px。必须在这里设——预制体实例可能带着旧的居中锚点，
+                // 每次显示都重设锚点与位置（幂等）：左下锚定、底边固定在对话框顶部
+                // 上方 12px。必须在这里设——预制体实例可能带着旧的居中锚点，
                 // 而且不能依赖父 rect（首帧未布局，读出来是错的）。
-                optionsRoot.anchorMin = new Vector2(0.5f, 0f);
-                optionsRoot.anchorMax = new Vector2(0.5f, 0f);
-                optionsRoot.pivot = new Vector2(0.5f, 0f);
-                optionsRoot.anchoredPosition = new Vector2(0f, PanelBottom + PanelHeight + 24f);
+                optionsRoot.anchorMin = Vector2.zero;
+                optionsRoot.anchorMax = Vector2.zero;
+                optionsRoot.pivot = Vector2.zero;
+                optionsRoot.anchoredPosition = new Vector2(OptionsLeft, OptionsBottom);
 
                 optionsRoot.gameObject.SetActive(true);
             }
@@ -345,32 +362,58 @@ namespace StudentGrowth
 
         private Button CreateOptionButton(DialogueOption option, int index)
         {
-            GameObject buttonObject = new GameObject("Option_" + index, typeof(RectTransform));
-            RectTransform rect = buttonObject.transform as RectTransform;
-            rect.SetParent(optionsRoot, false);
-            rect.SetParent(optionsRoot, false);
-            rect.anchorMin = new Vector2(0.5f, 1f);
-            rect.anchorMax = new Vector2(0.5f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -(OptionCardPadding * 0.5f) - index * (OptionHeight + OptionSpacing));
-            rect.sizeDelta = new Vector2(OptionCardWidth - OptionCardPadding * 2f, OptionHeight);
+            // 原型选项行：木底、1px 墨边、左侧 16×16 金色数字键、右侧 8px 纸色文字。
+            RectTransform rect = PrototypeUiKit.Place(optionsRoot, "Option_" + index,
+                OptionCardPadding, OptionCardPadding + OptionKickerHeight + index * (OptionHeight + OptionSpacing),
+                OptionCardWidth - OptionCardPadding * 2f, OptionHeight);
 
-            Image background = buttonObject.AddComponent<Image>();
-            Button button = buttonObject.AddComponent<Button>();
+            Image background = PrototypeUiKit.Fill(rect, PrototypeUiKit.Wood, true);
+            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
+
+            Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
+            button.transition = Selectable.Transition.None;
+
+            Text keyLabel = null;
+            if (index < 9)
+            {
+                PrototypeUiKit.Solid(rect, "Key", 6f, 6f, 24f, 24f, PrototypeUiKit.Gold);
+                keyLabel = CreateText("KeyLabel", rect, (index + 1).ToString(), PrototypeUiKit.SmallSize,
+                    FontStyle.Bold, TextAnchor.MiddleCenter);
+                SetRect(keyLabel.rectTransform, new Vector2(6f, -6f), new Vector2(24f, 24f), new Vector2(0f, 1f));
+                keyLabel.color = PrototypeUiKit.Ink;
+            }
 
             Text label = CreateText("Text", rect, string.IsNullOrEmpty(option.text) ? "（未命名选项）" : option.text,
-                26, FontStyle.Normal, TextAnchor.MiddleLeft);
+                PrototypeUiKit.SmallSize, FontStyle.Normal, TextAnchor.MiddleLeft);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(44f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-18f, 0f);
+            label.rectTransform.offsetMin = new Vector2(42f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-10f, 0f);
+            label.color = PrototypeUiKit.Paper;
 
-            PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
+            PixelButton pixelButton = rect.gameObject.AddComponent<PixelButton>();
+            pixelButton.applyOnAwake = false;
+            pixelButton.solidBackground = true;
+            pixelButton.solidNormal = PrototypeUiKit.Wood;
+            pixelButton.solidHover = PrototypeUiKit.Tan;
+            pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
             pixelButton.background = background;
             pixelButton.labelText = label;
-            pixelButton.theme = theme;
             pixelButton.ApplyStyle();
+            label.fontSize = PrototypeUiKit.SmallSize;
+            label.color = PrototypeUiKit.Paper;
+            PrototypeUiKit.StripPixelText(label);
+
+            // PixelButton 在 Awake 时 labelText 还是空的，会抓走先建出来的 KeyLabel
+            // 并按 ButtonText（24 号）刷一遍；24 号在 24px 高的键帽里会被整行裁掉，
+            // 表现就是「金色方块里没有数字」。这里按最终样式复位一次。
+            if (keyLabel != null)
+            {
+                keyLabel.fontSize = PrototypeUiKit.SmallSize;
+                keyLabel.fontStyle = FontStyle.Bold;
+                keyLabel.color = PrototypeUiKit.Ink;
+            }
 
             bool unlocked = EvaluateRequirements(option.requirements);
             button.interactable = unlocked;
@@ -380,7 +423,7 @@ namespace StudentGrowth
                 string reason = FormatRequirementText(option.requirements);
                 if (!string.IsNullOrEmpty(reason))
                 {
-                    label.text += "\n<size=16>未满足：" + reason + "</size>";
+                    label.text += "  · 未满足：" + reason;
                 }
 
                 label.color = new Color(label.color.r, label.color.g, label.color.b, 0.45f);
@@ -493,14 +536,6 @@ namespace StudentGrowth
 
         private void ClearOptions()
         {
-            for (int i = 0; i < optionButtons.Count; i++)
-            {
-                if (optionButtons[i] != null)
-                {
-                    Destroy(optionButtons[i].gameObject);
-                }
-            }
-
             optionButtons.Clear();
 
             if (optionsRoot == null)
@@ -508,11 +543,15 @@ namespace StudentGrowth
                 return;
             }
 
+            // 只清选项行，保留常驻的「选择回应」标题。
             for (int i = optionsRoot.childCount - 1; i >= 0; i--)
             {
                 Transform child = optionsRoot.GetChild(i);
-                child.SetParent(null, false);
-                Destroy(child.gameObject);
+                if (child.name.StartsWith("Option_"))
+                {
+                    child.SetParent(null, false);
+                    Destroy(child.gameObject);
+                }
             }
 
             optionsRoot.gameObject.SetActive(false);
@@ -560,8 +599,8 @@ namespace StudentGrowth
             for (int i = 0; i < heartImages.Length; i++)
             {
                 heartImages[i].color = i < filled
-                    ? new Color(0.91f, 0.33f, 0.33f, 1f)
-                    : new Color(0f, 0f, 0f, 0.35f);
+                    ? PrototypeUiKit.Red
+                    : new Color(PrototypeUiKit.Deep.r, PrototypeUiKit.Deep.g, PrototypeUiKit.Deep.b, 0.35f);
             }
         }
 
@@ -585,8 +624,8 @@ namespace StudentGrowth
             heartsRoot.SetParent(parent, false);
             heartsRoot.anchorMin = heartsRoot.anchorMax = new Vector2(0f, 1f);
             heartsRoot.pivot = new Vector2(0f, 1f);
-            heartsRoot.anchoredPosition = new Vector2(28f, -236f);
-            heartsRoot.sizeDelta = new Vector2(125f, 18f);
+            heartsRoot.anchoredPosition = new Vector2(24f, -80f);
+            heartsRoot.sizeDelta = new Vector2(58f, 9f);
 
             Sprite heart = EnsureHeartSprite();
             heartImages = new Image[5];
@@ -597,8 +636,8 @@ namespace StudentGrowth
                 rect.SetParent(heartsRoot, false);
                 rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
                 rect.pivot = new Vector2(0f, 1f);
-                rect.anchoredPosition = new Vector2(i * 25f, 0f);
-                rect.sizeDelta = new Vector2(21f, 18f);
+                rect.anchoredPosition = new Vector2(i * 12f, 0f);
+                rect.sizeDelta = new Vector2(10f, 9f);
                 Image image = heartObject.AddComponent<Image>();
                 image.sprite = heart;
                 image.raycastTarget = false;
@@ -647,6 +686,8 @@ namespace StudentGrowth
 
             if (portraitFrame != null)
             {
+                // 边框由子物体画，只关 Image 组件会留下空框，必须整块隐藏。
+                portraitFrame.gameObject.SetActive(sprite != null);
                 portraitFrame.enabled = sprite != null;
             }
         }
@@ -657,17 +698,32 @@ namespace StudentGrowth
             if (panelStyle != null)
             {
                 panelStyle.theme = resolved;
-                panelStyle.ApplyStyle();
+                // 原型是平涂纸面，不用主题面板贴图；1px 纸/金边由 PrototypeUiKit 画。
             }
 
-            GameUiStyle.ApplyPixelText(speakerText, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(bodyText, resolved, GameUiTextStyle.Body);
-            GameUiStyle.ApplyPixelText(continueHint, resolved, GameUiTextStyle.SmallText);
-
-            if (portraitFrame != null)
+            Image background = panelRoot != null ? panelRoot.GetComponent<Image>() : null;
+            if (background != null)
             {
-                portraitFrame.color = new Color(0f, 0f, 0f, 0.35f);
+                PrototypeUiKit.ApplyPaper(background);
             }
+
+            ApplyLabelStyle(speakerText, resolved, NameFontSize, FontStyle.Bold, PrototypeUiKit.WoodDark);
+            ApplyLabelStyle(bodyText, resolved, BodyFontSize, FontStyle.Normal, PrototypeUiKit.Deep);
+            ApplyLabelStyle(continueHint, resolved, BodyFontSize, FontStyle.Bold, PrototypeUiKit.Gold);
+            ApplyLabelStyle(narrationTag, resolved, NameFontSize, FontStyle.Normal, PrototypeUiKit.WoodDark);
+        }
+
+        private static void ApplyLabelStyle(Text label, UIThemeConfig theme, int fontSize, FontStyle fontStyle, Color color)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = fontStyle;
+            label.color = color;
         }
 
         private void SetVisible(bool visible)
@@ -726,7 +782,12 @@ namespace StudentGrowth
             text.text = value;
             text.alignment = anchor;
             text.raycastTarget = false;
-            GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            text.font = GameUiStyle.ResolveTheme(null).ResolveFont();
+            text.fontSize = fontSize;
+            text.fontStyle = fontStyle;
+            text.color = PrototypeUiKit.Deep;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 

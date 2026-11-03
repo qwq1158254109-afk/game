@@ -6,15 +6,14 @@ namespace StudentGrowth
 {
     public sealed class MapInteractionPromptView : MonoBehaviour
     {
-        // 提示栏视觉参数集中在常量里：后续调高低/字号/留白只改这里，不再散落魔法数字。
-        // 高度推导：单行文字行高 ≈ 字号 × 1.2（26 × 1.2 ≈ 31），上下留白各 32，得 95 → 取 8 的倍数 96。
-        // 左右留白同为 32：横竖留白一致，条内的"呼吸感"才不会一边紧一边松。
-        private const float PromptBarWidth = 640f;
-        private const float PromptBarMinHeight = 96f;
-        private const float PromptBarMaxHeight = 136f;
-        private const float PromptBarPadding = 32f;
-        private const int PromptFontSize = 26;
-        private const float PromptLineSpacing = 1.1f;
+        // 2026-11-03：1.5×（288×48）在 16:9 屏幕上偏小，按屏宽再放大到 420×64、字号 16；
+        // 左侧加 4px 金色竖条，呼应原型浮窗的 inset 高光。
+        private const float PromptBarWidth = 420f;
+        private const float PromptBarMinHeight = 64f;
+        private const float PromptBarMaxHeight = 96f;
+        private const float PromptBarPadding = 10f;
+        private const int PromptFontSize = 16;
+        private const float PromptLineSpacing = 1.15f;
 
         // ---- 入场 / 出场动效（LitMotion，2026-10-20 接入） ----
         // 时长刻意压到 0.15s 内：提示栏在移动中会随目标切换反复显隐，
@@ -103,15 +102,16 @@ namespace StudentGrowth
                 panel.ApplyStyle();
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background, resolved.promptBarSprite, GameUiStyle.ResolvePanelColor(resolved, GameUiPanelVariant.Dark));
-                    ApplyPixelPerfectSlice(panel.background, resolved.promptBarSprite);
+                    GameUiStyle.ApplyPanelSprite(panel.background, null, resolved.panelDarkBackground);
+                    EnsureOutline(panel.background, resolved.gold);
+                    EnsureGoldAccent(panel.background.rectTransform, resolved.gold);
                 }
             }
 
             // promptBarSprite 接入 UI_New 后是浅色纸面。沿用原来的浅色字（inverseText）
             // 会变成浅底浅字——整条提示栏看上去就是一条空白横条。以面板是否使用贴图
             // 判断底色深浅，贴图在时改用深色正文色。
-            bool lightPanel = resolved.promptBarSprite != null;
+            bool lightPanel = false;
             GameUiStyle.ApplyPixelText(promptText, resolved, GameUiTextStyle.HintText, !lightPanel);
             if (promptText != null)
             {
@@ -135,7 +135,7 @@ namespace StudentGrowth
                 promptText.lineSpacing = PromptLineSpacing;
                 // 两行时不允许被裁：撑高由 FitPanelHeightToText 负责。
                 promptText.verticalOverflow = VerticalWrapMode.Overflow;
-                promptText.color = lightPanel ? resolved.bodyText : resolved.inverseText;
+                promptText.color = resolved.gold;
 
                 // 样式归本视图所有：PromptText 上的 PixelText 若保留 applyOnAwake，会在地图 UI
                 // 被激活时（OnEnable）二次应用它自己的 inverse 样式，把这里刚设好的深色文字
@@ -572,30 +572,56 @@ namespace StudentGrowth
             }
         }
 
-        /// <summary>
-        /// 把九宫格边框恢复成贴图原始像素宽。Unity 的 UI 边宽 = spriteBorder /
-        /// (pixelsPerUnitMultiplier × spritePPU / canvas.referencePixelsPerUnit)；
-        /// 像素贴图 PPU 通常是 16 而画布是 100，不修正的话边框会被放大 6.25 倍。
-        /// </summary>
-        private static void ApplyPixelPerfectSlice(Image target, Sprite sprite)
+        private static void EnsureOutline(Image target, Color color)
         {
             if (target == null)
             {
                 return;
             }
 
-            if (sprite == null)
+            Outline outline = target.GetComponent<Outline>();
+            if (outline == null)
             {
-                target.pixelsPerUnitMultiplier = 1f;
+                outline = target.gameObject.AddComponent<Outline>();
+            }
+
+            outline.effectColor = color;
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.useGraphicAlpha = false;
+        }
+
+        /// <summary>原型交互浮窗左侧的 4px 金色内嵌高光。</summary>
+        private static void EnsureGoldAccent(RectTransform root, Color color)
+        {
+            if (root == null)
+            {
                 return;
             }
 
-            Canvas canvas = target.canvas;
-            float referencePPU = canvas != null && canvas.referencePixelsPerUnit > 0f
-                ? canvas.referencePixelsPerUnit
-                : 100f;
-            float spritePPU = sprite.pixelsPerUnit > 0f ? sprite.pixelsPerUnit : 100f;
-            target.pixelsPerUnitMultiplier = Mathf.Max(0.01f, referencePPU / spritePPU);
+            Transform existing = root.Find("GoldAccent");
+            RectTransform accent;
+            if (existing == null)
+            {
+                GameObject go = new GameObject("GoldAccent", typeof(RectTransform));
+                accent = go.transform as RectTransform;
+                accent.SetParent(root, false);
+                accent.SetAsFirstSibling();
+                Image image = go.AddComponent<Image>();
+                image.raycastTarget = false;
+            }
+            else
+            {
+                accent = existing as RectTransform;
+            }
+
+            accent.anchorMin = new Vector2(0f, 0f);
+            accent.anchorMax = new Vector2(0f, 1f);
+            accent.pivot = new Vector2(0f, 0.5f);
+            accent.anchoredPosition = new Vector2(3f, 0f);
+            accent.sizeDelta = new Vector2(4f, -6f);
+            Image accentImage = accent.GetComponent<Image>();
+            accentImage.sprite = GameUiStyle.GetSolidSprite();
+            accentImage.color = color;
         }
 
         private static ActivityData ResolveActivity(MapInteractionTarget target)

@@ -349,6 +349,7 @@ namespace StudentGrowth
             EnsureLayoutExpanded();
             EnsureDefaultStock();
             SetVisible(true);
+            PanelIntroEffect.Attach(panelRoot, 6f);
             Refresh();
         }
 
@@ -491,9 +492,8 @@ namespace StudentGrowth
                 return;
             }
 
-            Color tint = active
-                ? new Color(0.886f, 0.698f, 0.298f, 1f)
-                : new Color(0.427f, 0.243f, 0.141f, 1f);
+            // 原型页签：选中的是纸底深字，未选中是木底纸字。
+            Color tint = active ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
 
             Image background = button.targetGraphic as Image;
             if (background != null)
@@ -517,9 +517,7 @@ namespace StudentGrowth
             Text label = button.GetComponentInChildren<Text>(true);
             if (label != null)
             {
-                label.color = active
-                    ? new Color(0.204f, 0.133f, 0.086f, 1f)
-                    : new Color(0.941f, 0.851f, 0.647f, 1f);
+                label.color = active ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
             }
         }
 
@@ -1122,19 +1120,25 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            if (panelStyle != null)
+            // 原型商店是深木底、金描边、纸色文字，不用带旧配色的面板贴图。
+            Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
+            if (background != null)
             {
-                panelStyle.theme = resolved;
-                panelStyle.variant = GameUiPanelVariant.Standard;
-                panelStyle.ApplyStyle();
-                ApplyShopSprite(resolved);
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
+                background.color = PrototypeUiKit.WoodDark;
+                background.raycastTarget = true;
+                if (panelRoot.transform is RectTransform)
+                {
+                    PrototypeUiKit.AddOutline((RectTransform)panelRoot.transform, PrototypeUiKit.Gold, 1f);
+                }
             }
 
-            GameUiStyle.ApplyPixelText(titleText, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(cardSectionTitle, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(moneyText, resolved, GameUiTextStyle.StatText);
-            GameUiStyle.ApplyPixelText(descriptionText, resolved, GameUiTextStyle.Body);
-            GameUiStyle.ApplyPixelText(feedbackText, resolved, GameUiTextStyle.Body);
+            ApplyShopText(titleText, 24, PrototypeUiKit.Gold, true);
+            ApplyShopText(cardSectionTitle, 12, PrototypeUiKit.Paper, true);
+            ApplyShopText(moneyText, 18, PrototypeUiKit.Gold, true);
+            ApplyShopText(descriptionText, 12, PrototypeUiKit.Paper, false);
+            ApplyShopText(feedbackText, 12, PrototypeUiKit.Paper, false);
             ApplyButton(closeButton);
             // 关闭按钮同样走纯色底：贴图版在浅色面板上只剩细边，用户反馈「关闭按钮不明显」。
             EnsureRowReadable(closeButton);
@@ -1197,6 +1201,19 @@ namespace StudentGrowth
             {
                 label.color = resolved.inverseText;
             }
+        }
+
+        private static void ApplyShopText(Text label, int fontSize, Color color, bool bold)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = GameUiStyle.ResolveTheme(null).ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
         }
 
         private void ApplyShopSprite(UIThemeConfig resolved)
@@ -1480,30 +1497,21 @@ namespace StudentGrowth
                 return;
             }
 
-            // 2026-10-27：常态底图用 button_normal（棕木牌），悬停换 button_hover（暖金）。
-            // 不再优先 button_selected——那张是墨绿色，用户明确要求「都不要变绿」。
-            // 格子专用变体（button_normal_flat）去掉了会被九宫格拉粗的金线；
-            // 找不到变体时退回主题原图，至少不会空着。
-            Sprite skin = ResolveStockSkin(resolved);
-            background.sprite = skin != null ? skin : GameUiStyle.GetSolidSprite();
-            background.type = skin != null ? Image.Type.Sliced : Image.Type.Simple;
-            background.color = button.interactable
-                ? Color.white
-                : new Color(0.62f, 0.58f, 0.54f, 1f);
-
-            // 木牌是 64x24、border 5px、PPU 16。默认 pixelsPerUnitMultiplier=1 时
-            // 边框在 UI 里被放大到约 31px，372 宽的格子里左右各占 31px、中间只剩一条，
-            // 看起来就是「两条粗竖条 + 内容被压扁」。2.5 把边框压到约 12px，
-            // 木牌形状保留，又不会抢内容的地方。
-            background.pixelsPerUnitMultiplier = 3.5f;
+            // 2026-11-03：原型格子是 9 色平涂，不再用带旧配色的木牌九宫格。
+            // 可购买是木底，买不起压到深木；悬停由 PixelButton 的暖色提亮负责。
+            background.sprite = GameUiStyle.GetSolidSprite();
+            background.type = Image.Type.Simple;
+            background.color = button.interactable ? PrototypeUiKit.Wood : PrototypeUiKit.WoodDark;
+            background.pixelsPerUnitMultiplier = 1f;
+            PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
 
             // hoverOnlyVisual 的按钮靠颜色做悬停反馈，必须知道「常态色」是哪一档
-            // （可购买是白、买不起是压暗），否则悬停一过就被刷回白的。
+            // （可购买是木色、买不起是深木），否则悬停一过就被刷回默认。
             PixelButton pixelButton = button.GetComponent<PixelButton>();
             if (pixelButton != null)
             {
-                pixelButton.restingSprite = skin;
-                pixelButton.hoverSprite = ResolveStockHoverSkin(resolved);
+                pixelButton.restingSprite = null;
+                pixelButton.hoverSprite = null;
                 pixelButton.SetRestingColor(background.color);
             }
         }
@@ -1590,6 +1598,14 @@ namespace StudentGrowth
             text.alignment = anchor;
             text.raycastTarget = false;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            // 面板会反复 SetActive；PixelText.OnEnable 会把 ApplyShopText 设好的纸色刷回深色，
+            // 表现为「进商店后上方说明变成黑字」。这里关掉它的自动重刷。
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 

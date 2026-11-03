@@ -95,6 +95,35 @@ namespace StudentGrowth
             }
         }
 
+        /// <summary>
+        /// 面板关闭时鼠标常还停在按钮上，OnPointerExit 不一定来得及触发。
+        /// 这里清掉悬停状态并复位纯色底，否则再次打开面板会看到某个按钮一直亮着，
+        /// 看起来就是「悬停不跟鼠标」。
+        /// </summary>
+        private void OnDisable()
+        {
+            pointerOver = false;
+            pointerInside = false;
+            pointerDown = false;
+
+            if (scaleRoutine != null)
+            {
+                StopCoroutine(scaleRoutine);
+                scaleRoutine = null;
+            }
+
+            if (rectTransform != null)
+            {
+                rectTransform.localScale = baseScale;
+            }
+
+            // 只复位纯色按钮；贴图模式由各视图在重新显示时自己刷，避免误伤自定义配色。
+            if (solidBackground)
+            {
+                RefreshSelectionVisual();
+            }
+        }
+
         public void ApplyStyle()
         {
             ResolveReferences();
@@ -135,6 +164,19 @@ namespace StudentGrowth
         {
             ResolveReferences();
 
+            // 纯色模式优先：hoverOnlyVisual 时悬停只看真实鼠标（pointerOver），
+            // 不再被 EventSystem 的 selected / pointerDown 粘住；否则仍保留原 selected 语义。
+            if (solidBackground)
+            {
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
+                bool hovered = hoverOnlyVisual ? pointerOver : pointerInside;
+                background.color = button != null && !button.interactable
+                    ? solidDisabled
+                    : hovered ? solidHover : solidNormal;
+                return;
+            }
+
             // hoverOnlyVisual：外观只跟真实鼠标走，点击 / 键盘选中一律不参与。
             // 给了 restingSprite + hoverSprite 就换图（主题里 hover 是暖金，最直观的「变亮」）；
             // 没给就退回颜色提亮。
@@ -154,18 +196,6 @@ namespace StudentGrowth
                 }
 
                 background.color = pointerOver ? WarmHighlight(restingColor) : restingColor;
-                return;
-            }
-
-            // 纯色模式：不走 SetSelectedButtonVisual，直接刷 color。
-            // 这样不会被 buttonSprite 的九宫格边干扰，也不受主题配色牵制。
-            if (solidBackground)
-            {
-                background.sprite = GameUiStyle.GetSolidSprite();
-                background.type = Image.Type.Simple;
-                background.color = button != null && !button.interactable
-                    ? solidDisabled
-                    : pointerInside ? solidHover : solidNormal;
                 return;
             }
 

@@ -151,6 +151,22 @@ namespace StudentGrowth
             ApplyTextWhite(resultText, resolved, GameUiTextStyle.Subtitle);
             ApplyTextWhite(pullButtonText, resolved, GameUiTextStyle.ButtonText);
             ApplyTextWhite(leaveButtonText, resolved, GameUiTextStyle.ButtonText);
+
+            // 9 色板：金钱 / 结果用金色强调，提示压到浅木。
+            if (moneyText != null)
+            {
+                moneyText.color = PrototypeUiKit.Gold;
+            }
+
+            if (resultText != null)
+            {
+                resultText.color = PrototypeUiKit.Gold;
+            }
+
+            if (hintText != null)
+            {
+                hintText.color = PrototypeUiKit.Tan;
+            }
         }
 
         private static void ApplyTextWhite(Text text, UIThemeConfig resolved, GameUiTextStyle style)
@@ -161,7 +177,7 @@ namespace StudentGrowth
             }
 
             GameUiStyle.ApplyPixelText(text, resolved, style);
-            text.color = Color.white;
+            text.color = PrototypeUiKit.Paper;
             // 像素字体在主题的 Truncate 设置下高/宽不足时会被裁切挤压
             // （「费用 2」被挤扁，2026-10-25）；放开启用溢出显示。
             text.verticalOverflow = VerticalWrapMode.Overflow;
@@ -752,7 +768,8 @@ namespace StudentGrowth
         // 界面状态
         // ------------------------------------------------------------------
 
-        private static readonly Color BackdropColor = new Color(0.02f, 0.02f, 0.05f, 0.92f);
+        private static readonly Color BackdropColor = new Color(
+            PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0.94f);
 
         private void ResetStage()
         {
@@ -1035,7 +1052,7 @@ namespace StudentGrowth
             textStripRect.sizeDelta = new Vector2(760f, 130f);
             textStripRect.localPosition = new Vector3(0f, -285f, 0f);
             Image strip = stripObject.AddComponent<Image>();
-            strip.color = new Color(0f, 0f, 0f, 0.72f);
+            strip.color = new Color(PrototypeUiKit.Deep.r, PrototypeUiKit.Deep.g, PrototypeUiKit.Deep.b, 0.90f);
             strip.raycastTarget = false;
             stripObject.SetActive(false);
 
@@ -1125,7 +1142,14 @@ namespace StudentGrowth
             pixelButton.background = background;
             pixelButton.labelText = text;
             pixelButton.theme = GameUiStyle.ResolveTheme(theme);
+            pixelButton.applyOnAwake = false;
+            pixelButton.solidBackground = true;
+            pixelButton.solidNormal = PrototypeUiKit.Wood;
+            pixelButton.solidHover = PrototypeUiKit.Tan;
+            pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
             pixelButton.ApplyStyle();
+            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
+            text.color = PrototypeUiKit.Paper;
             return button;
         }
 

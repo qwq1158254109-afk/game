@@ -38,17 +38,20 @@ namespace StudentGrowth
             if (panel != null)
             {
                 panel.theme = resolved;
-                panel.variant = GameUiPanelVariant.Dark;
-                panel.ApplyStyle();
+                panel.applyOnAwake = false;
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background, resolved.hudPlateSprite, resolved.panelDarkBackground);
+                    // 原型 HUD 一律深木底 + 金描边，不用 hud_plate 贴图。
+                    panel.background.sprite = GameUiStyle.GetSolidSprite();
+                    panel.background.type = Image.Type.Simple;
+                    panel.background.color = PrototypeUiKit.WoodDark;
                     panel.background.raycastTarget = false;
+                    PrototypeUiKit.AddOutline(panel.background.rectTransform, PrototypeUiKit.Gold, 1f);
                 }
             }
 
-            GameUiStyle.ApplyPixelText(locationText, resolved, GameUiTextStyle.ButtonText, true);
-            GameUiStyle.ApplyPixelText(stageText, resolved, GameUiTextStyle.SmallText, true);
+            ApplyToastText(locationText, resolved, 22, PrototypeUiKit.Gold, true);
+            ApplyToastText(stageText, resolved, 14, PrototypeUiKit.PaperHi, false);
             if (locationText != null)
             {
                 locationText.alignment = TextAnchor.MiddleCenter;
@@ -59,13 +62,32 @@ namespace StudentGrowth
             {
                 stageText.alignment = TextAnchor.MiddleCenter;
                 stageText.raycastTarget = false;
-                stageText.color = resolved.hintText;
             }
 
             if (canvasGroup != null)
             {
                 canvasGroup.interactable = false;
                 canvasGroup.blocksRaycasts = false;
+            }
+        }
+
+        private static void ApplyToastText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
+            // toast 每次 Show 都会 SetActive(true)，PixelText.OnEnable 会把颜色刷回 bodyText
+            // （深墨），在深木底上就是「黑字看不见」。关掉自动重刷。
+            PixelText pixelText = label.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
             }
         }
 

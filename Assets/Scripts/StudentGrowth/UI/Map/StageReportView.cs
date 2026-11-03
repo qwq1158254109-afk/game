@@ -46,7 +46,7 @@ namespace StudentGrowth
             overlayRect.offsetMin = Vector2.zero;
             overlayRect.offsetMax = Vector2.zero;
             Image overlayImage = overlayObject.GetComponent<Image>();
-            overlayImage.color = new Color(0f, 0f, 0f, 0.62f);
+            overlayImage.color = new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, 0.70f);
             overlayImage.raycastTarget = true;
             overlayRoot = overlayObject;
 
@@ -65,6 +65,7 @@ namespace StudentGrowth
             panelStyle = panelObject.AddComponent<PixelPanel>();
             panelStyle.background = background;
             panelStyle.variant = GameUiPanelVariant.Standard;
+            panelStyle.applyOnAwake = false;
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(panelObject);
 
             titleText = CreateText("Title", panelRect, "阶段成长报告", 34, FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -90,6 +91,7 @@ namespace StudentGrowth
             closeRect.sizeDelta = new Vector2(220f, 56f);
             closeButton.onClick.AddListener(Close);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             SetVisible(false);
         }
@@ -243,22 +245,46 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            if (panelStyle != null)
+            Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
+            if (background != null)
             {
-                panelStyle.theme = resolved;
-                panelStyle.ApplyStyle();
+                PrototypeUiKit.ApplyPaper(background);
+                background.raycastTarget = true;
             }
 
-            GameUiStyle.ApplyPixelText(titleText, resolved, GameUiTextStyle.Title);
-            GameUiStyle.ApplyPixelText(stageText, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(statsText, resolved, GameUiTextStyle.Body);
-            GameUiStyle.ApplyPixelText(highlightsText, resolved, GameUiTextStyle.Body);
+            ApplyReportText(titleText, resolved, 24, PrototypeUiKit.Ink, true, TextAnchor.MiddleCenter);
+            ApplyReportText(stageText, resolved, 12, PrototypeUiKit.WoodDark, false, TextAnchor.MiddleCenter);
+            ApplyReportText(statsText, resolved, 14, PrototypeUiKit.Deep, false, TextAnchor.UpperLeft);
+            ApplyReportText(highlightsText, resolved, 14, PrototypeUiKit.WoodDark, true, TextAnchor.UpperLeft);
 
             if (closeButton != null)
             {
-                GameUiStyle.ApplyButton(closeButton, closeButton.targetGraphic as Image, resolved);
-                GameUiStyle.ApplyPixelText(closeButton.GetComponentInChildren<Text>(true), resolved, GameUiTextStyle.ButtonText, true);
+                Image buttonBackground = closeButton.targetGraphic as Image;
+                if (buttonBackground != null)
+                {
+                    buttonBackground.sprite = GameUiStyle.GetSolidSprite();
+                    buttonBackground.type = Image.Type.Simple;
+                    buttonBackground.color = PrototypeUiKit.Wood;
+                    PrototypeUiKit.AddOutline(buttonBackground.rectTransform, PrototypeUiKit.Ink, 1f);
+                }
+
+                Text label = closeButton.GetComponentInChildren<Text>(true);
+                ApplyReportText(label, resolved, 14, PrototypeUiKit.Paper, true, TextAnchor.MiddleCenter);
             }
+        }
+
+        private static void ApplyReportText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold, TextAnchor anchor)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
+            label.alignment = anchor;
         }
 
         private void SetVisible(bool visible)
@@ -310,6 +336,12 @@ namespace StudentGrowth
             text.raycastTarget = false;
             text.supportRichText = true;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 

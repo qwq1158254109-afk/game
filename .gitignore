@@ -108,3 +108,7 @@ __pycache__/
 /_backup_*.txt
 
 
+
+# Python 缓存（不得入库）
+__pycache__/
+*.pyc

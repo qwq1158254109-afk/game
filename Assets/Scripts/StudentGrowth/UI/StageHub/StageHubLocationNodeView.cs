@@ -118,12 +118,27 @@ namespace StudentGrowth
             if (nodeSprite != null)
             {
                 nodeSprite.color = unavailable
-                    ? new Color(0.62f, 0.65f, 0.68f, 0.58f)
+                    ? WithAlpha(PrototypeUiKit.Tan, 0.58f)
                     : locked
-                        ? new Color(0.58f, 0.56f, 0.52f, 0.76f)
+                        ? WithAlpha(PrototypeUiKit.WoodDark, 0.76f)
                         : emphasized
                             ? Color.white
-                            : new Color(0.9f, 0.9f, 0.88f, 1f);
+                            : PrototypeUiKit.Paper;
+            }
+
+            if (selectedOutline != null)
+            {
+                selectedOutline.color = PrototypeUiKit.Gold;
+            }
+
+            if (locationPin != null)
+            {
+                locationPin.color = PrototypeUiKit.Gold;
+            }
+
+            if (selectionSparkles != null)
+            {
+                selectionSparkles.color = PrototypeUiKit.Gold;
             }
 
             SetActive(selectedOutline, isSelected);
@@ -138,15 +153,18 @@ namespace StudentGrowth
 
             if (locationNameText != null)
             {
-                locationNameText.color = CanConfirm
-                    ? new Color(1f, 0.94f, 0.76f, 1f)
-                    : new Color(0.72f, 0.72f, 0.7f, 1f);
+                locationNameText.color = CanConfirm ? PrototypeUiKit.PaperHi : PrototypeUiKit.Tan;
             }
 
             if (rootRect != null)
             {
                 rootRect.anchoredPosition = basePosition + (emphasized ? new Vector2(0f, 3f) : Vector2.zero);
             }
+        }
+
+        private static Color WithAlpha(Color color, float alpha)
+        {
+            return new Color(color.r, color.g, color.b, alpha);
         }
 
         private static void SetActive(Graphic graphic, bool active)

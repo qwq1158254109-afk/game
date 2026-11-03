@@ -40,15 +40,15 @@ namespace StudentGrowth
             if(content!=null){content.gameObject.SetActive(false);Destroy(content.gameObject);}
             var engine=controller.SandboxEngine;var state=engine.Snapshot();
             content=Rect("BattleContent",transform,new Vector2(0,0),new Vector2(1920,1080));
-            var backdrop=content.gameObject.AddComponent<Image>();backdrop.color=new Color(.065f,.055f,.04f,.99f);
+            var backdrop=content.gameObject.AddComponent<Image>();backdrop.color=PrototypeUiKit.Deep;
             Panel("Header",content,new Vector2(0,448),new Vector2(1770,115),"hud_notice_plate");
-            Label("Title",content,state.Definition.Name,new Vector2(0,455),new Vector2(1300,56),36,Color.white);
+            Label("Title",content,state.Definition.Name,new Vector2(0,455),new Vector2(1300,56),36,PrototypeUiKit.Paper);
             Label("Turns",content,"回合 "+state.Turn+" / "+state.Definition.MaxTurns+"    行动能量 "+state.Energy,
-                new Vector2(0,400),new Vector2(1200,45),25,new Color(1,.82f,.36f));
+                new Vector2(0,400),new Vector2(1200,45),18,PrototypeUiKit.Gold);
             var player=Panel("Player",content,new Vector2(-560,150),new Vector2(620,370),"hud_tooltip_panel");
             Label("PlayerStats",player,"学生\n\n耐力 "+state.Hp+" / "+state.MaxHp+"    格挡 "+state.Block
                 +"\n\n体力 "+state.LegacyStats[PlayerStatKey.Energy]+" / "+state.LegacyStats[PlayerStatKey.MaxEnergy],
-                new Vector2(0,40),new Vector2(570,230),30,ink);
+                new Vector2(0,40),new Vector2(570,230),18,PrototypeUiKit.Deep);
             // 主角立绘：占中间空区。当前主角是 New2_0 的 PinkPlayer（32×32 帧），
             // 立绘用其正面帧 8 倍最近邻放大到 256×256，保证与地图精灵完全一致。
             var portraitSprite=GameArtAssetCatalog.TryGetPortraitSprite("player_pink");
@@ -64,8 +64,8 @@ namespace StudentGrowth
                 +"\n预计耐力损失 "+(state.Hp-predicted.Hp);
             if(engine.Result!=null)intent="本场已结束。";
             Label("Intent",target,"目标进度 "+state.Progress+" / "+state.Definition.Target+"\n\n"+intent,
-                Vector2.zero,new Vector2(685,290),28,ink);
-            Label("Message",content,message,new Vector2(0,-65),new Vector2(1500,70),22,new Color(.94f,.84f,.64f));
+                Vector2.zero,new Vector2(685,290),18,PrototypeUiKit.Deep);
+            Label("Message",content,message,new Vector2(0,-65),new Vector2(1500,70),18,PrototypeUiKit.Paper);
             if(engine.Result!=null || flow.Phase==BattleFlowPhase.RecoveryRequired)
             {
                 BuildResult(state);return;
@@ -73,8 +73,8 @@ namespace StudentGrowth
             var hand=Rect("BattleHand",content,new Vector2(0,-350),new Vector2(1320,280));
             var drag=Rect("DragLayer",content,Vector2.zero,new Vector2(1920,1080));
             var tooltipRoot=Panel("Tooltip",content,Vector2.zero,new Vector2(340,240),"hud_tooltip_panel");
-            var tooltipTitle=Label("TooltipTitle",tooltipRoot,"",new Vector2(0,82),new Vector2(300,42),24,ink);
-            var tooltipBody=Label("TooltipBody",tooltipRoot,"",new Vector2(0,-28),new Vector2(300,160),19,ink);
+            var tooltipTitle=Label("TooltipTitle",tooltipRoot,"",new Vector2(0,82),new Vector2(300,42),18,PrototypeUiKit.Deep);
+            var tooltipBody=Label("TooltipBody",tooltipRoot,"",new Vector2(0,-28),new Vector2(300,160),18,PrototypeUiKit.Deep);
             var tooltip=tooltipRoot.gameObject.AddComponent<BattleTooltipView>();tooltip.Initialize(tooltipRoot,tooltipTitle,tooltipBody,canvas,config);
             BuildStatuses(player,state,tooltip);
             var layout=hand.gameObject.AddComponent<HandLayoutController>();layout.Initialize(hand,drag,canvas,config,tooltip);
@@ -83,7 +83,7 @@ namespace StudentGrowth
             layout.RefreshLayout(true);
             Button("EndTurn","结束回合",content,new Vector2(785,-400),new Vector2(240,85),()=>Handle(controller.EndEngineTurn(Request(state))));
             Label("Piles",content,"抽牌 "+state.InPile(BattlePile.Draw).Count+"\n弃牌 "+state.InPile(BattlePile.Discard).Count
-                +"\n消耗 "+state.InPile(BattlePile.Exhaust).Count,new Vector2(-785,-385),new Vector2(250,120),23,Color.white);
+                +"\n消耗 "+state.InPile(BattlePile.Exhaust).Count,new Vector2(-785,-385),new Vector2(250,120),18,PrototypeUiKit.Paper);
         }
         private void BuildResult(BattleSnapshot state)
         {
@@ -93,8 +93,8 @@ namespace StudentGrowth
             string title=applied?(result.Success?"挑战完成":"本次未完成"):"战斗恢复";
             string detail=applied?"结果已结算。"+(result.Challenge.isBoss&&!result.Success?"可以重新挑战，本次没有推进阶段。":"")
                 +"\n"+string.Join("  ·  ",result.Plan?.Rewards??Array.Empty<string>()):flow.Failure??"正在结算……";
-            Label("ResultTitle",panel,title,new Vector2(0,120),new Vector2(1150,55),32,ink);
-            Label("ResultDetail",panel,detail,new Vector2(0,30),new Vector2(1170,110),23,ink);
+            Label("ResultTitle",panel,title,new Vector2(0,120),new Vector2(1150,55),24,PrototypeUiKit.Ink);
+            Label("ResultDetail",panel,detail,new Vector2(0,30),new Vector2(1170,110),18,PrototypeUiKit.Deep);
             if(applied)
             {
                 // 批次 1：胜利且挑战配了 victoryCardChoice 时，先给「选一张卡」，选完/跳过才出现返回。
@@ -123,16 +123,16 @@ namespace StudentGrowth
         }
         private void CreateCard(RectTransform parent,HandLayoutController layout,CardData art,BattleCardPreview binding)
         {
-            var rect=Panel("Card_"+binding.Card.InstanceId,parent,Vector2.zero,new Vector2(188,228),null);
+            var rect=PaperCard("Card_"+binding.Card.InstanceId,parent,Vector2.zero,new Vector2(188,228));
             var background=rect.GetComponent<Image>();var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=background;
             BattleUiStyler.ApplyCardButton(button,background,config);
             var sprite=config.GetCardArtwork(art);
             if(sprite!=null){var image=Rect("Artwork",rect,new Vector2(0,63),new Vector2(150,85)).gameObject.AddComponent<Image>();image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;}
-            Label("Name",rect,binding.Card.Definition.Name,new Vector2(0,4),new Vector2(172,45),20,Color.white);
-            Label("Effects",rect,binding.Summary,new Vector2(0,-48),new Vector2(172,65),17,Color.white);
-            var cost=Label("Cost",rect,"费用 "+binding.Cost,new Vector2(0,-96),new Vector2(172,28),18,Color.yellow);
+            Label("Name",rect,binding.Card.Definition.Name,new Vector2(0,4),new Vector2(172,45),16,PrototypeUiKit.Deep);
+            Label("Effects",rect,binding.Summary,new Vector2(0,-48),new Vector2(172,65),12,PrototypeUiKit.Deep);
+            var cost=Label("Cost",rect,"费用 "+binding.Cost,new Vector2(0,-96),new Vector2(172,28),14,PrototypeUiKit.WoodDark);
             string keywords=(binding.Card.Definition.Exhaust?"消耗 ":"")+(binding.Card.Definition.Retain?"保留 ":"")+(binding.Card.Definition.Ethereal?"虚无":"");
-            if(keywords.Length>0)Label("Keywords",rect,keywords,new Vector2(0,96),new Vector2(172,24),17,new Color(1,.84f,.4f));
+            if(keywords.Length>0)Label("Keywords",rect,keywords,new Vector2(0,96),new Vector2(172,24),12,PrototypeUiKit.Red);
             var view=rect.gameObject.AddComponent<BattleCardView>();view.Initialize(art,button,background,cost,binding.Summary,binding.Playable,config);view.BindInstance(binding);
             button.onClick.AddListener(()=>Play(view,null));layout.RegisterCard(view);
         }
@@ -167,17 +167,27 @@ namespace StudentGrowth
         {var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);rect.sizeDelta=size;rect.anchoredPosition=position;return rect;}
         private RectTransform Panel(string name,Transform parent,Vector2 position,Vector2 size,string key)
         {
+            // 原型版式：顶栏木纹、其余信息面板纸面，全部 9 色平涂 + 1px 硬边。
             var rect=Rect(name,parent,position,size);var image=rect.gameObject.AddComponent<Image>();
-            image.sprite=key==null?null:config.GetArtwork(key);image.type=Image.Type.Sliced;
-            image.color=image.sprite!=null?Color.white:key==null?new Color(.18f,.23f,.18f):new Color(.94f,.90f,.77f);return rect;
+            if(name=="Header"||key==null)PrototypeUiKit.ApplyWood(image);else PrototypeUiKit.ApplyPaper(image);
+            return rect;
+        }
+        private RectTransform PaperCard(string name,Transform parent,Vector2 position,Vector2 size)
+        {
+            var rect=Rect(name,parent,position,size);var image=rect.gameObject.AddComponent<Image>();
+            PrototypeUiKit.ApplyPaper(image);return rect;
         }
         private Text Label(string name,Transform parent,string value,Vector2 position,Vector2 size,int fontSize,Color color)
         {var label=Rect(name,parent,position,size).gameObject.AddComponent<Text>();label.text=value;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
             GameUiStyle.ApplyTextFromFontSpec(label,null,fontSize,FontStyle.Normal);label.GetComponent<PixelText>().applyOnAwake=false;
             label.fontSize=fontSize;label.color=color;return label;}
         private Button Button(string name,string label,Transform parent,Vector2 position,Vector2 size,Action action)
-        {var rect=Panel(name,parent,position,size,null);var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=rect.GetComponent<Image>();
-            BattleArtStyler.Button(button,config);Label("Label",rect,label,Vector2.zero,size-Vector2.one*12,24,Color.white);
+        {var rect=Panel(name,parent,position,size,null);var background=rect.GetComponent<Image>();
+            var button=rect.gameObject.AddComponent<Button>();button.targetGraphic=background;button.transition=Selectable.Transition.None;
+            var text=Label("Label",rect,label,Vector2.zero,size-Vector2.one*12,18,PrototypeUiKit.Paper);
+            var pixel=rect.gameObject.AddComponent<PixelButton>();pixel.applyOnAwake=false;pixel.solidBackground=true;
+            pixel.solidNormal=PrototypeUiKit.Wood;pixel.solidHover=PrototypeUiKit.Tan;pixel.solidDisabled=PrototypeUiKit.WoodDark;
+            pixel.background=background;pixel.labelText=text;pixel.ApplyStyle();text.fontSize=18;text.color=PrototypeUiKit.Paper;
             string battle=controller.SandboxEngine.Snapshot().BattleId;
             button.onClick.AddListener(()=>{if(flow.IsCurrent&&flow.Result?.BattleId==battle)action();});return button;}
     }

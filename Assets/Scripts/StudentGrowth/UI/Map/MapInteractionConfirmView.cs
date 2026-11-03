@@ -204,7 +204,8 @@ namespace StudentGrowth
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = new Vector2(0f, -8f);
-            panelRect.sizeDelta = new Vector2(560f, 286f);
+            // 2026-11-03：560×286 太小，正文与按钮都挤；放大到 640×340，两个按钮各 136×48、留 24 间距。
+            panelRect.sizeDelta = new Vector2(640f, 340f);
 
             Image background = panelRoot.GetComponent<Image>();
             if (background == null)
@@ -221,24 +222,26 @@ namespace StudentGrowth
 
             panelStyle.background = background;
             panelStyle.variant = GameUiPanelVariant.Standard;
+            panelStyle.applyOnAwake = false;
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(panelRoot);
 
             actionIcon = CreateIcon("ActionIcon", panelRect);
-            SetRect(actionIcon.rectTransform, new Vector2(24f, -24f), new Vector2(32f, 32f), new Vector2(0f, 1f));
+            SetRect(actionIcon.rectTransform, new Vector2(28f, -28f), new Vector2(40f, 40f), new Vector2(0f, 1f));
 
             titleText = CreateText("Title", panelRect, string.Empty, 24, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(titleText.rectTransform, new Vector2(68f, -22f), new Vector2(464f, 36f), new Vector2(0f, 1f));
+            SetRect(titleText.rectTransform, new Vector2(80f, -26f), new Vector2(540f, 44f), new Vector2(0f, 1f));
 
-            bodyText = CreateText("Body", panelRect, string.Empty, 18, FontStyle.Normal, TextAnchor.UpperLeft);
+            bodyText = CreateText("Body", panelRect, string.Empty, 16, FontStyle.Normal, TextAnchor.UpperLeft);
             bodyText.supportRichText = true;
-            bodyText.lineSpacing = 1.05f;
-            SetRect(bodyText.rectTransform, new Vector2(28f, -70f), new Vector2(504f, 140f), new Vector2(0f, 1f));
+            bodyText.lineSpacing = 1.15f;
+            SetRect(bodyText.rectTransform, new Vector2(28f, -80f), new Vector2(584f, 180f), new Vector2(0f, 1f));
 
             confirmButton = CreateButton("ConfirmButton", panelRect, "确认", out confirmButtonIcon);
             cancelButton = CreateButton("CancelButton", panelRect, "取消", out cancelButtonIcon);
-            SetRect(confirmButton.transform as RectTransform, new Vector2(344f, 24f), new Vector2(88f, 36f), Vector2.zero);
-            SetRect(cancelButton.transform as RectTransform, new Vector2(444f, 24f), new Vector2(88f, 36f), Vector2.zero);
+            SetRect(confirmButton.transform as RectTransform, new Vector2(316f, 28f), new Vector2(136f, 48f), Vector2.zero);
+            SetRect(cancelButton.transform as RectTransform, new Vector2(476f, 28f), new Vector2(136f, 48f), Vector2.zero);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }
@@ -308,19 +311,16 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            if (panelStyle != null)
+            Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
+            if (background != null)
             {
-                panelStyle.theme = resolved;
-                panelStyle.variant = GameUiPanelVariant.Standard;
-                panelStyle.ApplyStyle();
-                if (panelStyle.background != null)
-                {
-                    GameUiStyle.ApplyPanelSprite(panelStyle.background, resolved.menuWindowSprite, GameUiStyle.ResolvePanelColor(resolved, GameUiPanelVariant.Standard));
-                }
+                // 原型确认框：纸面 + 墨边 + 金内框。
+                PrototypeUiKit.ApplyPaper(background);
+                background.raycastTarget = true;
             }
 
-            GameUiStyle.ApplyPixelText(titleText, resolved, GameUiTextStyle.Subtitle);
-            GameUiStyle.ApplyPixelText(bodyText, resolved, GameUiTextStyle.Body);
+            ApplyConfirmText(titleText, resolved, 24, PrototypeUiKit.Ink, true);
+            ApplyConfirmText(bodyText, resolved, 16, PrototypeUiKit.Deep, false);
             ApplyButton(confirmButton, confirmButtonIcon, resolved.confirmIcon);
             ApplyButton(cancelButton, cancelButtonIcon, resolved.cancelIcon);
             ApplyIcon(actionIcon, resolved.confirmIcon, resolved.success);
@@ -351,20 +351,47 @@ namespace StudentGrowth
                 return;
             }
 
+            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
+            Image background = button.targetGraphic as Image;
             PixelButton pixelButton = button.GetComponent<PixelButton>();
             if (pixelButton != null)
             {
                 pixelButton.theme = theme;
+                pixelButton.applyOnAwake = false;
+                pixelButton.solidBackground = true;
+                pixelButton.solidNormal = PrototypeUiKit.Wood;
+                pixelButton.solidHover = PrototypeUiKit.Tan;
+                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
+                pixelButton.background = background;
+                pixelButton.labelText = button.GetComponentInChildren<Text>(true);
                 pixelButton.ApplyStyle();
+                ApplyConfirmText(pixelButton.labelText, resolved, 16, PrototypeUiKit.Paper, true);
             }
             else
             {
-                GameUiStyle.ApplyButton(button, button.targetGraphic as Image, theme);
+                GameUiStyle.ApplyButton(button, background, theme);
                 GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
             }
 
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            ApplyIcon(icon, iconSprite, resolved.inverseText);
+            if (background != null)
+            {
+                PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
+            }
+
+            ApplyIcon(icon, iconSprite, PrototypeUiKit.Paper);
+        }
+
+        private static void ApplyConfirmText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
         }
 
         private static void BindButtonAction(Button button, ref UnityAction previousAction, UnityAction nextAction)
@@ -409,6 +436,12 @@ namespace StudentGrowth
             text.alignment = anchor;
             text.raycastTarget = false;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 
@@ -426,14 +459,14 @@ namespace StudentGrowth
             iconRect.anchorMin = new Vector2(0f, 0.5f);
             iconRect.anchorMax = new Vector2(0f, 0.5f);
             iconRect.pivot = new Vector2(0f, 0.5f);
-            iconRect.anchoredPosition = new Vector2(10f, 0f);
-            iconRect.sizeDelta = new Vector2(16f, 16f);
+            iconRect.anchoredPosition = new Vector2(14f, 0f);
+            iconRect.sizeDelta = new Vector2(20f, 20f);
 
             Text text = CreateText("Text", rect, label, 16, FontStyle.Bold, TextAnchor.MiddleCenter);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = new Vector2(28f, 0f);
-            text.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            text.rectTransform.offsetMin = new Vector2(36f, 0f);
+            text.rectTransform.offsetMax = new Vector2(-10f, 0f);
 
             PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
             pixelButton.background = image;

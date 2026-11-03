@@ -15,10 +15,12 @@ namespace StudentGrowth
 
     public sealed class MapFunctionMenuView : MonoBehaviour
     {
-        private const string HeaderColor = "#42D6A4";
-        private const string LabelColor = "#9DA7B3";
-        private const string ValueColor = "#E9EDF2";
-        private const string HintColor = "#73E7C1";
+        // 2026-11-03：旧配色 #42D6A4 / #73E7C1（青绿）与 #9DA7B3 / #E9EDF2（冷灰）已清掉，
+        // 正文改用原型 9 色板：分节标题金、字段名纸、数值纸亮、提示纸半透明。
+        private const string HeaderColor = "#C9A66B";
+        private const string LabelColor = "#E8DCC0";
+        private const string ValueColor = "#F2E8D2";
+        private const string HintColor = "#E8DCC0B3";
         private const float ListRowHeight = 44f;
         private const float ListRowSpacing = 4f;
         private const int MaxVisibleListItems = 4;
@@ -176,6 +178,7 @@ namespace StudentGrowth
 
             panelStyle.background = image;
             panelStyle.variant = GameUiPanelVariant.Dark;
+            panelStyle.applyOnAwake = false;
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(panel);
             panelRoot = panel;
 
@@ -209,6 +212,7 @@ namespace StudentGrowth
             SetRect(deckListRoot, new Vector2(22f, -176f), new Vector2(386f, 170f), new Vector2(0f, 1f));
             deckListRoot.gameObject.SetActive(false);
 
+            PanelIntroEffect.Attach(panelRoot, 6f);
             ApplyStyle();
             Hide();
         }
@@ -239,7 +243,25 @@ namespace StudentGrowth
             WireButton(hudView.inventoryButton, ShowInventory);
             WireButton(hudView.deckButton, ShowDeck);
             WireButton(hudView.settingsButton, ShowSettings);
+            // SetOptionalButtonsInteractable 内部会 ApplyStyle → EnsurePrototypeHud，
+            // 所以必须排在它后面，才能拿到运行时新建的原型 HUD。
             hudView.SetOptionalButtonsInteractable(true);
+            // 原型 HUD 只保留右下「状态」按钮，点它开关状态侧栏（侧栏内再切背包/卡组/设置）。
+            if (hudView.prototypeHud != null)
+            {
+                WireButton(hudView.prototypeHud.menuButton, ToggleStatus);
+            }
+        }
+
+        private void ToggleStatus()
+        {
+            if (panelRoot != null && panelRoot.activeSelf)
+            {
+                Hide();
+                return;
+            }
+
+            ShowStatus();
         }
 
         private void UnwireHudButtons(FullscreenMapHudView hud)
@@ -253,6 +275,10 @@ namespace StudentGrowth
             UnwireButton(hud.inventoryButton, ShowInventory);
             UnwireButton(hud.deckButton, ShowDeck);
             UnwireButton(hud.settingsButton, ShowSettings);
+            if (hud.prototypeHud != null)
+            {
+                UnwireButton(hud.prototypeHud.menuButton, ToggleStatus);
+            }
         }
 
         private static void WireButton(Button button, UnityEngine.Events.UnityAction action)
@@ -825,25 +851,46 @@ namespace StudentGrowth
         {
             ResolveReferences();
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            if (panelStyle != null)
+            Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
+            if (background != null)
             {
-                panelStyle.theme = resolved;
-                panelStyle.variant = GameUiPanelVariant.Dark;
-                panelStyle.ApplyStyle();
-                if (panelStyle.background != null)
-                {
-                    GameUiStyle.ApplyPanelSprite(panelStyle.background, resolved.menuWindowSprite, GameUiStyle.ResolvePanelColor(resolved, GameUiPanelVariant.Dark));
-                }
+                // 原型侧栏：深木底 + 金描边，不用菜单窗口贴图。
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
+                background.color = PrototypeUiKit.WoodDark;
+                background.raycastTarget = true;
+                PrototypeUiKit.AddOutline((RectTransform)panelRoot.transform, PrototypeUiKit.Gold, 1f);
             }
 
-            GameUiStyle.ApplyPixelText(titleText, resolved, GameUiTextStyle.Subtitle, true);
-            GameUiStyle.ApplyPixelText(bodyText, resolved, GameUiTextStyle.Body, true);
+            ApplyMenuText(titleText, resolved, 22, PrototypeUiKit.Gold, true);
+            ApplyMenuText(bodyText, resolved, 14, PrototypeUiKit.Paper, false);
             ApplyButton(statusTabButton);
             ApplyButton(inventoryTabButton);
             ApplyButton(deckTabButton);
             ApplyButton(settingsTabButton);
             ApplyButton(closeButton);
             ApplyTabSelection();
+        }
+
+        private static void ApplyMenuText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.font = theme.ResolveFont();
+            label.fontSize = fontSize;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            label.color = color;
+
+            // 2026-11-03：PixelText.OnEnable 会把显式颜色/字号刷回主题 ButtonText。
+            // 侧栏每次重新打开都会走一遍，之前的「打开背包（6）」就是这样从纸色退回木色的。
+            PixelText pixelText = label.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
         }
 
         private void ApplyButton(Button button)
@@ -853,16 +900,31 @@ namespace StudentGrowth
                 return;
             }
 
+            Image background = button.targetGraphic as Image;
+            Text label = button.GetComponentInChildren<Text>(true);
             PixelButton pixelButton = button.GetComponent<PixelButton>();
             if (pixelButton != null)
             {
+                // 原型按钮：木底纸字，悬停提亮；选中态由 SetSelected 再刷。
                 pixelButton.theme = theme;
+                pixelButton.applyOnAwake = false;
+                pixelButton.solidBackground = true;
+                pixelButton.solidNormal = PrototypeUiKit.Wood;
+                pixelButton.solidHover = PrototypeUiKit.Tan;
+                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
+                pixelButton.background = background;
+                pixelButton.labelText = label;
                 pixelButton.ApplyStyle();
+                ApplyMenuText(label, GameUiStyle.ResolveTheme(theme), 14, PrototypeUiKit.PaperHi, false);
+                if (background != null)
+                {
+                    PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
+                }
                 return;
             }
 
-            GameUiStyle.ApplyButton(button, button.targetGraphic as Image, theme);
-            GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
+            GameUiStyle.ApplyButton(button, background, theme);
+            GameUiStyle.ApplyPixelText(label, theme, GameUiTextStyle.ButtonText, true);
         }
 
         private void ApplyTabSelection()
@@ -881,9 +943,31 @@ namespace StudentGrowth
             }
 
             PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
+            if (pixelButton == null)
             {
-                pixelButton.SetSelected(selected);
+                return;
+            }
+
+            // 页签：选中纸底深字，未选中木底纸字。
+            Color tint = selected ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
+            Image background = pixelButton.background;
+            if (background != null)
+            {
+                background.sprite = GameUiStyle.GetSolidSprite();
+                background.type = Image.Type.Simple;
+                background.color = tint;
+            }
+
+            pixelButton.hoverOnlyVisual = true;
+            pixelButton.restingSprite = null;
+            pixelButton.hoverSprite = null;
+            pixelButton.hoverWarmth = 0.25f;
+            pixelButton.SetRestingColor(tint);
+
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.color = selected ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
             }
         }
 
@@ -993,6 +1077,13 @@ namespace StudentGrowth
             text.lineSpacing = 1.05f;
             text.raycastTarget = false;
             GameUiStyle.ApplyTextFromFontSpec(text, null, fontSize, fontStyle);
+            // 面板会 SetActive 反复开关，PixelText.OnEnable 会把显式字号刷回样式字号。
+            PixelText pixelText = text.GetComponent<PixelText>();
+            if (pixelText != null)
+            {
+                pixelText.applyOnAwake = false;
+            }
+
             return text;
         }
 

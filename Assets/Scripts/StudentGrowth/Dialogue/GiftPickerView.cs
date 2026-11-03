@@ -45,7 +45,8 @@ namespace StudentGrowth
         /// 424 × 0.667 ≈ 283。换算后占屏高度比例与换算前一致（39.3%），
         /// 面板本身变高是刻意的（从 37% 屏高提到 56%）。
         /// </summary>
-        private const float PanelBottom = 283f;
+        // 2026-11-03：对话框改为原型版式后顶边降到 204，送礼条底边同步改到 216（留 12 缝）。
+        private const float PanelBottom = 216f;
 
         /// <summary>
         /// 图标显示边长。源图是 48×48。
@@ -191,8 +192,9 @@ namespace StudentGrowth
             panelStyle.background = background;
             panelStyle.variant = GameUiPanelVariant.Standard;
             panelStyle.createBorder = true;
-            panelStyle.ApplyStyle();
-            ApplyPanelSprite(background);
+            panelStyle.applyOnAwake = false;
+            // 原型版式：纸面 + 金内框，不用带旧配色的面板贴图。
+            PrototypeUiKit.ApplyPaper(background);
 
             // PixelPanel 在 ResolveReferences 里会把「面板下第一个 Text」认成自己的标题，
             // 每次 OnEnable 都用 Subtitle 样式刷一遍（还会挂 PixelText 反复刷）。
@@ -205,6 +207,7 @@ namespace StudentGrowth
             BuildHeader(panel);
             BuildGrid(panel);
             BuildDetail(panel);
+            PanelIntroEffect.Attach(panel.gameObject, 6f);
             root.SetActive(false);
         }
 
@@ -262,6 +265,7 @@ namespace StudentGrowth
                 button.transition = Selectable.Transition.None;
                 int captured = i;
                 button.onClick.AddListener(() => OnSlotClicked(captured));
+                HoverLiftEffect.Attach(slot.gameObject, 1.03f);
                 slots.Add(button);
 
                 Image icon = CreateImage("Icon", slot);
@@ -611,21 +615,13 @@ namespace StudentGrowth
             // 2026-10-28：格子改用主题纸纹格（quickbarSlotSprite），与背包 ApplySlotVisual 同配方。
             // 之前是纯色深棕块，压在米黄纸纹面板上是一块「贴上去的补丁」，边界发硬、和面板不咬合。
             // 选中态仍用暖黄，只是把它作为 tint 乘在纸纹上，保留可辨识度。
-            if (theme != null && theme.quickbarSlotSprite != null)
+            // 与背包一致：纸面格 + 金内框，选中提亮到 PaperHi。
+            if (background.transform.Find("InsetTop") == null)
             {
-                background.sprite = theme.quickbarSlotSprite;
-                background.type = Image.Type.Sliced;
-                background.color = isSelected
-                    ? new Color(0.96f, 0.76f, 0.36f, 1f)
-                    : Color.white;
-                return;
+                PrototypeUiKit.ApplyPaper(background);
             }
 
-            background.sprite = GameUiStyle.GetSolidSprite();
-            background.type = Image.Type.Simple;
-            background.color = isSelected
-                ? new Color(0.96f, 0.76f, 0.36f, 1f)
-                : new Color(0.33f, 0.28f, 0.23f, 1f);
+            background.color = isSelected ? PrototypeUiKit.PaperHi : Color.white;
         }
 
         /// <summary>同一道具永远得到同一个颜色，让兜底图标也能一眼区分（与背包 TintFor 同算法）。</summary>
@@ -685,9 +681,16 @@ namespace StudentGrowth
 
             PixelButton pixel = rect.gameObject.AddComponent<PixelButton>();
             pixel.theme = theme;
+            pixel.applyOnAwake = false;
+            pixel.solidBackground = true;
+            pixel.solidNormal = PrototypeUiKit.Wood;
+            pixel.solidHover = PrototypeUiKit.Tan;
+            pixel.solidDisabled = PrototypeUiKit.WoodDark;
             pixel.background = image;
             pixel.labelText = text;
             pixel.ApplyStyle();
+            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
+            text.color = PrototypeUiKit.Paper;
 
             button.onClick.AddListener(onClick);
             return button;

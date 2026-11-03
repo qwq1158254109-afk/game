@@ -131,6 +131,11 @@ namespace StudentGrowth
                     resolvedTheme,
                     explorationPresentation,
                     explorationPresentation);
+                // 原型 HUD 已把日期 / 时段 / 行动点并入左上身份卡，旧时间卡隐藏。
+                if (hudView != null && hudView.prototypeHud != null)
+                {
+                    timeActionHudView.gameObject.SetActive(false);
+                }
             }
 
             if (locationToastView != null)

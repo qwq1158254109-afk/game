@@ -60,6 +60,7 @@ namespace StudentGrowth
         public ResourceHudView resourceHudView;
         public StageObjectiveView stageObjectiveView;
         public ActionHintBarView actionHintBarView;
+        public PrototypeMapHudView prototypeHud;
 
         private const float SimplifiedHudWidth = 432f;
         private const float SimplifiedHudHeight = 156f;
@@ -195,7 +196,14 @@ namespace StudentGrowth
             ApplyIcon(settingsButtonIcon, resolved.settingsIcon, resolved.inverseText);
             ApplyIcon(returnButtonIcon, resolved.backIcon, resolved.inverseText);
             ApplySimplifiedHudVisibility();
-            if (useSchoolPresentation)
+            EnsurePrototypeHud();
+            if (prototypeHud != null)
+            {
+                prototypeHud.ApplyStyle(resolved);
+            }
+
+            ApplyPrototypeVisibility();
+            if (useSchoolPresentation && prototypeHud == null)
             {
                 ApplySchoolPresentation();
             }
@@ -217,6 +225,11 @@ namespace StudentGrowth
             StageState stageState = state == null ? null : state.stageState;
             StageData stage = stageState == null ? null : stageState.currentStage;
 
+            if (prototypeHud != null)
+            {
+                prototypeHud.Refresh(state, currentLocationName);
+            }
+
             if (useSchoolPresentation)
             {
                 RefreshSchoolPresentation(player, stageState);
@@ -235,6 +248,49 @@ namespace StudentGrowth
             RefreshQuickbarLabels();
             RefreshProgressBars(player);
             ApplyDynamicTextColors(player);
+            if (prototypeHud != null)
+            {
+                prototypeHud.Refresh(state, currentLocationName);
+            }
+        }
+
+        private void EnsurePrototypeHud()
+        {
+            if (prototypeHud == null)
+            {
+                Transform existing = transform.Find("PrototypeMapHud");
+                if (existing != null)
+                {
+                    prototypeHud = existing.GetComponent<PrototypeMapHudView>();
+                }
+            }
+
+            if (prototypeHud == null)
+            {
+                prototypeHud = PrototypeMapHudView.Create(transform as RectTransform, theme);
+            }
+        }
+
+        private void ApplyPrototypeVisibility()
+        {
+            if (prototypeHud == null)
+            {
+                return;
+            }
+
+            bool showPrototype = true;
+            prototypeHud.gameObject.SetActive(showPrototype);
+            if (!showPrototype)
+            {
+                return;
+            }
+
+            SetPanelVisible(locationPanel, false);
+            SetPanelVisible(statsPanel, false);
+            SetPanelVisible(questPanel, false);
+            SetPanelVisible(quickbarPanel, false);
+            SetPanelVisible(actionPanel, false);
+            // 2026-11-03：原型 HUD 不再隐藏右下菜单按钮——它是状态/背包/卡组侧栏的唯一入口。
         }
 
         private void ApplySchoolPresentation()

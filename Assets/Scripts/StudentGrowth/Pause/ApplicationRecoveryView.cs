@@ -16,7 +16,7 @@ namespace StudentGrowth
             go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay; go.GetComponent<Canvas>().sortingOrder=12000;
             var scale=go.GetComponent<CanvasScaler>(); scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scale.referenceResolution=new Vector2(1920,1080);
             go.AddComponent<SettingsCanvasFitView>(); var view=go.AddComponent<ApplicationRecoveryView>(); view.app=app;
-            var panel=MenuUi.Panel("Recovery",(RectTransform)go.transform,new Color(.07f,.09f,.12f));
+            var panel=MenuUi.Panel("Recovery",(RectTransform)go.transform,new Color(PrototypeUiKit.Ink.r,PrototypeUiKit.Ink.g,PrototypeUiKit.Ink.b,.92f));
             view.message=MenuUi.Label(panel,font,260,250,1400,220,32);
             view.retry=MenuUi.Button(panel,font,430,560,480,90,()=>app.StartCoroutine(app.Backend.ReturnToMenuAsync(r=>{ if(r.Success) app.Coordinator.EnterTitle(); })));
             view.retry.GetComponentInChildren<Text>().text="重试返回主菜单";

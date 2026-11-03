@@ -54,7 +54,7 @@ namespace StudentGrowth
                 previewImage.preserveAspect = true;
                 previewImage.color = status == StageMapLocationStatus.Unlocked || status == StageMapLocationStatus.Completed
                     ? Color.white
-                    : new Color(0.68f, 0.68f, 0.66f, 0.72f);
+                    : new Color(PrototypeUiKit.Tan.r, PrototypeUiKit.Tan.g, PrototypeUiKit.Tan.b, 0.72f);
             }
 
             if (confirmButton != null)
@@ -120,19 +120,12 @@ namespace StudentGrowth
 
         private static Color ResolveBadgeColor(StageMapLocationStatus status, bool isCurrentLocation)
         {
-            if (isCurrentLocation)
+            if (isCurrentLocation || CanEnter(status))
             {
-                return new Color(0.35f, 0.72f, 1f, 1f);
+                return PrototypeUiKit.Gold;
             }
 
-            if (status == StageMapLocationStatus.Completed)
-            {
-                return new Color(1f, 0.78f, 0.24f, 1f);
-            }
-
-            return CanEnter(status)
-                ? new Color(0.35f, 0.95f, 0.55f, 1f)
-                : new Color(0.66f, 0.68f, 0.7f, 1f);
+            return status == StageMapLocationStatus.Locked ? PrototypeUiKit.Red : PrototypeUiKit.Tan;
         }
 
         private static bool CanEnter(StageMapLocationStatus status)

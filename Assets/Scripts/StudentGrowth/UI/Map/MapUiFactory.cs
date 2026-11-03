@@ -144,6 +144,7 @@ namespace StudentGrowth
             LayoutActionButtons(hud);
             actionPanel.gameObject.SetActive(false);
             hud.SetOptionalButtonsInteractable(false);
+            hud.prototypeHud = PrototypeMapHudView.Create(rootRect, null);
             return hud;
         }
 
@@ -220,7 +221,8 @@ namespace StudentGrowth
                 new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -22f),
-                new Vector2(380f, 68f),
+                // 地点名 + 说明一行较长，380 宽会把「商店｜补给、卡组资源与道具购买」截断。
+                new Vector2(560f, 76f),
                 GameUiPanelVariant.Dark);
             LocationToastView view = rootRect.gameObject.AddComponent<LocationToastView>();
             view.panel = rootRect.GetComponent<PixelPanel>();
@@ -228,9 +230,9 @@ namespace StudentGrowth
             view.locationText = CreateText("LocationText", rootRect, "学校", 18, FontStyle.Bold, TextAnchor.MiddleCenter);
             view.stageText = CreateText("StageText", rootRect, string.Empty, 13, FontStyle.Normal, TextAnchor.MiddleCenter);
             SetChildRect(view.locationText, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 10f), new Vector2(-28f, -30f));
+                new Vector2(0f, 12f), new Vector2(-28f, -34f));
             SetChildRect(view.stageText, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -17f), new Vector2(-28f, -38f));
+                new Vector2(0f, -20f), new Vector2(-28f, -42f));
             view.canvasGroup.alpha = 0f;
             view.Configure(theme);
             rootRect.gameObject.SetActive(false);

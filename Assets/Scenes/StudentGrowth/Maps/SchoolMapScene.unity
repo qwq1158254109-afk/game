@@ -3683,8 +3683,8 @@ MonoBehaviour:
   - {fileID: 743810816}
   baseOrder: 1000
   orderScale: 100
-  sortYOffset: 0
-  useRendererCenterAsSortY: 1
+  sortYOffset: -1.5
+  useRendererCenterAsSortY: 0
 --- !u!114 &743810811
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3786,8 +3786,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.35}
-  m_Size: {x: 0.75, y: 1.2}
+  m_Offset: {x: 0, y: -0.3906}
+  m_Size: {x: 0.4688, y: 1.0938}
   m_Direction: 0
 --- !u!50 &743810815
 Rigidbody2D:
