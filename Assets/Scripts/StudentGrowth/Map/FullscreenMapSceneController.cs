@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace StudentGrowth
 {
@@ -28,6 +29,7 @@ namespace StudentGrowth
         public MapDialogueView dialogueView;
         public MapShopView shopView;
         public MapActivityResultView resultView;
+        public MapTaskBoardView taskBoardView;
         public MapInteractionController interactionController;
         public LocationSceneRouter locationSceneRouter;
         public SceneTransitionController sceneTransitionController;
@@ -48,6 +50,7 @@ namespace StudentGrowth
 
         private bool initialized;
         private bool locationToastShown;
+        private List<EndingData> cachedEndingOptions;
 
         private void Awake()
         {
@@ -109,6 +112,7 @@ namespace StudentGrowth
         public void RefreshHud()
         {
             ResolveRuntimeServices();
+            EnsureTaskBoardUi();
             bool explorationPresentation = IsExplorationMap();
             UIThemeConfig resolvedTheme = ResolveHudTheme();
             if (hudView != null)
@@ -142,6 +146,69 @@ namespace StudentGrowth
             {
                 locationToastView.Configure(resolvedTheme);
             }
+
+            WireTaskBoard();
+        }
+
+        /// <summary>
+        /// 任务手账是新页面，场景里没有序列化实例；运行时按需创建。
+        /// </summary>
+        private void EnsureTaskBoardUi()
+        {
+            if (taskBoardView != null)
+            {
+                return;
+            }
+
+            Canvas canvas = hudView != null ? hudView.GetComponentInParent<Canvas>() : null;
+            if (canvas == null)
+            {
+                canvas = MapUiFactory.EnsureRuntimeCanvas();
+            }
+
+            if (canvas == null)
+            {
+                return;
+            }
+
+            RectTransform canvasRect = canvas.transform as RectTransform;
+            if (canvasRect == null)
+            {
+                return;
+            }
+
+            taskBoardView = MapUiFactory.CreateTaskBoardView(canvasRect);
+        }
+
+        private void WireTaskBoard()
+        {
+            if (taskBoardView == null)
+            {
+                return;
+            }
+
+            taskBoardView.Configure(sessionState, displayName, ResolveEndingOptions());
+            if (hudView == null || hudView.prototypeHud == null || hudView.prototypeHud.taskButton == null)
+            {
+                return;
+            }
+
+            Button button = hudView.prototypeHud.taskButton;
+            button.onClick.RemoveListener(taskBoardView.Toggle);
+            button.onClick.AddListener(taskBoardView.Toggle);
+        }
+
+        private IReadOnlyList<EndingData> ResolveEndingOptions()
+        {
+            if (cachedEndingOptions != null)
+            {
+                return cachedEndingOptions;
+            }
+
+            cachedEndingOptions = gameBootstrapper != null
+                ? gameBootstrapper.GetEndingOptions()
+                : MvpSampleDataFactory.CreateDefaultEndings();
+            return cachedEndingOptions;
         }
 
         public void ShowLocationToast()
@@ -290,6 +357,11 @@ namespace StudentGrowth
             if (resultView == null)
             {
                 resultView = FindSceneObject<MapActivityResultView>();
+            }
+
+            if (taskBoardView == null)
+            {
+                taskBoardView = FindSceneObject<MapTaskBoardView>();
             }
 
             if (interactionController == null)

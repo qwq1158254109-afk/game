@@ -14,6 +14,9 @@ namespace StudentGrowth
         private const int DateSize = 16;
         private const int LabelSize = 14;
         private const int SmallSize = 12;
+        private const int TaskKickerSize = 12;
+        private const int TaskObjectiveSize = 16;
+        private const int TaskRemainingSize = 13;
         private const float Margin = 24f;
 
         private static readonly Color Ink = Hex("#2A1C12");
@@ -37,6 +40,10 @@ namespace StudentGrowth
         public Image[] dotFills = new Image[3];
         public RectTransform warningRoot;
         public Button menuButton;
+        public Button taskButton;
+        public Text taskKickerText;
+        public Text taskObjectiveText;
+        public Text taskRemainingText;
         public Image periodIcon;
         public RawImage portraitImage;
 
@@ -96,6 +103,13 @@ namespace StudentGrowth
 
             ApplyLabel(actionLabel, resolved, LabelSize, WoodDark);
             ApplyLabel(menuLabel, resolved, SmallSize, Ink);
+            ApplyLabel(taskKickerText, resolved, TaskKickerSize, WoodDark);
+            ApplyLabel(taskObjectiveText, resolved, TaskObjectiveSize, Ink);
+            ApplyLabel(taskRemainingText, resolved, TaskRemainingSize, WoodDark);
+            if (taskObjectiveText != null)
+            {
+                taskObjectiveText.verticalOverflow = VerticalWrapMode.Truncate;
+            }
 
             portraitSprite = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
             // 时段图标是旧调色板的亮黄/青，和 9 色板冲突；改用纸底墨框 + 单字时段徽章。
@@ -171,6 +185,33 @@ namespace StudentGrowth
                 warningRoot.gameObject.SetActive(show);
             }
             SetText(warningText, warning);
+            RefreshTaskCard(state);
+        }
+
+        private void RefreshTaskCard(GameSessionState state)
+        {
+            if (taskObjectiveText == null || taskRemainingText == null)
+            {
+                return;
+            }
+
+            StageState stageState = state == null ? null : state.stageState;
+            StageData stage = stageState == null ? null : stageState.currentStage;
+            if (stage == null)
+            {
+                taskObjectiveText.text = "主线 · 尚未进入阶段";
+                taskRemainingText.text = "先选择阶段";
+                return;
+            }
+
+            bool cleared = state.clearedStageIds != null
+                && !string.IsNullOrEmpty(stage.stageId)
+                && state.clearedStageIds.Contains(stage.stageId);
+            taskObjectiveText.text = "主线 · "
+                + (string.IsNullOrWhiteSpace(stage.displayName) ? "当前阶段" : stage.displayName.Trim());
+            taskRemainingText.text = cleared
+                ? "阶段已完成"
+                : "剩余 " + Mathf.Max(0, stageState.remainingTime) + " 次行动";
         }
 
         private void Update()
@@ -207,6 +248,30 @@ namespace StudentGrowth
             RectImage(coin, "CoinInner", 2f, 2f, 10f, 10f, Ink);
             moneyText = Label(place, "MoneyText", new Vector2(34f, 6f), new Vector2(176f, 22f), "¥0", TextAnchor.MiddleLeft);
             locationText = Label(place, "LocationText", new Vector2(12f, 36f), new Vector2(196f, 20f), "地图", TextAnchor.MiddleLeft);
+
+            // 2026-11-05：任务手账入口。放在右上角地点卡下方，整张纸卡可点。
+            RectTransform task = Panel(root, "TaskCard", new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-Margin, -(Margin + 64f + 12f)), new Vector2(224f, 66f));
+            Image taskBackground = task.GetComponent<Image>();
+            taskBackground.raycastTarget = true;
+            // 纯白底 + Button 状态色，悬停才能从纸色提到纸亮色。
+            taskBackground.color = Color.white;
+            taskButton = task.gameObject.AddComponent<Button>();
+            taskButton.targetGraphic = taskBackground;
+            taskButton.transition = Selectable.Transition.ColorTint;
+            ColorBlock taskColors = taskButton.colors;
+            taskColors.normalColor = PrototypeUiKit.Paper;
+            taskColors.highlightedColor = PrototypeUiKit.PaperHi;
+            taskColors.pressedColor = PrototypeUiKit.Tan;
+            taskColors.selectedColor = PrototypeUiKit.Paper;
+            taskColors.disabledColor = PrototypeUiKit.WoodDark;
+            taskColors.colorMultiplier = 1f;
+            taskColors.fadeDuration = 0.05f;
+            taskButton.colors = taskColors;
+            RectImage(task, "TaskStripe", 0f, 0f, 4f, 66f, Gold);
+            taskKickerText = Label(task, "TaskKicker", new Vector2(12f, 6f), new Vector2(60f, 16f), "任务", TextAnchor.MiddleLeft);
+            taskObjectiveText = Label(task, "TaskObjective", new Vector2(12f, 22f), new Vector2(200f, 24f), "主线 · 当前阶段", TextAnchor.MiddleLeft);
+            taskRemainingText = Label(task, "TaskRemaining", new Vector2(12f, 46f), new Vector2(200f, 16f), "剩余 0 次行动", TextAnchor.MiddleLeft);
 
             RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(300f, 88f));
             RectTransform portraitRect = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white);
