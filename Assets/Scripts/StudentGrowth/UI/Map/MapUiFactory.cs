@@ -272,6 +272,14 @@ namespace StudentGrowth
             return menu;
         }
 
+        public static MapTaskBoardView CreateTaskBoardView(RectTransform parent)
+        {
+            GameObject root = new GameObject("MapTaskBoardView", typeof(RectTransform));
+            MapTaskBoardView taskBoard = root.AddComponent<MapTaskBoardView>();
+            taskBoard.BuildDefaultLayout(parent);
+            return taskBoard;
+        }
+
         public static MapInteractionConfirmView CreateInteractionConfirmView(RectTransform parent)
         {
             GameObject root = new GameObject("MapInteractionConfirmView", typeof(RectTransform));
