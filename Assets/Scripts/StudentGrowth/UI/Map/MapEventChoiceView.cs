@@ -29,7 +29,7 @@ namespace StudentGrowth
         private const float RuleTop = 42f;
         private const float BodyTop = 50f;
         private const float BodyMinHeight = 54f;
-        private const float BodyMaxHeight = 96f;
+        private const float BodyMaxHeight = 240f;
         private const float ButtonHeight = 36f;
         private const float ButtonGap = 6f;
         private const float ActionHeight = 36f;
@@ -45,6 +45,7 @@ namespace StudentGrowth
         private RectTransform confirmRect;
         private Text titleText;
         private Text bodyText;
+        private Text placeText;
         private Text reasonText;
         private Text confirmText;
         private Button confirmButton;
@@ -57,6 +58,9 @@ namespace StudentGrowth
         private Action onCancel;
         private bool ownsGate;
         private bool legacyInputBlocked;
+        private bool settled;
+
+        private const string DefaultPlace = "校园 · 放学后";
 
         public static MapEventChoiceView Instance => instance;
 
@@ -76,7 +80,7 @@ namespace StudentGrowth
         }
 
         public void Open(string title, string body, IReadOnlyList<EventChoiceData> choices,
-            Action<EventChoiceData> pick, Action cancel)
+            Action<EventChoiceData> pick, Action cancel, string place = null)
         {
             if (root == null)
             {
@@ -87,8 +91,13 @@ namespace StudentGrowth
             onCancel = cancel;
             titleText.text = string.IsNullOrEmpty(title) ? "选择做法" : title;
             bodyText.text = body ?? string.Empty;
+            if (placeText != null)
+            {
+                placeText.text = string.IsNullOrEmpty(place) ? DefaultPlace : place;
+            }
 
             selectedIndex = -1;
+            settled = false;
             reasonText.text = "先选择一个倾向";
             SetConfirmEnabled(false);
 
@@ -114,9 +123,9 @@ namespace StudentGrowth
         }
 
         /// <summary>
-        /// 面板高度跟着正文与选项数走：正文按实际换行后的高度（54~96 之间），
-        /// 选项区在其下 8px，底部固定留「提示 + 确认」一行。
-        /// 2 个选项时整张卡约 238 高，与原型 240 基本同位。
+        /// 面板高度跟着正文与选项数走：正文按实际换行后的高度（54~240 之间），
+        /// 长文优先完整显示；选项区在其下 8px，底部固定留「提示 + 确认」一行。
+        /// 2 个选项短正文时整张卡约 238 高，长正文会向下长高而不是裁字。
         /// </summary>
         private void FitToChoiceCount(int count)
         {
@@ -270,7 +279,7 @@ namespace StudentGrowth
             Stretch(rootRect);
             root = rootRect.gameObject;
 
-            BuildRoomBackdrop(rootRect);
+            placeText = BuildRoomBackdrop(rootRect);
 
             // 透明遮罩：点卡片外面取消，但不压暗原型里的墙面与地板。
             Image backdropImage = PrototypeUiKit.Fill(rootRect, new Color(0f, 0f, 0f, 0f), true);
@@ -320,7 +329,7 @@ namespace StudentGrowth
         }
 
         /// <summary>原型事件页的走廊背景：墙 / 护墙板 / 地板 / 窗 / 海报，纯装饰、不拦点击。</summary>
-        private static void BuildRoomBackdrop(RectTransform parent)
+        private static Text BuildRoomBackdrop(RectTransform parent)
         {
             RectTransform room = PrototypeUiKit.NewRect(parent, "RoomBackdrop");
             Stretch(room);
@@ -347,7 +356,7 @@ namespace StudentGrowth
             PrototypeUiKit.Solid(poster.rectTransform, "PosterLine1", 18f, 24f, 60f, 6f, PrototypeUiKit.WoodDark);
             PrototypeUiKit.Solid(poster.rectTransform, "PosterLine2", 18f, 39f, 48f, 6f, PrototypeUiKit.Gold);
 
-            PrototypeUiKit.Label(room, "Place", 36f, 36f, 240f, 20f, "校园 · 放学后",
+            return PrototypeUiKit.Label(room, "Place", 36f, 36f, 240f, 20f, DefaultPlace,
                 PrototypeUiKit.SmallSize, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
         }
 
@@ -453,11 +462,12 @@ namespace StudentGrowth
 
         private void ConfirmSelection()
         {
-            if (!IsOpen || selectedIndex < 0 || selectedIndex >= rows.Count)
+            if (!IsOpen || settled || selectedIndex < 0 || selectedIndex >= rows.Count)
             {
                 return;
             }
 
+            settled = true;
             EventChoiceData choice = rows[selectedIndex].choice;
             Action<EventChoiceData> pick = onPick;
             Close();
