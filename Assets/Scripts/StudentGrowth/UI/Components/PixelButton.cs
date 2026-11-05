@@ -62,12 +62,20 @@ namespace StudentGrowth
         public bool animateScale = true;
         public bool applyOnAwake = true;
 
+        /// <summary>
+        /// 按下时向下位移的像素（UI 设计坐标）。0 = 保持原有缩放语义；
+        /// 主菜单按钮用 1px（按原型 S=2.25 换算）替代缩放。
+        /// </summary>
+        public float pressedOffsetY;
+
         private Button button;
         private RectTransform rectTransform;
         private Vector3 baseScale = Vector3.one;
         private Coroutine scaleRoutine;
         private bool pointerInside;
         private bool pointerDown;
+        private Vector2 pressedBasePosition;
+        private bool pressedOffsetActive;
         // 真实鼠标是否在按钮上。pointerInside 会被 OnSelect 也置 true（键盘选中），
         // hoverOnlyVisual 要区分这两者，所以单独记一份。
         private bool pointerOver;
@@ -115,6 +123,11 @@ namespace StudentGrowth
             if (rectTransform != null)
             {
                 rectTransform.localScale = baseScale;
+                if (pressedOffsetActive)
+                {
+                    rectTransform.anchoredPosition = pressedBasePosition;
+                    pressedOffsetActive = false;
+                }
             }
 
             // 只复位纯色按钮；贴图模式由各视图在重新显示时自己刷，避免误伤自定义配色。
@@ -266,6 +279,7 @@ namespace StudentGrowth
 
         private void AnimateToHoverState()
         {
+            ApplyPressedOffset();
             if (!animateScale || rectTransform == null)
             {
                 return;
@@ -306,6 +320,31 @@ namespace StudentGrowth
 
             Color warm = new Color(1f, 0.94f, 0.82f, color.a);
             return Color.Lerp(color, warm, hoverWarmth);
+        }
+
+        /// <summary>按下位移：按下时记住当前位置，松手 / 移出 / 面板关闭时复位。</summary>
+        private void ApplyPressedOffset()
+        {
+            if (pressedOffsetY <= 0f || rectTransform == null)
+            {
+                return;
+            }
+
+            if (pointerDown)
+            {
+                if (!pressedOffsetActive)
+                {
+                    pressedBasePosition = rectTransform.anchoredPosition;
+                    pressedOffsetActive = true;
+                }
+
+                rectTransform.anchoredPosition = pressedBasePosition + new Vector2(0f, -pressedOffsetY);
+            }
+            else if (pressedOffsetActive)
+            {
+                rectTransform.anchoredPosition = pressedBasePosition;
+                pressedOffsetActive = false;
+            }
         }
 
         private void ResolveReferences()
