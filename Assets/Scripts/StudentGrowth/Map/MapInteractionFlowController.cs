@@ -474,7 +474,7 @@ namespace StudentGrowth
 
             MapEventChoiceView view = MapEventChoiceView.Ensure();
             view.Open(ResolveDisplayName(target), body, eligible,
-                OnEventChoicePicked, CancelPending);
+                OnEventChoicePicked, CancelPending, BuildEventPlace());
             return true;
         }
 
@@ -1515,6 +1515,37 @@ namespace StudentGrowth
             return target.interactionPoint == null || string.IsNullOrEmpty(target.interactionPoint.displayName)
                 ? "互动"
                 : target.interactionPoint.displayName;
+        }
+
+        /// <summary>
+        /// 事件卡左上角的时间/地点上下文：由调用方从当前会话读取，不写死剧情。
+        /// sessionState 缺失时返回 null，由面板回落到「校园 · 放学后」。
+        /// </summary>
+        private string BuildEventPlace()
+        {
+            if (sessionState == null)
+            {
+                return null;
+            }
+
+            string location = LocationDisplayName(sessionState.locationState.currentLocationId);
+            string period = TimeActionRules.GetPeriodDisplayName(sessionState.timeActionState.currentPeriod);
+            string day = "第 " + sessionState.timeActionState.currentDay + " 天";
+            return string.IsNullOrEmpty(location) ? day + " · " + period : day + " · " + period + " · " + location;
+        }
+
+        private static string LocationDisplayName(string locationId)
+        {
+            switch (locationId)
+            {
+                case "location_home": return "家";
+                case "location_school": return "学校";
+                case "location_shop": return "商店";
+                case "location_park": return "公园";
+                case "location_library": return "图书馆";
+                case "location_club": return "社团活动室";
+                default: return string.IsNullOrEmpty(locationId) ? null : locationId;
+            }
         }
 
         private string BuildConfirmBody(MapInteractionTarget target)
