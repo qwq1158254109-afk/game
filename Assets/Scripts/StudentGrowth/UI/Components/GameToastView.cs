@@ -17,10 +17,19 @@ namespace StudentGrowth
     {
         private const float LayerRight = 24f;
         private const float LayerBottom = 108f;
-        private const float RowHeight = 34f;
+        // 2026-11-05：16px 字配 40 高单行条、左右各 12 内边距、12 标记 + 12 间距；
+        // 长文案在 312 宽文字区内换行，条高按两行上限增长，不横向裁切。
+        private const float RowHeight = 40f;
         private const float RowGap = 6f;
         private const float RowMaxWidth = 360f;
         private const float RowMinWidth = 140f;
+        private const float PaddingHorizontal = 12f;
+        private const float PaddingVertical = 10f;
+        private const float MarkSize = 12f;
+        private const float MarkGap = 12f;
+        private const float TextLeft = PaddingHorizontal + MarkSize + MarkGap;
+        private const float MaxTextWidth = RowMaxWidth - TextLeft - PaddingHorizontal;
+        private const float MaxTextHeight = 44f;
         private const int FontSize = 16;
         private const int MaxRows = 3;
         private const float VisibleSeconds = 2f;
@@ -128,23 +137,35 @@ namespace StudentGrowth
             RectTransform root = PrototypeUiKit.NewRect(layer, "Toast");
             root.anchorMin = root.anchorMax = new Vector2(1f, 0f);
             root.pivot = new Vector2(1f, 0f);
-            root.sizeDelta = new Vector2(RowMaxWidth, RowHeight);
+            root.sizeDelta = new Vector2(RowMinWidth, RowHeight);
 
             Image background = PrototypeUiKit.Fill(root, PrototypeUiKit.Wood, false);
             PrototypeUiKit.ApplyWood(background);
 
-            PrototypeUiKit.Solid(root, "Mark", 10f, (RowHeight - 12f) * 0.5f, 12f, 12f,
+            Image mark = PrototypeUiKit.Solid(root, "Mark",
+                PaddingHorizontal, (RowHeight - MarkSize) * 0.5f, MarkSize, MarkSize,
                 warn ? PrototypeUiKit.Red : PrototypeUiKit.Gold);
 
-            Text label = PrototypeUiKit.Label(root, "Text", 30f, 0f, RowMaxWidth - 42f, RowHeight,
+            Text label = PrototypeUiKit.Label(root, "Text", TextLeft, PaddingVertical,
+                MaxTextWidth, RowHeight - PaddingVertical * 2f,
                 message, FontSize, PrototypeUiKit.Paper, TextAnchor.MiddleLeft);
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
 
-            float textWidth = Mathf.Clamp(label.preferredWidth, 60f, RowMaxWidth - 42f);
-            float width = Mathf.Clamp(textWidth + 42f, RowMinWidth, RowMaxWidth);
-            root.sizeDelta = new Vector2(width, RowHeight);
-            label.rectTransform.sizeDelta = new Vector2(width - 42f, RowHeight);
+            // 短文案按单行宽度收窄；长文案占满上限后在 312 宽文字区内换行。
+            float singleLineWidth = Mathf.Min(label.preferredWidth, MaxTextWidth);
+            float width = Mathf.Clamp(singleLineWidth + TextLeft + PaddingHorizontal, RowMinWidth, RowMaxWidth);
+            float labelWidth = width - TextLeft - PaddingHorizontal;
+            label.rectTransform.sizeDelta = new Vector2(labelWidth, RowHeight - PaddingVertical * 2f);
+
+            // 最多按两行增高；单行保持 40 高，两行约 61 高。
+            // 向上取整多给 1px，避免 preferredHeight 的 0.x 小数被 Truncate 丢掉整行。
+            float textHeight = Mathf.Min(label.preferredHeight, MaxTextHeight);
+            float height = Mathf.Max(RowHeight, Mathf.Ceil(textHeight + PaddingVertical * 2f));
+            root.sizeDelta = new Vector2(width, height);
+            label.rectTransform.sizeDelta = new Vector2(labelWidth, height - PaddingVertical * 2f);
+            mark.rectTransform.anchoredPosition = new Vector2(
+                PaddingHorizontal, -(height - MarkSize) * 0.5f);
 
             CanvasGroup group = root.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 1f;
@@ -156,13 +177,18 @@ namespace StudentGrowth
 
         private void LayoutRows()
         {
+            // 最新一条贴底，旧条按各自实际高度依次向上堆叠。
+            float y = LayerBottom;
             for (int i = 0; i < rows.Count; i++)
             {
                 ToastRow row = rows[i];
-                if (row.root != null)
+                if (row.root == null)
                 {
-                    row.root.anchoredPosition = new Vector2(-LayerRight, LayerBottom + i * (RowHeight + RowGap));
+                    continue;
                 }
+
+                row.root.anchoredPosition = new Vector2(-LayerRight, y);
+                y += row.root.sizeDelta.y + RowGap;
             }
         }
 
