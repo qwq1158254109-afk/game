@@ -297,8 +297,16 @@ namespace StudentGrowth
             {
                 // Destroy 是延迟到帧末执行的；组件在父面板首次 SetActive(true) 时仍会 OnEnable，
                 // 把显式字号刷回主题字号。先关掉 applyOnAwake，再销毁。
+                // 编辑器构建场景（主菜单）时 Destroy 会报错，必须用 DestroyImmediate。
                 pixel.applyOnAwake = false;
-                UnityEngine.Object.Destroy(pixel);
+                if (Application.isPlaying)
+                {
+                    UnityEngine.Object.Destroy(pixel);
+                }
+                else
+                {
+                    UnityEngine.Object.DestroyImmediate(pixel);
+                }
             }
         }
 
