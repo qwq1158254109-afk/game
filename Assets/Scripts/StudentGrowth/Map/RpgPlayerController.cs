@@ -18,6 +18,9 @@ namespace StudentGrowth
         public bool useMovementBounds;
         public Vector2 movementMin = new Vector2(-3f, -1.45f);
         public Vector2 movementMax = new Vector2(3f, 1.45f);
+        // 2026-11-05：主角在整间相机下显得过小，运行时统一放大到 1.25 倍。
+        // 不动场景/预制体，也不改精灵导入设置；碰撞体随 Transform 一起缩放。
+        public float visualScale = 1.25f;
         public KeyCode interactKey = KeyCode.E;
         public KeyCode alternateInteractKey = KeyCode.Space;
         public KeyCode confirmInteractKey = KeyCode.Return;
@@ -28,6 +31,7 @@ namespace StudentGrowth
         private Vector2 moveInput;
         private bool isRunning;
         private bool legacyInputBlocked;
+        private bool visualScaleApplied;
 
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
         public bool IsMoving => canMove && moveInput.sqrMagnitude > 0f;
@@ -36,7 +40,38 @@ namespace StudentGrowth
         private void Awake()
         {
             EnsureComponents();
+            ApplyVisualScale();
             SetFacingDirection(FacingDirection);
+        }
+
+        /// <summary>
+        /// 放大主角后，按视觉半高/半宽收缩移动边界，避免脚或头穿进墙里。
+        /// 只在运行时生效，不改场景序列化数据。
+        /// </summary>
+        private void ApplyVisualScale()
+        {
+            if (visualScaleApplied)
+            {
+                return;
+            }
+
+            visualScaleApplied = true;
+            if (visualScale <= 0f || Mathf.Approximately(visualScale, 1f))
+            {
+                return;
+            }
+
+            transform.localScale = new Vector3(visualScale, visualScale, 1f);
+            if (!useMovementBounds)
+            {
+                return;
+            }
+
+            // 角色绘制区约 1.84 世界单位高、0.9 宽（64px @ PPU32，含透明边）。
+            float extraHalfHeight = 0.92f * (visualScale - 1f);
+            float extraHalfWidth = 0.45f * (visualScale - 1f);
+            movementMin = new Vector2(movementMin.x + extraHalfWidth, movementMin.y + extraHalfHeight);
+            movementMax = new Vector2(movementMax.x - extraHalfWidth, movementMax.y - extraHalfHeight);
         }
 
         private void Update()
