@@ -441,11 +441,14 @@ namespace StudentGrowth.Editor
         {
             string path = DataRoot + "/" + fileName;
             ActivityData activity = AssetDatabase.LoadAssetAtPath<ActivityData>(path);
-            if (activity == null)
+            if (activity != null)
             {
-                activity = ScriptableObject.CreateInstance<HomeMapActivityData>();
-                AssetDatabase.CreateAsset(activity, path);
+                // 2026-11-08：内容资产是唯一真源。已有资产只读，重建场景不再覆写数值。
+                return activity;
             }
+
+            activity = ScriptableObject.CreateInstance<HomeMapActivityData>();
+            AssetDatabase.CreateAsset(activity, path);
 
             activity.activityId = id;
             activity.displayName = displayName;
