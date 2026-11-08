@@ -1254,3 +1254,17 @@ idle **直接取行走第 1 帧（下沉相）**，四向 diff = 0（2026-11-02 
 - 编译闸门可用：`python Tools/extract_compile_errors.py`（读 tundra，0 error 才算过）。
 - 批量测试**不可用**：batchmode 全量回归起不来；编辑期反射跑批器不展开 `[TestCase]`，只能参考，不能当权威。
 - 文件桥常处于休眠（见 §20.7 的 2026-10-29 补充），判定只看 `--probe` 的 `recommend`。
+
+---
+
+## 22. 内容真源与生成器纪律（2026-11-08）
+
+**内容资产是唯一真源。** 活动 / 结局 / 对话 / NPC / 卡包 / 事件 的数值与文案，以 `Assets/Data`、`Assets/Resources` 下实际入库的 `.asset` 为准；`MvpSampleDataFactory` 只作为「资产缺失时的运行时兜底」，不再承担内容编辑职责。
+
+规则：
+
+1. 生成器只允许「缺失时创建」，不得覆写已存在资产。已改造：`SchoolMapSceneBuilder` / `ClubRoomMapSceneBuilder` / `ParkMapSceneBuilder` / `HomeReferenceMapBuilder` / `NewArtIndoorMapBuilder` / `NewArtShopMapBuilder` / `CapsuleMachineBuilder` / `LibraryLibrarianBuilder` / `HomeMapSceneBuilder` 的活动与卡包创建，`MvpSampleAssetGenerator` 的结局补齐，`NpcDialogueSetGenerator` 的 NPC/对话补齐。
+2. 新增或修改活动 / 结局后必须跑 `Tools/Student Growth/Rebuild Save Content Catalog`，否则存档按 ID 反查会报 `SAVE_CONTENT_MISSING`。
+3. 内容改完跑 `Tools/Student Growth/Content/运行内容体检`：检查重复 ID、不可达活动/结局、零来源属性。
+4. `Tools/Student Growth/Battle/P2|P4/Create ...` 是隔离的沙盒内容生成器，允许覆写 `Resources/StudentGrowth/Battle/P2|P4` 下的测试资产；不要把正式卡牌放进这两个目录。
+5. 想批量重置某份内容时，先删掉对应 `.asset` 再跑生成器，或手动改资产；不要指望生成器「更新」已有资产。

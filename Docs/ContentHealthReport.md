@@ -1,7 +1,7 @@
 # 内容体检报告
 
 > 由 `ContentHealthAudit` 生成（工具位于 `Assets/Scripts/StudentGrowth/Editor/ContentHealthAudit.cs`）
-> 生成时间：2026-10-26 10:37:41
+> 生成时间：2026-11-08 15:31:26
 
 > **口径分两套，并排给出，不静默替换。**
 > 「纸面上界」= 把扫描到的所有来源都算上（含未接线资产、锁死地点内的内容），首版口径，系统性偏乐观。
@@ -68,10 +68,10 @@
 | AddCard | 1 | 有 |
 | UpgradeCard | 0 | ⚠ 零次出现 —— 无来源或无出口 |
 | RemoveCard | 0 | ⚠ 零次出现 —— 无来源或无出口 |
-| AddPlayerStat | 42 | 有 |
+| AddPlayerStat | 52 | 有 |
 | ReducePlayerStat | 0 | ⚠ 零次出现 —— 无来源或无出口 |
 | AddMoney | 3 | 有 |
-| ReducePressure | 7 | 有 |
+| ReducePressure | 9 | 有 |
 | IncreaseMaxEnergy | 2 | 有 |
 | AddItem | 2 | 有 |
 | RemoveItem | 0 | ⚠ 零次出现 —— 无来源或无出口 |
@@ -92,11 +92,11 @@
 | 精力 | 60 | 6 | 6 | 60 | 60 | 有 | 阶段可用活动固定奖励 ｜ activity_rest_early_sleep（早点休息）<br>阶段可用活动固定奖励 ｜ activity_music_break（听音乐放松）<br>活动资产固定奖励 ｜ activity_home_rest_early_sleep（早点休息） |
 | 精力上限 | 60 | 2 | 2 | 64 | 64 | 有 | 阶段可用活动固定奖励 ｜ activity_rest_early_sleep（早点休息）<br>阶段可用活动固定奖励 ｜ activity_music_break（听音乐放松） |
 | 压力 | 20 | 5 | 5 | 41 | 41 | 有 | 阶段Boss失败奖励 ｜ boss_class_quiz（课堂小测）<br>阶段Boss失败奖励 ｜ boss_month_exam（月考）<br>阶段Boss失败奖励 ｜ boss_final_exam（期末综合考试） |
-| 心情 | 60 | 8 | 8 | 85 | 85 | 有 | 阶段可用活动关联事件选项1(稳妥处理) ｜ activity_family_dinner_event（家庭晚饭聊天）<br>阶段可用活动关联事件选项1(稳妥处理) ｜ activity_weekend_plan_event（周末安排）<br>活动资产固定奖励 ｜ activity_club_relax（社团休息） |
+| 心情 | 60 | 9 | 9 | 86 | 86 | 有 | 阶段可用活动关联事件选项1(稳妥处理) ｜ activity_family_dinner_event（家庭晚饭聊天）<br>阶段可用活动关联事件选项1(稳妥处理) ｜ activity_weekend_plan_event（周末安排）<br>活动资产固定奖励 ｜ activity_club_relax（社团休息） |
 | 亲子关系 | 50 | 6 | 6 | 67 | 67 | 有 | 阶段可用活动关联事件选项1(稳妥处理) ｜ activity_family_dinner_event（家庭晚饭聊天）<br>阶段可用活动关联事件选项1(稳妥处理) ｜ activity_weekend_plan_event（周末安排）<br>活动资产固定奖励 ｜ activity_home_family_dinner（家庭晚饭聊天） |
 | 社交 | 40 | 3 | 3 | 50 | 50 | 有 | 活动资产固定奖励 ｜ activity_club_meeting（社团讨论）<br>卡牌效果 ｜ card_social_club_activity（社团活动）<br>卡牌效果 ｜ card_social_group_discussion（小组讨论） |
-| 兴趣 | 40 | 5 | 5 | 53 | 53 | 有 | 活动资产固定奖励 ｜ activity_club_planning（策划社团活动）<br>活动资产固定奖励 ｜ activity_park_flower_viewing（赏花观察）<br>卡牌效果 ｜ card_interest_competition（参加竞赛） |
-| 自信 | 45 | 9 | 9 | 70 | 70 | 有 | 阶段Boss通关奖励 ｜ boss_class_quiz（课堂小测）<br>阶段Boss通关奖励 ｜ boss_month_exam（月考）<br>阶段可用活动固定奖励 ｜ activity_final_review（综合复习） |
+| 兴趣 | 40 | 6 | 6 | 54 | 54 | 有 | 活动资产固定奖励 ｜ activity_club_planning（策划社团活动）<br>事件资产选项2(熟客了，管理员顺手递来一本参考书) ｜ event_library_librarian_talk（图书管理员）<br>活动资产固定奖励 ｜ activity_park_flower_viewing（赏花观察） |
+| 自信 | 45 | 10 | 10 | 71 | 71 | 有 | 阶段Boss通关奖励 ｜ boss_class_quiz（课堂小测）<br>阶段Boss通关奖励 ｜ boss_month_exam（月考）<br>阶段可用活动固定奖励 ｜ activity_final_review（综合复习） |
 | 自主性 | 35 | 5 | 5 | 50 | 50 | 有 | 阶段可用活动关联小游戏成功 ｜ activity_focus_timing_mini（专注计时）<br>活动资产固定奖励 ｜ activity_club_planning（策划社团活动）<br>活动资产固定奖励 ｜ activity_home_computer_study（电脑学习） |
 | 金钱 | 100 | 3 | 3 | 250 | 250 | 有 | 阶段Boss通关奖励 ｜ boss_class_quiz（课堂小测）<br>阶段Boss通关奖励 ｜ boss_month_exam（月考）<br>阶段Boss通关奖励 ｜ boss_final_exam（期末综合考试） |
 
