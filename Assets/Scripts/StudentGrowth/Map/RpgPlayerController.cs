@@ -67,7 +67,7 @@ namespace StudentGrowth
                 return;
             }
 
-            // 角色绘制区约 1.84 世界单位高、0.9 宽（64px @ PPU32，含透明边）。
+            // 角色绘制区约 1.81 世界单位高、1.25 宽（32px @ PPU16，含透明边）。
             float extraHalfHeight = 0.92f * (visualScale - 1f);
             float extraHalfWidth = 0.45f * (visualScale - 1f);
             movementMin = new Vector2(movementMin.x + extraHalfWidth, movementMin.y + extraHalfHeight);
