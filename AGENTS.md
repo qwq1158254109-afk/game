@@ -1148,9 +1148,10 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 | 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
 | --- | --- | --- | --- |
-| 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle，idle 取行走第 1 帧，`IDLE_SRC = {}`） | 64×64 | 32 | **2.0**（绘制约 1.84） |
+| 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle，idle 取第 2 帧） | 32×32 | **16** | **2.0**（绘制约 1.81） |
 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
-| 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
+| 妈妈（家客厅 `home_ref_family_npc_black_hair.png`） | 32×32 | 16 | 2.0 |
+| 旧妈妈 Lucy（`home_family_npc_lucy.png`，仅部分旧场景） | 48×48 | 48 | 1.0 |
 
 碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
 
@@ -1159,21 +1160,22 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 ```text
 PlayerRpg → Animator.runtimeAnimatorController = New20_HomePlayer
   → Assets/Animations/StudentGrowth/New2_0/HomeMap/Player_{Idle,Walk,Run}_{Down,Up,Left,Right}.anim
-      ↑ 由 Tools/build_player_clips.py 生成，帧序列与时长写在文件顶部 CYCLE 表
+      ↑ 4 键 clip；当前 32px 素材第 4 键复用第 2 帧（0-1-2-1）
   → Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{k}.png
-      ↑ 由 Tools/build_player_frames.py 生成，源图在 E:\文档\m，映射写在 FRAME_NAMES
+      ↑ 2026-11-09：由 Tools/install_player_pack.py 从
+        new_anime_character_walk_32x32_with_costumes.png 的粉色组（前 3 列）生成，PPU 16
 ```
 
-**两个脚本是唯一入口，不要手改 `.anim`、也不要直接改帧 PNG**——手改会让帧序列与 clip 时长再次脱节。
+**当前入口是 `Tools/install_player_pack.py`；旧的 64px 生成链（`build_player_frames.py` / `build_player_clips.py`）已停用。** 下面关于 `LOCK_UPPER` / 手臂锁定 / 腿部重建的段落是旧 64px 素材的历史记录，不再适用于当前帧，改帧前先读本节上方的新链路。
 
-| 方向 | 帧数 | 键序列 | Walk 周期 | Run 周期 |
+| 方向 | 唯一帧数 | 键序列 | Walk 周期 | Run 周期 |
 | --- | --- | --- | --- | --- |
-| down | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| up | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| left | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| right | 4 | 0-1-2-3（左向水平镜像） | 0.5 s | 0.25 s |
+| down | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| up | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| left | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| right | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
 
-**四向键数 4 / 4 / 4 / 4，周期统一 0.5 s。** 早期为了「四向统一」把 down/up 凑成 4 键 `0-1-2-1`，等于把「下沉」帧放两遍，一个周期里身体下沉两次，肉眼看到的是「颠」。up 曾经只有 2 帧、周期 0.25 s（4 Hz），比 down 快一倍，也是「上下行走异常」的直接原因——**键数要跟着素材走，但周期必须四向一致**。
+**四向键数 4 / 4 / 4 / 4，周期统一 0.5 s。** 当前 32px 素材每向只有 3 个唯一帧，第 4 键复用第 2 帧；这是素材限制下的 3 帧循环。旧 64px 素材是 4 个独立相位，不要把那套 `0-1-2-3` 相位套到当前素材上。
 
 **正/背面的上半身被锁死在参考帧上（`LOCK_UPPER`）。** 这两向的源帧是各自独立画的，头的位置和宽度、裙摆下缘行号每帧都不同（down 四帧裙摆下缘 56 / 54 / 52 / 51，up 四帧 47 / 46 / 47 / 46），直接连播等于整个人在扭。`Tools/build_player_frames.py` 里的 `lock_upper_body()` 把切分行以上的像素整块换成参考帧：
 
