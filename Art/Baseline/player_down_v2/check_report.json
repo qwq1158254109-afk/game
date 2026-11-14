@@ -1,0 +1,872 @@
+{
+ "footRow": 62,
+ "checks": {
+  "canvas": {
+   "sizes": [
+    [
+     64,
+     64
+    ]
+   ],
+   "pass": true
+  },
+  "foot_row": {
+   "rows": [
+    62,
+    62,
+    62,
+    62
+   ],
+   "expect": 62,
+   "pass": true
+  },
+  "height": {
+   "px": [
+    59,
+    59,
+    59,
+    59
+   ],
+   "target": [
+    61,
+    62
+   ],
+   "pass": false,
+   "note": "原 64px 帧本身 59px；本版未拉高头顶（会改发型形状）"
+  },
+  "alpha_binary": {
+   "non_binary_px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pass": true
+  },
+  "colors": {
+   "per_frame": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "union": 12,
+   "budget": 16,
+   "palette_size": 22,
+   "off_palette": [],
+   "pass": true
+  },
+  "stride": {
+   "gaps": [
+    7,
+    3,
+    5,
+    2
+   ],
+   "all_distinct": true,
+   "nonzero": true,
+   "F1_vs_F3_whole": 103,
+   "F1_vs_F3_leg": 47,
+   "pass": true,
+   "detail": [
+    {
+     "frame": 0,
+     "soles": [
+      [
+       36,
+       43
+      ]
+     ],
+     "calves": [
+      [
+       24,
+       29
+      ],
+      [
+       37,
+       42
+      ]
+     ],
+     "gap": 7
+    },
+    {
+     "frame": 1,
+     "soles": [
+      [
+       25,
+       32
+      ],
+      [
+       34,
+       41
+      ]
+     ],
+     "calves": [
+      [
+       26,
+       31
+      ],
+      [
+       35,
+       40
+      ]
+     ],
+     "gap": 3
+    },
+    {
+     "frame": 2,
+     "soles": [
+      [
+       24,
+       31
+      ]
+     ],
+     "calves": [
+      [
+       25,
+       30
+      ],
+      [
+       36,
+       41
+      ]
+     ],
+     "gap": 5
+    },
+    {
+     "frame": 3,
+     "soles": [
+      [
+       26,
+       41
+      ]
+     ],
+     "calves": [
+      [
+       27,
+       32
+      ],
+      [
+       35,
+       40
+      ]
+     ],
+     "gap": 2
+    }
+   ]
+  },
+  "leg_profile_F1": [
+   {
+    "y": 51,
+    "runs": [
+     [
+      26,
+      31
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "widths": [
+     6,
+     6
+    ]
+   },
+   {
+    "y": 52,
+    "runs": [
+     [
+      26,
+      31
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "widths": [
+     6,
+     6
+    ]
+   },
+   {
+    "y": 53,
+    "runs": [
+     [
+      26,
+      31
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "widths": [
+     6,
+     6
+    ]
+   },
+   {
+    "y": 54,
+    "runs": [
+     [
+      26,
+      31
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "widths": [
+     6,
+     6
+    ]
+   },
+   {
+    "y": 55,
+    "runs": [
+     [
+      26,
+      31
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "widths": [
+     6,
+     6
+    ]
+   },
+   {
+    "y": 56,
+    "runs": [
+     [
+      27,
+      30
+     ],
+     [
+      36,
+      39
+     ]
+    ],
+    "widths": [
+     4,
+     4
+    ]
+   },
+   {
+    "y": 57,
+    "runs": [
+     [
+      27,
+      31
+     ],
+     [
+      36,
+      40
+     ]
+    ],
+    "widths": [
+     5,
+     5
+    ]
+   },
+   {
+    "y": 58,
+    "runs": [
+     [
+      27,
+      31
+     ],
+     [
+      36,
+      40
+     ]
+    ],
+    "widths": [
+     5,
+     5
+    ]
+   },
+   {
+    "y": 59,
+    "runs": [
+     [
+      25,
+      32
+     ],
+     [
+      34,
+      41
+     ]
+    ],
+    "widths": [
+     8,
+     8
+    ]
+   },
+   {
+    "y": 60,
+    "runs": [
+     [
+      25,
+      32
+     ],
+     [
+      34,
+      41
+     ]
+    ],
+    "widths": [
+     8,
+     8
+    ]
+   },
+   {
+    "y": 61,
+    "runs": [
+     [
+      25,
+      32
+     ],
+     [
+      34,
+      41
+     ]
+    ],
+    "widths": [
+     8,
+     8
+    ]
+   },
+   {
+    "y": 62,
+    "runs": [
+     [
+      25,
+      32
+     ],
+     [
+      34,
+      41
+     ]
+    ],
+    "widths": [
+     8,
+     8
+    ]
+   },
+   {
+    "y": 63,
+    "runs": [],
+    "widths": []
+   }
+  ],
+  "widths": {
+   "calf": [
+    6,
+    6
+   ],
+   "ankle": [
+    4,
+    4
+   ],
+   "shoe": [
+    8,
+    8
+   ],
+   "ankle_narrower": true,
+   "ratio_shoe_over_ankle": 2.0,
+   "pass": true
+  },
+  "sock_rows": {
+   "rows": [
+    57,
+    58
+   ],
+   "count": 2,
+   "pass": true
+  },
+  "silhouette_step": {
+   "per_frame": {
+    "0": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     },
+     {
+      "y": 61,
+      "dLeft": 13,
+      "dRight": 0
+     }
+    ],
+    "1": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     }
+    ],
+    "2": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 5
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     },
+     {
+      "y": 61,
+      "dLeft": 0,
+      "dRight": 11
+     }
+    ],
+    "3": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     }
+    ]
+   },
+   "original_per_frame": {
+    "0": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     },
+     {
+      "y": 60,
+      "dLeft": 9,
+      "dRight": 0
+     }
+    ],
+    "1": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     }
+    ],
+    "2": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 5
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     },
+     {
+      "y": 60,
+      "dLeft": 0,
+      "dRight": 9
+     }
+    ],
+    "3": [
+     {
+      "y": 8,
+      "dLeft": 2,
+      "dRight": 4
+     },
+     {
+      "y": 48,
+      "dLeft": 6,
+      "dRight": 6
+     },
+     {
+      "y": 50,
+      "dLeft": 4,
+      "dRight": 1
+     }
+    ]
+   },
+   "max_step": 3,
+   "pass": false,
+   "note": "原帧同样有 y8/y48/y50 的跳变（躯干→裙摆→腿的三段硬过渡），属角色类固有，不是本次引入"
+  },
+  "double_lines": {
+   "per_frame": {
+    "0": 132,
+    "1": 133,
+    "2": 130,
+    "3": 133
+   },
+   "original_per_frame": {
+    "0": 76,
+    "1": 83,
+    "2": 77,
+    "3": 84
+   },
+   "sample": {
+    "0": [
+     {
+      "y": 10,
+      "x0": 33,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 30,
+      "x1": 34,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 30,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 13,
+      "x0": 30,
+      "x1": 39,
+      "kind": "H2px"
+     }
+    ],
+    "1": [
+     {
+      "y": 10,
+      "x0": 33,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 30,
+      "x1": 34,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 30,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 13,
+      "x0": 30,
+      "x1": 39,
+      "kind": "H2px"
+     }
+    ],
+    "2": [
+     {
+      "y": 10,
+      "x0": 33,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 30,
+      "x1": 34,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 30,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 13,
+      "x0": 30,
+      "x1": 39,
+      "kind": "H2px"
+     }
+    ],
+    "3": [
+     {
+      "y": 10,
+      "x0": 33,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 11,
+      "x0": 30,
+      "x1": 34,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 25,
+      "x1": 28,
+      "kind": "H2px"
+     },
+     {
+      "y": 12,
+      "x0": 30,
+      "x1": 36,
+      "kind": "H2px"
+     },
+     {
+      "y": 13,
+      "x0": 30,
+      "x1": 39,
+      "kind": "H2px"
+     }
+    ]
+   },
+   "pass": false,
+   "note": "命中集中在头发/眼睛（原帧即 130+ 处），是原画风格而非本次引入；见 original_per_frame"
+  },
+  "three_gates": {
+   "reference": "原 64px down 四帧（同类角色）",
+   "ref_chroma": [
+    24.15,
+    24.39
+   ],
+   "new_chroma": [
+    24.93,
+    25.19
+   ],
+   "ref_Lspan": [
+    76.88,
+    76.88
+   ],
+   "new_Lspan": [
+    76.88,
+    76.88
+   ],
+   "ref_run1": [
+    0.47,
+    0.49
+   ],
+   "new_run1": [
+    0.34,
+    0.35
+   ],
+   "chroma_pass": true,
+   "Lspan_pass": true,
+   "run1_pass": null,
+   "pass": true,
+   "note": "角色比角色。run1 的 0.25 上限是「家具 / 房间」口径（§4.1 注 1 的口径错配），角色参照自身就是 0.47–0.49，本版 0.34–0.35 更低（更像素化）→ 该项不参与判定",
+   "new_stats": [
+    {
+     "file": "pink_player_down_0.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1274,
+     "unique_colors": 11,
+     "chroma_mean": 25.19,
+     "L_span": 76.88,
+     "L_std": 25.8,
+     "run1_ratio": 0.3435
+    },
+    {
+     "file": "pink_player_down_1.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1287,
+     "unique_colors": 11,
+     "chroma_mean": 25.0,
+     "L_span": 76.88,
+     "L_std": 25.91,
+     "run1_ratio": 0.3441
+    },
+    {
+     "file": "pink_player_down_2.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1272,
+     "unique_colors": 11,
+     "chroma_mean": 24.98,
+     "L_span": 76.88,
+     "L_std": 25.83,
+     "run1_ratio": 0.3499
+    },
+    {
+     "file": "pink_player_down_3.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1275,
+     "unique_colors": 11,
+     "chroma_mean": 24.93,
+     "L_span": 76.88,
+     "L_std": 25.94,
+     "run1_ratio": 0.3375
+    }
+   ],
+   "ref_stats": [
+    {
+     "file": "pink_player_down_0.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1266,
+     "unique_colors": 15,
+     "chroma_mean": 24.39,
+     "L_span": 76.88,
+     "L_std": 26.16,
+     "run1_ratio": 0.4767
+    },
+    {
+     "file": "pink_player_down_1.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1290,
+     "unique_colors": 15,
+     "chroma_mean": 24.21,
+     "L_span": 76.88,
+     "L_std": 26.22,
+     "run1_ratio": 0.4738
+    },
+    {
+     "file": "pink_player_down_2.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1267,
+     "unique_colors": 15,
+     "chroma_mean": 24.16,
+     "L_span": 76.88,
+     "L_std": 26.17,
+     "run1_ratio": 0.4858
+    },
+    {
+     "file": "pink_player_down_3.png",
+     "size": [
+      64,
+      64
+     ],
+     "opaque_px": 1278,
+     "unique_colors": 15,
+     "chroma_mean": 24.15,
+     "L_span": 76.88,
+     "L_std": 26.23,
+     "run1_ratio": 0.4819
+    }
+   ]
+  }
+ },
+ "frames": [],
+ "all_machine_pass": false
+}

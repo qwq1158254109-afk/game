@@ -1,0 +1,494 @@
+{
+ "down_0": {
+  "frame": "pink_player_down_0.png",
+  "size": [
+   64,
+   64
+  ],
+  "top": 2,
+  "bottom": 62,
+  "height": 61,
+  "foot": {
+   "L": [
+    27,
+    30
+   ],
+   "R": [
+    39,
+    42
+   ]
+  },
+  "legRows": [
+   49,
+   62
+  ],
+  "rowGap": {
+   "49": 6,
+   "50": 6,
+   "51": 6,
+   "52": 6,
+   "53": 6,
+   "54": 6,
+   "55": 6,
+   "56": 6,
+   "57": 6,
+   "58": 6,
+   "59": 6,
+   "60": 6,
+   "61": 6,
+   "62": 6
+  },
+  "gapMin": 6,
+  "gapMax": 6,
+  "footCenterDist": 12.0,
+  "widths": {
+   "L": {
+    "legW": 6,
+    "shoeW": 6,
+    "narrowing": 0
+   },
+   "R": {
+    "legW": 6,
+    "shoeW": 6,
+    "narrowing": 0
+   }
+  },
+  "toeLean": {
+   "L": 0.0,
+   "R": 0.0
+  },
+  "toeLeanRefRow": "紧贴鞋上方一行",
+  "collinear": {
+   "L": {
+    "slopePxPerRow": -0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 56,
+    "kneeCenter": 28.5,
+    "hipCenter": 28.5,
+    "ankleCenter": 28.5
+   },
+   "R": {
+    "slopePxPerRow": -0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 56,
+    "kneeCenter": 40.5,
+    "hipCenter": 40.5,
+    "ankleCenter": 40.5
+   }
+  },
+  "rowCenter": {
+   "49": [
+    28.5,
+    40.5
+   ],
+   "50": [
+    28.5,
+    40.5
+   ],
+   "51": [
+    28.5,
+    40.5
+   ],
+   "52": [
+    28.5,
+    40.5
+   ],
+   "53": [
+    28.5,
+    40.5
+   ],
+   "54": [
+    28.5,
+    40.5
+   ],
+   "55": [
+    28.5,
+    40.5
+   ],
+   "56": [
+    28.5,
+    40.5
+   ],
+   "57": [
+    28.5,
+    40.5
+   ],
+   "58": [
+    28.5,
+    40.5
+   ],
+   "59": [
+    28.5,
+    40.5
+   ],
+   "60": [
+    28.5,
+    40.5
+   ],
+   "61": [
+    28.5,
+    40.5
+   ],
+   "62": [
+    28.5,
+    40.5
+   ]
+  }
+ },
+ "down_1": {
+  "frame": "pink_player_down_1.png",
+  "size": [
+   64,
+   64
+  ],
+  "top": 2,
+  "bottom": 62,
+  "height": 61,
+  "foot": {
+   "L": [
+    28,
+    31
+   ],
+   "R": [
+    38,
+    41
+   ]
+  },
+  "legRows": [
+   49,
+   58
+  ],
+  "rowGap": {
+   "49": 4,
+   "50": 4,
+   "51": 4,
+   "52": 4,
+   "53": 4,
+   "54": 4,
+   "55": 4,
+   "56": 4,
+   "57": 4,
+   "58": 4
+  },
+  "gapMin": 4,
+  "gapMax": 4,
+  "footCenterDist": 10.0,
+  "widths": {
+   "L": {
+    "legW": 6,
+    "shoeW": 6,
+    "narrowing": 0
+   }
+  },
+  "toeLean": {
+   "L": 0.0,
+   "R": 0.0
+  },
+  "toeLeanRefRow": "紧贴鞋上方一行",
+  "collinear": {
+   "L": {
+    "slopePxPerRow": -0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 54,
+    "kneeCenter": 29.5,
+    "hipCenter": 29.5,
+    "ankleCenter": 29.5
+   },
+   "R": {
+    "slopePxPerRow": -0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 54,
+    "kneeCenter": 39.5,
+    "hipCenter": 39.5,
+    "ankleCenter": 39.5
+   }
+  },
+  "rowCenter": {
+   "49": [
+    29.5,
+    39.5
+   ],
+   "50": [
+    29.5,
+    39.5
+   ],
+   "51": [
+    29.5,
+    39.5
+   ],
+   "52": [
+    29.5,
+    39.5
+   ],
+   "53": [
+    29.5,
+    39.5
+   ],
+   "54": [
+    29.5,
+    39.5
+   ],
+   "55": [
+    29.5,
+    39.5
+   ],
+   "56": [
+    29.5,
+    39.5
+   ],
+   "57": [
+    29.5,
+    39.5
+   ],
+   "58": [
+    29.5,
+    39.5
+   ]
+  }
+ },
+ "down_2": {
+  "frame": "pink_player_down_2.png",
+  "size": [
+   64,
+   64
+  ],
+  "top": 2,
+  "bottom": 62,
+  "height": 61,
+  "foot": {
+   "L": [
+    28,
+    31
+   ],
+   "R": [
+    39,
+    42
+   ]
+  },
+  "legRows": [
+   49,
+   61
+  ],
+  "rowGap": {
+   "49": 5,
+   "50": 5,
+   "51": 5,
+   "52": 5,
+   "53": 5,
+   "54": 5,
+   "55": 5,
+   "56": 5,
+   "57": 5,
+   "58": 5,
+   "59": 5,
+   "60": 5,
+   "61": 5
+  },
+  "gapMin": 5,
+  "gapMax": 5,
+  "footCenterDist": 11.0,
+  "widths": {
+   "R": {
+    "legW": 6,
+    "shoeW": 6,
+    "narrowing": 0
+   }
+  },
+  "toeLean": {
+   "L": 0.0,
+   "R": 0.0
+  },
+  "toeLeanRefRow": "紧贴鞋上方一行",
+  "collinear": {
+   "L": {
+    "slopePxPerRow": 0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 56,
+    "kneeCenter": 29.5,
+    "hipCenter": 29.5,
+    "ankleCenter": 29.5
+   },
+   "R": {
+    "slopePxPerRow": 0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 56,
+    "kneeCenter": 40.5,
+    "hipCenter": 40.5,
+    "ankleCenter": 40.5
+   }
+  },
+  "rowCenter": {
+   "49": [
+    29.5,
+    40.5
+   ],
+   "50": [
+    29.5,
+    40.5
+   ],
+   "51": [
+    29.5,
+    40.5
+   ],
+   "52": [
+    29.5,
+    40.5
+   ],
+   "53": [
+    29.5,
+    40.5
+   ],
+   "54": [
+    29.5,
+    40.5
+   ],
+   "55": [
+    29.5,
+    40.5
+   ],
+   "56": [
+    29.5,
+    40.5
+   ],
+   "57": [
+    29.5,
+    40.5
+   ],
+   "58": [
+    29.5,
+    40.5
+   ],
+   "59": [
+    29.5,
+    40.5
+   ],
+   "60": [
+    29.5,
+    40.5
+   ],
+   "61": [
+    29.5,
+    40.5
+   ]
+  }
+ },
+ "down_3": {
+  "frame": "pink_player_down_3.png",
+  "size": [
+   64,
+   64
+  ],
+  "top": 2,
+  "bottom": 62,
+  "height": 61,
+  "foot": {
+   "L": [
+    29,
+    32
+   ],
+   "R": [
+    39,
+    42
+   ]
+  },
+  "legRows": [
+   49,
+   58
+  ],
+  "rowGap": {
+   "49": 4,
+   "50": 4,
+   "51": 4,
+   "52": 4,
+   "53": 4,
+   "54": 4,
+   "55": 4,
+   "56": 4,
+   "57": 4,
+   "58": 4
+  },
+  "gapMin": 4,
+  "gapMax": 4,
+  "footCenterDist": 10.0,
+  "widths": {
+   "R": {
+    "legW": 6,
+    "shoeW": 6,
+    "narrowing": 0
+   }
+  },
+  "toeLean": {
+   "L": 0.0,
+   "R": 0.0
+  },
+  "toeLeanRefRow": "紧贴鞋上方一行",
+  "collinear": {
+   "L": {
+    "slopePxPerRow": 0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 54,
+    "kneeCenter": 30.5,
+    "hipCenter": 30.5,
+    "ankleCenter": 30.5
+   },
+   "R": {
+    "slopePxPerRow": -0.0,
+    "maxResidual": 0.0,
+    "meanResidual": 0.0,
+    "kneeRow": 54,
+    "kneeCenter": 40.5,
+    "hipCenter": 40.5,
+    "ankleCenter": 40.5
+   }
+  },
+  "rowCenter": {
+   "49": [
+    30.5,
+    40.5
+   ],
+   "50": [
+    30.5,
+    40.5
+   ],
+   "51": [
+    30.5,
+    40.5
+   ],
+   "52": [
+    30.5,
+    40.5
+   ],
+   "53": [
+    30.5,
+    40.5
+   ],
+   "54": [
+    30.5,
+    40.5
+   ],
+   "55": [
+    30.5,
+    40.5
+   ],
+   "56": [
+    30.5,
+    40.5
+   ],
+   "57": [
+    30.5,
+    40.5
+   ],
+   "58": [
+    30.5,
+    40.5
+   ]
+  }
+ }
+}

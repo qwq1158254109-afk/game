@@ -1,0 +1,186 @@
+{
+ "canvas": [
+  64,
+  64
+ ],
+ "footRow": 62,
+ "frames": [
+  {
+   "frame": 0,
+   "bbox": [
+    14,
+    49,
+    4,
+    62
+   ],
+   "height": 59,
+   "colors": 12,
+   "colorsList": [
+    "1C0F1B",
+    "39353E",
+    "3A1738",
+    "5A3455",
+    "855378",
+    "9E8CA4",
+    "B33843",
+    "D37FA0",
+    "D7D1DE",
+    "F9B1C3",
+    "FAE0E1",
+    "FFFEFF"
+   ],
+   "footRowPixels": [
+    36,
+    43
+   ],
+   "leftCalfX": [
+    24,
+    29
+   ],
+   "rightCalfX": [
+    37,
+    42
+   ],
+   "gap": 7,
+   "lift": "left"
+  },
+  {
+   "frame": 1,
+   "bbox": [
+    14,
+    49,
+    4,
+    62
+   ],
+   "height": 59,
+   "colors": 12,
+   "colorsList": [
+    "1C0F1B",
+    "39353E",
+    "3A1738",
+    "5A3455",
+    "855378",
+    "9E8CA4",
+    "B33843",
+    "D37FA0",
+    "D7D1DE",
+    "F9B1C3",
+    "FAE0E1",
+    "FFFEFF"
+   ],
+   "footRowPixels": [
+    25,
+    41
+   ],
+   "leftCalfX": [
+    26,
+    31
+   ],
+   "rightCalfX": [
+    35,
+    40
+   ],
+   "gap": 3,
+   "lift": null
+  },
+  {
+   "frame": 2,
+   "bbox": [
+    14,
+    49,
+    4,
+    62
+   ],
+   "height": 59,
+   "colors": 12,
+   "colorsList": [
+    "1C0F1B",
+    "39353E",
+    "3A1738",
+    "5A3455",
+    "855378",
+    "9E8CA4",
+    "B33843",
+    "D37FA0",
+    "D7D1DE",
+    "F9B1C3",
+    "FAE0E1",
+    "FFFEFF"
+   ],
+   "footRowPixels": [
+    24,
+    31
+   ],
+   "leftCalfX": [
+    25,
+    30
+   ],
+   "rightCalfX": [
+    36,
+    41
+   ],
+   "gap": 5,
+   "lift": "right"
+  },
+  {
+   "frame": 3,
+   "bbox": [
+    14,
+    49,
+    4,
+    62
+   ],
+   "height": 59,
+   "colors": 12,
+   "colorsList": [
+    "1C0F1B",
+    "39353E",
+    "3A1738",
+    "5A3455",
+    "855378",
+    "9E8CA4",
+    "B33843",
+    "D37FA0",
+    "D7D1DE",
+    "F9B1C3",
+    "FAE0E1",
+    "FFFEFF"
+   ],
+   "footRowPixels": [
+    26,
+    41
+   ],
+   "leftCalfX": [
+    27,
+    32
+   ],
+   "rightCalfX": [
+    35,
+    40
+   ],
+   "gap": 2,
+   "lift": null
+  }
+ ],
+ "remap": {
+  "#E59DB6": "#D37FA0",
+  "#BA688F": "#D37FA0",
+  "#C0B7C9": "#D7D1DE",
+  "#852739": "#B33843"
+ },
+ "unionColors": 12,
+ "unionList": [
+  "1C0F1B",
+  "39353E",
+  "3A1738",
+  "5A3455",
+  "855378",
+  "9E8CA4",
+  "B33843",
+  "D37FA0",
+  "D7D1DE",
+  "F9B1C3",
+  "FAE0E1",
+  "FFFEFF"
+ ]
+}
