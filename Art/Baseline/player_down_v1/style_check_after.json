@@ -1,0 +1,260 @@
+{
+ "palette": [
+  "#1C0F1B",
+  "#342216",
+  "#39353E",
+  "#3A1738",
+  "#4A148C",
+  "#4F8061",
+  "#5A3455",
+  "#6D3E24",
+  "#855378",
+  "#9A6235",
+  "#9E8CA4",
+  "#A0453E",
+  "#B33843",
+  "#C8A47E",
+  "#D37FA0",
+  "#D7D1DE",
+  "#E2B24C",
+  "#F0D9A5",
+  "#F9B1C3",
+  "#FAE0E1",
+  "#FFE5B8",
+  "#FFFEFF"
+ ],
+ "materials": {
+  "纸": [
+   "#FFE5B8",
+   "#C8A47E",
+   "#9A6235"
+  ],
+  "木": [
+   "#9A6235",
+   "#6D3E24",
+   "#342216"
+  ],
+  "墨": [
+   "#6D3E24",
+   "#342216",
+   "#342216"
+  ],
+  "金属": [
+   "#FFE5B8",
+   "#E2B24C",
+   "#9A6235"
+  ],
+  "织物": [
+   "#C8A47E",
+   "#4F8061",
+   "#342216"
+  ],
+  "玻璃": [
+   "#FFE5B8",
+   "#F0D9A5",
+   "#C8A47E"
+  ]
+ },
+ "maxColors": 16,
+ "results": [
+  {
+   "file": "pink_player_down_0.png",
+   "size": [
+    64,
+    64
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#5A3455",
+    "#855378",
+    "#B33843",
+    "#D37FA0",
+    "#F9B1C3",
+    "#FAE0E1",
+    "#FFFEFF"
+   ],
+   "colorCount": 10,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": false,
+   "edge_colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#855378",
+    "#F9B1C3"
+   ],
+   "material_tones": false,
+   "material_families": [],
+   "material_tone_count": {},
+   "edge_L": {
+    "top": 22.3,
+    "bottom": 22.2,
+    "left": 33.0,
+    "right": 34.9
+   },
+   "light_dir": false,
+   "quad_L": {
+    "TL": 67.1,
+    "TR": 69.1,
+    "BL": 60.4,
+    "BR": 54.7
+   },
+   "brightest_quad": "TR",
+   "pass": false
+  },
+  {
+   "file": "pink_player_down_1.png",
+   "size": [
+    64,
+    64
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#5A3455",
+    "#855378",
+    "#B33843",
+    "#D37FA0",
+    "#F9B1C3",
+    "#FAE0E1",
+    "#FFFEFF"
+   ],
+   "colorCount": 10,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": false,
+   "edge_colors": [
+    "#1C0F1B",
+    "#3A1738",
+    "#855378"
+   ],
+   "material_tones": false,
+   "material_families": [],
+   "material_tone_count": {},
+   "edge_L": {
+    "top": 22.3,
+    "bottom": 22.2,
+    "left": 33.0,
+    "right": 34.9
+   },
+   "light_dir": false,
+   "quad_L": {
+    "TL": 67.1,
+    "TR": 69.1,
+    "BL": 60.4,
+    "BR": 54.0
+   },
+   "brightest_quad": "TR",
+   "pass": false
+  },
+  {
+   "file": "pink_player_down_2.png",
+   "size": [
+    64,
+    64
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#5A3455",
+    "#855378",
+    "#B33843",
+    "#D37FA0",
+    "#F9B1C3",
+    "#FAE0E1",
+    "#FFFEFF"
+   ],
+   "colorCount": 10,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": false,
+   "edge_colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#855378"
+   ],
+   "material_tones": false,
+   "material_families": [],
+   "material_tone_count": {},
+   "edge_L": {
+    "top": 22.3,
+    "bottom": 20.6,
+    "left": 33.0,
+    "right": 34.9
+   },
+   "light_dir": false,
+   "quad_L": {
+    "TL": 67.1,
+    "TR": 69.1,
+    "BL": 60.3,
+    "BR": 54.7
+   },
+   "brightest_quad": "TR",
+   "pass": false
+  },
+  {
+   "file": "pink_player_down_3.png",
+   "size": [
+    64,
+    64
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#3A1738",
+    "#5A3455",
+    "#855378",
+    "#B33843",
+    "#D37FA0",
+    "#F9B1C3",
+    "#FAE0E1",
+    "#FFFEFF"
+   ],
+   "colorCount": 10,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": false,
+   "edge_colors": [
+    "#1C0F1B",
+    "#39353E",
+    "#855378"
+   ],
+   "material_tones": false,
+   "material_families": [],
+   "material_tone_count": {},
+   "edge_L": {
+    "top": 22.3,
+    "bottom": 22.2,
+    "left": 33.0,
+    "right": 34.9
+   },
+   "light_dir": false,
+   "quad_L": {
+    "TL": 67.1,
+    "TR": 69.1,
+    "BL": 60.7,
+    "BR": 54.3
+   },
+   "brightest_quad": "TR",
+   "pass": false
+  }
+ ]
+}
