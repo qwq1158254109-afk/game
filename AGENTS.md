@@ -1018,6 +1018,9 @@ V0.2 推荐顺序：
 - 删脚本后首次 recompile 报 CS2001 属清单缓存，`Assets/Refresh` 即解。
 - PlayMode `run_tests` 会卡死，禁用；EditMode 可用。
 - 输入测试用“等鼠标静默（45 帧）再注入”的干净注入法。
+- **aseprite MCP（2026-11-10 接入）**：配置在 `C:\Users\cyl\.codebuddy\mcp.json` 的 `aseprite` 条目，`command` 直连 `E:\Aseprite\aseprite-mcp\.venv\Scripts\python.exe`，**不走 `uv run`**（`uv` 不在 PATH，实际在 `C:\Users\cyl\.local\bin\uv.exe`；`.venv` 依赖已齐，直连启动行为确定）。`env` 必须给 `PYTHONPATH=E:\Aseprite\aseprite-mcp`、`ASEPRITE_PATH=E:\Aseprite\build\bin\aseprite.exe`（裸 `aseprite` 不在 PATH，缺了会回退到该命令并报错）、`ASEPRITE_TIMEOUT_SECONDS=120`、`PYTHONUTF8=1`。实测 **123 个工具**、握手 0.86 s。接线细节与六类故障排查见 `Docs/aseprite-mcp-setup.md`。
+- **aseprite MCP 的绝对路径只要含中文就静默失败**：`create_canvas("E:\\大创项目\\x.aseprite")` 返回成功，但磁盘上没有文件、也不报错。规则：所有 `.aseprite` 与导出的 PNG 先落 `E:/Aseprite/aseprite-mcp/<子目录>/`（纯 ASCII），再用 `Copy-Item` 搬回项目。
+- **`aseprite.exe --version` 无 stdout 输出，不代表不可用**：判据是 `-b --script` 批处理能否出图（实测 0.22 s / exit 0）。
 
 ### 20.5 UI / 地图修改入口
 
@@ -1125,6 +1128,57 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 若哪天又开始假活，先跑 `python Tools/unity_cmd.py --probe` 看 `mcp.reason`：`timeout-zombie` 说明补丁失效（多半是包被升级了），按上表重打即可。
 
+### 20.8 美术任务标准链路（2026-11-10 新增）
+
+任何「画 / 改像素素材」的任务都走这条链。**方法论在 `pixel-art-spec` 技能里**（`C:\Users\cyl\.codebuddy\skills\pixel-art-spec\SKILL.md` + `references/` 9 篇），本节只定义流程、工具与闸门，不复述画法。
+
+| 步 | 动作 | 判据 / 产物 |
+| --- | --- | --- |
+| 0 | **判轨道** | A 可程序化（地板 / 墙带 / UI 边框 / 瓦片 / 量化）→ 脚本可生成；B 有机形体（角色 / NPC / 家具轮廓 / 手）→ **脚本只能检测与导出**。灰线（人写常量表 vs 公式解边界）见技能 §「灰线判据」 |
+| 1 | **填 SPECC 卡** | S 尺寸 / P 透视 / C 色彩光影 / C 构图，四项填不出不开工。单据落 `Art/Baseline/<件名>/SPECC.md`。**另加两项必填**：①**比例锚点**（鞋宽:鞋高 / 鞋宽:踝宽 / 腿长:身高 / 间隙:鞋宽，区间见技能 §比例锚点）②**镜像公式**（对称部件的映射，本项目 `x' = 65 − x`） |
+| 2 | **定口径** | 先确认改的是 §21.2 里的哪套（现行上线 / down 试点 / 美术基准图）。三套世界高都是 2.0，**像素密度不同，不许混改** |
+| 3 | **Aseprite MCP 绘制** | 一律先落 `E:/Aseprite/aseprite-mcp/<子目录>/`（ASCII），导出后 `Copy-Item` 搬回项目（见 §20.4）。逐帧只能用 `run_lua_script` / `draw_path` |
+| 4 | **机检** | 见下方命令块；FAIL 必修，WARN 逐条人工确认 |
+| 5 | **人眼四关** | ① **剪影先行**：`Tools/shape_preview.py` 填黑后能读出「两条腿 + 两只鞋」，且底部跨度表显示两鞋等宽平行（出现一侧宽一侧窄 = 外八，两侧同宽但整体过宽 = 扁片）② 8× 并排 + 1:1 同屏都看过 ③ **肢体连贯**：腿与身体色阶数相当、无贴片感、裙摆有投影 ④ 角色帧实机 Play 看「迈步还是滑行」 |
+| 6 | **入库** | `Assets/` 同名同 GUID 覆盖，`.meta` 保持 PPU / pivot / Point / 无压缩；改完跑 `Assets/Refresh` 确认 0 error |
+| 7 | **提交** | 按 §11.1 切 `feat/xxx`；美术任务额外要求**对照图**入 commit（放 `Art/Baseline/<件名>/review/`，不进 `Assets/`） |
+| 8 | **版本纪律** | 每次改形都记一行：`vN：改了什么 / 为什么 / 可能引入什么`。**同一参数被改第 3 次时，停下来回到第 1 步重定锚点** —— 2026-11-10 的鞋宽（7→9→8）与肤色（3 次）都是这么耗掉的 |
+
+机检命令（2026-11-10 实测参数）：
+
+```bash
+python Tools/limb_check.py <帧目录> --prefix <帧前缀>       # 肢体一致性七项：色阶量级 / 板外色 / 裙摆投影 / 双脚平齐 / 支撑脚锁定 / 身体起伏 / 左右镜像（跨度集合，不受抬脚误报）
+python Tools/shape_preview.py <png> --scale 8 --out <剪影.png>  # 剪影 + 底部 8 行跨度表，用于开工前定形与判外八/扁片
+python Tools/art_style_check.py <png...> --max-colors 18   # 尺寸/alpha 二值/色板/描边闭；角色 18（2026-11-10 从 16 上调），家具默认 8
+python Tools/seam_check.py <png> --spec <seams/xxx.json>   # 接缝；逐帧填 spec，不能共用一份
+python Tools/pixel_style_gate.py --class-dir <同类参照目录> --asset <png> --silhouette
+python Tools/pixel_eyecheck.py side --old <旧.png> --new <新.png> --out <out.png> --scale 8 --grid
+python Tools/pixel_eyecheck.py composite --room <room.png> --out <out.png> --put <name.png>@<x>,<y>
+python Tools/fix_pixel_art.py <路径>                        # 仅 AI 生图 / 放大图，见 §20.6
+```
+
+技能自带两个（**依赖系统 python 的 numpy + pillow；不要用 aseprite-mcp 的 `.venv`，它没装 numpy**）：
+
+```bash
+python "C:/Users/cyl/.codebuddy/skills/pixel-art-spec/scripts/check_sprite.py" <png> --size <WxH> --max-colors <N>
+python "C:/Users/cyl/.codebuddy/skills/pixel-art-spec/scripts/check_sprite_set.py" <帧目录> --size <WxH> --anchor <Y>
+```
+
+**动作与肢体验收（2026-11-10 依据调研新增；依据与画法见技能 §腿部 / §肢体光影统一 / §走路循环）**：
+
+| 项 | 判据 | 怎么验 |
+| --- | --- | --- |
+| 腿部三段 | 大腿上粗下细 / 膝有 1 px 转折 / 踝是最窄行 / 鞋比踝宽 ≥2 px | 逐行 dump `(y, x0, x1, color)`，看宽度是否单调变化 |
+| 腿部色阶 | **每种材质各 ≥3 档**：肤色亮 / 中 / 暗、鞋亮 / 中 / 暗。「腿区总色数 ≥3」会误判（描边 + 肤色 + 袜 + 鞋 = 4 色仍可能是平涂） | 按材质分组统计直方图，逐个材质看档数 |
+| 跨部位一致 | 腿与身体色板**交集 ≥80%** | 分别统计腿区与身体区色集求交集 |
+| 裙摆投影 | 裙摆下缘到鞋底之间有 **1–2 行投影色** | dump 该区间，检查是否有非肤色的暗阶 |
+| 双脚平齐 | 循环里**不得**有「双腿等宽并排、鞋底同一行」的帧 | 逐帧比 x 区间与鞋底行号 |
+| 支撑脚锁定 | 承重帧里支撑脚的 x 区间与鞋底行号不变 | 相邻帧对比 |
+| 身体起伏 | 四帧身体（头发顶行）有 **1–2 px** 差 | 逐帧 bbox top |
+| 动作可读 | 看起来在**迈步**、不在**滑行** | 人眼，8× 循环播放 |
+
+**四条不许跳的闸门**：轨道判错 → 后面全白做；机检 FAIL 直接入库 → 违反 §20.3「结论必须有证据」；机械全绿不做人眼 → 几何指标全绿仍可能是断腿；**用「移植其他方向的腿」代替重画 → 形与光影必然错位**（2026-11-10 实测：up 直接搬 down 的腿，宽度对了但步态消失、腿部仍只有 1 档色阶）。
+
 ---
 
 ## 21. 当前状态快照（2026-10-29）
@@ -1144,14 +1198,20 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 ### 21.2 角色像素尺度（改角色前必须读）
 
-三套基准并存，这是「角色看起来诡异」的直接原因：
+**四套并存，且分属三种身份** —— 这既是「角色看起来诡异」的直接原因，也是误改素材的主因：
 
-| 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
-| --- | --- | --- | --- |
-| 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle，idle 取第 2 帧） | 32×32 | **16** | **2.0**（绘制约 1.81） |
-| 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
-| 妈妈（家客厅 `home_ref_family_npc_black_hair.png`） | 32×32 | 16 | 2.0 |
-| 旧妈妈 Lucy（`home_family_npc_lucy.png`，仅部分旧场景） | 48×48 | 48 | 1.0 |
+| 身份 | 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
+| --- | --- | --- | --- | --- |
+| **现行上线** | 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle，idle 取第 2 帧） | 32×32 | **16** | **2.0**（绘制约 1.81） |
+| 现行上线 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
+| 现行上线 | 妈妈（家客厅 `home_ref_family_npc_black_hair.png`） | 32×32 | 16 | 2.0 |
+| 旧场景 | 旧妈妈 Lucy（`home_family_npc_lucy.png`，仅部分旧场景） | 48×48 | 48 | 1.0 |
+| **down 试点** | `PinkPlayer64/Frames`（**仅 down 5 张**：down_0..3 + idle，无 up / left / right） | 64×64 | 32 | 2.0（绘制 61–62 px） |
+| **美术基准图** | `Art/Baseline/*`（不进 `Assets/`，只作色板与规格来源） | 64×64 | 施工值 32 | 1.906（61 px ÷ 32） |
+
+> **三套的世界高都是 2.0 量级，差异是像素密度不是尺寸**：64÷32 = 32÷16 = 2.0。
+> 误改风险最高的是 `PinkPlayer` 与 `PinkPlayer64` 混用 —— **改 ① 等于改游戏，改 ② 只是试验田**（② 目前整目录未跟踪，`Player_{Idle,Walk,Run}_Down64.anim` 与 `New20_HomePlayer.controller` 的改动也尚未提交）。
+> 基准图 `Art/Baseline/*` 与上线素材不是同一条链：它由 `Tools/baseline_build.py` 从备份源帧重建，只写 `Art/Baseline/`，**不写 `Assets/`**。
 
 碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
 
