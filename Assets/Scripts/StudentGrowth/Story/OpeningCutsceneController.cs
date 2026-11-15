@@ -31,7 +31,6 @@ namespace StudentGrowth
         private const int MotherSortingOrder = 1500;
         private const float BedHeadOffset = 2.45f;
         private const float CloseOrthoSize = 4.7f;
-        private const float RoomOrthoSize = 9.25f;
         private const float CameraPullSeconds = 1.8f;
         private const float MotherWalkSeconds = 3f;
 
@@ -148,8 +147,50 @@ namespace StudentGrowth
                 }
 
                 sceneCamera.orthographicSize = cameraTargetOrtho;
-                sceneCamera.transform.position = cameraTargetPosition;
+                sceneCamera.transform.position = ClampToRoom(cameraTargetPosition, cameraTargetOrtho);
             }
+
+            UpdateMotherSorting();
+        }
+
+        /// <summary>
+        /// 把镜头中心夹在房间的相机边界里，取景不越出画布。
+        /// 开场是直接写相机位置的，绕过了 MapCameraController 的夹取；
+        /// 近景对准床（床贴着北墙、靠西）时，不夹就会拍到画布外的黑底。
+        /// </summary>
+        private Vector3 ClampToRoom(Vector3 position, float orthoSize)
+        {
+            Collider2D boundsCollider = cameraController != null ? cameraController.cameraBounds : null;
+            if (boundsCollider == null || sceneCamera == null)
+            {
+                return position;
+            }
+
+            Bounds bounds = boundsCollider.bounds;
+            float halfHeight = orthoSize;
+            float halfWidth = orthoSize * sceneCamera.aspect;
+            position.x = halfWidth * 2f >= bounds.size.x
+                ? bounds.center.x
+                : Mathf.Clamp(position.x, bounds.min.x + halfWidth, bounds.max.x - halfWidth);
+            position.y = halfHeight * 2f >= bounds.size.y
+                ? bounds.center.y
+                : Mathf.Clamp(position.y, bounds.min.y + halfHeight, bounds.max.y - halfHeight);
+            return position;
+        }
+
+        /// <summary>
+        /// 妈妈的脚在床尾下沿以南时，她站在床的前面，必须画在被子覆盖层和躺着的主角之上；
+        /// 否则固定的 MotherSortingOrder 低于被子，她从床前走过会整个人钻到被子底下。
+        /// </summary>
+        private void UpdateMotherSorting()
+        {
+            if (motherRenderer == null || motherPivot == null)
+            {
+                return;
+            }
+
+            bool inFrontOfBed = bedRenderer != null && motherPivot.position.y < bedBottomCenter.y;
+            motherRenderer.sortingOrder = inFrontOfBed ? BlanketSortingOrder + 10 : MotherSortingOrder;
         }
 
         private void CacheBed()
@@ -181,7 +222,11 @@ namespace StudentGrowth
             if (door != null)
             {
                 Vector3 doorPosition = door.transform.position;
-                motherStart = new Vector2(doorPosition.x - 0.695f, doorPosition.y + 0.55f);
+                // 横着走的那一段要整个人在床尾以南：妈妈身高 2.0，脚线至少比床尾下沿低 1.9，
+                // 否则她的上半身会压在床尾上，看起来像踩着床走过去。
+                // 旧布局里床尾在 y=3.2，这个下限（1.3）高于 0.55，所以旧路线不变。
+                float walkY = Mathf.Min(doorPosition.y + 0.55f, bounds.min.y - 1.9f);
+                motherStart = new Vector2(doorPosition.x - 0.695f, walkY);
             }
         }
 
@@ -564,12 +609,12 @@ namespace StudentGrowth
                 elapsed += Time.deltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / CameraPullSeconds));
                 cameraTargetPosition = Vector3.Lerp(startPosition, endPosition, t);
-                cameraTargetOrtho = Mathf.Lerp(startSize, RoomOrthoSize, t);
+                cameraTargetOrtho = Mathf.Lerp(startSize, originalOrthoSize, t);
                 yield return null;
             }
 
             cameraTargetPosition = endPosition;
-            cameraTargetOrtho = RoomOrthoSize;
+            cameraTargetOrtho = originalOrthoSize;
         }
 
         private IEnumerator PullCameraToPlayer(float duration)
