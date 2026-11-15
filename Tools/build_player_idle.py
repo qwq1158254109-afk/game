@@ -10,7 +10,9 @@
 做两件事，都只搬运已有像素，不新画任何形体：
 
 1. 静止帧 A（pink_player_{dir}_idle.png）= 某一张行走帧的逐像素拷贝。
-       down / up    取第 1 帧（双脚并排着地，本来就是站姿）
+       down         取 Tools/player_source/front_idle.png（2026-11-15 验收的新正面站姿，
+                    由 Tools/player_front_idle.py 从角色姿态表拼出）；该文件不存在时退回第 1 帧
+       up           取第 1 帧（双脚并排着地，本来就是站姿）
        left / right 取第 3 帧
 
    侧向为什么不再取第 1 帧（2026-11-15 检查静止素材的结论）：
@@ -27,6 +29,9 @@
 2. 静止帧 B（pink_player_{dir}_idle_b.png）= A 的上半身整体下移 1 px，用作呼吸。
    SEAM[dir] 是裙摆下缘下面的第一行腿：这一行以上整体下移一行（裙摆盖住最上面那行腿），
    这一行以下的腿和脚原样不动，所以脚底行不变、腿的轮廓不变。
+
+3. HUD 头像 Assets/Resources/StudentGrowth/Art/Portraits/pink_player_idle_256.png
+   = 正面静止帧 A 最近邻放大 4 倍。
 
 新建的 idle_b 没有 .meta 时，从同方向 idle 的 .meta 复制一份并换一个新 GUID，
 保证导入设置（PPU 32 / Point / 无压缩）一致。已有的 .meta 不会被改。
@@ -49,6 +54,13 @@ IDLE_FROM = {"down": 1, "up": 1, "left": 3, "right": 3}
 
 # 呼吸帧的切分行 = 裙摆下缘的下一行（实测裙摆最后一行：down 50 / up 48 / left 50 / right 50）
 SEAM = {"down": 51, "up": 49, "left": 51, "right": 51}
+
+# 独立的静止源图（存在时优先于 IDLE_FROM）及其切分行。
+# 新正面站姿的裙摆最后一行是第 47 行，第 48 行是裙底投影，所以切在 48。
+IDLE_OVERRIDE = {"down": (os.path.join(PROJECT, "Tools", "player_source", "front_idle.png"), 48)}
+
+PORTRAIT = os.path.join(PROJECT, "Assets", "Resources", "StudentGrowth", "Art", "Portraits", "pink_player_idle_256.png")
+PORTRAIT_SCALE = 4
 
 
 def path(direction, suffix):
@@ -90,12 +102,29 @@ def main():
 
     problems = []
     for direction in DIRECTIONS:
-        idle = load(direction, str(IDLE_FROM[direction]))
-        idle_b = breathe(idle, SEAM[direction])
+        seam = SEAM[direction]
+        override = IDLE_OVERRIDE.get(direction)
+        if override and os.path.exists(override[0]):
+            idle = np.array(Image.open(override[0]).convert("RGBA"))
+            seam = override[1]
+            if idle.shape[:2] != (64, 64):
+                sys.exit("静止源图不是 64x64：" + override[0])
+        else:
+            idle = load(direction, str(IDLE_FROM[direction]))
+        idle_b = breathe(idle, seam)
 
         # 腿与脚必须原样保留：切分行以下 A、B 逐像素相同
-        if not np.array_equal(idle[SEAM[direction] + 1:], idle_b[SEAM[direction] + 1:]):
+        if not np.array_equal(idle[seam + 1:], idle_b[seam + 1:]):
             sys.exit("内部错误：呼吸帧改到了腿")
+
+        if direction == "down":
+            portrait = np.repeat(np.repeat(idle, PORTRAIT_SCALE, axis=0), PORTRAIT_SCALE, axis=1)
+            same = os.path.exists(PORTRAIT) and np.array_equal(
+                np.array(Image.open(PORTRAIT).convert("RGBA")), portrait)
+            if not same:
+                problems.append("HUD 头像与正面静止帧不一致")
+                if not check_only:
+                    Image.fromarray(portrait).save(PORTRAIT)
 
         for suffix, wanted in (("idle", idle), ("idle_b", idle_b)):
             target = path(direction, suffix)

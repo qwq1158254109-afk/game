@@ -1219,12 +1219,17 @@ capture_arms（锁身前存手臂 + 用 body_shift 算身体偏移）
 
 | 方向 | idle 取自 | 理由 |
 | --- | --- | --- |
-| down / up | 行走第 1 帧 | 双脚并排着地，本来就是站姿 |
+| down | `Tools/player_source/front_idle.png`（独立源图） | 2026-11-15 验收的新正面站姿，见下 |
+| up | 行走第 1 帧 | 双脚并排着地，本来就是站姿 |
 | left / right | 行走第 **3** 帧 | 直立的单脚支撑相，侧面只露一条腿，读作并腿站立 |
 
 侧向不再取第 1 帧：那是迈步的「下沉」相（身体前倾、两脚一前一后，朝右后脚还离地一行），也是整个循环里身体最低的一帧——头发起始行朝左第 12 行、朝右第 10 行，而正背面是第 8 行，原地转身头会掉 2~4 px；左向第 1 帧上还有一条只在该帧出现的红线。换成第 3 帧后四向头发起始行为 8 / 9 / 8 / 8，呆毛顶行四向都是第 4 行。**只是换取哪一帧，没有新画任何像素**，下面「不要重画 / 拼接静止帧的腿」的结论不变。
 
-静止是两帧呼吸：`idle`（0.75 s）→ `idle_b`（0.5 s，裙摆下缘以上整体下移 1 px，腿和脚原样不动），循环 1.25 s。`idle_b` 的 `.meta` 由脚本从同向 `idle` 复制并换新 GUID。立绘 `pink_player_idle_256.png` 仍是正面 idle 的 4 倍放大，不受影响。
+静止是两帧呼吸：`idle`（0.75 s）→ `idle_b`（0.5 s，裙摆下缘以上整体下移 1 px，腿和脚原样不动），循环 1.25 s。`idle_b` 的 `.meta` 由脚本从同向 `idle` 复制并换新 GUID。立绘 `pink_player_idle_256.png` 是正面 idle 的 4 倍放大，由 `build_player_idle.py` 一并生成。
+
+**正面静止是独立源图（2026-11-15）。** 用户提供了一张 256×256、1 倍原生像素的角色姿态表（`Tools/player_source/character_sheet_20261115.png`），`python Tools/player_front_idle.py` 用 Aseprite 从它拼出候选帧：上半身取表里的「正面站立」，两条腿取「正面挥手」（肤色腿 + 袜口 + 短袜 + 红鞋，与背面、侧面一致；原来的正面腿是灰白直筒）。验收后的那一帧存为 `Tools/player_source/front_idle.png`，`build_player_idle.py` 发现它存在就用它当正面静止帧，并由它派生呼吸帧和 HUD 头像 `pink_player_idle_256.png`（4 倍放大）。删掉这个文件就退回「正面行走第 1 帧」。
+
+⚠️ 新正面站姿与正面行走 4 帧**不是同一张图**（相差约 980 px：脸、头发、衬衫画法都略有不同，腿的画法完全不同），从站立起步的一瞬间画面会跳。姿态表里没有正面行走的姿态，行走帧暂时没法跟着换。
 
 管线顺序：`build_player_frames.py`（需要源图）→ `fix_player_side_frames.py` → `build_player_idle.py` → `build_player_clips.py`。
 
