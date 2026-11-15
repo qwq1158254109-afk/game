@@ -1,6 +1,8 @@
 """Rebuild the eight player Walk/Run clips (plus the four Idle clips) from a table.
 
-The Idle clips reuse walk frame 1 as their only sprite — there is no separate idle PNG.
+The Idle clips are a two-frame breath: pink_player_{dir}_idle.png (0.75 s) then
+pink_player_{dir}_idle_b.png (0.5 s, upper body 1 px lower), looping. Both PNGs come
+from Tools/build_player_idle.py, which also decides which walk frame the idle pose is.
 
 Why this exists: the clips were previously hand-edited, so the four directions
 ended up with different key counts and therefore different cycle lengths. The
@@ -50,10 +52,11 @@ RUN_KEYS = {
 STOP_WALK = {"down": 0.5, "up": 0.5, "left": 0.5, "right": 0.5}
 STOP_RUN = {"down": 0.25, "up": 0.25, "left": 0.25, "right": 0.25}
 
-# 静止帧仍是独立 PNG（`pink_player_{dir}_idle.png`），由 build_player_frames.py 生成。
-# 当前 `IDLE_SRC` 留空，内容就是「行走第 1 帧」的逐像素拷贝（四向 diff = 0）；
-# 以后若把源图填回 `IDLE_SRC`，这里无需改动，仍指向同一个 idle 文件。
-IDLE_SPRITE = "pink_player_{dir}_idle.png"
+# 静止是两帧呼吸（2026-11-15）：A = 站姿，B = 上半身下移 1 px。两张都由
+# Tools/build_player_idle.py 生成（A 取哪张行走帧也由它决定：正背面第 1 帧、侧向第 3 帧）。
+# 两帧不等时（0.75 s + 0.5 s）：等时会读成节拍器。采样率 4 → 时间必须是 0.25 的整数倍。
+IDLE_KEYS = [(0.0, "pink_player_{dir}_idle.png"), (0.75, "pink_player_{dir}_idle_b.png")]
+IDLE_STOP = 1.25
 
 HEADER = """%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
@@ -185,13 +188,12 @@ def main():
             written.append((clip_name, [os.path.basename(p) for _, p in keys], stop))
 
         idle_name = f"Player_Idle_{direction.capitalize()}"
-        idle_sprite = IDLE_SPRITE.format(dir=direction)
-        idle_keys = [(0.0, idle_sprite)]
-        text = build_clip(idle_name, idle_keys, 4, 0.25, 0)
+        idle_keys = [(t, name.format(dir=direction)) for t, name in IDLE_KEYS]
+        text = build_clip(idle_name, idle_keys, 4, IDLE_STOP, 1)
         path = os.path.join(CLIP_DIR, idle_name + ".anim")
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
-        written.append((idle_name, [idle_sprite], 0.25))
+        written.append((idle_name, [name for _, name in idle_keys], IDLE_STOP))
 
     for clip_name, frames, stop in written:
         print(f"{clip_name:22s} stopTime {stop:<6g} -> {', '.join(frames)}")

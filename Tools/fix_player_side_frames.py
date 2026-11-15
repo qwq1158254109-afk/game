@@ -22,7 +22,7 @@
    侧向 8 帧本来就是各自独立画的（任意两帧相差 1100~1300 px），
    镜像帧与其它右向帧的差异（约 1150 px）在同一量级，不会比现状更跳。
 
-idle 帧是第 1 帧的副本，脚本结束时会重新拷一遍。
+静止帧不归本脚本管：跑完之后接着跑 Tools/build_player_idle.py（它决定静止取哪一帧）。
 
 注意：本脚本是 Tools/build_player_frames.py 之后的一步。那个脚本需要 E:\\文档\\m 下的源图，
 重跑它会把侧向帧还原成未处理的状态，之后必须再跑一次本脚本。
@@ -161,18 +161,12 @@ def main():
         print(("PROBLEM " if check_only else "FIXED   ") + line)
 
     if check_only:
-        for direction in ("left", "right"):
-            if not np.array_equal(load(direction, "idle"), load(direction, "1")):
-                problems.append("%s_idle 与 %s_1 不一致" % (direction, direction))
-                print("PROBLEM " + problems[-1])
         print("FAIL: %d 项" % len(problems) if problems else "PASS")
         sys.exit(1 if problems else 0)
 
     for (direction, slot), frame in frames.items():
         Image.fromarray(frame).save(path(direction, slot))
-    for direction in ("left", "right"):
-        Image.fromarray(frames[(direction, "1")]).save(path(direction, "idle"))
-    print("已写回 8 帧侧向行走帧 + 2 帧 idle" if problems else "无需改动")
+    print("已写回 8 帧侧向行走帧（接着跑 Tools/build_player_idle.py）" if problems else "无需改动")
 
 
 if __name__ == "__main__":
