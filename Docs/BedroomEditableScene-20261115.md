@@ -1,0 +1,105 @@
+# 卧室可编辑场景：Aseprite 布局 → Unity（2026-11-15）
+
+> 前置：[HomeBedroomSceneAudit-20261115.md](HomeBedroomSceneAudit-20261115.md)（缺陷体检）。
+> 本次把体检里的阶段 0 / 1 / 2 / 3 在卧室这一间上一次做完；阶段 4（补交互点）没做。
+
+## 1. 结果
+
+| 项 | 旧 | 新 |
+| --- | --- | --- |
+| 房间壳 | 一张烘死的 `room_bedroom.png`（1991×1184） | 地板 / 墙两层 Tilemap + 一张墙脚阴影贴图 |
+| 画布 | 31.109 × 18.5 单位 | **24 × 14 格**（1536×896 px，64 px/格） |
+| 墙厚 | 2.5 | 2.5（沿用 `wall_band_h/v` 材质，不缩放） |
+| 可走区 | 26.11 × 13.5 | **19 × 9**（x ±9.5，y ±4.5） |
+| 相机 | ortho 9.25，16:9 下左右各 0.89 黑边 | **ortho 6.75**，16:9 下可见宽 = 画布宽，无黑边（上下各裁 0.25 外墙） |
+| 家具 | 3 件贴图与碰撞体错位 4.2–6.9 单位 | 根物体 = 贴图底边中心，碰撞体与排序都挂在根物体上 |
+| 布局数据源 | 场景与 `HomeRoomsBuilder` 互相漂移 | `Tools/aseprite/bedroom_layout.aseprite` 一处 |
+
+用到的美术全部是现行素材：`Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_*.png`（PPU 64）与 `Assets/Art/Pixel/Generated/HomeRooms/Materials/` 下的三张材质砖。没有新画任何像素，没有缩放任何贴图（旧场景里床 0.96、衣柜 0.94、床头柜 0.9 的非整数缩放一并去掉了）。
+
+## 2. 日常怎么改布局
+
+```bash
+python Tools/bedroom_layout.py open
+```
+
+在 Aseprite 里挪图层、保存，然后：
+
+```bash
+python Tools/bedroom_layout.py export
+```
+
+最后在 Unity 里执行菜单 `Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout`。
+
+`export` 末尾打印 `PASS` 才算数；打印 `PROBLEM:` 时脚本以非零退出，不要拿那份结果去重建。
+
+### 图层与切片的约定
+
+图层的 **User Data** 决定它进 Unity 后是什么：
+
+| User Data | 含义 |
+| --- | --- |
+| `kind=shell;id=floor` / `shade` / `walls` | 房间壳，各导出一张整画布 PNG |
+| `kind=prop;sprite=<名>;collider=foot\|full\|none` | 立着的家具，**图层名 = Unity 对象名** |
+| `kind=flat;sprite=<名>` | 地毯类：贴地，固定排在家具之下，无碰撞 |
+| `kind=preview` | 只在 Aseprite 里看，不导出（西墙那扇门由 Unity 的动画门负责） |
+
+切片：`spawn:<id>` 取中心作出生点；`door:<对象名>` 是门洞，User Data 写 `side` / `scene` / `spawn` / `label`。
+
+能做的：移动图层、隐藏图层（Unity 里对应物体停用）、复制图层并改名来加一件同款家具、改 `collider=`。
+不能做的：在家具图层上改画——导出时会比对图层与原贴图的不透明范围，尺寸不一致就报 `PROBLEM`。要换图请改 `sprite=`。
+
+碰撞口径：`foot` = 宽 82% × 高 42% 贴底（上半身交给 Y 排序做遮挡）；`full` = 94% 整件（床）。
+
+## 3. 在 Unity 里直接改
+
+- **地板 / 墙**：`Grid/Ground_Tilemap` 与 `Grid/Wall_Tilemap`，调色板是 `BedroomShellPalette`（Tile Palette 窗口里选）。
+- **家具**：拖 `DecorativeObjects` / `InteractableObjects` 下的**根物体**。不要单独拖 `Visual` 子物体——那正是 10-24 那次错位的成因。
+- **墙脚阴影**：`Figure3RoomArt/FloorShade`，不想要可以直接停用。
+- 改完跑 `Tools/Student Growth/Maps/Bedroom/Validate Editable Bedroom`（只读，报错进 Console）。
+
+⚠️ **重建会覆盖**家具位置、壳瓦片、墙碰撞、门与出生点。在 Unity 里手摆过又想保留，要么不再重建，要么先把位置同步回 `.aseprite`。目前没有「场景 → Aseprite」的回写工具。
+
+## 4. 文件清单
+
+| 文件 | 作用 |
+| --- | --- |
+| `Tools/aseprite/bedroom_layout.aseprite` | 布局源文件（分层） |
+| `Tools/aseprite/bedroom_layout_build.lua` | 从零生成上面那份文件。**会覆盖手工布局**，入口脚本要求加 `--force` |
+| `Tools/aseprite/bedroom_layout_export.lua` | 导出房间壳 PNG + 布局表，只读源文件 |
+| `Tools/bedroom_layout.py` | 入口：`open` / `export` / `build --force`；Aseprite 位置按 `ASEPRITE` 环境变量 → PATH → 常见目录查找 |
+| `Assets/Art/Pixel/Generated/HomeRooms/Bedroom/` | 导出产物：`bedroom_floor.png` / `bedroom_walls.png` / `bedroom_shade.png` / `bedroom_layout.json` |
+| `Assets/Editor/StudentGrowth/BedroomEditableSceneBuilder.cs` | 重建与体检两个菜单 |
+| `Assets/Scripts/StudentGrowth/Map/RoomShellTileSet.cs` | 瓦片集容器（纯数据） |
+| `Assets/Tiles/StudentGrowth/HomeRooms/BedroomShellTileSet.asset` | 切好的地板 208 块 / 墙 192 块 |
+| `Assets/TilePalettes/StudentGrowth/HomeRooms/BedroomShellPalette.prefab` | 调色板 |
+
+另外两处配套改动：
+
+- `HomeRoomsBuilder.Build()` 不再重建卧室（两套构建器写同一个场景会互相冲掉）；`Bedroom()` 规格保留作历史对照。
+- `OpeningCutsceneController`：妈妈进门的起点原先写死 `(-12.4, 0.55)`，现在跟着 `DoorToLiving` 的位置算，偏移量与旧布局一致。
+
+## 5. 验证记录
+
+| 闸门 | 结果 |
+| --- | --- |
+| 编译 | `Tools/extract_compile_errors.py` 0 error（三次：首次、修瓦片后、删探针后） |
+| 构建器自带体检 | 通过：贴图底边中心在根物体上、碰撞体与贴图相交、无 X/Y 旋转与 Z 位移、出生点不在门触发区内、两层 Tilemap 非空 |
+| Play 冒烟（落盘探针，已删） | 直接加载 `HomeBedroomScene`，0 条 error；玩家落在出生点 (−7.2, 0)；相机 ortho 6.75 |
+| 碰撞点测（`Physics2D.OverlapPointAll`） | 床心、衣柜脚命中各自的实体碰撞体；旧隐形墙位置 (−3.8, 0)、(5, −1) 为空；四面墙命中，西墙门洞处为空；门触发区命中 `DoorToLiving` |
+| 对照图 | 文件桥 `capture_view` 1600×900：无黑边，壳与家具齐全 |
+
+**没有验证的**：
+
+- 没有用键盘实走；门的切场景、床的「早点休息」流程、开场动画（妈妈进门路线）都只做了静态推算，没有实际跑一遍。
+- 探针时 Game 视图宽高比是 1.7486 而不是 16:9，所以相机有 ±0.2 的横向余量；真 16:9 下应为固定取景，未实测。
+
+踩到的一个坑（已写进代码注释和体检）：`EditorSceneManager.OpenScene` 会卸载没人引用的资产，切场景前加载的瓦片集里的 `Tile` 全部变成「已销毁」，`SetTile` 静默落空，第一次重建出来 11 层 Tilemap 全空。切场景后必须重新 `LoadAssetAtPath`。
+
+## 6. 还没做的
+
+- 卧室仍只有 1 个活动 + 1 扇门（体检 P2-2），第 3 个交互点待定。
+- 东侧与南侧偏空，现行素材里风格相符的卧室家具已经用完；`armchair` / `dresser` / `bench` 是早期的平涂画风，试过后没有采用。
+- 其余三间房（客厅 / 书房 / 厨房）仍是旧的整张底图方案，尺寸也没动——卧室现在比它们小。
+- `RoomLayoutDump` / `RoomScreenshotCapture` 的 `E:/大创项目` 硬编码没有改（体检 P1-4）。
+- 地板的「整体亮度纵深」（`make_rooms.py` 的 `floor_light_profile`）没有移植，只保留了墙脚阴影。

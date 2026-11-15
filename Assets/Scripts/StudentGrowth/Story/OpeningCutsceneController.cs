@@ -66,7 +66,7 @@ namespace StudentGrowth
         private Vector2 bedHeadPosition = new Vector2(-8.3f, 5.85f);
         private Vector2 bedFootPosition = new Vector2(-8.3f, 2.4f);
         private Vector2 motherEnd = new Vector2(-5.7f, 4.3f);
-        private readonly Vector2 motherStart = new Vector2(-12.4f, 0.55f);
+        private Vector2 motherStart = new Vector2(-12.4f, 0.55f);
         private Vector2 standPosition = new Vector2(-8.3f, 1.6f);
 
         private Vector3 cameraTargetPosition;
@@ -174,6 +174,15 @@ namespace StudentGrowth
             bedFootPosition = new Vector2(bounds.center.x, bounds.min.y - 0.75f);
             standPosition = new Vector2(bounds.max.x + 1.6f, bounds.min.y + 0.1f);
             motherEnd = new Vector2(bounds.max.x + 1.1f, bounds.min.y + 1.15f);
+
+            // 妈妈从通往客厅的门进来。起点跟着门走，卧室改尺寸后不用再回来改这里的常量；
+            // 偏移量取自旧布局（门触发区中心 (-11.705, 0) → 起点 (-12.4, 0.55)）。
+            GameObject door = GameObject.Find("DoorToLiving");
+            if (door != null)
+            {
+                Vector3 doorPosition = door.transform.position;
+                motherStart = new Vector2(doorPosition.x - 0.695f, doorPosition.y + 0.55f);
+            }
         }
 
         private void HideMapUi()

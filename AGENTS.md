@@ -1024,6 +1024,7 @@ V0.2 推荐顺序：
 - 颜色 / 贴图 / 边框：`Assets/Resources/StudentGrowth/UI/StudentGrowthPixelTheme.asset`
 - 提示栏位置字号：`Assets/Scripts/StudentGrowth/UI/Map/MapInteractionPromptView.cs` 顶部常量
 - 家四房间的摆件 / 墙体 / 门：`Assets/Editor/StudentGrowth/HomeRoomsBuilder.cs`——场景由它整体重建，**手改场景会被覆盖**
+- **卧室例外（2026-11-15 起）**：卧室不再由 `HomeRoomsBuilder` 重建，改为「Aseprite 布局 → 可编辑场景」。布局源文件 `Tools/aseprite/bedroom_layout.aseprite`，流程是 `python Tools/bedroom_layout.py open` 挪图层 → `python Tools/bedroom_layout.py export` → 菜单 `Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout`。卧室现为 24×14 格（1536×896 px）、可走区 19×9、ortho 6.75，**与其余三间不再等大**；下文关于画布 / 墙 / ortho 的「当前值」只适用于客厅、书房、厨房。家具的根物体 = 贴图底边中心，挪家具拖根物体、不要单独拖 `Visual`。图层约定与验证记录见 `Docs/BedroomEditableScene-20261115.md`。
 - 家四房间的**地板 / 墙材质**（2026-10-20 新增）：改 `Tools/make_shell_tex.py` 生成材质砖 → 跑 `Tools/make_rooms.py` 出四张房间底图。**只动底图，不碰场景、不改 GUID**
   - 材质来源：`Assets/Art/Pixel/Backgrounds/NewHomeSources/home_new_space.png`（1448×1086，权威空房间底图，61998 色）
   - 材质砖落在 `Assets/Art/Pixel/Generated/HomeRooms/Materials/`（`floor_tile` / `wall_band_h` / `wall_band_v`，64 PPU + Point + 无压缩）

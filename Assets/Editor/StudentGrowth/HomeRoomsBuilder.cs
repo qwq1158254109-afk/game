@@ -634,7 +634,9 @@ namespace StudentGrowth.EditorTools
         {
             PrepareArt();
             BuildRoom(Living());
-            BuildRoom(Bedroom());
+            // 2026-11-15：卧室改由 BedroomEditableSceneBuilder 按 Aseprite 布局生成
+            // （菜单 Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout）。
+            // 这里不再重建它 —— 两套构建器写同一个场景会互相冲掉。Bedroom() 规格保留作历史对照。
             BuildRoom(Study());
             BuildRoom(Kitchen());
             RegisterScenes();
