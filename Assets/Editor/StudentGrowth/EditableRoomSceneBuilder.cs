@@ -11,40 +11,75 @@ using UnityEngine.Tilemaps;
 namespace StudentGrowthEditor
 {
     /// <summary>
-    /// 卧室「可编辑场景」构建器。布局的源头是 Tools/aseprite/bedroom_layout.aseprite：
+    /// 房间「可编辑场景」构建器（卧室、客厅共用）。布局的源头是 Tools/aseprite/<房间>_layout.aseprite：
     ///
-    ///   Aseprite 里挪图层 → python Tools/bedroom_layout.py export
-    ///     → Assets/Art/Pixel/Generated/HomeRooms/Bedroom/ 下的三张房间壳 PNG + bedroom_layout.json
-    ///     → 本菜单 Rebuild From Aseprite Layout → HomeBedroomScene
+    ///   Aseprite 里挪图层 → python Tools/room_layout.py <房间> export
+    ///     → Assets/Art/Pixel/Generated/HomeRooms/<Room>/ 下的三张房间壳 PNG + <房间>_layout.json
+    ///     → 菜单 Tools/Student Growth/Maps/<Room>/Rebuild From Aseprite Layout → 对应场景
     ///
     /// 生成后的场景仍可在 Unity 里手改：
-    ///   地板 / 墙是两层 Tilemap（Ground_Tilemap / Wall_Tilemap），配套调色板 BedroomShellPalette；
+    ///   地板 / 墙是两层 Tilemap（Ground_Tilemap / Wall_Tilemap），配套调色板 <Room>ShellPalette；
     ///   每件家具是一个独立对象，**根物体 = 贴图底边中心**（碰撞体、Y 排序都以它为准），
     ///   贴图在子物体 Visual 上。要挪家具请拖根物体，不要单独拖 Visual
     ///   —— 2026-10-24 那次「贴图与碰撞体错位」就是只拖了 Visual 造成的。
     ///
-    /// ⚠️ 重建会用布局表覆盖家具位置、壳瓦片、墙碰撞、门与出生点。
+    /// ⚠️ 重建会用布局表覆盖家具位置、壳瓦片、墙碰撞、门、NPC 位置与出生点。
     ///    在 Unity 里手摆过又想保留，就不要再跑重建，或者先把改动同步回 .aseprite。
     ///
-    /// 只改这些：房间壳、家具、墙碰撞、门位置、出生点、相机。
-    /// 不动：HUD、交互流程控制器、玩家对象本体、床上的活动配置。
+    /// 只改这些：房间壳、家具、墙碰撞、门位置、NPC 位置、出生点、相机。
+    /// 不动：HUD、交互流程控制器、玩家对象本体、交互物上的活动 / 对话配置。
+    ///
+    /// 新增一间房：在 Rooms 里加一条 RoomConfig、加两个菜单入口、
+    /// 在 Tools/room_layout.py 的 ROOMS 与 Tools/aseprite/rooms/ 里各加一份。
     /// </summary>
-    public static class BedroomEditableSceneBuilder
+    public static class EditableRoomSceneBuilder
     {
-        private const string ScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeBedroomScene.unity";
-        private const string ArtDir = "Assets/Art/Pixel/Generated/HomeRooms/Bedroom";
-        private const string LayoutPath = ArtDir + "/bedroom_layout.json";
-        private const string FloorPath = ArtDir + "/bedroom_floor.png";
-        private const string WallsPath = ArtDir + "/bedroom_walls.png";
-        private const string ShadePath = ArtDir + "/bedroom_shade.png";
+        /// <summary>一间房的全部差异：名字与路径。其余逻辑各房间共用。</summary>
+        private sealed class RoomConfig
+        {
+            /// <summary>小写房间名：布局文件、导出产物的文件名前缀（bedroom / living）。</summary>
+            public string Key;
+            /// <summary>首字母大写：产物目录名、瓦片集 / 调色板 / 瓦片名的前缀，也是日志前缀。</summary>
+            public string Tag;
+            public string Label;
+            public string ScenePath;
+
+            public string ArtDir { get { return "Assets/Art/Pixel/Generated/HomeRooms/" + Tag; } }
+        }
+
+        private static readonly RoomConfig BedroomRoom = new RoomConfig
+        {
+            Key = "bedroom", Tag = "Bedroom", Label = "卧室",
+            ScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeBedroomScene.unity",
+        };
+
+        private static readonly RoomConfig LivingRoom = new RoomConfig
+        {
+            Key = "living", Tag = "Living", Label = "客厅",
+            ScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeLivingRoomScene.unity",
+        };
+
+        /// <summary>当前正在处理的房间。Rebuild / Validate 入口处设置，下面的路径属性都从它派生。</summary>
+        private static RoomConfig room = BedroomRoom;
+
+        private static string LogTag { get { return "[" + room.Tag + "] "; } }
+        private static string ScenePath { get { return room.ScenePath; } }
+        private static string ArtDir { get { return room.ArtDir; } }
+        private static string LayoutPath { get { return ArtDir + "/" + room.Key + "_layout.json"; } }
+        private static string FloorPath { get { return ArtDir + "/" + room.Key + "_floor.png"; } }
+        private static string WallsPath { get { return ArtDir + "/" + room.Key + "_walls.png"; } }
+        private static string ShadePath { get { return ArtDir + "/" + room.Key + "_shade.png"; } }
+        private static string TileSetPath { get { return TileDir + "/" + room.Tag + "ShellTileSet.asset"; } }
+        private static string PaletteName { get { return room.Tag + "ShellPalette"; } }
+
         private const string PropDir = "Assets/Art/Pixel/Generated/HomeReference/Props";
         private const string TileDir = "Assets/Tiles/StudentGrowth/HomeRooms";
-        private const string TileSetPath = TileDir + "/BedroomShellTileSet.asset";
         private const string PaletteDir = "Assets/TilePalettes/StudentGrowth/HomeRooms";
-        private const string PaletteName = "BedroomShellPalette";
 
         // 侧墙门：按西墙朝向原生绘制的四帧（关门 + 开门三帧），由 Tools/door_sidewall.py 生成。
-        // 用它时门面不旋转；正面门旋转 90° 的旧做法只留给没有原生素材的方向。
+        // 西墙直接用；东墙用同一套帧水平翻转（SpriteRenderer.flipX），门面都不旋转。
+        // 代价：这套帧的光源在左上，翻转后东墙那扇门的高光在右上，与全场光源相反。
+        // 正面门旋转 90° 的旧做法只在缺帧时兜底。
         private static readonly string[] SideDoorFrames =
         {
             PropDir + "/home_ref_door_sidewall.png",
@@ -64,10 +99,19 @@ namespace StudentGrowthEditor
         private const float DoorTriggerDepth = .9f;
         private const float DoorTriggerSpan = 1.9f;
 
-        // 与场景里 PlayerRpg 的 CapsuleCollider2D 一致（见 AGENTS §21.2）。
-        private const float PlayerHalfWidth = .2125f;
-        private const float PlayerBottom = -.9375f;
-        private const float PlayerTop = .1281f;
+        // 场景里 PlayerRpg 的 CapsuleCollider2D（0.425 x 1.0656，offset y -0.4047，见 AGENTS §21.2）
+        // 乘上 RpgPlayerController 运行时的 1.25 倍放大。体检要按玩家实际占的范围算，
+        // 用未放大的尺寸会让「出生点不在门里」的余量看起来比实际多。
+        private const float PlayerHalfWidth = .2656f;
+        private const float PlayerBottom = -1.172f;
+        private const float PlayerTop = .160f;
+
+        // NPC：根物体放在脚底（贴图不透明部分的底边中心），碰撞体只挡脚边这一截。
+        private const float NpcFootHeight = .5f;
+        // 交互距离量的是「玩家位置（身体中心，比脚底高 1.17）到 NPC 根物体」。
+        // 玩家站在 NPC 正北时，脚底最近到 NPC 碰撞体顶，两点相距 0.5 + 1.17 = 1.67；
+        // 取 1.9，保证四个方向贴近都能对话。
+        private const float NpcInteractionRange = 1.9f;
 
         [System.Serializable]
         private sealed class Layout
@@ -94,6 +138,11 @@ namespace StudentGrowthEditor
             public int y;
             public int w;
             public int h;
+            // 只有 kind=npc 才有：贴图不透明部分在画布上的左上角与宽高（脚底按它算，整帧四周有留白）
+            public int ax;
+            public int ay;
+            public int aw;
+            public int ah;
         }
 
         [System.Serializable]
@@ -108,6 +157,8 @@ namespace StudentGrowthEditor
         private sealed class DoorEntry
         {
             public string name;
+            /// <summary>"room" = 房间门（RoomDoor）；"exit" = 带 MapExitPortal 的出口大门。</summary>
+            public string kind;
             public string side;
             public string scene;
             public string spawn;
@@ -143,6 +194,18 @@ namespace StudentGrowthEditor
         [MenuItem("Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout")]
         public static void Rebuild()
         {
+            Rebuild(BedroomRoom);
+        }
+
+        [MenuItem("Tools/Student Growth/Maps/Living Room/Rebuild From Aseprite Layout")]
+        public static void RebuildLiving()
+        {
+            Rebuild(LivingRoom);
+        }
+
+        private static void Rebuild(RoomConfig config)
+        {
+            room = config;
             Layout layout = LoadLayout();
             if (layout == null)
             {
@@ -178,21 +241,23 @@ namespace StudentGrowthEditor
             tileSet = AssetDatabase.LoadAssetAtPath<RoomShellTileSet>(TileSetPath);
             if (tileSet == null)
             {
-                Debug.LogError("[Bedroom] 瓦片集重新加载失败：" + TileSetPath);
+                Debug.LogError(LogTag + "瓦片集重新加载失败：" + TileSetPath);
                 return;
             }
 
             BuildShell(scene, layout, space, tileSet);
             BuildProps(scene, layout, space);
+            PlaceNpcs(scene, layout, space);
             BuildWalls(scene, layout, space);
             PlaceDoors(scene, layout, space);
             PlaceSpawns(scene, layout, space);
             ConfigureCameraAndPlayer(scene, layout, space);
+            ApplySortingOrders(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             bool saved = EditorSceneManager.SaveScene(scene);
-            Debug.Log("[Bedroom] 已按 Aseprite 布局重建 " + ScenePath + (saved ? "（已保存）" : "（保存失败）"));
-            Validate();
+            Debug.Log(LogTag + "已按 Aseprite 布局重建 " + ScenePath + (saved ? "（已保存）" : "（保存失败）"));
+            Validate(config);
         }
 
         // ───────────────────────── 布局表 ─────────────────────────
@@ -201,7 +266,7 @@ namespace StudentGrowthEditor
         {
             if (!File.Exists(LayoutPath))
             {
-                Debug.LogError("[Bedroom] 找不到 " + LayoutPath + "，先跑 python Tools/bedroom_layout.py export");
+                Debug.LogError(LogTag + "找不到 " + LayoutPath + "，先跑 python Tools/room_layout.py " + room.Key + " export");
                 return null;
             }
 
@@ -209,7 +274,7 @@ namespace StudentGrowthEditor
             if (layout == null || layout.ppu <= 0 || layout.tile <= 0 || layout.wall <= 0
                 || layout.canvasW % layout.tile != 0 || layout.canvasH % layout.tile != 0)
             {
-                Debug.LogError("[Bedroom] 布局表不合法（画布必须是整数格，墙厚必须大于 0）：" + LayoutPath);
+                Debug.LogError(LogTag + "布局表不合法（画布必须是整数格，墙厚必须大于 0）：" + LayoutPath);
                 return null;
             }
 
@@ -222,7 +287,7 @@ namespace StudentGrowthEditor
             TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null)
             {
-                Debug.LogError("[Bedroom] 房间壳贴图缺失：" + path);
+                Debug.LogError(LogTag + "房间壳贴图缺失：" + path);
                 return;
             }
 
@@ -247,7 +312,7 @@ namespace StudentGrowthEditor
                 || floor.width != layout.canvasW || floor.height != layout.canvasH
                 || walls.width != layout.canvasW || walls.height != layout.canvasH)
             {
-                Debug.LogError("[Bedroom] 房间壳贴图尺寸与布局表不一致，重新 export 一次。");
+                Debug.LogError(LogTag + "房间壳贴图尺寸与布局表不一致，重新 export 一次。");
                 return null;
             }
 
@@ -271,12 +336,12 @@ namespace StudentGrowthEditor
                     int index = topRow * columns + column;
                     if (CellHasFloor(layout, column, topRow))
                     {
-                        floorTiles[index] = CreateTile(tileSet, floor, layout, column, topRow, "BedroomFloor");
+                        floorTiles[index] = CreateTile(tileSet, floor, layout, column, topRow, room.Tag + "Floor");
                     }
 
                     if (CellHasWall(layout, column, topRow))
                     {
-                        wallTiles[index] = CreateTile(tileSet, walls, layout, column, topRow, "BedroomWall");
+                        wallTiles[index] = CreateTile(tileSet, walls, layout, column, topRow, room.Tag + "Wall");
                     }
                 }
             }
@@ -361,7 +426,7 @@ namespace StudentGrowthEditor
                 GridPalette.CellSizing.Manual, Vector3.one, GridLayout.CellSwizzle.XYZ);
             if (palette == null)
             {
-                Debug.LogWarning("[Bedroom] 调色板创建失败，场景仍会生成，只是 Tile Palette 里没有这套瓦片。");
+                Debug.LogWarning(LogTag + "调色板创建失败，场景仍会生成，只是 Tile Palette 里没有这套瓦片。");
                 return;
             }
 
@@ -413,7 +478,7 @@ namespace StudentGrowthEditor
             GameObject grid = Find(scene, "Grid");
             if (grid == null)
             {
-                Debug.LogError("[Bedroom] 场景里没有 Grid。");
+                Debug.LogError(LogTag + "场景里没有 Grid。");
                 return;
             }
 
@@ -428,7 +493,7 @@ namespace StudentGrowthEditor
             Tilemap wall = FindTilemap(grid, "Wall_Tilemap", -80);
             if (ground == null || wall == null)
             {
-                Debug.LogError("[Bedroom] Grid 下缺 Ground_Tilemap 或 Wall_Tilemap。");
+                Debug.LogError(LogTag + "Grid 下缺 Ground_Tilemap 或 Wall_Tilemap。");
                 return;
             }
 
@@ -500,7 +565,7 @@ namespace StudentGrowthEditor
             GameObject interactRoot = Find(scene, "InteractableObjects");
             if (decorRoot == null || interactRoot == null)
             {
-                Debug.LogError("[Bedroom] 场景里缺 DecorativeObjects 或 InteractableObjects。");
+                Debug.LogError(LogTag + "场景里缺 DecorativeObjects 或 InteractableObjects。");
                 return;
             }
 
@@ -510,7 +575,13 @@ namespace StudentGrowthEditor
                 wanted.Add(layout.props[i].name);
             }
 
-            // 布局表里没有的装饰一律删掉；交互物（床）带着活动配置，不在表里只报警不删。
+            // 出口大门挂在 InteractableObjects 下，但它的位置由门切片决定（见 PlaceExitDoor）
+            for (int i = 0; i < layout.doors.Length; i++)
+            {
+                wanted.Add(layout.doors[i].name);
+            }
+
+            // 布局表里没有的装饰一律删掉；交互物（床、NPC）带着活动 / 对话配置，不在表里只报警不删。
             for (int i = decorRoot.transform.childCount - 1; i >= 0; i--)
             {
                 GameObject child = decorRoot.transform.GetChild(i).gameObject;
@@ -525,17 +596,22 @@ namespace StudentGrowthEditor
                 string name = interactRoot.transform.GetChild(i).name;
                 if (!wanted.Contains(name))
                 {
-                    Debug.LogWarning("[Bedroom] 交互物 " + name + " 不在布局表里，位置没有更新。");
+                    Debug.LogWarning(LogTag + "交互物 " + name + " 不在布局表里，位置没有更新。");
                 }
             }
 
             for (int i = 0; i < layout.props.Length; i++)
             {
                 PropEntry entry = layout.props[i];
+                if (entry.kind == "npc")
+                {
+                    continue;   // 见 PlaceNpcs
+                }
+
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PropDir + "/" + entry.sprite + ".png");
                 if (sprite == null)
                 {
-                    Debug.LogError("[Bedroom] 缺少贴图 " + entry.sprite + "（图层 " + entry.name + "）");
+                    Debug.LogError(LogTag + "缺少贴图 " + entry.sprite + "（图层 " + entry.name + "）");
                     continue;
                 }
 
@@ -583,6 +659,21 @@ namespace StudentGrowthEditor
 
             renderer.sprite = sprite;
             renderer.sortingOrder = 4;
+
+            // 同名物体以前如果是立着的家具，把那套零件拆掉
+            DestroyChild(root.transform, "Visual");
+            DestroyChild(root.transform, "BlockingCollider");
+            MapObjectYSorter sorter = root.GetComponent<MapObjectYSorter>();
+            if (sorter != null)
+            {
+                Object.DestroyImmediate(sorter);
+            }
+
+            BoxCollider2D box = root.GetComponent<BoxCollider2D>();
+            if (box != null)
+            {
+                Object.DestroyImmediate(box);
+            }
         }
 
         /// <summary>立着的家具：根物体 = 底边中心；贴图在子物体 Visual 上，只沿 y 抬半个身高。</summary>
@@ -592,6 +683,14 @@ namespace StudentGrowthEditor
             root.transform.localPosition = new Vector3(centerX, bottomY, 0f);
             root.transform.localRotation = Quaternion.identity;
             root.transform.localScale = Vector3.one;
+
+            // 同名物体以前如果是贴地的（客厅的两个坐垫），贴图直接挂在根物体上；
+            // 不拆掉就会和下面的 Visual 画两遍。
+            SpriteRenderer rootRenderer = root.GetComponent<SpriteRenderer>();
+            if (rootRenderer != null)
+            {
+                Object.DestroyImmediate(rootRenderer);
+            }
 
             Transform visual = root.transform.Find("Visual");
             if (visual == null)
@@ -680,7 +779,7 @@ namespace StudentGrowthEditor
             GameObject bounds = Find(scene, "CollisionBounds");
             if (bounds == null)
             {
-                Debug.LogError("[Bedroom] 场景里没有 CollisionBounds。");
+                Debug.LogError(LogTag + "场景里没有 CollisionBounds。");
                 return;
             }
 
@@ -777,10 +876,16 @@ namespace StudentGrowthEditor
             for (int i = 0; i < layout.doors.Length; i++)
             {
                 DoorEntry entry = layout.doors[i];
+                if (entry.kind == "exit")
+                {
+                    PlaceExitDoor(scene, entry, space);
+                    continue;
+                }
+
                 GameObject door = Find(scene, entry.name);
                 if (door == null)
                 {
-                    Debug.LogError("[Bedroom] 场景里没有门 " + entry.name
+                    Debug.LogError(LogTag + "场景里没有门 " + entry.name
                         + "。本构建器只挪现有的门，新门请先用 HomeRoomsBuilder 的门模板建出来。");
                     continue;
                 }
@@ -810,15 +915,219 @@ namespace StudentGrowthEditor
                     Vector3 holeCenter = new Vector3(
                         space.X(entry.x + entry.w * .5f), space.Y(entry.y + entry.h * .5f), 0f);
                     visual.position = holeCenter;
-                    if (entry.side == "west" && ApplySideDoorFrames(visual))
+                    visual.localScale = Vector3.one;
+                    bool sideWall = entry.side == "west" || entry.side == "east";
+                    SpriteRenderer doorRenderer = visual.GetComponent<SpriteRenderer>();
+                    if (sideWall && ApplySideDoorFrames(visual))
                     {
+                        // 侧墙门按西墙朝向画的；东墙用同一套帧水平翻转
                         visual.localRotation = Quaternion.identity;
+                        doorRenderer.flipX = entry.side == "east";
                     }
                     else
                     {
                         float z = entry.side == "west" ? 90f : entry.side == "east" ? -90f : 0f;
                         visual.localRotation = Quaternion.Euler(0f, 0f, z);
+                        if (doorRenderer != null)
+                        {
+                            doorRenderer.flipX = false;
+                        }
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 出口大门（带 MapExitPortal 的 ExitDoorObject）：根物体放在门前的可走区里（交互距离从它量），
+        /// 门面贴进墙洞。顺手把旧模板留下的包袱清掉：
+        ///   根物体 0.68 的缩放与门面 1.47 的反向缩放 → 都归 1；
+        ///   被关掉的旧门贴图 Visual → 删除，靠近变色改为作用在新门面上；
+        ///   靠近标记的渲染器被 HomeRoomsBuilder 一并关掉了 → 重新打开，挪到门楣上方。
+        /// </summary>
+        private static void PlaceExitDoor(Scene scene, DoorEntry entry, RoomSpace space)
+        {
+            GameObject door = Find(scene, entry.name);
+            if (door == null)
+            {
+                Debug.LogError(LogTag + "场景里没有出口大门 " + entry.name + "。");
+                return;
+            }
+
+            Transform visual = door.transform.Find("DoorVisual");
+            SpriteRenderer doorRenderer = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
+            if (doorRenderer == null)
+            {
+                Debug.LogError(LogTag + entry.name + " 下没有 DoorVisual，门面没法摆。");
+                return;
+            }
+
+            Rect trigger = DoorTriggerRect(entry, space);
+            Vector3 holeCenter = new Vector3(
+                space.X(entry.x + entry.w * .5f), space.Y(entry.y + entry.h * .5f), 0f);
+
+            door.transform.localRotation = Quaternion.identity;
+            door.transform.localScale = Vector3.one;
+            door.transform.localPosition = new Vector3(trigger.center.x, trigger.center.y, 0f);
+
+            visual.localScale = Vector3.one;
+            visual.position = holeCenter;
+            float z = entry.side == "west" ? 90f : entry.side == "east" ? -90f : 0f;
+            visual.localRotation = Quaternion.Euler(0f, 0f, z);
+            doorRenderer.flipX = false;
+
+            DestroyChild(door.transform, "Visual");
+
+            // 门面自己带 MapObjectYSorter；根物体上那个原先管的是已删除的旧贴图
+            MapObjectYSorter rootSorter = door.GetComponent<MapObjectYSorter>();
+            if (rootSorter != null)
+            {
+                Object.DestroyImmediate(rootSorter);
+            }
+
+            MapInteractionStateVisual state = door.GetComponent<MapInteractionStateVisual>();
+            if (state != null)
+            {
+                state.tintRenderers = new[] { doorRenderer };
+            }
+
+            Transform interaction = door.transform.Find("InteractionTrigger");
+            if (interaction != null)
+            {
+                interaction.localPosition = Vector3.zero;
+                interaction.localScale = Vector3.one;
+                BoxCollider2D box = interaction.GetComponent<BoxCollider2D>();
+                if (box != null)
+                {
+                    box.size = trigger.size;
+                    box.offset = Vector2.zero;
+                }
+            }
+
+            // 靠近标记：门洞中心朝房间内推到墙内沿再多 0.35，正好在门楣外侧
+            Vector3 inward = (new Vector3(trigger.center.x, trigger.center.y, 0f) - holeCenter).normalized;
+            Transform marker = door.transform.Find("NearbyMarker");
+            if (marker != null)
+            {
+                marker.position = holeCenter + inward * (space.Wall * .5f + .35f);
+                SpriteRenderer markerRenderer = marker.GetComponent<SpriteRenderer>();
+                if (markerRenderer != null)
+                {
+                    markerRenderer.enabled = true;
+                }
+            }
+
+            Transform debugRange = door.transform.Find("DebugRange");
+            if (debugRange != null)
+            {
+                debugRange.localPosition = Vector3.zero;
+                SpriteRenderer debugRenderer = debugRange.GetComponent<SpriteRenderer>();
+                if (debugRenderer != null)
+                {
+                    debugRenderer.enabled = true;
+                }
+            }
+        }
+
+        // ───────────────────────── 场景：NPC ─────────────────────────
+
+        /// <summary>
+        /// NPC（布局表里 kind=npc 的条目）：只定位置，不换贴图、不动对话 / 活动配置。
+        /// 根物体放在脚底 —— Y 排序和碰撞都以脚底为准。旧场景里妈妈的根物体在腰上，
+        /// 排序点比脚底高 1.09，从侧面贴近她时前后关系是反的（2026-11-15 客厅体检 P1-2）。
+        /// </summary>
+        private static void PlaceNpcs(Scene scene, Layout layout, RoomSpace space)
+        {
+            for (int i = 0; i < layout.props.Length; i++)
+            {
+                PropEntry entry = layout.props[i];
+                if (entry.kind != "npc")
+                {
+                    continue;
+                }
+
+                GameObject npc = Find(scene, entry.name);
+                if (npc == null)
+                {
+                    Debug.LogError(LogTag + "场景里没有 NPC " + entry.name
+                        + "。本构建器只挪现有的 NPC（对话与活动配置挂在它身上），不会新建。");
+                    continue;
+                }
+
+                Transform visual = npc.transform.Find("Visual");
+                SpriteRenderer renderer = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
+                if (renderer == null || renderer.sprite == null)
+                {
+                    Debug.LogError(LogTag + "NPC " + entry.name + " 下没有带贴图的 Visual。");
+                    continue;
+                }
+
+                float bodyHeight = entry.ah / space.Ppu;
+                float feetX = space.X(entry.ax + entry.aw * .5f);
+                float feetY = space.Y(entry.ay + entry.ah);
+
+                npc.SetActive(entry.visible);
+                npc.transform.localRotation = Quaternion.identity;
+                npc.transform.localScale = Vector3.one;
+                npc.transform.localPosition = new Vector3(feetX, feetY, 0f);
+
+                // 整帧（含四周留白）按布局表里的位置放回去，脚底自然落在根物体上
+                visual.localRotation = Quaternion.identity;
+                visual.localScale = Vector3.one;
+                Vector3 frameCenter = new Vector3(
+                    space.X(entry.x + entry.w * .5f), space.Y(entry.y + entry.h * .5f), 0f);
+                visual.position = frameCenter - renderer.sprite.bounds.center;
+
+                Vector2 frameSize = renderer.sprite.bounds.size;
+                if (Mathf.Abs(frameSize.x - entry.w / space.Ppu) > .01f
+                    || Mathf.Abs(frameSize.y - entry.h / space.Ppu) > .01f)
+                {
+                    Debug.LogWarning(LogTag + "NPC " + entry.name + " 的贴图在场景里是 "
+                        + frameSize.x.ToString("F2") + " x " + frameSize.y.ToString("F2")
+                        + "，布局文件里画的是 " + (entry.w / space.Ppu).ToString("F2") + " x "
+                        + (entry.h / space.Ppu).ToString("F2") + "：图层的 scale= 填错了，脚底位置会对不上。");
+                }
+
+                MapObjectYSorter sorter = npc.GetComponent<MapObjectYSorter>();
+                if (sorter != null)
+                {
+                    sorter.sortYOffset = 0f;
+                    sorter.useRendererCenterAsSortY = false;
+                }
+
+                Transform blocking = npc.transform.Find("BlockingCollider");
+                if (blocking != null)
+                {
+                    blocking.localPosition = new Vector3(0f, NpcFootHeight * .5f, 0f);
+                    BoxCollider2D box = blocking.GetComponent<BoxCollider2D>();
+                    if (box != null)
+                    {
+                        box.size = new Vector2(box.size.x, NpcFootHeight);
+                        box.offset = Vector2.zero;
+                    }
+                }
+
+                Transform trigger = npc.transform.Find("InteractionTrigger");
+                if (trigger != null)
+                {
+                    trigger.localPosition = new Vector3(0f, bodyHeight * .5f, 0f);
+                }
+
+                Transform marker = npc.transform.Find("NearbyMarker");
+                if (marker != null)
+                {
+                    marker.localPosition = new Vector3(0f, bodyHeight + .3f, 0f);
+                }
+
+                Transform debugRange = npc.transform.Find("DebugRange");
+                if (debugRange != null)
+                {
+                    debugRange.localPosition = Vector3.zero;
+                }
+
+                MapInteractionTarget target = npc.GetComponent<MapInteractionTarget>();
+                if (target != null && target.interactionRange < NpcInteractionRange)
+                {
+                    target.interactionRange = NpcInteractionRange;
                 }
             }
         }
@@ -835,7 +1144,7 @@ namespace StudentGrowthEditor
                 open[i] = AssetDatabase.LoadAssetAtPath<Sprite>(SideDoorFrames[i]);
                 if (open[i] == null)
                 {
-                    Debug.LogWarning("[Bedroom] 侧墙门缺帧 " + SideDoorFrames[i] + "，回退到旋转的正面门。");
+                    Debug.LogWarning(LogTag + "侧墙门缺帧 " + SideDoorFrames[i] + "，回退到旋转的正面门。");
                     return false;
                 }
             }
@@ -865,7 +1174,7 @@ namespace StudentGrowthEditor
             GameObject spawnRoot = Find(scene, "PlayerSpawnPoints");
             if (spawnRoot == null)
             {
-                Debug.LogError("[Bedroom] 场景里没有 PlayerSpawnPoints。");
+                Debug.LogError(LogTag + "场景里没有 PlayerSpawnPoints。");
                 return;
             }
 
@@ -946,6 +1255,42 @@ namespace StudentGrowthEditor
             }
         }
 
+        /// <summary>
+        /// 把家具、NPC、门的排序值当场算好写进场景。MapObjectYSorter 只在 LateUpdate 里算，
+        /// 而重建是「改完立刻保存」，等不到那一帧：新建的 Visual 会带着默认的 0 存盘，
+        /// 编辑器里看就是被地毯（固定 4）盖住（2026-11-15 实测：客厅两个坐垫只露出地毯外的半边）。
+        /// 运行时 MapObjectYSorter 会接着按同一个公式更新，两边结果一致。
+        /// </summary>
+        private static void ApplySortingOrders(Scene scene)
+        {
+            foreach (string rootName in new[] { "DecorativeObjects", "InteractableObjects", "RoomDoors" })
+            {
+                GameObject root = Find(scene, rootName);
+                if (root == null)
+                {
+                    continue;
+                }
+
+                foreach (MapObjectYSorter sorter in root.GetComponentsInChildren<MapObjectYSorter>(true))
+                {
+                    if (sorter.renderers == null || sorter.useRendererCenterAsSortY)
+                    {
+                        continue;
+                    }
+
+                    int order = MapObjectYSorter.CalculateSortingOrder(
+                        sorter.transform.position.y + sorter.sortYOffset, sorter.baseOrder, sorter.orderScale);
+                    for (int i = 0; i < sorter.renderers.Length; i++)
+                    {
+                        if (sorter.renderers[i] != null)
+                        {
+                            sorter.renderers[i].sortingOrder = order;
+                        }
+                    }
+                }
+            }
+        }
+
         // ───────────────────────── 体检 ─────────────────────────
 
         /// <summary>
@@ -955,10 +1300,22 @@ namespace StudentGrowthEditor
         [MenuItem("Tools/Student Growth/Maps/Bedroom/Validate Editable Bedroom")]
         public static void Validate()
         {
+            Validate(BedroomRoom);
+        }
+
+        [MenuItem("Tools/Student Growth/Maps/Living Room/Validate Editable Living Room")]
+        public static void ValidateLiving()
+        {
+            Validate(LivingRoom);
+        }
+
+        private static void Validate(RoomConfig config)
+        {
+            room = config;
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath)
             {
-                Debug.LogWarning("[Bedroom] 当前打开的不是卧室场景，体检跳过。");
+                Debug.LogWarning(LogTag + "当前打开的不是" + room.Label + "场景，体检跳过。");
                 return;
             }
 
@@ -968,11 +1325,19 @@ namespace StudentGrowthEditor
 
             int problems = 0;
             Rect walk = new Rect();
+            HashSet<string> npcNames = new HashSet<string>();
             Layout layout = LoadLayout();
             if (layout != null)
             {
                 RoomSpace space = new RoomSpace(layout);
                 walk = CenterRect(0f, 0f, space.InnerHalfW * 2f, space.InnerHalfH * 2f);
+                for (int i = 0; i < layout.props.Length; i++)
+                {
+                    if (layout.props[i].kind == "npc")
+                    {
+                        npcNames.Add(layout.props[i].name);
+                    }
+                }
             }
 
             foreach (string rootName in new[] { "DecorativeObjects", "InteractableObjects" })
@@ -992,7 +1357,7 @@ namespace StudentGrowthEditor
                             || Mathf.Abs(Mathf.DeltaAngle(euler.y, 0f)) > .01f
                             || Mathf.Abs(t.position.z) > .001f)
                         {
-                            Debug.LogError("[Bedroom] " + PathOf(t) + " 有 X/Y 轴旋转或 Z 位移（2D 对象不该有）。", t);
+                            Debug.LogError(LogTag + "" + PathOf(t) + " 有 X/Y 轴旋转或 Z 位移（2D 对象不该有）。", t);
                             problems++;
                         }
                     }
@@ -1004,10 +1369,25 @@ namespace StudentGrowthEditor
                         continue;
                     }
 
+                    if (npcNames.Contains(prop.name))
+                    {
+                        // NPC 的整帧四周有留白，底边不等于脚底；只要求根物体落在贴图范围的下半截里
+                        Bounds nb = renderer.bounds;
+                        if (prop.position.x < nb.min.x || prop.position.x > nb.max.x
+                            || prop.position.y < nb.min.y || prop.position.y > nb.center.y)
+                        {
+                            Debug.LogError(LogTag + "NPC " + prop.name
+                                + " 的根物体不在贴图下半截里 —— 排序和碰撞会与画面脱节。请拖根物体，不要单独拖 Visual。", prop);
+                            problems++;
+                        }
+
+                        continue;
+                    }
+
                     Bounds b = renderer.bounds;
                     if (Mathf.Abs(b.center.x - prop.position.x) > .05f || Mathf.Abs(b.min.y - prop.position.y) > .05f)
                     {
-                        Debug.LogError("[Bedroom] " + prop.name + " 的贴图底边中心 ("
+                        Debug.LogError(LogTag + "" + prop.name + " 的贴图底边中心 ("
                             + b.center.x.ToString("F2") + ", " + b.min.y.ToString("F2") + ") 不在根物体 ("
                             + prop.position.x.ToString("F2") + ", " + prop.position.y.ToString("F2")
                             + ") 上 —— 碰撞体和排序会与画面脱节。请拖根物体，不要单独拖 Visual。", prop);
@@ -1017,14 +1397,14 @@ namespace StudentGrowthEditor
                     BoxCollider2D box = prop.GetComponent<BoxCollider2D>();
                     if (box != null && !box.bounds.Intersects(b))
                     {
-                        Debug.LogError("[Bedroom] " + prop.name + " 的碰撞体与贴图不相交。", prop);
+                        Debug.LogError(LogTag + "" + prop.name + " 的碰撞体与贴图不相交。", prop);
                         problems++;
                     }
 
                     if (layout != null && box != null
                         && (b.max.x < walk.xMin || b.min.x > walk.xMax || b.min.y > walk.yMax || b.max.y < walk.yMin))
                     {
-                        Debug.LogError("[Bedroom] " + prop.name + " 整件在可走区之外。", prop);
+                        Debug.LogError(LogTag + "" + prop.name + " 整件在可走区之外。", prop);
                         problems++;
                     }
                 }
@@ -1045,7 +1425,7 @@ namespace StudentGrowthEditor
                         Bounds tb = trigger.bounds;
                         if (body.Overlaps(Rect.MinMaxRect(tb.min.x, tb.min.y, tb.max.x, tb.max.y)))
                         {
-                            Debug.LogError("[Bedroom] 出生点 " + spawn.name + " 落在门 " + trigger.name + " 的触发区里。", spawn);
+                            Debug.LogError(LogTag + "出生点 " + spawn.name + " 落在门 " + trigger.name + " 的触发区里。", spawn);
                             problems++;
                         }
                     }
@@ -1059,18 +1439,18 @@ namespace StudentGrowthEditor
                 Tilemap tilemap = tilemapObject != null ? tilemapObject.GetComponent<Tilemap>() : null;
                 if (tilemap == null || tilemap.GetUsedTilesCount() == 0)
                 {
-                    Debug.LogError("[Bedroom] " + tilemapName + " 是空的，房间壳没有铺上。");
+                    Debug.LogError(LogTag + "" + tilemapName + " 是空的，房间壳没有铺上。");
                     problems++;
                 }
             }
 
             if (problems == 0)
             {
-                Debug.Log("[Bedroom] 体检通过：家具贴图 / 碰撞 / 旋转 / 出生点均正常。");
+                Debug.Log(LogTag + "体检通过：家具贴图 / 碰撞 / 旋转 / NPC / 出生点均正常。");
             }
             else
             {
-                Debug.LogError("[Bedroom] 体检发现 " + problems + " 个问题，见上。");
+                Debug.LogError(LogTag + "体检发现 " + problems + " 个问题，见上。");
             }
         }
 

@@ -1,42 +1,77 @@
--- 生成卧室布局源文件 bedroom_layout.aseprite（分层，可在 Aseprite 里直接挪图层改布局）。
+-- 生成某个房间的布局源文件 <room>_layout.aseprite（分层，可在 Aseprite 里直接挪图层改布局）。
 --
--- 用法（由 Tools/bedroom_layout.py build 调用，不建议手敲）：
---   aseprite -b --script-param root=<工程根目录> --script Tools/aseprite/bedroom_layout_build.lua
+-- 用法（由 Tools/room_layout.py <room> build 调用，不建议手敲）：
+--   aseprite -b --script-param root=<工程根目录> --script-param room=<bedroom|living>
+--            --script Tools/aseprite/room_layout_build.lua
+--   可选 --script-param out=<路径>：写到别处（回归比对用），不覆盖正式的布局文件。
 --
--- ⚠️ 这个脚本会**覆盖** bedroom_layout.aseprite。手工在 Aseprite 里调过布局之后不要再跑它，
---    只跑 export（bedroom_layout_export.lua）。它的用途是「从零重建一份初始布局」。
+-- ⚠️ 这个脚本会**覆盖** <room>_layout.aseprite。手工在 Aseprite 里调过布局之后不要再跑它，
+--    只跑 export（room_layout_export.lua）。它的用途是「从零重建一份初始布局」。
 --
--- 画布约定（与 Assets/Editor/StudentGrowth/BedroomEditableSceneBuilder.cs 一致）：
---   1536 x 896 px = 24 x 14 格，64 px/格，PPU 64；画布中心 = 世界原点。
+-- 每个房间的初始布局写在 Tools/aseprite/rooms/<room>.lua 里（返回一张表，坐标是世界单位）：
+--   canvas    = { 宽px, 高px }                       必须是 64 的整数倍
+--   doors     = { { 对象名, 墙(west|east|north|south), 沿墙中心坐标, 其余 User Data }, ... }
+--   rugs      = { { 图层名, sprite, 中心 x, 中心 y }, ... }
+--   furniture = { { 图层名, sprite, 底边中心 x, 底边 y, 碰撞(foot|full|none) }, ... }
+--   npcs      = { { 图层名, 贴图工程相对路径, 放大倍数, 脚底中心 x, 脚底 y }, ... }   可省
+--   spawns    = { { id, x, y }, ... }                第一个 = 场景默认出生点
+--
+-- 画布约定（与 Assets/Editor/StudentGrowth/EditableRoomSceneBuilder.cs 一致）：
+--   64 px/格，PPU 64；画布中心 = 世界原点。
 --   四面墙厚 160 px（2.5 单位，沿用现有 wall_band_h / wall_band_v 材质，不缩放）。
---   可走区 = 画布去掉四面墙 = 1216 x 576 px = 19 x 9 单位（x ±9.5，y ±4.5）。
+--   可走区 = 画布去掉四面墙。24 x 14 格的画布对应 19 x 9 单位（x ±9.5，y ±4.5）。
 --
 -- 图层的 User Data（图层属性里的那一栏）决定它进 Unity 后变成什么：
 --   kind=shell;id=floor|shade|walls     房间壳，导出成整张 PNG 再切瓦片
 --   kind=prop;sprite=<名>;collider=foot|full|none   家具：图层名 = Unity 对象名
 --   kind=flat;sprite=<名>               地毯类：贴地、不参与 Y 排序、无碰撞
+--   kind=npc;src=<工程相对路径>;scale=<倍数>   场景里已有的 NPC：图层名 = Unity 对象名，只定位置
 --   kind=preview                        只在 Aseprite 里看效果，不导出（门由 Unity 的动画门负责）
 -- 切片（Slice）：
 --   spawn:<id>                          出生点，取切片中心
---   door:<对象名>                       门洞；User Data 里写 side / scene / spawn / label
+--   door:<对象名>                       门洞；User Data 里写 side / scene / spawn / label；
+--                                       kind=exit 表示这是带 MapExitPortal 的出口大门，不是房间门
 
 local root = app.params["root"]
-if not root or root == "" then
-  error("缺少 --script-param root=<工程根目录>")
-end
+local room = app.params["room"]
+if not root or root == "" then error("缺少 --script-param root=<工程根目录>") end
+if not room or room == "" then error("缺少 --script-param room=<房间名>") end
 root = root:gsub("\\", "/")
+
+local spec = dofile(root .. "/Tools/aseprite/rooms/" .. room .. ".lua")
 
 local PROPS = root .. "/Assets/Art/Pixel/Generated/HomeReference/Props/"
 local MATS = root .. "/Assets/Art/Pixel/Generated/HomeRooms/Materials/"
-local OUT = root .. "/Tools/aseprite/bedroom_layout.aseprite"
+local OUT = app.params["out"]
+if not OUT or OUT == "" then
+  OUT = root .. "/Tools/aseprite/" .. room .. "_layout.aseprite"
+end
 
-local W, H = 1536, 896
+local W, H = spec.canvas[1], spec.canvas[2]
 local PPU = 64
 local WALL = 160
 local IN_X0, IN_Y0 = WALL, WALL
 local IN_X1, IN_Y1 = W - WALL, H - WALL
 local DOOR = 160
-local HOLE = Rectangle(0, (H - DOOR) // 2, WALL, DOOR)   -- 西墙门洞，纵向居中
+assert(W % PPU == 0 and H % PPU == 0, "画布必须是 64 的整数倍")
+
+-- 世界坐标 → 画布像素
+local function px(wx) return math.floor((wx + W / PPU / 2) * PPU + 0.5) end
+local function py(wy) return math.floor((H / PPU / 2 - wy) * PPU + 0.5) end
+
+-- 门洞矩形：门贴在所在墙里，沿墙方向以给定的世界坐标居中
+local function holeOf(side, at)
+  if side == "west" then return Rectangle(0, py(at) - DOOR // 2, WALL, DOOR) end
+  if side == "east" then return Rectangle(W - WALL, py(at) - DOOR // 2, WALL, DOOR) end
+  if side == "north" then return Rectangle(px(at) - DOOR // 2, 0, DOOR, WALL) end
+  if side == "south" then return Rectangle(px(at) - DOOR // 2, H - WALL, DOOR, WALL) end
+  error("门的 side 只能是 west / east / north / south，收到 " .. tostring(side))
+end
+
+local doors = {}
+for _, d in ipairs(spec.doors or {}) do
+  doors[#doors + 1] = { name = d[1], side = d[2], hole = holeOf(d[2], d[3]), data = d[4] or "" }
+end
 
 local pc = app.pixelColor
 local CLEAR = pc.rgba(0, 0, 0, 0)
@@ -65,6 +100,18 @@ local function flippedV(src)
   for y = 0, src.height - 1 do
     for x = 0, src.width - 1 do
       dst:drawPixel(x, src.height - 1 - y, src:getPixel(x, y))
+    end
+  end
+  return dst
+end
+
+-- 整数倍最近邻放大（NPC 贴图的 PPU 比画布低时用）
+local function scaled(src, n)
+  if n == 1 then return src end
+  local dst = Image(src.width * n, src.height * n, ColorMode.RGB)
+  for y = 0, dst.height - 1 do
+    for x = 0, dst.width - 1 do
+      dst:drawPixel(x, y, src:getPixel(x // n, y // n))
     end
   end
   return dst
@@ -115,7 +162,9 @@ do
   clearRect(floorImg, 0, IN_Y0, IN_X0, IN_Y1 - IN_Y0)
   clearRect(floorImg, IN_X1, IN_Y0, W - IN_X1, IN_Y1 - IN_Y0)
   -- 门洞里补一块地板
-  floorImg:drawImage(Image(floorTile, Rectangle(0, 0, HOLE.width, HOLE.height)), Point(HOLE.x, HOLE.y))
+  for _, d in ipairs(doors) do
+    floorImg:drawImage(Image(floorTile, Rectangle(0, 0, d.hole.width, d.hole.height)), Point(d.hole.x, d.hole.y))
+  end
 end
 
 -- 墙脚阴影（AO）：贴墙最暗、指数衰减。参数取自 make_rooms.py 的 ao_field()（源图实测）。
@@ -139,9 +188,11 @@ do
     end
   end
   -- 门洞压暗成「通道深处」（make_rooms.py 的 draw_doorway：亮度 x0.45）
-  for y = HOLE.y, HOLE.y + HOLE.height - 1 do
-    for x = HOLE.x, HOLE.x + HOLE.width - 1 do
-      shadeImg:drawPixel(x, y, pc.rgba(0, 0, 0, 140))
+  for _, d in ipairs(doors) do
+    for y = d.hole.y, d.hole.y + d.hole.height - 1 do
+      for x = d.hole.x, d.hole.x + d.hole.width - 1 do
+        shadeImg:drawPixel(x, y, pc.rgba(0, 0, 0, 140))
+      end
     end
   end
 end
@@ -197,11 +248,13 @@ do
   end
 
   -- 门洞：按像素挖，再画双线门框
-  clearRect(wallImg, HOLE.x, HOLE.y, HOLE.width, HOLE.height)
-  local x0, y0 = HOLE.x, HOLE.y
-  local x1, y1 = HOLE.x + HOLE.width - 1, HOLE.y + HOLE.height - 1
-  outline(wallImg, x0, y0, x1, y1, 6, pc.rgba(16, 11, 7, 255))
-  outline(wallImg, x0 + 6, y0 + 6, x1 - 6, y1 - 6, 2, pc.rgba(120, 84, 54, 255))
+  for _, d in ipairs(doors) do
+    clearRect(wallImg, d.hole.x, d.hole.y, d.hole.width, d.hole.height)
+    local x0, y0 = d.hole.x, d.hole.y
+    local x1, y1 = d.hole.x + d.hole.width - 1, d.hole.y + d.hole.height - 1
+    outline(wallImg, x0, y0, x1, y1, 6, pc.rgba(16, 11, 7, 255))
+    outline(wallImg, x0 + 6, y0 + 6, x1 - 6, y1 - 6, 2, pc.rgba(120, 84, 54, 255))
+  end
 end
 
 -- ───────────────────────── 组装 sprite ─────────────────────────
@@ -226,23 +279,27 @@ spr:newCel(base, 1, floorImg, Point(0, 0))
 
 addLayer("Shade", "kind=shell;id=shade", shadeImg)
 addLayer("Walls", "kind=shell;id=walls", wallImg)
--- 西墙用原生的侧墙门素材（Tools/door_sidewall.py 生成），不再旋转正面门
-addLayer("Door_West_Preview", "kind=preview",
-  load(PROPS .. "home_ref_door_sidewall.png"), Point(HOLE.x, HOLE.y))
 
--- 世界坐标 → 画布像素
-local function px(wx) return math.floor((wx + W / PPU / 2) * PPU + 0.5) end
-local function py(wy) return math.floor((H / PPU / 2 - wy) * PPU + 0.5) end
+-- 门的预览层（不导出）。与 Unity 里的门面一致：
+--   西墙 = 原生的侧墙门素材（Tools/door_sidewall.py 生成）；东墙 = 它的左右镜像；
+--   南北墙 = 正面门。
+local SIDE_LABEL = { west = "West", east = "East", north = "North", south = "South" }
+for _, d in ipairs(doors) do
+  local img
+  if d.side == "west" then
+    img = load(PROPS .. "home_ref_door_sidewall.png")
+  elseif d.side == "east" then
+    img = flippedH(load(PROPS .. "home_ref_door_sidewall.png"))
+  else
+    img = load(PROPS .. "home_ref_door_inwall.png")
+  end
+  addLayer("Door_" .. SIDE_LABEL[d.side] .. "_Preview", "kind=preview", img, Point(d.hole.x, d.hole.y))
+end
 
 -- 地毯类：按中心点摆
 local rugs = spr:newGroup()
 rugs.name = "Rugs"
-local RUGS = {
-  -- 图层名（= Unity 对象名）, sprite, 中心 x, 中心 y
-  { "BedroomRunnerRug", "home_ref_green_rug", -5.5, -0.55 },  -- 床尾地毯
-  { "BedroomRoundRug",  "home_ref_round_rug",  3.6,  0.9 },   -- 衣柜与矮柜之间
-}
-for _, r in ipairs(RUGS) do
+for _, r in ipairs(spec.rugs or {}) do
   local img = load(PROPS .. r[2] .. ".png")
   addLayer(r[1], "kind=flat;sprite=" .. r[2], img,
     Point(px(r[3]) - img.width // 2, py(r[4]) - img.height // 2), rugs)
@@ -251,23 +308,26 @@ end
 -- 家具：按「底边中心」摆（Unity 里根物体就落在这个点上）
 local furn = spr:newGroup()
 furn.name = "Furniture"
-local FURNITURE = {
-  -- 图层名（= Unity 对象名）, sprite, 底边中心 x, 底边 y, 碰撞
-  { "Decor_WallLamp",       "home_ref_floor_lamp",    -5.5,  5.55, "none" },  -- 床头壁灯，挂在墙面上
-  { "BedroomNightstand",    "home_ref_nightstand",    -8.0,  2.70, "foot" },
-  { "BedObject",            "home_ref_bed",           -5.5,  0.70, "full" },
-  { "Decor_BedsideCabinet", "home_ref_small_cabinet", -3.1,  2.78, "foot" },
-  { "Decor_Dresser",        "home_ref_low_cabinet",    1.2,  2.84, "foot" },
-  { "WardrobeObject",       "home_ref_wardrobe",       6.0,  2.20, "foot" },
-  { "Decor_SmallPlant",     "home_ref_small_plant",   -8.9, -4.30, "foot" },
-  { "Decor_TallPlant",      "home_ref_tall_plant",     8.9, -4.30, "foot" },
-}
+local FURNITURE = {}
+for _, f in ipairs(spec.furniture or {}) do FURNITURE[#FURNITURE + 1] = f end
 -- 画面上越靠北（y 越大）的越先建，Aseprite 里的前后遮挡就和游戏里的 Y 排序一致
 table.sort(FURNITURE, function(a, b) return a[4] > b[4] end)
 for _, f in ipairs(FURNITURE) do
   local img = load(PROPS .. f[2] .. ".png")
   addLayer(f[1], "kind=prop;sprite=" .. f[2] .. ";collider=" .. f[5], img,
     Point(px(f[3]) - img.width // 2, py(f[4]) - img.height), furn)
+end
+
+-- NPC：按「脚底中心」摆（脚底 = 贴图不透明部分的底边，不是整帧的底边）
+if spec.npcs and #spec.npcs > 0 then
+  local chars = spr:newGroup()
+  chars.name = "Characters"
+  for _, c in ipairs(spec.npcs) do
+    local img = scaled(load(root .. "/" .. c[2]), c[3])
+    local box = img:shrinkBounds()
+    addLayer(c[1], "kind=npc;src=" .. c[2] .. ";scale=" .. c[3], img,
+      Point(px(c[4]) - box.x - box.width // 2, py(c[5]) - box.y - box.height), chars)
+  end
 end
 
 -- 切片：出生点 + 门洞
@@ -277,11 +337,14 @@ local function addSlice(name, data, rect, color)
   s.data = data
   s.color = color
 end
--- 出生点必须在门触发区之外（触发区 x -9.05..-8.15）。运行时角色放大 1.25 倍，
--- 碰撞半宽 0.2656 → 中心 ≥ -7.88；取 -7.7 留一点余量。
-addSlice("spawn:spawn_from_living", "", Rectangle(px(-7.7) - 8, py(0) - 8, 16, 16), Color{ r = 60, g = 200, b = 90 })
-addSlice("door:DoorToLiving", "side=west;scene=HomeLivingRoomScene;spawn=spawn_from_bedroom;label=客厅",
-  HOLE, Color{ r = 230, g = 160, b = 40 })
+for _, s in ipairs(spec.spawns or {}) do
+  addSlice("spawn:" .. s[1], "", Rectangle(px(s[2]) - 8, py(s[3]) - 8, 16, 16), Color{ r = 60, g = 200, b = 90 })
+end
+for _, d in ipairs(doors) do
+  local data = "side=" .. d.side
+  if d.data ~= "" then data = data .. ";" .. d.data end
+  addSlice("door:" .. d.name, data, d.hole, Color{ r = 230, g = 160, b = 40 })
+end
 
 spr:saveAs(OUT)
 print("已生成 " .. OUT .. "（" .. #spr.layers .. " 个顶层图层 / " .. #spr.slices .. " 个切片）")

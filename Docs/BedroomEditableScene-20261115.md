@@ -2,6 +2,11 @@
 
 > 前置：[HomeBedroomSceneAudit-20261115.md](HomeBedroomSceneAudit-20261115.md)（缺陷体检）。
 > 本次把体检里的阶段 0 / 1 / 2 / 3 在卧室这一间上一次做完；阶段 4（补交互点）没做。
+>
+> **同日更新**：客厅接入同一套流程时，工具链改成了按房间配置。下文的文件名有三处已改：
+> `bedroom_layout_build.lua` / `bedroom_layout_export.lua` → `room_layout_build.lua` / `room_layout_export.lua`
+> （卧室的初始布局挪到 `Tools/aseprite/rooms/bedroom.lua`），`BedroomEditableSceneBuilder.cs` → `EditableRoomSceneBuilder.cs`。
+> `python Tools/bedroom_layout.py …` 与卧室的两个菜单照常可用。详见 [LivingEditableScene-20261115.md](LivingEditableScene-20261115.md) 第 4 节。
 
 ## 1. 结果
 

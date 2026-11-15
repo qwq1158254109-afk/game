@@ -4,7 +4,7 @@
     python Tools/door_sidewall.py
 
 规格与色板写在 Tools/aseprite/door_sidewall_build.lua 顶部的 SPECC 注释里。
-Aseprite 的查找方式与 Tools/bedroom_layout.py 相同（环境变量 ASEPRITE → PATH → 常见目录）。
+Aseprite 的查找方式与 Tools/room_layout.py 相同（环境变量 ASEPRITE → PATH → 常见目录）。
 """
 import os
 import subprocess

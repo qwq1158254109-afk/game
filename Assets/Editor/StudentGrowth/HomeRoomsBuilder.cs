@@ -600,16 +600,9 @@ namespace StudentGrowth.EditorTools
             };
         }
 
-        /// <summary>只重建客厅（样板迭代 / batch 入口，不弹模态框）。</summary>
-        [MenuItem("Tools/Student Growth/Maps/Rebuild Living Room Only")]
-        public static void BuildLivingOnly()
-        {
-            PrepareArt();
-            BuildRoom(Living());
-            RegisterScenes();
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Rooms] 客厅已重建：画幅 28.5x16.5 / 可走 25.5x13 / ortho 8（薄墙版）");
-        }
+        // 2026-11-15：「Rebuild Living Room Only」菜单已下线。客厅改由 EditableRoomSceneBuilder
+        // 按 Aseprite 布局生成（菜单 Tools/Student Growth/Maps/Living Room/Rebuild From Aseprite Layout），
+        // 这里再从模板重建会把新场景整个冲掉。
 
         /// <summary>刷新并强制重导四张房间底图（PNG 变了但导入参数没变时 Unity 会静默跳过）。</summary>
         private static void PrepareArt()
@@ -633,15 +626,16 @@ namespace StudentGrowth.EditorTools
         public static void Build()
         {
             PrepareArt();
-            BuildRoom(Living());
-            // 2026-11-15：卧室改由 BedroomEditableSceneBuilder 按 Aseprite 布局生成
-            // （菜单 Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout）。
-            // 这里不再重建它 —— 两套构建器写同一个场景会互相冲掉。Bedroom() 规格保留作历史对照。
+            // 2026-11-15：卧室与客厅改由 EditableRoomSceneBuilder 按 Aseprite 布局生成
+            // （菜单 Tools/Student Growth/Maps/<Bedroom|Living Room>/Rebuild From Aseprite Layout）。
+            // 这里不再重建它们 —— 两套构建器写同一个场景会互相冲掉。
+            // Living() / Bedroom() 规格保留作历史对照。
             BuildRoom(Study());
             BuildRoom(Kitchen());
             RegisterScenes();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Rooms] 客厅 / 卧室 / 书房 / 厨房 四个房间场景已生成（模板 " + TemplateScene + "）");
+            Debug.Log("[Rooms] 书房 / 厨房 两个房间场景已生成（模板 " + TemplateScene
+                + "）。客厅与卧室请用各自的 Rebuild From Aseprite Layout。");
         }
 
         private static void BuildRoom(RoomSpec spec)

@@ -1024,7 +1024,7 @@ V0.2 推荐顺序：
 - 颜色 / 贴图 / 边框：`Assets/Resources/StudentGrowth/UI/StudentGrowthPixelTheme.asset`
 - 提示栏位置字号：`Assets/Scripts/StudentGrowth/UI/Map/MapInteractionPromptView.cs` 顶部常量
 - 家四房间的摆件 / 墙体 / 门：`Assets/Editor/StudentGrowth/HomeRoomsBuilder.cs`——场景由它整体重建，**手改场景会被覆盖**
-- **卧室例外（2026-11-15 起）**：卧室不再由 `HomeRoomsBuilder` 重建，改为「Aseprite 布局 → 可编辑场景」。布局源文件 `Tools/aseprite/bedroom_layout.aseprite`，流程是 `python Tools/bedroom_layout.py open` 挪图层 → `python Tools/bedroom_layout.py export` → 菜单 `Tools/Student Growth/Maps/Bedroom/Rebuild From Aseprite Layout`。卧室现为 24×14 格（1536×896 px）、可走区 19×9、ortho 6.75，**与其余三间不再等大**；下文关于画布 / 墙 / ortho 的「当前值」只适用于客厅、书房、厨房。家具的根物体 = 贴图底边中心，挪家具拖根物体、不要单独拖 `Visual`。图层约定与验证记录见 `Docs/BedroomEditableScene-20261115.md`。
+- **卧室与客厅例外（2026-11-15 起）**：这两间不再由 `HomeRoomsBuilder` 重建（`Build Home Room Scenes` 现在只重建书房和厨房，`Rebuild Living Room Only` 菜单已下线），改为「Aseprite 布局 → 可编辑场景」。布局源文件 `Tools/aseprite/<bedroom|living>_layout.aseprite`，流程是 `python Tools/room_layout.py <bedroom|living> open` 挪图层 → `python Tools/room_layout.py <bedroom|living> export` → 菜单 `Tools/Student Growth/Maps/<Bedroom|Living Room>/Rebuild From Aseprite Layout`（构建器 `Assets/Editor/StudentGrowth/EditableRoomSceneBuilder.cs`，两间共用；`Tools/bedroom_layout.py` 仍可用，只是转发）。两间都是 24×14 格（1536×896 px）、可走区 19×9、ortho 6.75，**与书房、厨房不再等大**；下文关于画布 / 墙 / ortho 的「当前值」只适用于书房、厨房。客厅的图层约定与验证记录见 `Docs/LivingEditableScene-20261115.md`。家具的根物体 = 贴图底边中心，挪家具拖根物体、不要单独拖 `Visual`。图层约定与验证记录见 `Docs/BedroomEditableScene-20261115.md`。
 - 家四房间的**地板 / 墙材质**（2026-10-20 新增）：改 `Tools/make_shell_tex.py` 生成材质砖 → 跑 `Tools/make_rooms.py` 出四张房间底图。**只动底图，不碰场景、不改 GUID**
   - 材质来源：`Assets/Art/Pixel/Backgrounds/NewHomeSources/home_new_space.png`（1448×1086，权威空房间底图，61998 色）
   - 材质砖落在 `Assets/Art/Pixel/Generated/HomeRooms/Materials/`（`floor_tile` / `wall_band_h` / `wall_band_v`，64 PPU + Point + 无压缩）
@@ -1057,7 +1057,7 @@ V0.2 推荐顺序：
 - **进 Play 加载的是 Build Settings 第 0 个场景（`MainMenuScene`），不是编辑器里打开的场景**（2026-10-21 实测）。所以「打开房间场景 → Play」看到的仍是主菜单；要测房间必须**游戏内进入**，或让运行时探针自己 `SceneManager.LoadScene("HomeXxxScene")`。Build 顺序：MainMenu / School / StageHub / HomeMap / Shop / Library / Park / Club / SampleScene / 四间 Home 房（index 9..12）。
 - **运行时验证必须走落盘探针，不能依赖 MCP**：进 Play 的域重载**必然**把 MCP 打半残（2026-10-21 一次会话内复现 4 次，8095 出现大量 `CLOSE_WAIT`）。探针形态照 skill「运行时探针纪律」：`[RuntimeInitializeOnLoadMethod]` + `DontDestroyOnLoad` + 每 0.5s 写 `_xxx_probe.txt`；只读、不接管会话；**用后即删** `.cs`+`.meta`（空目录也要删，否则 Unity 报警告）→ `Assets/Refresh` → 确认 0 error。
 - **`PlayerFacingInteractor.targets` 在编辑器里显示为空数组是正常的**：由 `FullscreenMapSceneController.WireInteractionSystem()` 在**运行时**填充（`CollectInteractionTargets()`）。别据此判定"交互坏了"。
-- **客厅只有 2 个交互目标**（`FamilyNpcObject` + `ExitDoorObject`）：客厅家具（沙发/茶几/鞋柜/壁架等）都是纯装饰 `DecorSpec`，**没有交互**。可交互家具在卧室（`BedObject`/`WardrobeObject`）与书房（`DeskObject`/`ComputerStudyPoint`）。
+- **客厅的交互目标是妈妈、大门和三扇房间门**（`FamilyNpcObject` + `ExitDoorObject` + `DoorTo*`）：客厅家具（沙发/茶几/鞋柜/壁架等）都是纯装饰，**没有交互**。可交互家具在卧室（`BedObject`/`WardrobeObject`）与书房（`DeskObject`/`ComputerStudyPoint`）。
 - 提示栏（`MapInteractionPromptView`）行为（2026-10-21 确定，探针实测）：靠近显示行动提示 → 按 E 进 `Confirming`（显示"确认执行：…"）→ 确认后进 `Completed`（显示结果）→ 约 2.2s 后**淡出**（`alpha=0`）→ 站在原地的 `Nearby` 状态**保持隐藏**，走开再回来才重新显示。抑制逻辑在 `MapInteractionFlowController` 的 `suppressPromptTarget`/`SuppressPromptFor()`/`ClearPromptSuppression()`。
 - 摆件核对三件套（都在 `Tools/Student Growth/` 下）：
   - `Maps/Rebuild Living Room Only` — 只重建客厅
