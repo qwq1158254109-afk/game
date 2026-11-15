@@ -1007,10 +1007,10 @@ V0.2 推荐顺序：
 ### 20.4 环境事实
 
 - Unity 版本 6000.4.6f1（`ProjectSettings/ProjectVersion.txt`）。
-- mcp-unity 1.5.0，端口 **8095**（`ProjectSettings/McpUnitySettings.json`，2026-10-23 核对；早期文档与日志里写的 8096 是旧值，以本行为准），桥接令牌 `Library/McpUnity/bridge-token`。WorkBuddy 客户端配置在 `C:\Users\cyl\.workbuddy-ai\mcp.json`，dsh 的配置在 `C:\Users\cyl\.dsh\profiles\desktop\cordis.patch.yml`，两者各起一个 node 桥接进程，同一时间只建议一个客户端连。
+- mcp-unity 1.5.0，端口**以本机 `ProjectSettings/McpUnitySettings.json` 的 `Port` 为准**——该文件在 `.gitignore` 里、不入库，各机器可以不同：当前机器 2026-11-15 实测 **8090**（`[::1]:8090`）；2026-10-23 在另一套环境核对到的是 8095，更早的文档与日志里还有 8096。下文带日期的 8095 都是当时的历史记录，不代表现值；查端口先读该文件或跑 `python Tools/unity_cmd.py --probe`（输出的 `mcp.port`），不要照抄数字。桥接令牌 `Library/McpUnity/bridge-token`。WorkBuddy 客户端配置在 `C:\Users\cyl\.workbuddy-ai\mcp.json`，dsh 的配置在 `C:\Users\cyl\.dsh\profiles\desktop\cordis.patch.yml`，两者各起一个 node 桥接进程，同一时间只建议一个客户端连。
 - **第二个 MCP 包已于 2026-10-29 出现在 `Packages/manifest.json`（当时未提交）**：`com.coplaydev.unity-mcp`（GitHub 源）与嵌入版 `com.gamelovers.mcp-unity` 并存。实测只有 8095 在听，CoplayDev 默认的 6400 未起服务 —— 属「装了没跑」的潜伏冲突。**同一时间只允许一条控制通道生效**；要留哪一条必须先写进本文件，不要两个都启。
 - **recompile 曾必然把 MCP 打半残**（2026-10-19 三次复现）：任何一次 recompile（含保存脚本触发的域重载）都会让 mcp-unity 的 WebSocket 重绑失败，日志写 `Failed to start WebSocket server: Port 8095 is already in use`，表现为端口在听、握手超时。**2026-10-26 已在嵌入包里修掉**（`McpUnityServer.cs` 的 `ForceReleaseListenerPort` + `TryEnableReuseAddress`，见 20.7）；修后连续 3 次 reload 实测零失败。若升级 `com.gamelovers.mcp-unity` 会覆盖该补丁，升级后须重新打上并复测。
-- **僵尸端口**：强杀 Unity 会留下「pid 已不存在、netstat 仍显示 LISTENING」的 8095。此时新启动的 Unity 会静默失去 MCP 服务（NO_LISTENER），且不自动重试。必须等 `netstat -ano | findstr :8095` 完全为空再启动。
+- **僵尸端口**：强杀 Unity 会留下「pid 已不存在、netstat 仍显示 LISTENING」的 MCP 端口。此时新启动的 Unity 会静默失去 MCP 服务（NO_LISTENER），且不自动重试。必须等 `netstat -ano | findstr :<本机端口>`（当前机器是 `:8090`）完全为空再启动。
 - 因此：**一次性把代码改完再编译**，编译后统一「重启 Unity → 跑菜单 → 截图验证」，不要边改边验。
 - Game 视图在 1x 下会裁切房间，不能当判据；出对照图用菜单 `Tools/Student Growth/Dev/Capture Room Screenshot`（1600×900 离屏渲染、无 HUD，输出 `_room_shot.png`）。
 - 装饰落点约定：`DecorSpec(x, y)` = **底边中心**。2026-10-19 修过一次——Props sprite 的 pivot 是 (0.5,0.5)，旧代码按左下角算，导致每件装饰左移半个自身宽度（左右两把椅子实测中心 ±5.54，不是 ±4.6）。
