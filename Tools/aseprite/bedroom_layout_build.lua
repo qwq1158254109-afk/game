@@ -152,11 +152,16 @@ do
   local bandVFlip = flippedV(bandV)
   local bandHFlip = flippedH(bandH)
 
+  -- wall_band_v 只有东墙一个朝向（护墙板在左 = 贴地板的一侧）。
+  -- 西墙必须左右镜像，护墙板才会贴着地板；直接照用的话护墙板会跑到墙外侧
+  -- （旧的整张底图就有这个问题，2026-11-15 分析出口时发现）。
+  local bandVWest = flippedH(bandV)
+  local bandVWestFlip = flippedV(bandVWest)
+
   local n = 0
   for y = IN_Y0, IN_Y1 - 1, bandV.height do
-    local piece = (n % 2 == 0) and bandV or bandVFlip
-    wallImg:drawImage(piece, Point(0, y))
-    wallImg:drawImage(piece, Point(W - WALL, y))
+    wallImg:drawImage((n % 2 == 0) and bandVWest or bandVWestFlip, Point(0, y))
+    wallImg:drawImage((n % 2 == 0) and bandV or bandVFlip, Point(W - WALL, y))
     n = n + 1
   end
   clearRect(wallImg, 0, IN_Y1, W, H - IN_Y1)   -- 侧墙溢出到南墙区域的部分先清掉
@@ -262,8 +267,9 @@ local function addSlice(name, data, rect, color)
   s.data = data
   s.color = color
 end
--- 出生点必须在门触发区之外（触发区 x 到 -7.70），玩家半宽 0.2125 → 中心 ≥ -7.49
-addSlice("spawn:spawn_from_living", "", Rectangle(px(-7.2) - 8, py(0) - 8, 16, 16), Color{ r = 60, g = 200, b = 90 })
+-- 出生点必须在门触发区之外（触发区 x -9.05..-8.15）。运行时角色放大 1.25 倍，
+-- 碰撞半宽 0.2656 → 中心 ≥ -7.88；取 -7.7 留一点余量。
+addSlice("spawn:spawn_from_living", "", Rectangle(px(-7.7) - 8, py(0) - 8, 16, 16), Color{ r = 60, g = 200, b = 90 })
 addSlice("door:DoorToLiving", "side=west;scene=HomeLivingRoomScene;spawn=spawn_from_bedroom;label=客厅",
   HOLE, Color{ r = 230, g = 160, b = 40 })
 

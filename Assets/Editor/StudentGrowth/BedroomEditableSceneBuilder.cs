@@ -53,8 +53,14 @@ namespace StudentGrowthEditor
             PropDir + "/home_ref_door_sidewall_open_03.png",
         };
 
-        // 与 HomeRoomsBuilder 的口径一致：玩家中心离墙内沿至少 0.9，门触发区 0.9 x 1.9。
-        private const float PlayerMargin = .9f;
+        // 玩家中心离墙内沿的最小距离，两个方向分开给：
+        //   纵向 0.9 —— 沿用 HomeRoomsBuilder 的口径（贴北墙时头顶到墙根、贴南墙时脚底到墙根）。
+        //   横向 0.45 —— 等于角色绘制区的半宽。RpgPlayerController 在运行时把角色放大到 1.25 倍，
+        //               并把夹取范围再内缩 0.45 x 0.25 = 0.1125；此时绘制区半宽是 0.5625，
+        //               两者相减正好是 0.45，所以角色的左 / 右边缘刚好贴到墙内沿。
+        //               HomeRoomsBuilder 横向也用 0.9，角色离东西墙永远差 0.45，走不到侧墙的门跟前。
+        private const float PlayerMarginX = .45f;
+        private const float PlayerMarginY = .9f;
         private const float DoorTriggerDepth = .9f;
         private const float DoorTriggerSpan = 1.9f;
 
@@ -750,8 +756,8 @@ namespace StudentGrowthEditor
         {
             float cx = space.X(door.x + door.w * .5f);
             float cy = space.Y(door.y + door.h * .5f);
-            float reachX = space.InnerHalfW - PlayerMargin - DoorTriggerDepth * .5f;
-            float reachY = space.InnerHalfH - PlayerMargin - DoorTriggerDepth * .5f;
+            float reachX = space.InnerHalfW - PlayerMarginX - DoorTriggerDepth * .5f;
+            float reachY = space.InnerHalfH - PlayerMarginY - DoorTriggerDepth * .5f;
             switch (door.side)
             {
                 case "west": return CenterRect(-reachX, cy, DoorTriggerDepth, DoorTriggerSpan);
@@ -922,8 +928,8 @@ namespace StudentGrowthEditor
                 if (rpg != null)
                 {
                     rpg.useMovementBounds = true;
-                    rpg.movementMin = new Vector2(-space.InnerHalfW + PlayerMargin, -space.InnerHalfH + PlayerMargin);
-                    rpg.movementMax = new Vector2(space.InnerHalfW - PlayerMargin, space.InnerHalfH - PlayerMargin);
+                    rpg.movementMin = new Vector2(-space.InnerHalfW + PlayerMarginX, -space.InnerHalfH + PlayerMarginY);
+                    rpg.movementMax = new Vector2(space.InnerHalfW - PlayerMarginX, space.InnerHalfH - PlayerMarginY);
                 }
 
                 if (layout.spawns.Length > 0)
@@ -955,6 +961,10 @@ namespace StudentGrowthEditor
                 Debug.LogWarning("[Bedroom] 当前打开的不是卧室场景，体检跳过。");
                 return;
             }
+
+            // 编辑器里刚挪过的物体，碰撞体的 bounds 还停在旧位置；不先同步，
+            // 下面读到的门触发区就是移动前的（2026-11-15 实测：门挪了 0.6，体检误报出生点在门里）。
+            Physics2D.SyncTransforms();
 
             int problems = 0;
             Rect walk = new Rect();
