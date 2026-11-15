@@ -43,6 +43,16 @@ namespace StudentGrowthEditor
         private const string PaletteDir = "Assets/TilePalettes/StudentGrowth/HomeRooms";
         private const string PaletteName = "BedroomShellPalette";
 
+        // 侧墙门：按西墙朝向原生绘制的四帧（关门 + 开门三帧），由 Tools/door_sidewall.py 生成。
+        // 用它时门面不旋转；正面门旋转 90° 的旧做法只留给没有原生素材的方向。
+        private static readonly string[] SideDoorFrames =
+        {
+            PropDir + "/home_ref_door_sidewall.png",
+            PropDir + "/home_ref_door_sidewall_open_01.png",
+            PropDir + "/home_ref_door_sidewall_open_02.png",
+            PropDir + "/home_ref_door_sidewall_open_03.png",
+        };
+
         // 与 HomeRoomsBuilder 的口径一致：玩家中心离墙内沿至少 0.9，门触发区 0.9 x 1.9。
         private const float PlayerMargin = .9f;
         private const float DoorTriggerDepth = .9f;
@@ -137,6 +147,10 @@ namespace StudentGrowthEditor
             ConfigureShellTexture(FloorPath, layout.ppu);
             ConfigureShellTexture(WallsPath, layout.ppu);
             ConfigureShellTexture(ShadePath, layout.ppu);
+            for (int i = 0; i < SideDoorFrames.Length; i++)
+            {
+                ConfigureShellTexture(SideDoorFrames[i], layout.ppu);
+            }
 
             RoomShellTileSet tileSet = RebuildTileSet(layout);
             if (tileSet == null)
@@ -790,10 +804,54 @@ namespace StudentGrowthEditor
                     Vector3 holeCenter = new Vector3(
                         space.X(entry.x + entry.w * .5f), space.Y(entry.y + entry.h * .5f), 0f);
                     visual.position = holeCenter;
-                    float z = entry.side == "west" ? 90f : entry.side == "east" ? -90f : 0f;
-                    visual.localRotation = Quaternion.Euler(0f, 0f, z);
+                    if (entry.side == "west" && ApplySideDoorFrames(visual))
+                    {
+                        visual.localRotation = Quaternion.identity;
+                    }
+                    else
+                    {
+                        float z = entry.side == "west" ? 90f : entry.side == "east" ? -90f : 0f;
+                        visual.localRotation = Quaternion.Euler(0f, 0f, z);
+                    }
                 }
             }
+        }
+
+        /// <summary>
+        /// 把门面换成侧墙门的四帧。MapDoorAnimator 的约定：openFrames[0] 是关门帧，关门 = 开门倒放。
+        /// 任何一帧缺失就不换（返回 false），调用方回退到旋转正面门的旧做法。
+        /// </summary>
+        private static bool ApplySideDoorFrames(Transform visual)
+        {
+            Sprite[] open = new Sprite[SideDoorFrames.Length];
+            for (int i = 0; i < open.Length; i++)
+            {
+                open[i] = AssetDatabase.LoadAssetAtPath<Sprite>(SideDoorFrames[i]);
+                if (open[i] == null)
+                {
+                    Debug.LogWarning("[Bedroom] 侧墙门缺帧 " + SideDoorFrames[i] + "，回退到旋转的正面门。");
+                    return false;
+                }
+            }
+
+            SpriteRenderer renderer = visual.GetComponent<SpriteRenderer>();
+            MapDoorAnimator animator = visual.GetComponent<MapDoorAnimator>();
+            if (renderer == null || animator == null)
+            {
+                return false;
+            }
+
+            Sprite[] close = new Sprite[open.Length - 1];
+            for (int i = 0; i < close.Length; i++)
+            {
+                close[i] = open[open.Length - 2 - i];
+            }
+
+            renderer.sprite = open[0];
+            animator.targetRenderer = renderer;
+            animator.openFrames = open;
+            animator.closeFrames = close;
+            return true;
         }
 
         private static void PlaceSpawns(Scene scene, Layout layout, RoomSpace space)

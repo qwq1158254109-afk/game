@@ -70,17 +70,6 @@ local function flippedV(src)
   return dst
 end
 
--- 逆时针 90°（= Unity 里绕 Z 轴 +90°，西墙门用）
-local function rotatedCCW(src)
-  local dst = Image(src.height, src.width, ColorMode.RGB)
-  for y = 0, src.height - 1 do
-    for x = 0, src.width - 1 do
-      dst:drawPixel(y, src.width - 1 - x, src:getPixel(x, y))
-    end
-  end
-  return dst
-end
-
 local function clearRect(img, x, y, w, h)
   for yy = y, y + h - 1 do
     for xx = x, x + w - 1 do
@@ -222,8 +211,9 @@ spr:newCel(base, 1, floorImg, Point(0, 0))
 
 addLayer("Shade", "kind=shell;id=shade", shadeImg)
 addLayer("Walls", "kind=shell;id=walls", wallImg)
+-- 西墙用原生的侧墙门素材（Tools/door_sidewall.py 生成），不再旋转正面门
 addLayer("Door_West_Preview", "kind=preview",
-  rotatedCCW(load(PROPS .. "home_ref_door_inwall.png")), Point(HOLE.x, HOLE.y))
+  load(PROPS .. "home_ref_door_sidewall.png"), Point(HOLE.x, HOLE.y))
 
 -- 世界坐标 → 画布像素
 local function px(wx) return math.floor((wx + W / PPU / 2) * PPU + 0.5) end

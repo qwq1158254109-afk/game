@@ -79,6 +79,24 @@ python Tools/bedroom_layout.py export
 - `HomeRoomsBuilder.Build()` 不再重建卧室（两套构建器写同一个场景会互相冲掉）；`Bedroom()` 规格保留作历史对照。
 - `OpeningCutsceneController`：妈妈进门的起点原先写死 `(-12.4, 0.55)`，现在跟着 `DoorToLiving` 的位置算，偏移量与旧布局一致。
 
+## 4.1 侧墙门素材（同日追加）
+
+西墙那扇门原先是把正面门 `home_ref_door_inwall` 旋转 90° 贴上去的（把手、板缝都横躺）。现在换成按西墙朝向原生绘制的侧墙门：
+
+| 项 | 值 |
+| --- | --- |
+| 文件 | `Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_door_sidewall.png` 及 `_open_01` ~ `_open_03` |
+| 规格 | 160×160，PPU 64，8 色（全部取自旧门贴图），左上光 |
+| 朝向 | 左 = 墙外侧门楣，右 = 房间侧门槛；合页在北端，开门时门扇向北收拢 |
+| 源文件 | `Tools/aseprite/door_sidewall.aseprite`（4 帧 × 通道 / 门扇 / 门框 三层） |
+| 生成 | `python Tools/door_sidewall.py`（规格与每个矩形的坐标写在 `door_sidewall_build.lua` 顶部） |
+
+接入方式：`BedroomEditableSceneBuilder.PlaceDoors` 对西墙的门换上这四帧并把旋转清零；缺帧时回退到旋转正面门的旧做法。东墙目前没有原生素材，仍走旋转。
+
+已知取舍：新门是 8 色的干净像素画，周围的墙、地板、家具仍是上千色的旧素材，放在一起新门偏平。这是「新素材重画成 ≤8 色」的方向，但单独一扇门先换会有画法不统一的观感，等同批家具重画后才会一致。
+
+验证：技能自带 `check_sprite.py` / `check_sprite_set.py` 四帧 PASS；Play 探针里调用 `MapDoorAnimator` 实播，开门 0.08 / 0.17 / 0.25 s 依次切到 open_01 / 02 / 03，关门倒放回关门帧，0 报错。没有做：走到门前按 E 的完整切场景流程。
+
 ## 5. 验证记录
 
 | 闸门 | 结果 |
