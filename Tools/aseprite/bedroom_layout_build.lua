@@ -146,44 +146,54 @@ do
   end
 end
 
--- 墙：四条墙带互不压盖；先铺侧墙，再铺南北墙，最后补东侧两个角
+-- 墙：四面墙都按「墙面向外翻平」画 —— 护墙板一律贴着地板，外沿朝画布边。
+--   wall_band_h 原生是北墙（外沿在上、护墙板在下）；南墙用它的上下镜像。
+--   wall_band_v 原生是东墙（护墙板在左、外沿在右）；西墙用它的左右镜像。
+-- 四个角用 45° 斜接：角上的像素离哪面墙的外沿更近就归哪面墙，
+-- 于是同一深度的线条（外沿、压边、护墙板）在对角线上正好对上，连成一圈。
+--
+-- 2026-11-15 之前的做法是对接：北墙带横穿西北角、东墙带竖穿东北角，南墙带也没有镜像。
+-- 结果西墙的护墙板顶到北墙底边就断了，南墙的护墙板在外侧，四个角的线条都接不上
+-- （用户报「西墙和其他墙壁拼接时有间隙」）。旧的整张底图同样是对接。
 local wallImg = Image(W, H, ColorMode.RGB)
 do
-  local bandVFlip = flippedV(bandV)
-  local bandHFlip = flippedH(bandH)
+  local north, northAlt = bandH, flippedH(bandH)
+  local south, southAlt = flippedV(bandH), flippedV(flippedH(bandH))
+  local east, eastAlt = bandV, flippedV(bandV)
+  local west, westAlt = flippedH(bandV), flippedV(flippedH(bandV))
 
-  -- wall_band_v 只有东墙一个朝向（护墙板在左 = 贴地板的一侧）。
-  -- 西墙必须左右镜像，护墙板才会贴着地板；直接照用的话护墙板会跑到墙外侧
-  -- （旧的整张底图就有这个问题，2026-11-15 分析出口时发现）。
-  local bandVWest = flippedH(bandV)
-  local bandVWestFlip = flippedV(bandVWest)
-
+  -- 南北墙通长铺一张、东西墙通高铺一张，角上再按斜接规则二选一
+  local horizontal = Image(W, H, ColorMode.RGB)
   local n = 0
-  for y = IN_Y0, IN_Y1 - 1, bandV.height do
-    wallImg:drawImage((n % 2 == 0) and bandVWest or bandVWestFlip, Point(0, y))
-    wallImg:drawImage((n % 2 == 0) and bandV or bandVFlip, Point(W - WALL, y))
-    n = n + 1
-  end
-  clearRect(wallImg, 0, IN_Y1, W, H - IN_Y1)   -- 侧墙溢出到南墙区域的部分先清掉
-
-  n = 0
-  for x = 0, W - WALL - 1, bandH.width do
-    local piece = (n % 2 == 0) and bandH or bandHFlip
-    wallImg:drawImage(piece, Point(x, 0))
-    wallImg:drawImage(piece, Point(x, H - WALL))
+  for x = 0, W - 1, bandH.width do
+    horizontal:drawImage((n % 2 == 0) and north or northAlt, Point(x, 0))
+    horizontal:drawImage((n % 2 == 0) and south or southAlt, Point(x, H - WALL))
     n = n + 1
   end
 
-  -- 南北墙带最后一块会溢进东墙 4px，连同两个角一起用竖带补齐
-  local corner = Image(bandV, Rectangle(0, 0, WALL, WALL))
-  wallImg:drawImage(corner, Point(W - WALL, 0))
-  wallImg:drawImage(corner, Point(W - WALL, H - WALL))
+  local vertical = Image(W, H, ColorMode.RGB)
   n = 0
-  for y = IN_Y0, IN_Y1 - 1, bandV.height do
-    local piece = (n % 2 == 0) and bandV or bandVFlip
-    local h = math.min(bandV.height, IN_Y1 - y)
-    wallImg:drawImage(Image(piece, Rectangle(0, 0, WALL, h)), Point(W - WALL, y))
+  for y = 0, H - 1, bandV.height do
+    vertical:drawImage((n % 2 == 0) and west or westAlt, Point(0, y))
+    vertical:drawImage((n % 2 == 0) and east or eastAlt, Point(W - WALL, y))
     n = n + 1
+  end
+
+  for y = 0, H - 1 do
+    local inNS = y < WALL or y >= H - WALL
+    local depthNS = (y < WALL) and y or (H - 1 - y)
+    for x = 0, W - 1 do
+      local inWE = x < WALL or x >= W - WALL
+      if inNS and inWE then
+        local depthWE = (x < WALL) and x or (W - 1 - x)
+        local src = (depthNS <= depthWE) and horizontal or vertical
+        wallImg:drawPixel(x, y, src:getPixel(x, y))
+      elseif inNS then
+        wallImg:drawPixel(x, y, horizontal:getPixel(x, y))
+      elseif inWE then
+        wallImg:drawPixel(x, y, vertical:getPixel(x, y))
+      end
+    end
   end
 
   -- 门洞：按像素挖，再画双线门框
