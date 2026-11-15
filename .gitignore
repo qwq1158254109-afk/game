@@ -115,3 +115,6 @@ __pycache__/
 
 # Aseprite 布局导出的压平预览（可随时由 Tools/bedroom_layout.py export 重新生成）
 /Tools/aseprite/*_preview.png
+
+# 主角正面站姿的候选帧与对照图（由 Tools/player_front_idle.py 重新生成）
+/Tools/player_source/front_idle_request/out/

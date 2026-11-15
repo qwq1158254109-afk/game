@@ -10,6 +10,21 @@
 | 本文件 | 规格卡与提示词 |
 | `Tools/intake_front_idle.py` | 出图之后的处理：抠底、还原到原生分辨率、对齐、吸附色板，输出候选帧和对照图 |
 
+## 2026-11-15 更新：已有源图，候选帧由 Aseprite 拼出
+
+用户提供了一张 256×256、1 倍原生像素的角色姿态表，存为 `Tools/player_source/character_sheet_20261115.png`。候选帧不再等外部出图，直接从它取像素：
+
+```bash
+python Tools/player_front_idle.py
+```
+
+- 上半身（头、头发、衬衫、裙子）取表里左上角的「正面站立」。
+- 两条腿取左中的「正面挥手」——左上那格的腿仍是灰白直筒，挥手那格是「肤色腿 + 粉色袜口 + 浅色短袜 + 红鞋」，与背面、侧面帧一致。
+- 裁剪位置、搬运行号、色板吸附规则都写在 `Tools/aseprite/player_front_idle_build.lua` 顶部；分层源文件是 `Tools/aseprite/player_front_idle.aseprite`（body / legs 两层）。
+- 输出 `out/candidate.png` 与 `out/compare.png`（`out/` 不入库，随时可重新生成）。
+
+下面的规格卡、比例锚点仍然适用；提示词部分留作以后需要外部出图时使用，`Tools/intake_front_idle.py` 处理的是那种放大过的生图结果。
+
 ## 规格卡（SPECC）
 
 | 项 | 值 |
