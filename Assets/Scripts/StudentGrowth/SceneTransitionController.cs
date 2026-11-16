@@ -113,7 +113,7 @@ namespace StudentGrowth
                 return false;
             }
 
-            if (!EventConditionResolver.AreConditionsMet(locationData.appearConditions, sessionState.playerState))
+            if (!EventConditionResolver.AreConditionsMet(locationData.appearConditions, sessionState))
             {
                 return false;
             }
@@ -128,7 +128,7 @@ namespace StudentGrowth
                 return false;
             }
 
-            return EventConditionResolver.AreConditionsMet(locationData.unlockConditions, sessionState.playerState);
+            return EventConditionResolver.AreConditionsMet(locationData.unlockConditions, sessionState);
         }
 
         public string GetLockedReason(LocationData locationData)
@@ -138,12 +138,12 @@ namespace StudentGrowth
                 return "地点不存在。";
             }
 
-            if (!EventConditionResolver.AreConditionsMet(locationData.appearConditions, sessionState.playerState))
+            if (!EventConditionResolver.AreConditionsMet(locationData.appearConditions, sessionState))
             {
                 return "当前阶段暂不出现。";
             }
 
-            if (!EventConditionResolver.AreConditionsMet(locationData.unlockConditions, sessionState.playerState))
+            if (!EventConditionResolver.AreConditionsMet(locationData.unlockConditions, sessionState))
             {
                 return "解锁条件未满足。";
             }

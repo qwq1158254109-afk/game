@@ -69,6 +69,8 @@ namespace StudentGrowth
             MvpSampleDataFactory.CreateDefaultShopItems();
             MvpSampleDataFactory.CreateThreeStageSequence();
             MvpSampleDataFactory.CreateDefaultEndings();
+            MvpSampleDataFactory.CreateStoryStageSequence();
+            MvpSampleDataFactory.CreateStoryEndings();
             foreach (var entry in Resources.FindObjectsOfTypeAll<ScriptableObject>()) resolver.Register(entry);
             return resolver;
         }

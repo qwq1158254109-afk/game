@@ -77,7 +77,7 @@ namespace StudentGrowth
                     continue;
                 }
 
-                if (EventConditionResolver.AreConditionsMet(activity.appearConditions, sessionState.playerState))
+                if (EventConditionResolver.AreConditionsMet(activity.appearConditions, sessionState))
                 {
                     availableActivitiesBuffer.Add(activity);
                 }
@@ -158,40 +158,18 @@ namespace StudentGrowth
 
         public void MoveToNextStage()
         {
+            // 去向统一由 StageProgression 算：先看 nextStageBranches，再回落 nextStageId。
+            // 与正式战斗结算（BattleSettlementPlan）走同一套规则。
             StageData currentStage = sessionState.stageState.currentStage;
-            if (currentStage == null || currentStage.isFinalStage)
+            StageProgression.Outcome outcome = StageProgression.ResolveNext(currentStage, sessionState, stageSequence);
+            if (outcome.endsRun)
             {
-                sessionState.endingReached = true;
-                return;
-            }
-
-            StageData nextStage = FindStageById(currentStage.nextStageId);
-            if (nextStage == null)
-            {
-                sessionState.endingReached = true;
+                StageProgression.EndRun(sessionState, outcome.endingId);
                 return;
             }
 
             itemEffectResolver.ClearStageOnlyItems(sessionState);
-            StartStage(nextStage);
-        }
-
-        private StageData FindStageById(string stageId)
-        {
-            if (string.IsNullOrEmpty(stageId))
-            {
-                return null;
-            }
-
-            foreach (StageData stageData in stageSequence)
-            {
-                if (stageData != null && stageData.stageId == stageId)
-                {
-                    return stageData;
-                }
-            }
-
-            return null;
+            StartStage(outcome.nextStage);
         }
 
         private static void AddUnique(List<string> values, string value)

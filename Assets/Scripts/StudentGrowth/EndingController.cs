@@ -44,6 +44,20 @@ namespace StudentGrowth
                 return null;
             }
 
+            // 剧情指定了结局（中途结局等）就直接用它，不参与打分，也不受通关数等门槛限制。
+            if (!string.IsNullOrEmpty(state.forcedEndingId))
+            {
+                foreach (EndingData ending in endings)
+                {
+                    if (ending != null && ending.endingId == state.forcedEndingId)
+                    {
+                        return ending;
+                    }
+                }
+
+                Debug.LogWarning("[EndingController] 剧情指定的结局 " + state.forcedEndingId + " 不在结局列表里，改按常规打分选结局。");
+            }
+
             EndingData bestEnding = null;
             int bestScore = int.MinValue;
             foreach (EndingData ending in endings)
@@ -98,7 +112,7 @@ namespace StudentGrowth
                 return false;
             }
 
-            return EventConditionResolver.AreConditionsMet(ending.conditions, playerState);
+            return EventConditionResolver.AreConditionsMet(ending.conditions, state);
         }
 
         public static int GetSubjectAverage(PlayerState playerState)

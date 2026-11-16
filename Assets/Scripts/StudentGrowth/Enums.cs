@@ -14,7 +14,9 @@ namespace StudentGrowth
         Interest,
         Confidence,
         Autonomy,
-        Money
+        Money,
+        // 2026-11-16 追加（剧情 P1，体育特长线）：只允许加在末尾——存量资产按序号序列化。
+        Sports
     }
 
     public enum ActivityType
@@ -140,7 +142,10 @@ namespace StudentGrowth
         AddStageTime,
         // 2026-10-24 新增：只允许追加在末尾——存量资产按序号序列化 RewardType，
         // 插中间会把已有奖励的类型整体错位。
-        AddRelationship
+        AddRelationship,
+        // 2026-11-16 追加（剧情 P1）：写 / 清剧情标记（RewardData.flagKey）。同样只允许加在末尾。
+        SetStoryFlag,
+        ClearStoryFlag
     }
 
     /// <summary>
@@ -150,7 +155,12 @@ namespace StudentGrowth
     public enum ConditionSubject
     {
         PlayerStat,
-        NpcRelationship
+        NpcRelationship,
+        // 2026-11-16 追加（剧情 P1），只允许加在末尾：
+        // StoryFlag = 判剧情标记（flagKey）。Equal / GreaterOrEqual = 已设置；NotEqual / LessOrEqual = 未设置；value 不参与。
+        // SubjectAverage = 判语数英三科均值（与 EndingController.GetSubjectAverage 同口径）。
+        StoryFlag,
+        SubjectAverage
     }
 
     public enum ComparisonType

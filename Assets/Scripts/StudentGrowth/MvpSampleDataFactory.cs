@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace StudentGrowth
 {
-    public static class MvpSampleDataFactory
+    public static partial class MvpSampleDataFactory
     {
         /// <summary>
         /// 「本阶段不限次数」的 maxUsesPerStage 取值。
@@ -288,7 +288,17 @@ namespace StudentGrowth
             StageMapData mapData = ScriptableObject.CreateInstance<StageMapData>();
             mapData.stageId = stageId;
 
-            switch (stageId)
+            // 配了 locationTier 的阶段（剧情九阶段链）按档位选地图布局；没配的沿用旧的按 stageId 选。
+            bool tiered = stageData != null && stageData.locationTier > 0;
+            string layoutKey = stageId;
+            if (tiered)
+            {
+                layoutKey = stageData.locationTier >= 3 ? "stage_03_final_sprint"
+                    : stageData.locationTier == 2 ? "stage_02_month_exam"
+                    : string.Empty;
+            }
+
+            switch (layoutKey)
             {
                 case "stage_02_month_exam":
                     mapData.title = "月考压力地图";
@@ -320,6 +330,12 @@ namespace StudentGrowth
                     AddStageMapLocation(mapData, "location_library", "图书馆", "精读笔记、整理卡组", "LibraryMapScene", StageMapLocationStatus.Unlocked, string.Empty, string.Empty, string.Empty, 40);
                     AddStageMapLocation(mapData, "location_club", "社团活动室", "第三学段起开放", "ClubRoomMapScene", StageMapLocationStatus.Locked, StageMapLocationAvailabilityService.Stage3OrLaterCondition, "第三学段起开放。", string.Empty, 50);
                     break;
+            }
+
+            if (tiered && !string.IsNullOrEmpty(stageData.displayName))
+            {
+                // 布局借用旧三阶段的，标题不能跟着叫「月考压力地图」。
+                mapData.title = stageData.displayName;
             }
 
             return mapData;

@@ -67,7 +67,9 @@ namespace StudentGrowth
             GameBootstrapperData data = GetData();
             if (data == null || data.stages == null || data.stages.Count == 0)
             {
-                return MvpSampleDataFactory.CreateThreeStageSequence();
+                return data != null && data.useStoryStageChain
+                    ? MvpSampleDataFactory.CreateStoryStageSequence()
+                    : MvpSampleDataFactory.CreateThreeStageSequence();
             }
 
             List<StageData> stageSequence = new List<StageData>();
@@ -130,7 +132,24 @@ namespace StudentGrowth
                 }
             }
 
-            return endings.Count > 0 ? endings : MvpSampleDataFactory.CreateDefaultEndings();
+            if (endings.Count == 0)
+            {
+                return MvpSampleDataFactory.CreateDefaultEndings();
+            }
+
+            if (data.useStoryStageChain)
+            {
+                // 九阶段链会指定中途结局；结局资产里还没有它们时由代码补上，避免指定了却找不到。
+                foreach (EndingData storyEnding in MvpSampleDataFactory.CreateStoryEndings())
+                {
+                    if (!endings.Exists(e => e.endingId == storyEnding.endingId))
+                    {
+                        endings.Add(storyEnding);
+                    }
+                }
+            }
+
+            return endings;
         }
 
         private GameBootstrapperData GetData()

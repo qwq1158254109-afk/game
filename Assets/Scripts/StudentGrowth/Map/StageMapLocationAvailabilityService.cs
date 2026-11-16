@@ -123,7 +123,18 @@ namespace StudentGrowth
                 stage = sessionState.stageState.currentStage;
             }
 
-            if (stage == null || string.IsNullOrEmpty(stage.stageId))
+            if (stage == null)
+            {
+                return 0;
+            }
+
+            // 新阶段直接在 StageData.locationTier 上配档位；下面按 stageId 的判定只为旧三阶段保留。
+            if (stage.locationTier > 0)
+            {
+                return stage.locationTier;
+            }
+
+            if (string.IsNullOrEmpty(stage.stageId))
             {
                 return 0;
             }

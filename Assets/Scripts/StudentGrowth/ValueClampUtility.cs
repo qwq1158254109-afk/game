@@ -30,6 +30,7 @@ namespace StudentGrowth
             playerState.confidence = ClampPercentStat(playerState.confidence);
             playerState.autonomy = ClampPercentStat(playerState.autonomy);
             playerState.money = Mathf.Clamp(playerState.money, StatMin, MoneyMax);
+            playerState.sports = ClampPercentStat(playerState.sports);
         }
 
         public static int ClampPercentStat(int value)

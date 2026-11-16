@@ -157,7 +157,9 @@ namespace StudentGrowth.Tests
             var c=Challenge(true);var next=Asset<StageData>();next.stageId="next";next.timeLimit=7;
             next.enterStageRewards.Add(new RewardData{rewardType=RewardType.AddMoney,value=12});
             var terminal=Finish(c,true);var before=new BattleCheckpoint(session);var r=Record(c);
-            typeof(BattleResultRecord).GetField("NextStage",Hidden).SetValue(r,next);
+            // 下一阶段改为结算时按阶段序列解析（支持分叉），不再在开战时预先算好。
+            session.stageState.currentStage.nextStageId="next";
+            typeof(BattleResultRecord).GetField("StageSequence",Hidden).SetValue(r,new List<StageData>{session.stageState.currentStage,next});
             typeof(BattleResultConsumer).GetField("CommitProbe",Hidden).SetValue(session.BattleResults,(Action<string>)(p=>{if(p=="AfterWrite")throw new Exception("probe");}));
             Assert.IsFalse(session.BattleResults.CompleteEngine(r,terminal,before,null));Assert.IsTrue(before.Matches(session));
             next.enterStageRewards[0].value=500;next.timeLimit=99;

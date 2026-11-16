@@ -12,7 +12,7 @@ namespace StudentGrowth
         internal BattleSettlementPlan(BattleCheckpoint final,List<string> rewards)
         { Final=final;Rewards=rewards.AsReadOnly(); }
         internal static BattleSettlementPlan Prepare(GameSessionState source,EngineBattleResult result,
-            ChallengeData challenge,ActivityData activity,bool stageAlreadyCleared,StageData nextStage)
+            ChallengeData challenge,ActivityData activity,bool stageAlreadyCleared,IReadOnlyList<StageData> stageSequence)
         {
             var copy=BattleCheckpoint.Copy(source);
             // Set all final values together; SetStat would clamp against an intermediate cap.
@@ -54,16 +54,27 @@ namespace StudentGrowth
                         if(!copy.clearedStageIds.Contains(stage.stageId))copy.clearedStageIds.Add(stage.stageId);
                         if(!copy.defeatedBossIds.Contains(challenge.challengeId))copy.defeatedBossIds.Add(challenge.challengeId);
                         Apply(stage.clearStageRewards);
-                        if(stage.isFinalStage)copy.endingReached=true;
-                        else if(nextStage!=null)
+                        // 结算规则与分叉都读「战斗结果 + 通关奖励」之后的副本，所以去向只能在这里定，不能在开战时预先算好。
+                        StageProgression.ApplyClearRules(stage,copy,resolver,reward=>
                         {
+                            // 写 / 清标记是内部记账，没配 description 就不出现在结算清单里。
+                            bool flag=reward.rewardType==RewardType.SetStoryFlag||reward.rewardType==RewardType.ClearStoryFlag;
+                            if(!flag||!string.IsNullOrEmpty(reward.description))
+                                descriptions.Add(MapInteractionPromptFormatter.BuildRewardPreview(new List<RewardData>{reward}));
+                        });
+                        var outcome=StageProgression.ResolveNext(stage,copy,stageSequence);
+                        if(outcome.endsRun)StageProgression.EndRun(copy,outcome.endingId);
+                        else
+                        {
+                            var nextStage=outcome.nextStage;
                             copy.itemInventory.ClearStageOnlyItems();copy.stageState.currentStage=nextStage;
                             copy.stageState.remainingTime=Math.Max(0,nextStage.timeLimit);copy.stageState.bossUnlocked=false;copy.stageState.bossDefeated=false;
                             Apply(nextStage.enterStageRewards);
                         }
-                        else copy.endingReached=true;
                     }
                     // A loss is retryable, including the final stage. It claims no completion key.
+                    // 例外：阶段配了 bossFailureEndingId（如中考）时，失败直接以该结局结束本局。
+                    else StageProgression.TryEndRunOnBossFailure(copy.stageState.currentStage,copy);
                 }
             }
             copy.ClampAll();

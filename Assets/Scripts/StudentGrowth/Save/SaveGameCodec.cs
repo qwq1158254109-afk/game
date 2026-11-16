@@ -30,6 +30,8 @@ namespace StudentGrowth
                 activityIds = state.unlockedActivities.Select(RequiredId).ToList(), stageIds = state.unlockedStages.Select(RequiredId).ToList(),
                 clearedStageIds = new List<string>(state.clearedStageIds), defeatedBossIds = new List<string>(state.defeatedBossIds),
                 unlockedActivityIds = new List<string>(state.unlockedActivityIds), unlockedLocationIds = new List<string>(state.unlockedLocationIds),
+                storyFlags = state.storyFlags == null ? new List<string>() : state.storyFlags.Where(f => !string.IsNullOrWhiteSpace(f)).Distinct().ToList(),
+                forcedEndingId = string.IsNullOrWhiteSpace(state.forcedEndingId) ? null : state.forcedEndingId,
                 npcRelationships = state.npcRelationships.entries
                     .Where(e => e != null && !string.IsNullOrWhiteSpace(e.npcId))
                     .Select(e => new NpcRelationshipEntry { npcId = e.npcId, value = e.value })
@@ -53,7 +55,8 @@ namespace StudentGrowth
             var state = new GameSessionState { runId = r.runId, tutorialSeen = r.tutorialSeen, capsulePityUsed = r.capsulePityUsed, playerState = r.player, timeActionState = r.time, locationState = r.location,
                 currentEnding = content.Resolve<EndingData>(r.endingId), endingReached = r.endingReached,
                 clearedStageIds = r.clearedStageIds, defeatedBossIds = r.defeatedBossIds,
-                unlockedActivityIds = r.unlockedActivityIds, unlockedLocationIds = r.unlockedLocationIds };
+                unlockedActivityIds = r.unlockedActivityIds, unlockedLocationIds = r.unlockedLocationIds,
+                storyFlags = r.storyFlags.Distinct().ToList(), forcedEndingId = r.forcedEndingId };
             state.stageState = new StageState { currentStage = content.Resolve<StageData>(r.currentStageId), remainingTime = r.remainingTime,
                 bossUnlocked = r.bossUnlocked, bossDefeated = r.bossDefeated, clearedStageCount = r.clearedStageCount, defeatedBossCount = r.defeatedBossCount };
             state.deckState.masterDeck = r.cardIds.Select(id => content.Resolve<CardData>(id)).ToList();
@@ -96,6 +99,11 @@ namespace StudentGrowth
                 throw new InvalidOperationException("SAVE_INVALID_DATA");
             foreach (var list in new[] { r.cardIds,r.itemIds,r.activityIds,r.stageIds,r.clearedStageIds,r.defeatedBossIds,r.unlockedActivityIds,r.unlockedLocationIds,r.location.unlockedLocationIds,r.location.visitedLocationIds })
                 if (list == null || list.Count > 10000 || list.Any(id => string.IsNullOrWhiteSpace(id) || id.Length > 200)) throw new InvalidOperationException("SAVE_INVALID_IDS");
+            // 旧档没有 storyFlags 字段时是默认空表；显式写成 null 的按空表处理，不算坏档。
+            if (r.storyFlags == null) r.storyFlags = new List<string>();
+            if (r.storyFlags.Count > 1000 || r.storyFlags.Any(f => string.IsNullOrWhiteSpace(f) || f.Length > 200)
+                || (r.forcedEndingId != null && r.forcedEndingId.Length > 200))
+                throw new InvalidOperationException("SAVE_INVALID_DATA");
             if (r.npcRelationships == null || r.npcRelationships.Count > 1000
                 || r.npcRelationships.Any(e => e == null || string.IsNullOrWhiteSpace(e.npcId) || e.npcId.Length > 200
                     || e.value < NpcRelationshipState.MinValue || e.value > NpcRelationshipState.MaxValue))

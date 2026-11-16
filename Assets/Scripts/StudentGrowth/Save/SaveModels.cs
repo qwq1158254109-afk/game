@@ -70,6 +70,9 @@ namespace StudentGrowth
         public List<string> unlockedLocationIds = new List<string>();
         // 2026-10-24：NPC 好感度整表。旧档缺该字段时保持默认空表（MissingMemberHandling.Ignore）。
         public List<NpcRelationshipEntry> npcRelationships = new List<NpcRelationshipEntry>();
+        // 2026-11-16（剧情 P1）：剧情标记整表与被剧情指定的结局。旧档缺字段 = 空表 / null。
+        public List<string> storyFlags = new List<string>();
+        public string forcedEndingId;
     }
     public sealed class LoadedGameState
     {

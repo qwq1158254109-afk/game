@@ -76,7 +76,7 @@ namespace StudentGrowth
         public bool CanActivityAppear(ActivityData activityData)
         {
             return activityData != null
-                && EventConditionResolver.AreConditionsMet(activityData.appearConditions, sessionState.playerState);
+                && EventConditionResolver.AreConditionsMet(activityData.appearConditions, sessionState);
         }
 
         private void ResolveEventActivity(ActivityData activityData, ActivityResult result, EventChoiceData selectedChoice)
@@ -88,7 +88,7 @@ namespace StudentGrowth
             }
 
             if (selectedChoice != null
-                && EventConditionResolver.AreConditionsMet(selectedChoice.requirements, sessionState.playerState))
+                && EventConditionResolver.AreConditionsMet(selectedChoice.requirements, sessionState))
             {
                 ApplyEventChoice(result, selectedChoice);
                 return;
@@ -96,7 +96,7 @@ namespace StudentGrowth
 
             foreach (EventChoiceData choice in activityData.linkedEvent.choices)
             {
-                if (!EventConditionResolver.AreConditionsMet(choice.requirements, sessionState.playerState))
+                if (!EventConditionResolver.AreConditionsMet(choice.requirements, sessionState))
                 {
                     continue;
                 }

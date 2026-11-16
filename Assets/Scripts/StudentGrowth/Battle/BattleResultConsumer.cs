@@ -22,7 +22,8 @@ namespace StudentGrowth
         public bool ReturnRequested { get; internal set; }
         public BattleSettlementPlan Plan { get; internal set; }
         public bool EngineOwned { get; internal set; }
-        internal StageData NextStage;
+        // 开战时冻结的阶段序列。下一阶段要等结算时才能定（分叉条件读的是结算后的属性与标记）。
+        internal IReadOnlyList<StageData> StageSequence;
     }
 
     // One consumer per session. Formal battles use CompleteEngine; legacy bridges remain for old callers.
@@ -48,7 +49,7 @@ namespace StudentGrowth
             if(!baseline.Matches(session)){record.Failure="战斗外状态已改变，无法安全提交。";return false;}
             try
             {
-                if(record.Plan==null)record.Plan=BattleSettlementPlan.Prepare(session,result,record.Challenge,activity,IsStageCleared(record.Stage),record.NextStage);
+                if(record.Plan==null)record.Plan=BattleSettlementPlan.Prepare(session,result,record.Challenge,activity,IsStageCleared(record.Stage),record.StageSequence);
             }
             catch(Exception ex){record.Failure=ex.ToString();record.Consumption=BattleResultConsumption.Faulted;return false;}
             var backup=new BattleCheckpoint(session);
@@ -173,12 +174,18 @@ namespace StudentGrowth
                 if (stage.bossChallenge != null && !string.IsNullOrEmpty(stage.bossChallenge.challengeId)
                     && !session.defeatedBossIds.Contains(stage.bossChallenge.challengeId)) session.defeatedBossIds.Add(stage.bossChallenge.challengeId);
                 rewards.ApplyRewards(stage.clearStageRewards, session);
+                StageProgression.ApplyClearRules(stage, session, rewards);
                 completedStages.Add(StageKey(stage));
                 // 阶段通关后回地图弹成长报告。最终阶段不弹——那边有结局界面，两份全屏 UI 会打架。
                 if (!stage.isFinalStage)
                 {
                     StageReportQueue.Enqueue(stage);
                 }
+            }
+            else
+            {
+                // 配了 bossFailureEndingId 的阶段（如中考）失败即结局；其余阶段失败仍可重试。
+                StageProgression.TryEndRunOnBossFailure(stage, session);
             }
             if (stage.isFinalStage) session.endingReached = true;
         }

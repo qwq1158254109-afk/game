@@ -441,7 +441,7 @@ namespace StudentGrowth
             foreach (EventChoiceData choice in activity.linkedEvent.choices)
             {
                 if (choice != null
-                    && EventConditionResolver.AreConditionsMet(choice.requirements, state.playerState))
+                    && EventConditionResolver.AreConditionsMet(choice.requirements, state))
                 {
                     eligible.Add(choice);
                 }

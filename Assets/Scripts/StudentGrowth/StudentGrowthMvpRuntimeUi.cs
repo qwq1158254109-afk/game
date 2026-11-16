@@ -4123,6 +4123,8 @@ namespace StudentGrowth
                     return "自主";
                 case PlayerStatKey.Money:
                     return "金钱";
+                case PlayerStatKey.Sports:
+                    return "体育";
                 default:
                     return "属性";
             }

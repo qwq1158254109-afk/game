@@ -81,7 +81,9 @@ namespace StudentGrowth
             { PlayerStatKey.Interest, PixelArtRoot + "/Icons/Stats/icon_stat_interest.png" },
             { PlayerStatKey.Confidence, PixelArtRoot + "/Icons/Stats/icon_stat_confidence.png" },
             { PlayerStatKey.Autonomy, PixelArtRoot + "/Icons/Stats/icon_stat_confidence.png" },
-            { PlayerStatKey.Money, PixelArtRoot + "/Icons/Stats/icon_stat_money.png" }
+            { PlayerStatKey.Money, PixelArtRoot + "/Icons/Stats/icon_stat_money.png" },
+            // 体育还没有专属图标，暂借精力图标（与自主借自信图标同一做法）。
+            { PlayerStatKey.Sports, PixelArtRoot + "/Icons/Stats/icon_stat_energy.png" }
         };
 
         public static readonly IReadOnlyDictionary<string, string> BackgroundPaths = new Dictionary<string, string>
@@ -100,7 +102,17 @@ namespace StudentGrowth
         {
             { "stage_01_adaptation", PixelArtRoot + "/Backgrounds/bg_school_classroom_rpg_map.png" },
             { "stage_02_month_exam", PixelArtRoot + "/Backgrounds/bg_stage_monitor_dashboard_rpg_map.png" },
-            { "stage_03_final_sprint", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" }
+            { "stage_03_final_sprint", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" },
+            // 剧情九阶段链（2026-11-16）：暂借旧三阶段的三张背景，专属背景出来后只改这里。
+            { "stage_p1_painting", PixelArtRoot + "/Backgrounds/bg_school_classroom_rpg_map.png" },
+            { "stage_p2_primary_exam", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" },
+            { "stage_j1_good", PixelArtRoot + "/Backgrounds/bg_school_classroom_rpg_map.png" },
+            { "stage_j1_bad", PixelArtRoot + "/Backgrounds/bg_school_classroom_rpg_map.png" },
+            { "stage_j2_zhongkao", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" },
+            { "stage_h1_direction", PixelArtRoot + "/Backgrounds/bg_stage_monitor_dashboard_rpg_map.png" },
+            { "stage_h2_art", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" },
+            { "stage_h2_sports", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" },
+            { "stage_h2_culture", PixelArtRoot + "/Backgrounds/bg_exam_room_rpg_map.png" }
         };
 
         public static readonly IReadOnlyDictionary<string, string> ChallengeImagePaths = new Dictionary<string, string>
@@ -108,6 +120,16 @@ namespace StudentGrowth
             { "boss_class_quiz", CardPixelRoot + "/card_boss_class_quiz.png" },
             { "boss_month_exam", CardPixelRoot + "/card_boss_month_exam.png" },
             { "boss_final_exam", CardPixelRoot + "/card_boss_final_exam.png" },
+            // 剧情九阶段链的 Boss 暂借旧三张卡面。
+            { "boss_p1_class_quiz", CardPixelRoot + "/card_boss_class_quiz.png" },
+            { "boss_p2_primary_exam", CardPixelRoot + "/card_boss_month_exam.png" },
+            { "boss_j1_good_month_exam", CardPixelRoot + "/card_boss_month_exam.png" },
+            { "boss_j1_bad_month_exam", CardPixelRoot + "/card_boss_month_exam.png" },
+            { "boss_j2_zhongkao", CardPixelRoot + "/card_boss_final_exam.png" },
+            { "boss_h1_mock_exam", CardPixelRoot + "/card_boss_month_exam.png" },
+            { "boss_h2_art_exam", CardPixelRoot + "/card_boss_final_exam.png" },
+            { "boss_h2_sports_exam", CardPixelRoot + "/card_boss_final_exam.png" },
+            { "boss_h2_gaokao", CardPixelRoot + "/card_boss_final_exam.png" },
             { "boss_family_expectation", CardPixelRoot + "/card_boss_family_expectation.png" },
             { "boss_social_crisis", CardPixelRoot + "/card_boss_social_crisis.png" }
         };
@@ -117,6 +139,15 @@ namespace StudentGrowth
             { "boss_class_quiz", CharacterPixelBossRoot + "/char_boss_class_quiz.png" },
             { "boss_month_exam", CharacterPixelBossRoot + "/char_boss_month_exam_pressure.png" },
             { "boss_final_exam", CharacterPixelBossRoot + "/char_boss_final_exam.png" },
+            { "boss_p1_class_quiz", CharacterPixelBossRoot + "/char_boss_class_quiz.png" },
+            { "boss_p2_primary_exam", CharacterPixelBossRoot + "/char_boss_month_exam_pressure.png" },
+            { "boss_j1_good_month_exam", CharacterPixelBossRoot + "/char_boss_month_exam_pressure.png" },
+            { "boss_j1_bad_month_exam", CharacterPixelBossRoot + "/char_boss_month_exam_pressure.png" },
+            { "boss_j2_zhongkao", CharacterPixelBossRoot + "/char_boss_final_exam.png" },
+            { "boss_h1_mock_exam", CharacterPixelBossRoot + "/char_boss_month_exam_pressure.png" },
+            { "boss_h2_art_exam", CharacterPixelBossRoot + "/char_boss_final_exam.png" },
+            { "boss_h2_sports_exam", CharacterPixelBossRoot + "/char_boss_final_exam.png" },
+            { "boss_h2_gaokao", CharacterPixelBossRoot + "/char_boss_final_exam.png" },
             { "boss_family_expectation", CharacterPixelBossRoot + "/char_boss_family_expectation.png" },
             { "boss_social_crisis", CharacterPixelBossRoot + "/char_boss_social_crisis.png" }
         };

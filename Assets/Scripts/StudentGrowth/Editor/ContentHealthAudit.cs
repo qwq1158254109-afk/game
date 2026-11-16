@@ -1658,6 +1658,7 @@ namespace StudentGrowth.Editor
                 case PlayerStatKey.Confidence: return "自信";
                 case PlayerStatKey.Autonomy: return "自主性";
                 case PlayerStatKey.Money: return "金钱";
+                case PlayerStatKey.Sports: return "体育";
                 default: return key.ToString();
             }
         }

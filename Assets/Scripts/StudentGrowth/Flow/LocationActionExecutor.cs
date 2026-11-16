@@ -298,9 +298,8 @@ namespace StudentGrowth
                 return true;
             }
 
-            PlayerState player = sessionState == null ? null : sessionState.playerState;
-            if (!EventConditionResolver.AreConditionsMet(action.appearConditions, player)
-                || !EventConditionResolver.AreConditionsMet(action.executeConditions, player))
+            if (!EventConditionResolver.AreConditionsMet(action.appearConditions, sessionState)
+                || !EventConditionResolver.AreConditionsMet(action.executeConditions, sessionState))
             {
                 reason = "当前条件不满足，无法执行该地点行动。";
                 return false;

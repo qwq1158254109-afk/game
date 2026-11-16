@@ -83,6 +83,25 @@ namespace StudentGrowth
 
                     sessionState.npcRelationships.Add(reward.npcId, reward.value);
                     break;
+                case RewardType.SetStoryFlag:
+                case RewardType.ClearStoryFlag:
+                    // 与 AddRelationship 同理：flagKey 为空是配置错误，告警而不是静默吞掉。
+                    if (string.IsNullOrEmpty(reward.flagKey))
+                    {
+                        Debug.LogWarning("[RewardResolver] " + reward.rewardType + " 缺少 flagKey，奖励被跳过。");
+                        break;
+                    }
+
+                    if (reward.rewardType == RewardType.SetStoryFlag)
+                    {
+                        sessionState.SetStoryFlag(reward.flagKey);
+                    }
+                    else
+                    {
+                        sessionState.ClearStoryFlag(reward.flagKey);
+                    }
+
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("reward.rewardType", reward.rewardType, "Unsupported reward type.");
             }

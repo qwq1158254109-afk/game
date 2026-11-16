@@ -30,6 +30,48 @@ namespace StudentGrowth
 
         public string nextStageId;
         public bool isFinalStage;
+
+        // ---- 剧情分支（2026-11-16，剧情 P1）。三项全部留空 = 旧行为，存量阶段不受影响。 ----
+
+        [Tooltip("通关结算规则：Boss 胜利、clearStageRewards 发完之后，按顺序逐条求值，条件满足的规则都会发奖励。" +
+            "后一条规则能读到前一条刚写的标记。用来写「达标 → 写路线标记」这类结算。")]
+        public List<ConditionalRewardRule> clearStageRules = new List<ConditionalRewardRule>();
+
+        [Tooltip("下一阶段分叉：在 clearStageRules 之后按顺序求值，第一条条件满足的生效；都不满足时回落到 nextStageId。" +
+            "分支填 endingId 表示就此结束本局并指定结局（中途结局）。")]
+        public List<StageBranch> nextStageBranches = new List<StageBranch>();
+
+        [Tooltip("非空 = 本阶段 Boss 失败不可重试，直接以该结局结束本局（例：中考落榜）。留空 = 失败可重试（默认）。")]
+        public string bossFailureEndingId;
+
+        [Tooltip("地点开放档位，供阶段地图的 stage_02_or_later / stage_03_or_later 判定用。" +
+            "0 = 未配置，回退到旧的按 stageId 判定。")]
+        public int locationTier;
+    }
+
+    /// <summary>条件满足才发的一组奖励（阶段结算用）。conditions 为空 = 恒满足。</summary>
+    [Serializable]
+    public class ConditionalRewardRule
+    {
+        [Tooltip("给策划看的备注，不参与逻辑。")]
+        public string note;
+        public List<EventConditionData> conditions = new List<EventConditionData>();
+        public List<RewardData> rewards = new List<RewardData>();
+    }
+
+    /// <summary>阶段分叉的一条分支。conditions 为空 = 恒满足（可放在最后当兜底）。</summary>
+    [Serializable]
+    public class StageBranch
+    {
+        [Tooltip("给策划看的备注，不参与逻辑。")]
+        public string note;
+        public List<EventConditionData> conditions = new List<EventConditionData>();
+
+        [Tooltip("命中后进入的阶段。")]
+        public string targetStageId;
+
+        [Tooltip("非空 = 命中后不进下一阶段，直接以该结局结束本局。优先于 targetStageId。")]
+        public string endingId;
     }
 
     [CreateAssetMenu(menuName = "Game Data/Activity Data")]
@@ -204,6 +246,9 @@ namespace StudentGrowth
         [Tooltip("RewardType = AddRelationship 时生效：好感度记到哪个 NPC 头上（NpcData.npcId）。")]
         public string npcId;
 
+        [Tooltip("RewardType = SetStoryFlag / ClearStoryFlag 时生效：要写入或清除的剧情标记。")]
+        public string flagKey;
+
         public string description;
     }
 
@@ -239,5 +284,8 @@ namespace StudentGrowth
 
         [Tooltip("subject = NpcRelationship 时生效：判与哪个 NPC 的好感度（NpcData.npcId）。")]
         public string npcId;
+
+        [Tooltip("subject = StoryFlag 时生效：判哪个剧情标记。Equal = 已设置，NotEqual = 未设置。")]
+        public string flagKey;
     }
 }

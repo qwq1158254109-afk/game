@@ -73,7 +73,7 @@ namespace StudentGrowth
                 baseline=new BattleCheckpoint(session);
                 Result=session.BattleResults.Begin(challenge);Result.EngineOwned=true;Result.BattleId=controller.SandboxEngine.Snapshot().BattleId;
                 if(challenge.isBoss && stage.stageSequence!=null)
-                    Result.NextStage=stage.stageSequence.Find(s=>s!=null&&s.stageId==Result.Stage.nextStageId);
+                    Result.StageSequence=new List<StageData>(stage.stageSequence);
                 CostReceipt=requestId;paidRequests.Add(requestId);faultExit=false;Failure=null;Phase=BattleFlowPhase.Active;
                 committed=true;
                 batch?.Commit();batch=null;

@@ -22,6 +22,10 @@ namespace StudentGrowth
 
         public int money;
 
+        // 2026-11-16（剧情 P1）：体育技能。与 energy 不同——energy 是行动资源，sports 是特长线的成长值。
+        // 旧档缺该字段时保持构造函数给的默认值（存档用 Newtonsoft 反序列化，先跑无参构造）。
+        public int sports;
+
         public PlayerState()
         {
             ResetToDefaults();
@@ -42,6 +46,7 @@ namespace StudentGrowth
             confidence = 45;
             autonomy = 35;
             money = 100;
+            sports = 30;
             ClampAll();
         }
 
@@ -75,6 +80,8 @@ namespace StudentGrowth
                     return autonomy;
                 case PlayerStatKey.Money:
                     return money;
+                case PlayerStatKey.Sports:
+                    return sports;
                 default:
                     throw new ArgumentOutOfRangeException("key", key, "Unsupported player stat key.");
             }
@@ -122,6 +129,9 @@ namespace StudentGrowth
                     break;
                 case PlayerStatKey.Money:
                     money = value;
+                    break;
+                case PlayerStatKey.Sports:
+                    sports = value;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException("key", key, "Unsupported player stat key.");
