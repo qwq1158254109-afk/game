@@ -258,7 +258,6 @@ namespace StudentGrowth
                 case "HomeBedroomScene": return "家里 · 卧室";
                 case "HomeKitchenScene": return "家里 · 厨房";
                 case "HomeStudyRoomScene": return "家里 · 书房";
-                case "HomeMapScene": return "家";
                 case "SchoolMapScene": return "学校";
                 case "ShopMapScene": return "商店";
                 case "LibraryMapScene": return "图书馆";

@@ -625,6 +625,15 @@ namespace StudentGrowth.EditorTools
         [MenuItem("Tools/Student Growth/Maps/Build Home Room Scenes")]
         public static void Build()
         {
+            // 2026-11-16：模板场景 HomeMapScene 已删除。书房 / 厨房在改成
+            // Aseprite 可编辑场景（EditableRoomSceneBuilder）之前无法由本菜单重建。
+            if (!System.IO.File.Exists(TemplateScene))
+            {
+                Debug.LogError("[Rooms] 模板场景已删除，无法重建书房 / 厨房：" + TemplateScene
+                    + "。现有两间场景文件不受影响；要重建请先把它们迁到 EditableRoomSceneBuilder。");
+                return;
+            }
+
             PrepareArt();
             // 2026-11-15：卧室与客厅改由 EditableRoomSceneBuilder 按 Aseprite 布局生成
             // （菜单 Tools/Student Growth/Maps/<Bedroom|Living Room>/Rebuild From Aseprite Layout）。

@@ -8,18 +8,12 @@ namespace StudentGrowth.Editor
 {
     public static class SceneTransitionV1SceneConfigurator
     {
-        private const string HomeScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeMapScene.unity";
         private const string ShopScenePath = "Assets/Scenes/StudentGrowth/Maps/ShopMapScene.unity";
 
         [MenuItem("StudentGrowth/Scene Routing/Configure Stage Hub Only")]
         public static void ConfigureStageHubOnly()
         {
-            ConfigureMapScene(
-                HomeScenePath,
-                "location_home",
-                "exit_home",
-                "Door_Home_To_Shop",
-                "Spawn_FromShop");
+            // 2026-11-16：HomeMapScene 已删除，家的入口是四间房间场景，这里只处理商店。
             ConfigureMapScene(
                 ShopScenePath,
                 "location_shop",
@@ -28,7 +22,7 @@ namespace StudentGrowth.Editor
                 "Spawn_FromHome");
 
             AssetDatabase.SaveAssets();
-            Debug.Log("Stage Hub-only scene routing configured for HomeMapScene and ShopMapScene.");
+            Debug.Log("Stage Hub-only scene routing configured for ShopMapScene.");
         }
 
         // Kept for callers of the previous editor API. It now applies the Stage Hub-only topology.

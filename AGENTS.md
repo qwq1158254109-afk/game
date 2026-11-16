@@ -33,11 +33,11 @@
 > 当前阶段：**V0.4 收尾 + V0.5 / V0.6 混合推进**（V0.2、V0.3 已完成）
 > 最后核对：2026-10-29（实测口径见 §21）
 
-V0.2 的九项验收（移动 / 碰撞 / 家具交互 / 活动 / 时间体力消耗 / 属性变化 / 门切换 / 遮挡层级 / 行走跑步动画）**全部已达成**，家四房间是完整闭环；V0.3 的多地点也已铺开（Build Settings 13 个场景）。
+V0.2 的九项验收（移动 / 碰撞 / 家具交互 / 活动 / 时间体力消耗 / 属性变化 / 门切换 / 遮挡层级 / 行走跑步动画）**全部已达成**，家四房间是完整闭环；V0.3 的多地点也已铺开（Build Settings 12 个场景）。
 
 当前真正的瓶颈**已经不在系统层，而在内容与美术一致性**：
 
-1. **角色尺度基准（2026-11-02 已统一到 PPU 32）**——主角帧 64×64 @ PPU32 = 2.0 世界单位（绘制部分约 1.84），与地图 NPC 的 2.0（店长 / 妈妈 prefab）同档；碰撞体 0.425×1.0656（家系与 `HomeMapScene`）/ 0.4688×1.0938（其余地图），底边 −0.9375 对齐脚底。地图 NPC 之间仍有 1.0（`HomeMapScene` 的 Lucy 生成图）到 2.0 的差异。改任何角色尺寸前先统一基准（见 §21.2）。
+1. **角色尺度基准（2026-11-02 已统一到 PPU 32）**——主角帧 64×64 @ PPU32 = 2.0 世界单位（绘制部分约 1.84），与地图 NPC 的 2.0（店长 / 妈妈 prefab）同档；碰撞体 0.425×1.0656（家系与 `HomeMapScene`）/ 0.4688×1.0938（其余地图），底边 −0.9375 对齐脚底。地图 NPC 之间仍有 1.0（已删除的 `HomeMapScene` 用过的 Lucy 生成图）到 2.0 的差异。改任何角色尺寸前先统一基准（见 §21.2）。
 2. **NPC 立绘整批错配**——21 张立绘都是同一模板变体，性别/年龄/身份不分，与地图暖棕风格冲突，建议整批重做而不是修补。
 3. **内容量不足**——活动资产 15 个、卡 31 张；`RewardType` 有 7 类零使用（UpgradeCard / RemoveCard / ReducePlayerStat / RemoveItem / UnlockActivity / UnlockStage / AddStageTime），接口在、内容没喂。
 4. **两个明确空的系统**——成长报告界面（无 `GrowthReport` 代码）、商店买卡（无相关代码）。
@@ -1054,7 +1054,7 @@ V0.2 推荐顺序：
   - **不要为反射随手加 `using System;`**（2026-10-21 踩过，代价是 Play 直接进不去）：`InventoryController` 原有三处 `Object.FindAnyObjectByType<T>()`，加上 `using System;` 后 `Object` 在 `System.Object` / `UnityEngine.Object` 之间歧义 → **3 条 CS0104**。最终修法是**去掉 `using System;`、改全限定名**（`System.Type.GetType(...)`、`catch (System.InvalidOperationException)`），比逐个加别名更彻底。有 `Object.`/`Random.`/`Type.`/`Math.` 等用法的文件尤其注意。
   - **Unity 只在窗口重获焦点时才扫描外部文件改动**：终端里改完代码，Unity 不会自己重编译（2026-10-21 实测：源文件 11:02 改完，到 11:10 `Assembly-CSharp.dll` 仍停在昨天）。所以「改完 → 等程序集时间戳变化」这个验证动作，**必须先让 Unity 窗口获得焦点或按 Ctrl+R**，否则等多久都没用。
   - **编译错误明细只在 `Library/Bee/tundra.log.json`**：`Editor.log` 里只会写一句 `All compiler errors have to be fixed before you can enter playmode!`，不含文件名与行号。查错务必用 `python Tools/extract_compile_errors.py`（读 tundra），别只看 Editor.log——本次就是只看 Editor.log 才误判成"已 0 error"。
-- **进 Play 加载的是 Build Settings 第 0 个场景（`MainMenuScene`），不是编辑器里打开的场景**（2026-10-21 实测）。所以「打开房间场景 → Play」看到的仍是主菜单；要测房间必须**游戏内进入**，或让运行时探针自己 `SceneManager.LoadScene("HomeXxxScene")`。Build 顺序：MainMenu / School / StageHub / HomeMap / Shop / Library / Park / Club / SampleScene / 四间 Home 房（index 9..12）。
+- **进 Play 加载的是 Build Settings 第 0 个场景（`MainMenuScene`），不是编辑器里打开的场景**（2026-10-21 实测）。所以「打开房间场景 → Play」看到的仍是主菜单；要测房间必须**游戏内进入**，或让运行时探针自己 `SceneManager.LoadScene("HomeXxxScene")`。Build 顺序（2026-11-16 删除 `HomeMapScene` 后）：MainMenu / School / StageHub / Shop / Library / Park / Club / SampleScene / 四间 Home 房（index 8..11）。
 - **运行时验证必须走落盘探针，不能依赖 MCP**：进 Play 的域重载**必然**把 MCP 打半残（2026-10-21 一次会话内复现 4 次，8095 出现大量 `CLOSE_WAIT`）。探针形态照 skill「运行时探针纪律」：`[RuntimeInitializeOnLoadMethod]` + `DontDestroyOnLoad` + 每 0.5s 写 `_xxx_probe.txt`；只读、不接管会话；**用后即删** `.cs`+`.meta`（空目录也要删，否则 Unity 报警告）→ `Assets/Refresh` → 确认 0 error。
 - **`PlayerFacingInteractor.targets` 在编辑器里显示为空数组是正常的**：由 `FullscreenMapSceneController.WireInteractionSystem()` 在**运行时**填充（`CollectInteractionTargets()`）。别据此判定"交互坏了"。
 - **客厅的交互目标是妈妈、大门和三扇房间门**（`FamilyNpcObject` + `ExitDoorObject` + `DoorTo*`）：客厅家具（沙发/茶几/鞋柜/壁架等）都是纯装饰，**没有交互**。可交互家具在卧室（`BedObject`/`WardrobeObject`）与书房（`DeskObject`/`ComputerStudyPoint`）。
@@ -1065,7 +1065,7 @@ V0.2 推荐顺序：
   - `Dev/Capture Room Screenshot` — 导 `_room_shot.png`（无 HUD 对照图）
 - 会覆盖手改的菜单（执行前先备份）：
   - `Tools/Student Growth/UI/Generate Map UI Prefabs`（对应 `Assets/Scripts/StudentGrowth/Editor/MapUiPrefabGeneratorEditorUtility.cs`）
-  - `Tools/Student Growth/Maps/Build Home Room Scenes`（四间一起重建）/ `Rebuild Living Room Only`（只客厅）
+  - `Tools/Student Growth/Maps/Build Home Room Scenes`（2026-11-16 起因模板 `HomeMapScene` 已删而不可用，见 §21.3）
   - `Tools/Student Growth/Maps/Rebuild Home RPG Map`（对应 `Assets/Scripts/StudentGrowth/Editor/HomeMapSceneBuilder.cs`）
 
 ### 20.6 AI 像素素材入库工序（2026-10-25 新增）
@@ -1140,7 +1140,7 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 | 测试 | 54 个文件，7,212 行（EditMode 53 / PlayMode 1） | 递归统计 `Assets/Tests` |
 | 超过 500 行的脚本 | **19 个** | 同上（最长见下行） |
 | 最长脚本 | `StudentGrowthMvpRuntimeUi.cs` **4,795 行** | 后续依次 1,748 / 1,709 / 1,461 |
-| Build Settings 场景 | 13 个 | `ProjectSettings/EditorBuildSettings.asset` |
+| Build Settings 场景 | 12 个 | `ProjectSettings/EditorBuildSettings.asset` |
 | 内容资产 | 活动 15 / 卡 31 / 结局 6 / NPC 4 / 对话 10 | `Assets/Data`、`Assets/Resources` |
 
 ### 21.2 角色像素尺度（改角色前必须读）
@@ -1153,7 +1153,7 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
 | 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
 
-碰撞体：家四房间与 `HomeMapScene` 的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
+碰撞体：家四房间的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
 
 主角美术链（改图必须按这条走，改别处等于没改）：
 
@@ -1275,7 +1275,7 @@ capture_arms（锁身前存手臂 + 用 body_shift 算身体偏移）
 ### 21.3 已知悬空风险（2026-10-29）
 
 - `Assets/Scripts/StudentGrowth/Editor/HomeMapSceneBuilder.cs` 的 `PinkPlayerSheet` 指向 `Assets/Art/New2_0/Characters/Home/New/PinkPlayer48/pink_player48_walk_sheet.png`，**该目录当时未入库**；同文件的 `CropSprite` 直接 `File.ReadAllBytes` 不判空 → 按那份状态提交后，任何人跑 `Tools/Student Growth/Maps/Rebuild Home RPG Map` 都会抛 `FileNotFoundException`。
-- `HomeMapScene.unity` 在 Build Settings index 3，但内容体检判为「归不到任何地点」的死场景（见 `Docs/ContentHealthReport.md` §1「数据源清点」）。
+- **`HomeMapScene.unity` 已于 2026-11-16 删除**（连同 Build Settings 条目；大地图「家里」入口的序列化场景名改为 `HomeLivingRoomScene`）。后果：`HomeRoomsBuilder` 以它为模板，**`Build Home Room Scenes` 现在只会报错退出，书房 / 厨房无法由菜单重建**（现有场景文件不受影响），要重建须先迁到 `EditableRoomSceneBuilder`；只服务于该场景的 `HomeMapSceneBuilder` / `HomeReferenceMapBuilder` / `NewArtIndoorMapBuilder` / `HomePartitionBuilder` / `SceneProportionValidator` 仍在工程里，其菜单已失效（两个 Rebuild 菜单会重新生成该场景，不要跑）。删除时该场景若在编辑器里开着，Unity 会把它重新存回磁盘，删之前先切到别的场景。
 - 仓库体积：`.git` **200 MB**；`Assets/_Recovery` 44.4 MB（12 个已入库）、`Assets/Scenes/StudentGrowth/Maps/Backups` 10.1 MB（60 个已入库）。
 
 ### 21.4 验证能力现状

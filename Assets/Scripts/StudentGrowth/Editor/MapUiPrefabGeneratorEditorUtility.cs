@@ -21,7 +21,6 @@ namespace StudentGrowth.Editor
         private const string ResultPrefabPath = PrefabDirectory + "/MapActivityResultView.prefab";
         private static readonly string[] MapScenePaths =
         {
-            "Assets/Scenes/StudentGrowth/Maps/HomeMapScene.unity",
             "Assets/Scenes/StudentGrowth/Maps/ShopMapScene.unity",
             "Assets/Scenes/StudentGrowth/Maps/StageHubMapScene.unity"
         };

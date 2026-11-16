@@ -19,7 +19,6 @@ namespace StudentGrowth.Editor
         private const int AuditFailureExitCode = 1;
         private static readonly string[] MapScenePaths =
         {
-            "Assets/Scenes/StudentGrowth/Maps/HomeMapScene.unity",
             "Assets/Scenes/StudentGrowth/Maps/ShopMapScene.unity",
             "Assets/Scenes/StudentGrowth/Maps/StageHubMapScene.unity"
         };

@@ -33,7 +33,7 @@ namespace StudentGrowth.Tests
                 locationId = "location_home",
                 displayName = "家里",
                 description = "恢复精力、沟通家庭",
-                sceneName = "HomeMapScene"
+                sceneName = "HomeLivingRoomScene"
             };
         }
 

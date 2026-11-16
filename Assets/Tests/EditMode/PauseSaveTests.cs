@@ -27,7 +27,7 @@ namespace StudentGrowth.Tests
             codec = new SaveGameCodec(new SaveContentResolver()); repository = new SaveSlotRepository(directory);
             session = new GameSessionState(); session.timeActionState.currentDay = 4; session.timeActionState.currentActionPoints = 2;
             session.playerState.money = 678; session.locationState.locationFlags["met_librarian"] = true;
-            record = codec.Capture(session,"Assets/Scenes/StudentGrowth/Maps/HomeMapScene.unity",3661,new Vector2(2,3),Vector2.left);
+            record = codec.Capture(session,"Assets/Scenes/StudentGrowth/Maps/HomeLivingRoomScene.unity",3661,new Vector2(2,3),Vector2.left);
             saves = new SaveLoadService(repository,codec,() => record,() => Png());
             settings = new SettingsService(new SettingsRepo(),new ISettingsDomainApplier[0]); settings.Initialize();
             backend = new FlowBackend();

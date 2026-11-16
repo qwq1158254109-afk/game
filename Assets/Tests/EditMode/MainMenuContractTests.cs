@@ -14,7 +14,7 @@ namespace StudentGrowth.Tests
         private SaveGameCodec codec;
         private GameSessionState state;
         private SaveGameRecord record;
-        [SetUp] public void Setup() { path=Path.GetFullPath("Temp/MainMenuTests/"+Guid.NewGuid().ToString("N")); repository=new SaveSlotRepository(path); codec=new SaveGameCodec(new SaveContentResolver()); state=new GameSessionState { runId=Guid.NewGuid().ToString("N") }; record=codec.Capture(state,"Assets/Scenes/StudentGrowth/Maps/HomeMapScene.unity",0,new Vector2(2,3),Vector2.down); }
+        [SetUp] public void Setup() { path=Path.GetFullPath("Temp/MainMenuTests/"+Guid.NewGuid().ToString("N")); repository=new SaveSlotRepository(path); codec=new SaveGameCodec(new SaveContentResolver()); state=new GameSessionState { runId=Guid.NewGuid().ToString("N") }; record=codec.Capture(state,"Assets/Scenes/StudentGrowth/Maps/HomeLivingRoomScene.unity",0,new Vector2(2,3),Vector2.down); }
         [TearDown] public void Cleanup() { if(Directory.Exists(path)) Directory.Delete(path,true); }
         private void Write(int slot=0,bool replace=false,string expected=null,bool check=false) => repository.WriteChecked(new SaveSlotId(slot),record,null,()=>true,expected,check,replace);
         [Test] public void AutomaticOwnershipDoesNotTransferThroughManualSave() {
