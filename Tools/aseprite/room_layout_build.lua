@@ -16,6 +16,15 @@
 --   npcs      = { { 图层名, 贴图工程相对路径, 放大倍数, 脚底中心 x, 脚底 y }, ... }   可省
 --   spawns    = { { id, x, y }, ... }                第一个 = 场景默认出生点
 --
+-- 「整图底图」房间（教室）另有这些字段，家里四间房不用：
+--   backdrop  = "<工程相对路径>"                     有它就不生成材质砖房间壳，只放这张参照图（不导出）
+--   blocks    = { { 名字, x0, y0, x1, y1 }, ... }    实体碰撞（墙）
+--   slopes    = { { 名字, west|east, 上端 x, 上端 y, 下端 x, 下端 y }, ... }   斜墙：墙脚线的两个端点
+--   walk      = { x0, y0, x1, y1 }                   主角脚底能到的范围
+--   zones     = { { 对象名, 中心 x, 中心 y, 宽, 高 }, ... }   场景里已有、没有贴图的交互点
+--   furniture 的第 6 项可以写 "on=<另一件家具的图层名>"：摆在那件家具上面的小物件
+--   家具贴图目录由 --script-param props=<目录> 指定（Tools/room_layout.py 负责传）
+--
 -- 画布约定（与 Assets/Editor/StudentGrowth/EditableRoomSceneBuilder.cs 一致）：
 --   64 px/格，PPU 64；画布中心 = 世界原点。
 --   四面墙厚 160 px（2.5 单位，沿用现有 wall_band_h / wall_band_v 材质，不缩放）。
@@ -27,10 +36,14 @@
 --   kind=flat;sprite=<名>               地毯类：贴地、不参与 Y 排序、无碰撞
 --   kind=npc;src=<工程相对路径>;scale=<倍数>   场景里已有的 NPC：图层名 = Unity 对象名，只定位置
 --   kind=preview                        只在 Aseprite 里看效果，不导出（门由 Unity 的动画门负责）
+--   kind=backdrop                       整图底图房间的参照图，不导出；有这一层 = 整图底图模式
 -- 切片（Slice）：
 --   spawn:<id>                          出生点，取切片中心
 --   door:<对象名>                       门洞；User Data 里写 side / scene / spawn / label；
 --                                       kind=exit 表示这是带 MapExitPortal 的出口大门，不是房间门
+--   block:<名字> / walk:feet / zone:<对象名>   只用于整图底图房间，含义见上
+--   slope:<名字>                        斜墙。切片的一条对角线 = 墙脚线，User Data 写 side=west|east：
+--                                       west = 对角线从右上到左下、墙在它左边；east = 从左上到右下、墙在它右边
 
 local root = app.params["root"]
 local room = app.params["room"]
@@ -40,7 +53,13 @@ root = root:gsub("\\", "/")
 
 local spec = dofile(root .. "/Tools/aseprite/rooms/" .. room .. ".lua")
 
-local PROPS = root .. "/Assets/Art/Pixel/Generated/HomeReference/Props/"
+local PROPS = app.params["props"]
+if not PROPS or PROPS == "" then
+  PROPS = root .. "/Assets/Art/Pixel/Generated/HomeReference/Props"
+end
+PROPS = PROPS:gsub("\\", "/")
+if PROPS:sub(-1) ~= "/" then PROPS = PROPS .. "/" end
+local BACKDROP = spec.backdrop
 local MATS = root .. "/Assets/Art/Pixel/Generated/HomeRooms/Materials/"
 local OUT = app.params["out"]
 if not OUT or OUT == "" then
@@ -140,6 +159,8 @@ end
 
 -- ───────────────────────── 房间壳 ─────────────────────────
 
+local floorImg, shadeImg, wallImg
+if not BACKDROP then
 local floorTile = load(MATS .. "floor_tile.png")
 local bandH = load(MATS .. "wall_band_h.png")
 local bandV = load(MATS .. "wall_band_v.png")
@@ -147,7 +168,7 @@ assert(bandH.height == WALL, "wall_band_h 高度应为 " .. WALL)
 assert(bandV.width == WALL, "wall_band_v 宽度应为 " .. WALL)
 
 -- 地板：只铺可走区，列间左右交替镜像打散周期（与 Tools/make_rooms.py 的 paint_floor 同口径）
-local floorImg = Image(W, H, ColorMode.RGB)
+floorImg = Image(W, H, ColorMode.RGB)
 do
   local flip = flippedH(floorTile)
   local i = 0
@@ -169,7 +190,7 @@ end
 
 -- 墙脚阴影（AO）：贴墙最暗、指数衰减。参数取自 make_rooms.py 的 ao_field()（源图实测）。
 -- 做成单独一层半透明黑，Unity 里是一张叠在地板上的贴图，可以单独开关或调透明度。
-local shadeImg = Image(W, H, ColorMode.RGB)
+shadeImg = Image(W, H, ColorMode.RGB)
 do
   local decay = 26.0
   local dN, dS, dSide = 0.25, 0.40, 0.21
@@ -206,7 +227,7 @@ end
 -- 2026-11-15 之前的做法是对接：北墙带横穿西北角、东墙带竖穿东北角，南墙带也没有镜像。
 -- 结果西墙的护墙板顶到北墙底边就断了，南墙的护墙板在外侧，四个角的线条都接不上
 -- （用户报「西墙和其他墙壁拼接时有间隙」）。旧的整张底图同样是对接。
-local wallImg = Image(W, H, ColorMode.RGB)
+wallImg = Image(W, H, ColorMode.RGB)
 do
   local north, northAlt = bandH, flippedH(bandH)
   local south, southAlt = flippedV(bandH), flippedV(flippedH(bandH))
@@ -257,6 +278,8 @@ do
   end
 end
 
+end -- if not BACKDROP
+
 -- ───────────────────────── 组装 sprite ─────────────────────────
 
 local spr = Sprite(W, H, ColorMode.RGB)
@@ -273,12 +296,20 @@ end
 
 -- 新建 sprite 自带一个空图层，直接拿来当地板层
 local base = spr.layers[1]
-base.name = "Floor"
-base.data = "kind=shell;id=floor"
-spr:newCel(base, 1, floorImg, Point(0, 0))
+if BACKDROP then
+  local img = load(root .. "/" .. BACKDROP)
+  assert(img.width == W and img.height == H, "参照图必须与画布等大: " .. BACKDROP)
+  base.name = "Backdrop"
+  base.data = "kind=backdrop"
+  spr:newCel(base, 1, img, Point(0, 0))
+else
+  base.name = "Floor"
+  base.data = "kind=shell;id=floor"
+  spr:newCel(base, 1, floorImg, Point(0, 0))
 
-addLayer("Shade", "kind=shell;id=shade", shadeImg)
-addLayer("Walls", "kind=shell;id=walls", wallImg)
+  addLayer("Shade", "kind=shell;id=shade", shadeImg)
+  addLayer("Walls", "kind=shell;id=walls", wallImg)
+end
 
 -- 门的预览层（不导出）。与 Unity 里的门面一致：
 --   西墙 = 原生的侧墙门素材（Tools/door_sidewall.py 生成）；东墙 = 它的左右镜像；
@@ -311,10 +342,19 @@ furn.name = "Furniture"
 local FURNITURE = {}
 for _, f in ipairs(spec.furniture or {}) do FURNITURE[#FURNITURE + 1] = f end
 -- 画面上越靠北（y 越大）的越先建，Aseprite 里的前后遮挡就和游戏里的 Y 排序一致
-table.sort(FURNITURE, function(a, b) return a[4] > b[4] end)
+-- 摆在别的家具上面的小物件（第 6 项 on=<承载家具>）跟着承载它的家具排，紧挨在它前面
+local BOTTOM = {}
+for _, f in ipairs(FURNITURE) do BOTTOM[f[1]] = f[4] end
+local function sortY(f)
+  local carrier = f[6] and f[6]:match("^on=(.+)$")
+  if carrier and BOTTOM[carrier] then return BOTTOM[carrier] - 0.001 end
+  return f[4]
+end
+table.sort(FURNITURE, function(a, b) return sortY(a) > sortY(b) end)
 for _, f in ipairs(FURNITURE) do
   local img = load(PROPS .. f[2] .. ".png")
-  addLayer(f[1], "kind=prop;sprite=" .. f[2] .. ";collider=" .. f[5], img,
+  local extra = (f[6] and f[6] ~= "") and (";" .. f[6]) or ""
+  addLayer(f[1], "kind=prop;sprite=" .. f[2] .. ";collider=" .. f[5] .. extra, img,
     Point(px(f[3]) - img.width // 2, py(f[4]) - img.height), furn)
 end
 
@@ -344,6 +384,27 @@ for _, d in ipairs(doors) do
   local data = "side=" .. d.side
   if d.data ~= "" then data = data .. ";" .. d.data end
   addSlice("door:" .. d.name, data, d.hole, Color{ r = 230, g = 160, b = 40 })
+end
+
+
+-- 整图底图房间：墙、脚底范围、交互点
+local function worldRect(x0, y0, x1, y1)
+  local ax, bx = px(math.min(x0, x1)), px(math.max(x0, x1))
+  local ay, by = py(math.max(y0, y1)), py(math.min(y0, y1))
+  return Rectangle(ax, ay, bx - ax, by - ay)
+end
+for _, b in ipairs(spec.blocks or {}) do
+  addSlice("block:" .. b[1], "", worldRect(b[2], b[3], b[4], b[5]), Color{ r = 220, g = 50, b = 50 })
+end
+for _, s in ipairs(spec.slopes or {}) do
+  addSlice("slope:" .. s[1], "side=" .. s[2], worldRect(s[3], s[4], s[5], s[6]), Color{ r = 220, g = 50, b = 50 })
+end
+if spec.walk then
+  addSlice("walk:feet", "", worldRect(spec.walk[1], spec.walk[2], spec.walk[3], spec.walk[4]), Color{ r = 60, g = 120, b = 230 })
+end
+for _, z in ipairs(spec.zones or {}) do
+  addSlice("zone:" .. z[1], "", worldRect(z[2] - z[4] / 2, z[3] - z[5] / 2, z[2] + z[4] / 2, z[3] + z[5] / 2),
+    Color{ r = 240, g = 220, b = 60 })
 end
 
 spr:saveAs(OUT)

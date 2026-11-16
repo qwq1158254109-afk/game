@@ -1025,6 +1025,7 @@ V0.2 推荐顺序：
 - 提示栏位置字号：`Assets/Scripts/StudentGrowth/UI/Map/MapInteractionPromptView.cs` 顶部常量
 - 家四房间的摆件 / 墙体 / 门：`Assets/Editor/StudentGrowth/HomeRoomsBuilder.cs`——场景由它整体重建，**手改场景会被覆盖**
 - **家四房间全部例外（卧室 / 客厅 2026-11-15 起，厨房 / 书房 2026-11-16 起）**：四间都不再由 `HomeRoomsBuilder` 重建（`Build Home Room Scenes` 已停用，只报一条错误提示；`Rebuild Living Room Only` 菜单已下线），改为「Aseprite 布局 → 可编辑场景」。布局源文件 `Tools/aseprite/<bedroom|living|kitchen|study>_layout.aseprite`，流程是 `python Tools/room_layout.py <bedroom|living|kitchen|study> open` 挪图层 → `python Tools/room_layout.py <bedroom|living|kitchen|study> export` → 菜单 `Tools/Student Growth/Maps/<Bedroom|Living Room|Kitchen|Study>/Rebuild From Aseprite Layout`（构建器 `Assets/Editor/StudentGrowth/EditableRoomSceneBuilder.cs`，四间共用；`Tools/bedroom_layout.py` 仍可用，只是转发）。四间都是 24×14 格（1536×896 px）、可走区 19×9、ortho 6.75；**下文关于 `HomeRoomsBuilder` / `make_rooms.py` 的画布 / 墙 / ortho「当前值」已全部是历史记录，不再对应任何现行场景**。客厅、厨房、书房的验证记录见 `Docs/LivingEditableScene-20261115.md`、`Docs/KitchenEditableScene-20261116.md`、`Docs/StudyEditableScene-20261116.md`。家具的根物体 = 贴图底边中心，挪家具拖根物体、不要单独拖 `Visual`。图层约定与验证记录见 `Docs/BedroomEditableScene-20261115.md`。
+- **教室（2026-11-16 起）**：也接进了同一套布局流程，但走的是「整图底图」模式 —— 手绘底图和墙面装饰不动，家具 1:1 由 `Tools/aseprite/school_layout.aseprite` 驱动，墙碰撞 / 主角脚底范围 / 三个交互点的位置用切片标定（`block:` / `slope:` / `walk:feet` / `zone:<对象名>`）。流程：`python Tools/room_layout.py school open` → `export` → 菜单 `Tools/Student Growth/School/Rebuild From Aseprite Layout`（构建器 `EditableRoomSceneBuilder.Backdrop.cs`）。重建后自动跑**可达性体检**（主角运行时碰撞体做网格填充：出生点不压墙、可走区连成一块、每个交互点都走得到）。旧菜单 `School/Rebuild Editable School Map` 已停用。要走人的通道按 **1.8 以上**留（主角运行时碰撞体 0.586×1.367）；**斜墙用 `slope:` 切片，不要用矩形台阶近似**（会卡住）。详见 `Docs/SchoolEditableScene-20261116.md`。
 - 家四房间的**地板 / 墙材质**（2026-10-20 新增）：改 `Tools/make_shell_tex.py` 生成材质砖 → 跑 `Tools/make_rooms.py` 出四张房间底图。**只动底图，不碰场景、不改 GUID**
   - 材质来源：`Assets/Art/Pixel/Backgrounds/NewHomeSources/home_new_space.png`（1448×1086，权威空房间底图，61998 色）
   - 材质砖落在 `Assets/Art/Pixel/Generated/HomeRooms/Materials/`（`floor_tile` / `wall_band_h` / `wall_band_v`，64 PPU + Point + 无压缩）
@@ -1153,7 +1154,7 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
 | 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
 
-碰撞体：家四房间的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
+碰撞体：家四房间的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**注意 `RpgPlayerController` 在运行时把主角放大 1.25 倍，这几张图里实际占的是 0.586×1.367**——2026-11-16 教室就因为通道只留了 1.16 而被切成三块、走不到出口门；商店 / 图书馆 / 公园 / 社团没有做过同样的检查。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
 
 主角美术链（改图必须按这条走，改别处等于没改）：
 

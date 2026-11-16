@@ -64,9 +64,24 @@ namespace StudentGrowthEditor
             new SpriteSpec("WallSwitch", WallPropsSheetPath, 994, 818, 64, 88)
         };
 
+        private static readonly bool LegacyRebuildEnabled = false;
+
         [MenuItem("Tools/Student Growth/School/Rebuild Editable School Map")]
         public static void Rebuild()
         {
+            // 2026-11-16：教室的家具、墙碰撞、交互点位置、出生点改由 Aseprite 布局驱动
+            // （菜单 Tools/Student Growth/School/Rebuild From Aseprite Layout，
+            //  构建器 EditableRoomSceneBuilder.Backdrop.cs）。本菜单会从商店模板把整个场景重做一遍，
+            // 把那套布局连同 1:1 的家具一起冲掉，所以停用（只写 Console，不弹模态框）。
+            // 下面的代码保留作历史对照：底图、墙面装饰、三个交互点的活动配置最初都是它建出来的。
+            // 真要从零重做整个场景，把 LegacyRebuildEnabled 改成 true 再跑，跑完改回来。
+            if (!LegacyRebuildEnabled)
+            {
+                Debug.LogError("[School] Rebuild Editable School Map 已停用：教室请用 "
+                    + "Tools/Student Growth/School/Rebuild From Aseprite Layout。");
+                return;
+            }
+
             EnsureFolder(EditableRoot);
             EnsureFolder(PropRoot);
             EnsureFolder(DataRoot);

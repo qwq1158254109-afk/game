@@ -32,7 +32,7 @@ namespace StudentGrowthEditor
     /// 新增一间房：在 Rooms 里加一条 RoomConfig、加两个菜单入口、
     /// 在 Tools/room_layout.py 的 ROOMS 与 Tools/aseprite/rooms/ 里各加一份。
     /// </summary>
-    public static class EditableRoomSceneBuilder
+    public static partial class EditableRoomSceneBuilder
     {
         /// <summary>一间房的全部差异：名字与路径。其余逻辑各房间共用。</summary>
         private sealed class RoomConfig
@@ -44,7 +44,20 @@ namespace StudentGrowthEditor
             public string Label;
             public string ScenePath;
 
-            public string ArtDir { get { return "Assets/Art/Pixel/Generated/HomeRooms/" + Tag; } }
+            // ── 以下只有「整图底图」房间（教室）才填，家里四间房都用默认值 ──
+            /// <summary>true = 房间壳是一整张手绘底图，不切瓦片、不按墙厚生成碰撞（见 EditableRoomSceneBuilder.Backdrop.cs）。</summary>
+            public bool Backdrop;
+            /// <summary>布局表所在目录；不填则是 HomeRooms/&lt;Tag&gt;。</summary>
+            public string ArtDirOverride;
+            /// <summary>家具贴图目录；不填则是家里那套 HomeReference/Props。</summary>
+            public string PropDirOverride;
+            public string DecorRoot = "DecorativeObjects";
+            public string InteractRoot = "InteractableObjects";
+
+            public string ArtDir
+            {
+                get { return ArtDirOverride ?? "Assets/Art/Pixel/Generated/HomeRooms/" + Tag; }
+            }
         }
 
         private static readonly RoomConfig BedroomRoom = new RoomConfig
@@ -84,7 +97,8 @@ namespace StudentGrowthEditor
         private static string TileSetPath { get { return TileDir + "/" + room.Tag + "ShellTileSet.asset"; } }
         private static string PaletteName { get { return room.Tag + "ShellPalette"; } }
 
-        private const string PropDir = "Assets/Art/Pixel/Generated/HomeReference/Props";
+        private const string HomePropDir = "Assets/Art/Pixel/Generated/HomeReference/Props";
+        private static string PropDir { get { return room.PropDirOverride ?? HomePropDir; } }
         private const string TileDir = "Assets/Tiles/StudentGrowth/HomeRooms";
         private const string PaletteDir = "Assets/TilePalettes/StudentGrowth/HomeRooms";
 
@@ -94,10 +108,10 @@ namespace StudentGrowthEditor
         // 正面门旋转 90° 的旧做法只在缺帧时兜底。
         private static readonly string[] SideDoorFrames =
         {
-            PropDir + "/home_ref_door_sidewall.png",
-            PropDir + "/home_ref_door_sidewall_open_01.png",
-            PropDir + "/home_ref_door_sidewall_open_02.png",
-            PropDir + "/home_ref_door_sidewall_open_03.png",
+            HomePropDir + "/home_ref_door_sidewall.png",
+            HomePropDir + "/home_ref_door_sidewall_open_01.png",
+            HomePropDir + "/home_ref_door_sidewall_open_02.png",
+            HomePropDir + "/home_ref_door_sidewall_open_03.png",
         };
 
         // 玩家中心离墙内沿的最小距离，两个方向分开给：
@@ -136,6 +150,25 @@ namespace StudentGrowthEditor
             public PropEntry[] props;
             public SpawnEntry[] spawns;
             public DoorEntry[] doors;
+            // 只有「整图底图」房间才有（见 EditableRoomSceneBuilder.Backdrop.cs）
+            public bool backdrop;
+            public RectEntry[] blocks;
+            public RectEntry[] zones;
+            public RectEntry[] walk;
+            public RectEntry[] slopes;
+        }
+
+        /// <summary>画布像素坐标的一个矩形（切片）：左上角 + 宽高。</summary>
+        [System.Serializable]
+        private sealed class RectEntry
+        {
+            public string name;
+            /// <summary>只有斜墙（slope）才有：west / east，墙在对角线的哪一侧。</summary>
+            public string side;
+            public int x;
+            public int y;
+            public int w;
+            public int h;
         }
 
         [System.Serializable]
@@ -155,6 +188,8 @@ namespace StudentGrowthEditor
             public int ay;
             public int aw;
             public int ah;
+            /// <summary>摆在另一件家具上面的小物件（书、盆栽）：填那件家具的图层名，排序跟着它走。</summary>
+            public string on;
         }
 
         [System.Serializable]
@@ -230,6 +265,12 @@ namespace StudentGrowthEditor
         private static void Rebuild(RoomConfig config)
         {
             room = config;
+            if (config.Backdrop)
+            {
+                RebuildBackdrop(config);
+                return;
+            }
+
             Layout layout = LoadLayout();
             if (layout == null)
             {
@@ -295,7 +336,7 @@ namespace StudentGrowthEditor
             }
 
             Layout layout = JsonUtility.FromJson<Layout>(File.ReadAllText(LayoutPath));
-            if (layout == null || layout.ppu <= 0 || layout.tile <= 0 || layout.wall <= 0
+            if (layout == null || layout.ppu <= 0 || layout.tile <= 0 || (layout.wall <= 0 && !layout.backdrop)
                 || layout.canvasW % layout.tile != 0 || layout.canvasH % layout.tile != 0)
             {
                 Debug.LogError(LogTag + "布局表不合法（画布必须是整数格，墙厚必须大于 0）：" + LayoutPath);
@@ -585,11 +626,11 @@ namespace StudentGrowthEditor
 
         private static void BuildProps(Scene scene, Layout layout, RoomSpace space)
         {
-            GameObject decorRoot = Find(scene, "DecorativeObjects");
-            GameObject interactRoot = Find(scene, "InteractableObjects");
+            GameObject decorRoot = Find(scene, room.DecorRoot);
+            GameObject interactRoot = Find(scene, room.InteractRoot);
             if (decorRoot == null || interactRoot == null)
             {
-                Debug.LogError(LogTag + "场景里缺 DecorativeObjects 或 InteractableObjects。");
+                Debug.LogError(LogTag + "场景里缺 " + room.DecorRoot + " 或 " + room.InteractRoot + "。");
                 return;
             }
 
@@ -603,6 +644,12 @@ namespace StudentGrowthEditor
             for (int i = 0; i < layout.doors.Length; i++)
             {
                 wanted.Add(layout.doors[i].name);
+            }
+
+            // 没有贴图的交互点（教室的黑板 / 讲桌 / 出口）由交互区切片定位（见 PlaceZones）
+            for (int i = 0; layout.zones != null && i < layout.zones.Length; i++)
+            {
+                wanted.Add(layout.zones[i].name);
             }
 
             // 布局表里没有的装饰一律删掉；交互物（床、NPC）带着活动 / 对话配置，不在表里只报警不删。
@@ -1287,7 +1334,7 @@ namespace StudentGrowthEditor
         /// </summary>
         private static void ApplySortingOrders(Scene scene)
         {
-            foreach (string rootName in new[] { "DecorativeObjects", "InteractableObjects", "RoomDoors" })
+            foreach (string rootName in new[] { room.DecorRoot, room.InteractRoot, "RoomDoors" })
             {
                 GameObject root = Find(scene, rootName);
                 if (root == null)
@@ -1348,6 +1395,12 @@ namespace StudentGrowthEditor
         private static void Validate(RoomConfig config)
         {
             room = config;
+            if (config.Backdrop)
+            {
+                ValidateBackdrop(config);
+                return;
+            }
+
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath)
             {

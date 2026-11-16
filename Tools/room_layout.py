@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""房间 Aseprite 布局的入口脚本（家里四间房共用）。
+"""房间 Aseprite 布局的入口脚本（家里四间房和教室共用）。
 
     python Tools/room_layout.py <房间> export   # 把 <房间>_layout.aseprite 导出成 Unity 用的 PNG + JSON
     python Tools/room_layout.py <房间> build    # 从零重建 <房间>_layout.aseprite（会覆盖手工布局！）
     python Tools/room_layout.py <房间> open     # 用 Aseprite 界面打开布局文件
 
-<房间> 目前可以是 bedroom、living、kitchen 或 study。
+<房间> 目前可以是 bedroom、living、kitchen、study，以及教室 school（整图底图模式）。
 
 日常流程：open → 在 Aseprite 里挪图层 → 保存 → export →
 Unity 菜单 Tools/Student Growth/Maps/<Bedroom|Living Room|Kitchen|Study>/Rebuild From Aseprite Layout。
@@ -28,6 +28,14 @@ ROOMS = {
     "living": "Living",
     "kitchen": "Kitchen",
     "study": "Study",
+}
+
+# 「整图底图」房间：产物目录和家具贴图目录都不在 HomeRooms 下，单独给（工程相对路径）
+SPECIAL = {
+    "school": {
+        "out": "Assets/Art/New2_0/School/Editable/Layout",
+        "props": "Assets/Art/New2_0/School/Editable/Props",
+    },
 }
 
 CANDIDATES = [
@@ -56,6 +64,8 @@ def layout_path(room):
 
 
 def out_dir(room):
+    if room in SPECIAL:
+        return os.path.join(ROOT, *SPECIAL[room]["out"].split("/"))
     return os.path.join(ROOT, "Assets", "Art", "Pixel", "Generated", "HomeRooms", ROOMS[room])
 
 
@@ -64,6 +74,9 @@ def run_script(name, room, extra=None):
     exe = find_aseprite()
     script = os.path.join(ROOT, "Tools", "aseprite", name)
     params = {"root": ROOT.replace("\\", "/"), "room": room}
+    if room in SPECIAL:
+        params["props"] = (ROOT + "/" + SPECIAL[room]["props"]).replace("\\", "/")
+        params["outdir"] = out_dir(room).replace("\\", "/")
     params.update(extra or {})
     cmd = [exe, "-b"]
     for key, value in params.items():
@@ -80,7 +93,7 @@ def run_script(name, room, extra=None):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) < 2 or argv[0] not in ROOMS:
+    if len(argv) < 2 or (argv[0] not in ROOMS and argv[0] not in SPECIAL):
         sys.exit(__doc__)
 
     room, command = argv[0], argv[1]

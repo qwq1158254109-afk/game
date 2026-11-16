@@ -27,7 +27,8 @@ end
 
 local Room = room:sub(1, 1):upper() .. room:sub(2)
 local SRC = param("src", root .. "/Tools/aseprite/" .. room .. "_layout.aseprite")
-local PROPS = root .. "/Assets/Art/Pixel/Generated/HomeReference/Props/"
+local PROPS = param("props", root .. "/Assets/Art/Pixel/Generated/HomeReference/Props")
+if PROPS:sub(-1) ~= "/" then PROPS = PROPS .. "/" end
 local OUT = param("outdir", root .. "/Assets/Art/Pixel/Generated/HomeRooms/" .. Room)
 if OUT:sub(-1) ~= "/" then OUT = OUT .. "/" end
 local PREVIEW = param("preview", root .. "/Tools/aseprite/" .. room .. "_layout_preview.png")
@@ -69,6 +70,7 @@ local layout = {
   props = {}, spawns = {}, doors = {},
 }
 local shellSeen = {}
+local backdrop = false   -- 有 kind=backdrop 图层 = 整图底图房间：没有材质砖房间壳，墙和范围靠切片
 
 -- 墙厚 = 地板不透明区到画布上沿的距离。北墙上可能有门洞（门洞里也铺了地板），
 -- 所以每隔一格量一列，取出现次数最多的那个值。
@@ -135,6 +137,7 @@ eachLayer(spr.layers, function(layer)
           w = src.width * scale,
           h = src.height * scale,
         }
+        if d.on and d.on ~= "" then entry.on = d.on end
         if d.kind == "npc" then
           -- NPC 的整帧四周有留白，脚底要按不透明框算：ax/ay = 不透明框左上角，aw/ah = 它的宽高
           entry.ax = cel.position.x + celBox.x
@@ -145,14 +148,21 @@ eachLayer(spr.layers, function(layer)
         layout.props[#layout.props + 1] = entry
       end
     end
+  elseif d.kind == "backdrop" then
+    backdrop = true
   elseif d.kind ~= "preview" then
     problems[#problems + 1] = "图层 " .. layer.name .. " 的 User Data 没有可识别的 kind=，已忽略"
   end
 end)
 
-for _, id in ipairs({ "floor", "shade", "walls" }) do
-  if not shellSeen[id] then
-    problems[#problems + 1] = "缺少房间壳图层 kind=shell;id=" .. id
+if backdrop then
+  layout.backdrop = true
+  layout.blocks, layout.zones, layout.walk, layout.slopes = {}, {}, {}, {}
+else
+  for _, id in ipairs({ "floor", "shade", "walls" }) do
+    if not shellSeen[id] then
+      problems[#problems + 1] = "缺少房间壳图层 kind=shell;id=" .. id
+    end
   end
 end
 
@@ -171,8 +181,33 @@ for _, s in ipairs(spr.slices) do
       scene = d.scene or "", spawn = d.spawn or "", label = d.label or "",
       x = b.x, y = b.y, w = b.width, h = b.height,
     }
+  elseif backdrop and kind == "slope" then
+    local d = parseData(s.data)
+    if d.side ~= "west" and d.side ~= "east" then
+      problems[#problems + 1] = "斜墙 " .. id .. " 的 User Data 缺 side=west|east"
+    end
+    layout.slopes[#layout.slopes + 1] = { name = id, side = d.side or "", x = b.x, y = b.y, w = b.width, h = b.height }
+  elseif backdrop and (kind == "block" or kind == "zone" or kind == "walk") then
+    local list = (kind == "block") and layout.blocks or (kind == "zone") and layout.zones or layout.walk
+    list[#list + 1] = { name = id, x = b.x, y = b.y, w = b.width, h = b.height }
   else
     problems[#problems + 1] = "切片 " .. s.name .. " 不是 spawn:/door: 开头，已忽略"
+  end
+end
+
+if backdrop then
+  if #layout.walk ~= 1 then
+    problems[#problems + 1] = "整图底图房间要有且只有一个 walk:feet 切片（主角脚底能到的范围），现在有 " .. #layout.walk .. " 个"
+  end
+  if #layout.blocks == 0 then
+    problems[#problems + 1] = "整图底图房间没有任何 block:<名字> 切片（墙的碰撞）"
+  end
+  local names = {}
+  for _, p in ipairs(layout.props) do names[p.name] = true end
+  for _, p in ipairs(layout.props) do
+    if p.on and not names[p.on] then
+      problems[#problems + 1] = "图层 " .. p.name .. " 写了 on=" .. p.on .. "，但没有这个图层"
+    end
   end
 end
 
