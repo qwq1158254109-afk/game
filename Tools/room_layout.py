@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""房间 Aseprite 布局的入口脚本（卧室、客厅共用）。
+"""房间 Aseprite 布局的入口脚本（卧室、客厅、厨房共用）。
 
     python Tools/room_layout.py <房间> export   # 把 <房间>_layout.aseprite 导出成 Unity 用的 PNG + JSON
     python Tools/room_layout.py <房间> build    # 从零重建 <房间>_layout.aseprite（会覆盖手工布局！）
     python Tools/room_layout.py <房间> open     # 用 Aseprite 界面打开布局文件
 
-<房间> 目前可以是 bedroom 或 living。
+<房间> 目前可以是 bedroom、living 或 kitchen。
 
 日常流程：open → 在 Aseprite 里挪图层 → 保存 → export →
-Unity 菜单 Tools/Student Growth/Maps/<Bedroom|Living Room>/Rebuild From Aseprite Layout。
+Unity 菜单 Tools/Student Growth/Maps/<Bedroom|Living Room|Kitchen>/Rebuild From Aseprite Layout。
 
 初始布局写在 Tools/aseprite/rooms/<房间>.lua；图层与切片的约定见 Tools/aseprite/room_layout_build.lua 顶部。
 
@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOMS = {
     "bedroom": "Bedroom",
     "living": "Living",
+    "kitchen": "Kitchen",
 }
 
 CANDIDATES = [

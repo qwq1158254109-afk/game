@@ -11,7 +11,7 @@ using UnityEngine.Tilemaps;
 namespace StudentGrowthEditor
 {
     /// <summary>
-    /// 房间「可编辑场景」构建器（卧室、客厅共用）。布局的源头是 Tools/aseprite/<房间>_layout.aseprite：
+    /// 房间「可编辑场景」构建器（卧室、客厅、厨房共用）。布局的源头是 Tools/aseprite/<房间>_layout.aseprite：
     ///
     ///   Aseprite 里挪图层 → python Tools/room_layout.py <房间> export
     ///     → Assets/Art/Pixel/Generated/HomeRooms/<Room>/ 下的三张房间壳 PNG + <房间>_layout.json
@@ -57,6 +57,12 @@ namespace StudentGrowthEditor
         {
             Key = "living", Tag = "Living", Label = "客厅",
             ScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeLivingRoomScene.unity",
+        };
+
+        private static readonly RoomConfig KitchenRoom = new RoomConfig
+        {
+            Key = "kitchen", Tag = "Kitchen", Label = "厨房",
+            ScenePath = "Assets/Scenes/StudentGrowth/Maps/HomeKitchenScene.unity",
         };
 
         /// <summary>当前正在处理的房间。Rebuild / Validate 入口处设置，下面的路径属性都从它派生。</summary>
@@ -201,6 +207,12 @@ namespace StudentGrowthEditor
         public static void RebuildLiving()
         {
             Rebuild(LivingRoom);
+        }
+
+        [MenuItem("Tools/Student Growth/Maps/Kitchen/Rebuild From Aseprite Layout")]
+        public static void RebuildKitchen()
+        {
+            Rebuild(KitchenRoom);
         }
 
         private static void Rebuild(RoomConfig config)
@@ -1307,6 +1319,12 @@ namespace StudentGrowthEditor
         public static void ValidateLiving()
         {
             Validate(LivingRoom);
+        }
+
+        [MenuItem("Tools/Student Growth/Maps/Kitchen/Validate Editable Kitchen")]
+        public static void ValidateKitchen()
+        {
+            Validate(KitchenRoom);
         }
 
         private static void Validate(RoomConfig config)

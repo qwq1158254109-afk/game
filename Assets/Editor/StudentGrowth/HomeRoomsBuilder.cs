@@ -640,7 +640,9 @@ namespace StudentGrowth.EditorTools
             // 这里不再重建它们 —— 两套构建器写同一个场景会互相冲掉。
             // Living() / Bedroom() 规格保留作历史对照。
             BuildRoom(Study());
-            BuildRoom(Kitchen());
+            // 2026-11-16：厨房也改由 EditableRoomSceneBuilder 生成
+            // （菜单 Tools/Student Growth/Maps/Kitchen/Rebuild From Aseprite Layout），这里不再重建。
+            // Kitchen() 规格保留作历史对照。
             RegisterScenes();
             AssetDatabase.SaveAssets();
             Debug.Log("[Rooms] 书房 / 厨房 两个房间场景已生成（模板 " + TemplateScene
