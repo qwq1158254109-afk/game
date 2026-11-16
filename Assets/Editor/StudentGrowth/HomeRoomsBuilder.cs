@@ -625,28 +625,11 @@ namespace StudentGrowth.EditorTools
         [MenuItem("Tools/Student Growth/Maps/Build Home Room Scenes")]
         public static void Build()
         {
-            // 2026-11-16：模板场景 HomeMapScene 已删除。书房 / 厨房在改成
-            // Aseprite 可编辑场景（EditableRoomSceneBuilder）之前无法由本菜单重建。
-            if (!System.IO.File.Exists(TemplateScene))
-            {
-                Debug.LogError("[Rooms] 模板场景已删除，无法重建书房 / 厨房：" + TemplateScene
-                    + "。现有两间场景文件不受影响；要重建请先把它们迁到 EditableRoomSceneBuilder。");
-                return;
-            }
-
-            PrepareArt();
-            // 2026-11-15：卧室与客厅改由 EditableRoomSceneBuilder 按 Aseprite 布局生成
-            // （菜单 Tools/Student Growth/Maps/<Bedroom|Living Room>/Rebuild From Aseprite Layout）。
-            // 这里不再重建它们 —— 两套构建器写同一个场景会互相冲掉。
-            // Living() / Bedroom() 规格保留作历史对照。
-            BuildRoom(Study());
-            // 2026-11-16：厨房也改由 EditableRoomSceneBuilder 生成
-            // （菜单 Tools/Student Growth/Maps/Kitchen/Rebuild From Aseprite Layout），这里不再重建。
-            // Kitchen() 规格保留作历史对照。
-            RegisterScenes();
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Rooms] 书房 / 厨房 两个房间场景已生成（模板 " + TemplateScene
-                + "）。客厅与卧室请用各自的 Rebuild From Aseprite Layout。");
+            // 2026-11-16：家里四间房都已改由 EditableRoomSceneBuilder 按 Aseprite 布局生成
+            // （菜单 Tools/Student Growth/Maps/<Bedroom|Living Room|Kitchen|Study>/Rebuild From Aseprite Layout），
+            // 本构建器的模板场景 HomeMapScene 也已删除。这里不再重建任何房间 ——
+            // 两套构建器写同一个场景会互相冲掉。四间房的 RoomSpec 与 BuildRoom 保留作历史对照。
+            Debug.LogError("[Rooms] Build Home Room Scenes 已停用：四间房请用各自的 Rebuild From Aseprite Layout。");
         }
 
         private static void BuildRoom(RoomSpec spec)
