@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_painting_caught
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_painting_caught
+  note: "\u5730\u4E0B\u7EBF\uFF1A\u4EB2\u5B50\u5173\u7CFB\u6389\u5230\u7EBF\u4E0B
+    \u2192 \u88AB\u53D1\u73B0\uFF0C\u6682\u505C\u5077\u5077\u753B"
+  dialogue: {fileID: 11400000, guid: ed641e4e790673146a91497d6d750ed8, type: 2}
+  stageIds:
+  - stage_p1_painting
+  - stage_p2_primary_exam
+  minStageActionsUsed: 0
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId: 
+    flagKey: route_secret
+  - subject: 2
+    statKey: 0
+    comparison: 3
+    value: 0
+    npcId: 
+    flagKey: painting_caught
+  - subject: 0
+    statKey: 7
+    comparison: 1
+    value: 40
+    npcId: 
+    flagKey: 
+  triggerRewards:
+  - battleTiming: 4
+    rewardType: 14
+    targetStat: 0
+    value: 0
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId: 
+    flagKey: painting_caught
+    description: 
+  - battleTiming: 4
+    rewardType: 3
+    targetStat: 6
+    value: -10
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId: 
+    flagKey: 
+    description: "\u5FC3\u60C5 -10"
+  - battleTiming: 4
+    rewardType: 15
+    targetStat: 0
+    value: 0
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId: 
+    flagKey: seen:ev_painting_reconcile
+    description: 
+  - battleTiming: 4
+    rewardType: 15
+    targetStat: 0
+    value: 0
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId: 
+    flagKey: seen:ev_painting_after_reconcile
+    description: 
+  priority: 80

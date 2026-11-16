@@ -13,6 +13,9 @@ namespace StudentGrowth
         /// <summary>约定考察期：p1 选「约定成绩换许可」时写，p2 结算时转成 RoutePermit / RouteBanned 并清除。</summary>
         public const string PaintingPromise = "painting_promise";
 
+        /// <summary>地下线：偷偷画被妈妈发现，画本被收，暂时不能再画；谈开之后清除。</summary>
+        public const string PaintingCaught = "painting_caught";
+
         /// <summary>p2 结算按三科均值写；决定初中进好校还是差校。</summary>
         public const string SchoolQualityGood = "school_quality_good";
 
@@ -40,6 +43,16 @@ namespace StudentGrowth
 
         /// <summary>中考线（三科均值）。低于它即落榜。</summary>
         public const int ZhongkaoLine = 30;
+
+        /// <summary>
+        /// 地下线「被发现」的亲子关系线：亲子 ≤ 它就触发。
+        /// 设计文档写的是 30，但选「答应专心」后亲子是 55、每画一次 −2，小学两阶段最多还剩 11 次行动，
+        /// 全拿去画也只到 33——30 这条线永远碰不到。先放在 40（画 8 次触发），等实测后重标。
+        /// </summary>
+        public const int SecretCaughtParentLine = 40;
+
+        /// <summary>被发现之后，亲子关系回到这条线以上才会出现「好好谈一次」。</summary>
+        public const int ReconcileParentLine = 46;
     }
 
     public static partial class MvpSampleDataFactory

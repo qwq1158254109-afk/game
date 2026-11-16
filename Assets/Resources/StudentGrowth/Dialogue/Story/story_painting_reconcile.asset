@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_painting_reconcile
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_painting_reconcile
+  speakerName: 
+  portrait: {fileID: 0}
+  lines:
+  - text: "\u8FD9\u9635\u5B50\u5BB6\u91CC\u7684\u6C14\u6C1B\u677E\u4E86\u4E00\u4E9B\u3002\u665A\u996D\u540E\uFF0C\u5988\u5988\u5728\u9633\u53F0\u6536\u8863\u670D\u3002"
+    speakerOverride: 
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "\u4F60\u7AD9\u5728\u9633\u53F0\u95E8\u53E3\u3002"
+    speakerOverride: 
+    portraitOverride: {fileID: 0}
+    options:
+    - text: "\u5988\uFF0C\u6211\u60F3\u8DDF\u4F60\u8BF4\u8BF4\u753B\u753B\u7684\u4E8B\u3002"
+      rewards:
+      - battleTiming: 4
+        rewardType: 15
+        targetStat: 0
+        value: 0
+        card: {fileID: 0}
+        item: {fileID: 0}
+        activity: {fileID: 0}
+        stage: {fileID: 0}
+        npcId: 
+        flagKey: painting_caught
+        description: 
+      - battleTiming: 4
+        rewardType: 3
+        targetStat: 7
+        value: 3
+        card: {fileID: 0}
+        item: {fileID: 0}
+        activity: {fileID: 0}
+        stage: {fileID: 0}
+        npcId: 
+        flagKey: 
+        description: "\u5988\u5988\u7684\u4FE1\u4EFB +3"
+      - battleTiming: 4
+        rewardType: 3
+        targetStat: 11
+        value: 3
+        card: {fileID: 0}
+        item: {fileID: 0}
+        activity: {fileID: 0}
+        stage: {fileID: 0}
+        npcId: 
+        flagKey: 
+        description: "\u81EA\u4E3B +3"
+      - battleTiming: 4
+        rewardType: 15
+        targetStat: 0
+        value: 0
+        card: {fileID: 0}
+        item: {fileID: 0}
+        activity: {fileID: 0}
+        stage: {fileID: 0}
+        npcId: 
+        flagKey: seen:ev_painting_caught
+        description: 
+      nextDialogueId: 
+      chooseItemAsGift: 0
+      openShop: 0
+      useFallbackActivity: 0
+      requirements: []

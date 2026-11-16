@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_p1_grade_warning
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_p1_grade_warning
+  speakerName: 
+  portrait: {fileID: 0}
+  lines:
+  - text: "\u4F60\u5988\u5988\u8DDF\u6211\u8BF4\u4E86\u4F60\u4EEC\u7684\u7EA6\u5B9A\u3002\u6211\u66FF\u4F60\u7B97\u4E86\u4E00\u4E0B\u3002"
+    speakerOverride: "\u8001\u5E08"
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "\u4F60\u73B0\u5728\u4E09\u79D1\u5E73\u5747 {avg}\uFF0C\u7EA6\u5B9A\u662F
+      {promise_line}\uFF0C\u8FD8\u5DEE {promise_gap} \u5206\u3002\u5C0F\u5347\u521D\u4E4B\u524D\u8FD8\u6709\u65F6\u95F4\uFF0C\u81EA\u5DF1\u6382\u91CF\u3002"
+    speakerOverride: "\u8001\u5E08"
+    portraitOverride: {fileID: 0}
+    options: []

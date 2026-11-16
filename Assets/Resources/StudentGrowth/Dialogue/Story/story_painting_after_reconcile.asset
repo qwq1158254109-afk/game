@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_painting_after_reconcile
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_painting_after_reconcile
+  speakerName: 
+  portrait: {fileID: 0}
+  lines:
+  - text: "\u2026\u2026\u4F60\u85CF\u4E86\u8FD9\u4E48\u4E45\uFF0C\u5C31\u4E3A\u4E86\u8FD9\u4E2A\uFF1F"
+    speakerOverride: "\u5988\u5988"
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "\u5979\u628A\u753B\u672C\u4ECE\u67DC\u5B50\u91CC\u62FF\u51FA\u6765\uFF0C\u653E\u5728\u4F60\u624B\u4E0A\u3002"
+    speakerOverride: 
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "\u522B\u8BA9\u6211\u518D\u4ECE\u5939\u5C42\u91CC\u7FFB\u51FA\u6765\u3002\u6210\u7EE9\u6389\u4E0B\u6765\uFF0C\u6211\u7167\u6837\u6536\u3002"
+    speakerOverride: "\u5988\u5988"
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "\uFF08\u53EF\u4EE5\u7EE7\u7EED\u5728\u4E66\u684C\u753B\u753B\u4E86\u3002\uFF09"
+    speakerOverride: 
+    portraitOverride: {fileID: 0}
+    options: []

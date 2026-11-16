@@ -242,7 +242,8 @@ namespace StudentGrowth
                 continueHint.gameObject.SetActive(!hasOptions);
             }
 
-            StartTypewriter(line.text ?? string.Empty);
+            // 正文支持 {avg} 之类的占位符（剧情事件要报玩家当前的真实数字），没有占位符时原样显示。
+            StartTypewriter(StoryText.Format(line.text, sessionState) ?? string.Empty);
 
             if (hasOptions)
             {
@@ -307,7 +308,7 @@ namespace StudentGrowth
             StopTypewriter();
             if (bodyText != null && line != null)
             {
-                bodyText.text = line.text ?? string.Empty;
+                bodyText.text = StoryText.Format(line.text, sessionState) ?? string.Empty;
             }
         }
 

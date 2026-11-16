@@ -17,7 +17,7 @@ namespace StudentGrowth
         Debug
     }
 
-    public sealed class MapInteractionFlowController : MonoBehaviour
+    public sealed partial class MapInteractionFlowController : MonoBehaviour
     {
         private const string HeaderColor = "#5B3B24";
         private const string LabelColor = "#8F7650";
@@ -154,6 +154,7 @@ namespace StudentGrowth
         private void Update()
         {
             ShowStageReportIfPending();
+            TryPlayPendingStoryEvent();
 
             if (GameplayInputGate.IsBlocked)
             {
@@ -305,6 +306,13 @@ namespace StudentGrowth
             if (!skipDialogue && target.dialogue != null)
             {
                 BeginDialogue(target);
+                return true;
+            }
+
+            // 交互点上寄宿着可见的路线活动（如地下线的「偷偷画画」）时，先让玩家选做哪件事。
+            // 没有路线活动时返回 false，下面的旧流程一步不变。
+            if (TryBeginStoryActivityChoice(target))
+            {
                 return true;
             }
 

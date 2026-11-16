@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_p1_grade_warning
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_p1_grade_warning
+  note: "\u8003\u5BDF\u671F\u4E2D\u6BB5\u7684\u6210\u7EE9\u9884\u8B66\uFF1A\u62A5\u5F53\u524D\u5747\u503C\u4E0E\u5DEE\u8DDD"
+  dialogue: {fileID: 11400000, guid: f23884ff989e96b488966aa1422d4c8d, type: 2}
+  stageIds:
+  - stage_p1_painting
+  minStageActionsUsed: 5
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId: 
+    flagKey: painting_promise
+  triggerRewards: []
+  priority: 50
