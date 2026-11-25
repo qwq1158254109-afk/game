@@ -1,0 +1,27 @@
+{
+ "asset": "Art/Baseline/player_walk_v1/down_1.png",
+ "seams": [
+  {
+   "axis": "h",
+   "k": 50,
+   "x0": 27,
+   "x1": 33,
+   "bone": "hip_L",
+   "parts": [
+    "skirt",
+    "leg_L"
+   ]
+  },
+  {
+   "axis": "h",
+   "k": 50,
+   "x0": 36,
+   "x1": 41,
+   "bone": "hip_R",
+   "parts": [
+    "skirt",
+    "leg_R"
+   ]
+  }
+ ]
+}

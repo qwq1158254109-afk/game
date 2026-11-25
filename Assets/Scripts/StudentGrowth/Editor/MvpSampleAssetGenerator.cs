@@ -29,10 +29,9 @@ namespace StudentGrowth.Editor
             // 批处理模式（-executeMethod）下 DisplayDialog 无法交互，直接执行。
             if (!Application.isBatchMode
                 && !EditorUtility.DisplayDialog(
-                    "从工厂快照数据资产",
-                    "把 MvpSampleDataFactory 当前的结局数值快照为 .asset，并创建/覆盖 MvpBootstrapperData.asset"
-                    + "（只填 endings，其余字段留空走工厂逐字段兜底）。\n\n"
-                    + "手改过 Endings 资产或 BootstrapperData 的内容会被覆盖，是否继续？",
+                    "从工厂补齐数据资产",
+                    "只补齐缺失的结局资产，并同步 MvpBootstrapperData.asset。"
+                    + "已存在的结局资产和已有引用会保留，不会被工厂数值覆盖。\n\n是否继续？",
                     "快照",
                     "取消"))
             {
@@ -44,32 +43,41 @@ namespace StudentGrowth.Editor
             List<EndingData> endings = SnapshotEndings();
             GameBootstrapperData bootstrapperData = GetOrCreateAsset<GameBootstrapperData>(BootstrapperPath);
 
-            // 只填 endings：stages / locations / starterDeck / starterItems / firstStage 留空。
-            // GameBootstrapper 与 ContentHealthAudit 对这些字段都是"有资产用资产、没有回工厂"，
-            // 留空即保持现有工厂行为不变。
-            bootstrapperData.endings = endings;
-            bootstrapperData.starterDeck = new List<CardData>();
-            bootstrapperData.starterItems = new List<ItemData>();
-            bootstrapperData.stages = new List<StageData>();
-            bootstrapperData.locations = new List<LocationData>();
-            bootstrapperData.firstStage = null;
+            // 2026-11-08：结局资产是唯一真源。只补齐缺失资产，保留已有引用（含手写结局），
+            // 也不再清空 starterDeck / stages / locations 等字段。
+            List<EndingData> merged = bootstrapperData.endings != null
+                ? new List<EndingData>(bootstrapperData.endings)
+                : new List<EndingData>();
+            foreach (EndingData ending in endings)
+            {
+                if (ending != null && !merged.Contains(ending))
+                {
+                    merged.Add(ending);
+                }
+            }
+
+            bootstrapperData.endings = merged;
             EditorUtility.SetDirty(bootstrapperData);
 
             AssetDatabase.SaveAssets();
             VerifySnapshotAssets();
             Debug.Log("[Snapshot] 结局资产 " + endings.Count + " 个 → " + EndingsRoot
-                      + "；BootstrapperData → " + BootstrapperPath + "（仅 endings）");
+                      + "；BootstrapperData → " + BootstrapperPath + "（只补齐 endings）");
         }
 
-        /// <summary>生成后自校验：任何结局资产加载失败就报 error。EndingData 已拆到独立文件，
-        /// 资产的 m_Script 由 Unity 正常解析；此校验用于在批处理日志里留下明确证据。</summary>
+        /// <summary>生成后自校验：所有结局资产都能加载，且 BootstrapperData 已收录。</summary>
         private static void VerifySnapshotAssets()
         {
-            List<EndingData> endings = MvpSampleDataFactory.CreateDefaultEndings();
             int failures = 0;
-            foreach (EndingData source in endings)
+            foreach (EndingData source in MvpSampleDataFactory.CreateDefaultEndings())
             {
-                EndingData loaded = AssetDatabase.LoadAssetAtPath<EndingData>(EndingsRoot + "/" + source.endingId + ".asset");
+                if (source == null)
+                {
+                    continue;
+                }
+
+                EndingData loaded = AssetDatabase.LoadAssetAtPath<EndingData>(
+                    EndingsRoot + "/" + source.endingId + ".asset");
                 if (loaded == null || loaded.endingId != source.endingId)
                 {
                     Debug.LogError("[Snapshot] 校验失败：" + source.endingId + " 无法作为 EndingData 加载");
@@ -78,20 +86,50 @@ namespace StudentGrowth.Editor
             }
 
             GameBootstrapperData bootstrapper = AssetDatabase.LoadAssetAtPath<GameBootstrapperData>(BootstrapperPath);
-            if (bootstrapper == null || bootstrapper.endings == null || bootstrapper.endings.Count != endings.Count)
+            List<EndingData> allEndings = LoadEndingAssets();
+            if (bootstrapper == null || bootstrapper.endings == null)
             {
-                Debug.LogError("[Snapshot] 校验失败：BootstrapperData 缺失或 endings 数量不对");
+                Debug.LogError("[Snapshot] 校验失败：BootstrapperData 缺失或 endings 为空");
                 failures++;
+            }
+            else
+            {
+                foreach (EndingData ending in allEndings)
+                {
+                    if (!bootstrapper.endings.Contains(ending))
+                    {
+                        Debug.LogError("[Snapshot] 校验失败：" + ending.endingId + " 未收录进 BootstrapperData");
+                        failures++;
+                    }
+                }
             }
 
             Debug.Log(failures == 0
-                ? "[Snapshot] 自校验通过：" + endings.Count + " 个结局资产 + BootstrapperData"
+                ? "[Snapshot] 自校验通过：" + allEndings.Count + " 个结局资产 + BootstrapperData"
                 : "[Snapshot] 自校验失败 " + failures + " 项");
+        }
+
+        private static List<EndingData> LoadEndingAssets()
+        {
+            List<EndingData> result = new List<EndingData>();
+            string[] guids = AssetDatabase.FindAssets("t:EndingData", new[] { EndingsRoot });
+            foreach (string guid in guids)
+            {
+                EndingData ending = AssetDatabase.LoadAssetAtPath<EndingData>(
+                    AssetDatabase.GUIDToAssetPath(guid));
+                if (ending != null)
+                {
+                    result.Add(ending);
+                }
+            }
+
+            return result;
         }
 
         private static List<EndingData> SnapshotEndings()
         {
-            List<EndingData> result = new List<EndingData>();
+            List<EndingData> result = LoadEndingAssets();
+
             foreach (EndingData source in MvpSampleDataFactory.CreateDefaultEndings())
             {
                 if (source == null)
@@ -99,7 +137,14 @@ namespace StudentGrowth.Editor
                     continue;
                 }
 
-                EndingData ending = GetOrCreateAsset<EndingData>(EndingsRoot + "/" + source.endingId + ".asset");
+                string path = EndingsRoot + "/" + source.endingId + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<EndingData>(path) != null)
+                {
+                    // 资产是唯一真源：已有资产不再用工厂数值覆盖。
+                    continue;
+                }
+
+                EndingData ending = GetOrCreateAsset<EndingData>(path);
                 ending.endingId = source.endingId;
                 ending.displayName = source.displayName;
                 ending.description = source.description;

@@ -18,9 +18,9 @@ namespace StudentGrowth
         public bool useMovementBounds;
         public Vector2 movementMin = new Vector2(-3f, -1.45f);
         public Vector2 movementMax = new Vector2(3f, 1.45f);
-        // 2026-11-05：主角在整间相机下显得过小，运行时统一放大到 1.25 倍。
-        // 不动场景/预制体，也不改精灵导入设置；碰撞体随 Transform 一起缩放。
-        public float visualScale = 1.25f;
+        // 2026-11-09：换用与妈妈同一套的 32px 素材后，主角与妈妈同尺寸，视觉缩放恢复 1.0。
+        // 字段保留，便于按地图单独调整；碰撞体随 Transform 一起缩放。
+        public float visualScale = 1f;
         public KeyCode interactKey = KeyCode.E;
         public KeyCode alternateInteractKey = KeyCode.Space;
         public KeyCode confirmInteractKey = KeyCode.Return;
@@ -67,7 +67,7 @@ namespace StudentGrowth
                 return;
             }
 
-            // 角色绘制区约 1.84 世界单位高、0.9 宽（64px @ PPU32，含透明边）。
+            // 角色绘制区约 1.81 世界单位高、1.25 宽（32px @ PPU16，含透明边）。
             float extraHalfHeight = 0.92f * (visualScale - 1f);
             float extraHalfWidth = 0.45f * (visualScale - 1f);
             movementMin = new Vector2(movementMin.x + extraHalfWidth, movementMin.y + extraHalfHeight);

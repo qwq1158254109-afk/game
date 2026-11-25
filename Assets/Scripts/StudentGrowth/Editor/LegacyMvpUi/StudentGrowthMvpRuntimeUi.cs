@@ -4,14 +4,12 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace StudentGrowth
 {
     public partial class StudentGrowthMvpRuntimeUi : MonoBehaviour
     {
-        private const string RootName = "StudentGrowth MVP Runtime UI";
         private const float SceneMapWidth = 760f;
         private const float SceneMapHeight = 420f;
         private const float SceneMapMoveSpeed = 190f;
@@ -123,40 +121,6 @@ namespace StudentGrowth
         private readonly Color text = new Color(0.87f, 0.98f, 0.84f, 1f);
         private readonly Color muted = new Color(0.62f, 0.76f, 0.66f, 1f);
         private readonly Color warning = new Color(0.76f, 0.26f, 0.22f, 1f);
-
-        // [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void RegisterSceneLoadedHook()
-        {
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
-            SceneManager.sceneLoaded += HandleSceneLoaded;
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void CreateRuntimeUi()
-        {
-            TryCreateRuntimeUiForScene(SceneManager.GetActiveScene());
-        }
-
-        private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            TryCreateRuntimeUiForScene(scene);
-        }
-
-        private static void TryCreateRuntimeUiForScene(Scene scene)
-        {
-            if (scene.name != "SampleScene")
-            {
-                return;
-            }
-
-            if (GameObject.Find(RootName) != null)
-            {
-                return;
-            }
-
-            GameObject root = new GameObject(RootName);
-            root.AddComponent<StudentGrowthMvpRuntimeUi>();
-        }
 
         private void Start()
         {

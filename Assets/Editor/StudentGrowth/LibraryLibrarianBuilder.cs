@@ -217,11 +217,14 @@ namespace StudentGrowthEditor
         private static ActivityData CreateOrUpdateActivity()
         {
             LibraryMapActivityData activity = AssetDatabase.LoadAssetAtPath<LibraryMapActivityData>(ActivityPath);
-            if (activity == null)
+            if (activity != null)
             {
-                activity = ScriptableObject.CreateInstance<LibraryMapActivityData>();
-                AssetDatabase.CreateAsset(activity, ActivityPath);
+                // 2026-11-08：内容资产是唯一真源。已有资产只读，不再覆写数值。
+                return activity;
             }
+
+            activity = ScriptableObject.CreateInstance<LibraryMapActivityData>();
+            AssetDatabase.CreateAsset(activity, ActivityPath);
 
             activity.activityId = "activity_library_librarian_talk";
             activity.displayName = "询问图书管理员";

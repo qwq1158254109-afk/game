@@ -1018,6 +1018,9 @@ V0.2 推荐顺序：
 - 删脚本后首次 recompile 报 CS2001 属清单缓存，`Assets/Refresh` 即解。
 - PlayMode `run_tests` 会卡死，禁用；EditMode 可用。
 - 输入测试用“等鼠标静默（45 帧）再注入”的干净注入法。
+- **aseprite MCP（2026-11-10 接入）**：配置在 `C:\Users\cyl\.codebuddy\mcp.json` 的 `aseprite` 条目，`command` 直连 `E:\Aseprite\aseprite-mcp\.venv\Scripts\python.exe`，**不走 `uv run`**（`uv` 不在 PATH，实际在 `C:\Users\cyl\.local\bin\uv.exe`；`.venv` 依赖已齐，直连启动行为确定）。`env` 必须给 `PYTHONPATH=E:\Aseprite\aseprite-mcp`、`ASEPRITE_PATH=E:\Aseprite\build\bin\aseprite.exe`（裸 `aseprite` 不在 PATH，缺了会回退到该命令并报错）、`ASEPRITE_TIMEOUT_SECONDS=120`、`PYTHONUTF8=1`。实测 **123 个工具**、握手 0.86 s。接线细节与六类故障排查见 `Docs/aseprite-mcp-setup.md`。
+- **aseprite MCP 的绝对路径只要含中文就静默失败**：`create_canvas("E:\\大创项目\\x.aseprite")` 返回成功，但磁盘上没有文件、也不报错。规则：所有 `.aseprite` 与导出的 PNG 先落 `E:/Aseprite/aseprite-mcp/<子目录>/`（纯 ASCII），再用 `Copy-Item` 搬回项目。
+- **`aseprite.exe --version` 无 stdout 输出，不代表不可用**：判据是 `-b --script` 批处理能否出图（实测 0.22 s / exit 0）。
 
 ### 20.5 UI / 地图修改入口
 
@@ -1055,7 +1058,7 @@ V0.2 推荐顺序：
   - **不要为反射随手加 `using System;`**（2026-10-21 踩过，代价是 Play 直接进不去）：`InventoryController` 原有三处 `Object.FindAnyObjectByType<T>()`，加上 `using System;` 后 `Object` 在 `System.Object` / `UnityEngine.Object` 之间歧义 → **3 条 CS0104**。最终修法是**去掉 `using System;`、改全限定名**（`System.Type.GetType(...)`、`catch (System.InvalidOperationException)`），比逐个加别名更彻底。有 `Object.`/`Random.`/`Type.`/`Math.` 等用法的文件尤其注意。
   - **Unity 只在窗口重获焦点时才扫描外部文件改动**：终端里改完代码，Unity 不会自己重编译（2026-10-21 实测：源文件 11:02 改完，到 11:10 `Assembly-CSharp.dll` 仍停在昨天）。所以「改完 → 等程序集时间戳变化」这个验证动作，**必须先让 Unity 窗口获得焦点或按 Ctrl+R**，否则等多久都没用。
   - **编译错误明细只在 `Library/Bee/tundra.log.json`**：`Editor.log` 里只会写一句 `All compiler errors have to be fixed before you can enter playmode!`，不含文件名与行号。查错务必用 `python Tools/extract_compile_errors.py`（读 tundra），别只看 Editor.log——本次就是只看 Editor.log 才误判成"已 0 error"。
-- **进 Play 加载的是 Build Settings 第 0 个场景（`MainMenuScene`），不是编辑器里打开的场景**（2026-10-21 实测）。所以「打开房间场景 → Play」看到的仍是主菜单；要测房间必须**游戏内进入**，或让运行时探针自己 `SceneManager.LoadScene("HomeXxxScene")`。Build 顺序（2026-11-16 删除 `HomeMapScene` 后）：MainMenu / School / StageHub / Shop / Library / Park / Club / SampleScene / 四间 Home 房（index 8..11）。
+- **进 Play 加载的是 Build Settings 第 0 个场景（`MainMenuScene`），不是编辑器里打开的场景**（2026-10-21 实测）。所以「打开房间场景 → Play」看到的仍是主菜单；要测房间必须**游戏内进入**，或让运行时探针自己 `SceneManager.LoadScene("HomeXxxScene")`。Build 顺序：MainMenu / School / StageHub / Shop / Library / Park / Club / 四间 Home 房（index 7..10）。HomeMapScene 与 SampleScene 已移出 Build Settings。
 - **运行时验证必须走落盘探针，不能依赖 MCP**：进 Play 的域重载**必然**把 MCP 打半残（2026-10-21 一次会话内复现 4 次，8095 出现大量 `CLOSE_WAIT`）。探针形态照 skill「运行时探针纪律」：`[RuntimeInitializeOnLoadMethod]` + `DontDestroyOnLoad` + 每 0.5s 写 `_xxx_probe.txt`；只读、不接管会话；**用后即删** `.cs`+`.meta`（空目录也要删，否则 Unity 报警告）→ `Assets/Refresh` → 确认 0 error。
 - **`PlayerFacingInteractor.targets` 在编辑器里显示为空数组是正常的**：由 `FullscreenMapSceneController.WireInteractionSystem()` 在**运行时**填充（`CollectInteractionTargets()`）。别据此判定"交互坏了"。
 - **客厅的交互目标是妈妈、大门和三扇房间门**（`FamilyNpcObject` + `ExitDoorObject` + `DoorTo*`）：客厅家具（沙发/茶几/鞋柜/壁架等）都是纯装饰，**没有交互**。可交互家具在卧室（`BedObject`/`WardrobeObject`）与书房（`DeskObject`/`ComputerStudyPoint`）。
@@ -1127,6 +1130,57 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 
 若哪天又开始假活，先跑 `python Tools/unity_cmd.py --probe` 看 `mcp.reason`：`timeout-zombie` 说明补丁失效（多半是包被升级了），按上表重打即可。
 
+### 20.8 美术任务标准链路（2026-11-10 新增）
+
+任何「画 / 改像素素材」的任务都走这条链。**方法论在 `pixel-art-spec` 技能里**（`C:\Users\cyl\.codebuddy\skills\pixel-art-spec\SKILL.md` + `references/` 9 篇），本节只定义流程、工具与闸门，不复述画法。
+
+| 步 | 动作 | 判据 / 产物 |
+| --- | --- | --- |
+| 0 | **判轨道** | A 可程序化（地板 / 墙带 / UI 边框 / 瓦片 / 量化）→ 脚本可生成；B 有机形体（角色 / NPC / 家具轮廓 / 手）→ **脚本只能检测与导出**。灰线（人写常量表 vs 公式解边界）见技能 §「灰线判据」 |
+| 1 | **填 SPECC 卡** | S 尺寸 / P 透视 / C 色彩光影 / C 构图，四项填不出不开工。单据落 `Art/Baseline/<件名>/SPECC.md`。**另加两项必填**：①**比例锚点**（鞋宽:鞋高 / 鞋宽:踝宽 / 腿长:身高 / 间隙:鞋宽，区间见技能 §比例锚点）②**镜像公式**（对称部件的映射，本项目 `x' = 65 − x`） |
+| 2 | **定口径** | 先确认改的是 §21.2 里的哪套（现行上线 / down 试点 / 美术基准图）。三套世界高都是 2.0，**像素密度不同，不许混改** |
+| 3 | **Aseprite MCP 绘制** | 一律先落 `E:/Aseprite/aseprite-mcp/<子目录>/`（ASCII），导出后 `Copy-Item` 搬回项目（见 §20.4）。逐帧只能用 `run_lua_script` / `draw_path` |
+| 4 | **机检** | 见下方命令块；FAIL 必修，WARN 逐条人工确认 |
+| 5 | **人眼四关** | ① **剪影先行**：`Tools/shape_preview.py` 填黑后能读出「两条腿 + 两只鞋」，且底部跨度表显示两鞋等宽平行（出现一侧宽一侧窄 = 外八，两侧同宽但整体过宽 = 扁片）② 8× 并排 + 1:1 同屏都看过 ③ **肢体连贯**：腿与身体色阶数相当、无贴片感、裙摆有投影 ④ 角色帧实机 Play 看「迈步还是滑行」 |
+| 6 | **入库** | `Assets/` 同名同 GUID 覆盖，`.meta` 保持 PPU / pivot / Point / 无压缩；改完跑 `Assets/Refresh` 确认 0 error |
+| 7 | **提交** | 按 §11.1 切 `feat/xxx`；美术任务额外要求**对照图**入 commit（放 `Art/Baseline/<件名>/review/`，不进 `Assets/`） |
+| 8 | **版本纪律** | 每次改形都记一行：`vN：改了什么 / 为什么 / 可能引入什么`。**同一参数被改第 3 次时，停下来回到第 1 步重定锚点** —— 2026-11-10 的鞋宽（7→9→8）与肤色（3 次）都是这么耗掉的 |
+
+机检命令（2026-11-10 实测参数）：
+
+```bash
+python Tools/limb_check.py <帧目录> --prefix <帧前缀>       # 肢体一致性七项：色阶量级 / 板外色 / 裙摆投影 / 双脚平齐 / 支撑脚锁定 / 身体起伏 / 左右镜像（跨度集合，不受抬脚误报）
+python Tools/shape_preview.py <png> --scale 8 --out <剪影.png>  # 剪影 + 底部 8 行跨度表，用于开工前定形与判外八/扁片
+python Tools/art_style_check.py <png...> --max-colors 18   # 尺寸/alpha 二值/色板/描边闭；角色 18（2026-11-10 从 16 上调），家具默认 8
+python Tools/seam_check.py <png> --spec <seams/xxx.json>   # 接缝；逐帧填 spec，不能共用一份
+python Tools/pixel_style_gate.py --class-dir <同类参照目录> --asset <png> --silhouette
+python Tools/pixel_eyecheck.py side --old <旧.png> --new <新.png> --out <out.png> --scale 8 --grid
+python Tools/pixel_eyecheck.py composite --room <room.png> --out <out.png> --put <name.png>@<x>,<y>
+python Tools/fix_pixel_art.py <路径>                        # 仅 AI 生图 / 放大图，见 §20.6
+```
+
+技能自带两个（**依赖系统 python 的 numpy + pillow；不要用 aseprite-mcp 的 `.venv`，它没装 numpy**）：
+
+```bash
+python "C:/Users/cyl/.codebuddy/skills/pixel-art-spec/scripts/check_sprite.py" <png> --size <WxH> --max-colors <N>
+python "C:/Users/cyl/.codebuddy/skills/pixel-art-spec/scripts/check_sprite_set.py" <帧目录> --size <WxH> --anchor <Y>
+```
+
+**动作与肢体验收（2026-11-10 依据调研新增；依据与画法见技能 §腿部 / §肢体光影统一 / §走路循环）**：
+
+| 项 | 判据 | 怎么验 |
+| --- | --- | --- |
+| 腿部三段 | 大腿上粗下细 / 膝有 1 px 转折 / 踝是最窄行 / 鞋比踝宽 ≥2 px | 逐行 dump `(y, x0, x1, color)`，看宽度是否单调变化 |
+| 腿部色阶 | **每种材质各 ≥3 档**：肤色亮 / 中 / 暗、鞋亮 / 中 / 暗。「腿区总色数 ≥3」会误判（描边 + 肤色 + 袜 + 鞋 = 4 色仍可能是平涂） | 按材质分组统计直方图，逐个材质看档数 |
+| 跨部位一致 | 腿与身体色板**交集 ≥80%** | 分别统计腿区与身体区色集求交集 |
+| 裙摆投影 | 裙摆下缘到鞋底之间有 **1–2 行投影色** | dump 该区间，检查是否有非肤色的暗阶 |
+| 双脚平齐 | 循环里**不得**有「双腿等宽并排、鞋底同一行」的帧 | 逐帧比 x 区间与鞋底行号 |
+| 支撑脚锁定 | 承重帧里支撑脚的 x 区间与鞋底行号不变 | 相邻帧对比 |
+| 身体起伏 | 四帧身体（头发顶行）有 **1–2 px** 差 | 逐帧 bbox top |
+| 动作可读 | 看起来在**迈步**、不在**滑行** | 人眼，8× 循环播放 |
+
+**四条不许跳的闸门**：轨道判错 → 后面全白做；机检 FAIL 直接入库 → 违反 §20.3「结论必须有证据」；机械全绿不做人眼 → 几何指标全绿仍可能是断腿；**用「移植其他方向的腿」代替重画 → 形与光影必然错位**（2026-11-10 实测：up 直接搬 down 的腿，宽度对了但步态消失、腿部仍只有 1 档色阶）。
+
 ---
 
 ## 21. 当前状态快照（2026-10-29）
@@ -1140,42 +1194,50 @@ MCP 有而桥没有的（改对象、加组件、建材质、跑测试等），�
 | 运行时 / 编辑器脚本 | 214 个 `.cs`，48,750 行 | 递归统计 `Assets/Scripts` |
 | 测试 | 54 个文件，7,212 行（EditMode 53 / PlayMode 1） | 递归统计 `Assets/Tests` |
 | 超过 500 行的脚本 | **19 个** | 同上（最长见下行） |
-| 最长脚本 | `StudentGrowthMvpRuntimeUi.cs` **4,795 行** | 后续依次 1,748 / 1,709 / 1,461 |
-| Build Settings 场景 | 12 个 | `ProjectSettings/EditorBuildSettings.asset` |
+| 最长脚本 | `Assets/Scripts/StudentGrowth/Editor/LegacyMvpUi/StudentGrowthMvpRuntimeUi.cs` **4,795 行（Editor-only，不进玩家构建）** | 后续依次 1,748 / 1,709 / 1,461 |
+| Build Settings 场景 | 11 个 | `ProjectSettings/EditorBuildSettings.asset` |
 | 内容资产 | 活动 15 / 卡 31 / 结局 6 / NPC 4 / 对话 10 | `Assets/Data`、`Assets/Resources` |
 
 ### 21.2 角色像素尺度（改角色前必须读）
 
-三套基准并存，这是「角色看起来诡异」的直接原因：
+**四套并存，且分属三种身份** —— 这既是「角色看起来诡异」的直接原因，也是误改素材的主因：
 
-| 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
-| --- | --- | --- | --- |
-| 主角（`PinkPlayer/Frames`，16 张走路帧 + 8 张静止帧（每向 idle / idle_b 两帧呼吸），静止取哪张行走帧见下文，`IDLE_SRC = {}`） | 64×64 | 32 | **2.0**（绘制约 1.84） |
-| 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
-| 妈妈 Lucy（`home_family_npc_lucy.png`） | 48×48 | 48 | 1.0 |
+| 身份 | 对象 | 帧尺寸 | `spritePixelsToUnits` | 世界高度 |
+| --- | --- | --- | --- | --- |
+| **现行上线** | 主角（`PinkPlayer/Frames`，16 张走路帧 + 4 张 idle，idle 取第 2 帧） | 32×32 | **16** | **2.0**（绘制约 1.81） |
+| 现行上线 | 店长（`ShopOwner/Yellow/Frames/*.png`） | 32×32 | 16 | 2.0 |
+| 现行上线 | 妈妈（家客厅 `home_ref_family_npc_black_hair.png`） | 32×32 | 16 | 2.0 |
+| 旧场景 | 旧妈妈 Lucy（`home_family_npc_lucy.png`，仅部分旧场景） | 48×48 | 48 | 1.0 |
+| **独立 64px 管线** | `PinkPlayer64/Frames`（四向 Walk / Run 各 4 帧 + Idle 两帧，共 36 张；12 个 `Player_*64.anim` 已接入独立 controller） | 64×64 | 32 | 2.0（绘制 61–62 px） |
+| **美术基准图** | `Art/Baseline/*`（不进 `Assets/`，只作色板与规格来源） | 64×64 | 施工值 32 | 1.906（61 px ÷ 32） |
 
-碰撞体：家四房间的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。**注意 `RpgPlayerController` 在运行时把主角放大 1.25 倍，这几张图里实际占的是 0.586×1.367**——2026-11-16 教室就因为通道只留了 1.16 而被切成三块、走不到出口门；商店 / 图书馆 / 公园 / 社团没有做过同样的检查。**视觉高度 2.0 对碰撞 1.0656，约 53%（比例与 2026-10-29 版一致）。** 改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
+> **三套的世界高都是 2.0 量级，差异是像素密度不是尺寸**：64÷32 = 32÷16 = 2.0。
+> 误改风险最高的是 `PinkPlayer` 与 `PinkPlayer64` 混用：前者是现行上线素材，后者是独立 64px 管线，不得互相覆盖。
+> 基准图 `Art/Baseline/*` 与上线素材不是同一条链：它只写 `Art/Baseline/`，**不写 `Assets/`**。
+
+碰撞体：家四房间的 `PlayerRpg` 是 `CapsuleCollider2D 0.425×1.0656`、`offset (0,-0.4047)`（底边 −0.9375）；商店 / 学校 / 图书馆 / 公园 / 社团是 `0.4688×1.0938`、`offset (0,-0.3906)`（底边同为 −0.9375）。`RpgPlayerController.visualScale` 已恢复为 **1.0**，运行时不再额外放大；教室可达性按 0.586×1.367 的旧口径留通道，现状偏保守。改尺寸时必须同时改 PPU 与碰撞体，否则碰撞与画面继续脱节。
 
 主角美术链（改图必须按这条走，改别处等于没改）：
 
 ```text
 PlayerRpg → Animator.runtimeAnimatorController = New20_HomePlayer
   → Assets/Animations/StudentGrowth/New2_0/HomeMap/Player_{Idle,Walk,Run}_{Down,Up,Left,Right}.anim
-      ↑ 由 Tools/build_player_clips.py 生成，帧序列与时长写在文件顶部 CYCLE 表
+      ↑ 4 键 clip；当前 32px 素材第 4 键复用第 2 帧（0-1-2-1）
   → Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_{dir}_{k}.png
-      ↑ 由 Tools/build_player_frames.py 生成，源图在 E:\文档\m，映射写在 FRAME_NAMES
+      ↑ 2026-11-09：由 Tools/install_player_pack.py 从
+        new_anime_character_walk_32x32_with_costumes.png 的粉色组（前 3 列）生成，PPU 16
 ```
 
-**两个脚本是唯一入口，不要手改 `.anim`、也不要直接改帧 PNG**——手改会让帧序列与 clip 时长再次脱节。
+**当前入口是 `Tools/install_player_pack.py`；旧的 64px 生成链（`build_player_frames.py` / `build_player_clips.py`）已停用。** 下面关于 `LOCK_UPPER` / 手臂锁定 / 腿部重建的段落是旧 64px 素材的历史记录，不再适用于当前帧，改帧前先读本节上方的新链路。
 
-| 方向 | 帧数 | 键序列 | Walk 周期 | Run 周期 |
+| 方向 | 唯一帧数 | 键序列 | Walk 周期 | Run 周期 |
 | --- | --- | --- | --- | --- |
-| down | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| up | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| left | 4 | 0-1-2-3（接触 / 下沉 / 跨步接触 / 上升） | 0.5 s | 0.25 s |
-| right | 4 | 0-1-2-3（独立绘制；仅第 3 帧是左向第 3 帧的镜像） | 0.5 s | 0.25 s |
+| down | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| up | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| left | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
+| right | 3 | 0-1-2-1（第 4 键复用第 2 帧） | 0.5 s | 0.25 s |
 
-**四向键数 4 / 4 / 4 / 4，周期统一 0.5 s。** 早期为了「四向统一」把 down/up 凑成 4 键 `0-1-2-1`，等于把「下沉」帧放两遍，一个周期里身体下沉两次，肉眼看到的是「颠」。up 曾经只有 2 帧、周期 0.25 s（4 Hz），比 down 快一倍，也是「上下行走异常」的直接原因——**键数要跟着素材走，但周期必须四向一致**。
+**四向键数 4 / 4 / 4 / 4，周期统一 0.5 s。** 当前 32px 素材每向只有 3 个唯一帧，第 4 键复用第 2 帧；这是素材限制下的 3 帧循环。旧 64px 素材是 4 个独立相位，不要把那套 `0-1-2-3` 相位套到当前素材上。
 
 **侧向帧在生成之后还有一步后处理：`python Tools/fix_player_side_frames.py`（2026-11-15）。** 它幂等，`--check` 只检查不写。做三件事：
 
@@ -1276,7 +1338,7 @@ capture_arms（锁身前存手臂 + 用 body_shift 算身体偏移）
 ### 21.3 已知悬空风险（2026-10-29）
 
 - `Assets/Scripts/StudentGrowth/Editor/HomeMapSceneBuilder.cs` 的 `PinkPlayerSheet` 指向 `Assets/Art/New2_0/Characters/Home/New/PinkPlayer48/pink_player48_walk_sheet.png`，**该目录当时未入库**；同文件的 `CropSprite` 直接 `File.ReadAllBytes` 不判空 → 按那份状态提交后，任何人跑 `Tools/Student Growth/Maps/Rebuild Home RPG Map` 都会抛 `FileNotFoundException`。
-- **`HomeMapScene.unity` 已于 2026-11-16 删除**（连同 Build Settings 条目；大地图「家里」入口的序列化场景名改为 `HomeLivingRoomScene`）。后果：`HomeRoomsBuilder` 以它为模板，**`Build Home Room Scenes` 已停用**（书房、厨房已于同日迁到 `EditableRoomSceneBuilder`，四间房都用各自的 `Rebuild From Aseprite Layout`）；只服务于该场景的 `HomeMapSceneBuilder` / `HomeReferenceMapBuilder` / `NewArtIndoorMapBuilder` / `HomePartitionBuilder` / `SceneProportionValidator` 仍在工程里，其菜单已失效（两个 Rebuild 菜单会重新生成该场景，不要跑）。删除时该场景若在编辑器里开着，Unity 会把它重新存回磁盘，删之前先切到别的场景。
+- **`HomeMapScene.unity` 已于 2026-11-16 删除**（连同 Build Settings 条目；大地图「家里」入口的序列化场景名改为 `HomeLivingRoomScene`）。后果：`HomeRoomsBuilder` 以它为模板，**`Build Home Room Scenes` 已停用**（四间房都走 `EditableRoomSceneBuilder` 的 Aseprite 布局流程）；只服务于该场景的旧构建器仍在工程里，其菜单已失效，不要运行。旧 MVP UI 已移入 `Assets/Scripts/StudentGrowth/Editor/LegacyMvpUi/`，不再进入玩家构建。
 - 仓库体积：`.git` **200 MB**；`Assets/_Recovery` 44.4 MB（12 个已入库）、`Assets/Scenes/StudentGrowth/Maps/Backups` 10.1 MB（60 个已入库）。
 
 ### 21.4 验证能力现状
@@ -1284,3 +1346,17 @@ capture_arms（锁身前存手臂 + 用 body_shift 算身体偏移）
 - 编译闸门可用：`python Tools/extract_compile_errors.py`（读 tundra，0 error 才算过）。
 - 批量测试**不可用**：batchmode 全量回归起不来；编辑期反射跑批器不展开 `[TestCase]`，只能参考，不能当权威。
 - 文件桥常处于休眠（见 §20.7 的 2026-10-29 补充），判定只看 `--probe` 的 `recommend`。
+
+---
+
+## 22. 内容真源与生成器纪律（2026-11-08）
+
+**内容资产是唯一真源。** 活动 / 结局 / 对话 / NPC / 卡包 / 事件 的数值与文案，以 `Assets/Data`、`Assets/Resources` 下实际入库的 `.asset` 为准；`MvpSampleDataFactory` 只作为「资产缺失时的运行时兜底」，不再承担内容编辑职责。
+
+规则：
+
+1. 生成器只允许「缺失时创建」，不得覆写已存在资产。已改造：`SchoolMapSceneBuilder` / `ClubRoomMapSceneBuilder` / `ParkMapSceneBuilder` / `HomeReferenceMapBuilder` / `NewArtIndoorMapBuilder` / `NewArtShopMapBuilder` / `CapsuleMachineBuilder` / `LibraryLibrarianBuilder` / `HomeMapSceneBuilder` 的活动与卡包创建，`MvpSampleAssetGenerator` 的结局补齐，`NpcDialogueSetGenerator` 的 NPC/对话补齐。
+2. 新增或修改活动 / 结局后必须跑 `Tools/Student Growth/Rebuild Save Content Catalog`，否则存档按 ID 反查会报 `SAVE_CONTENT_MISSING`。
+3. 内容改完跑 `Tools/Student Growth/Content/运行内容体检`：检查重复 ID、不可达活动/结局、零来源属性。
+4. `Tools/Student Growth/Battle/P2|P4/Create ...` 是隔离的沙盒内容生成器，允许覆写 `Resources/StudentGrowth/Battle/P2|P4` 下的测试资产；不要把正式卡牌放进这两个目录。
+5. 想批量重置某份内容时，先删掉对应 `.asset` 再跑生成器，或手动改资产；不要指望生成器「更新」已有资产。

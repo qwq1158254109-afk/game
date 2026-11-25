@@ -1,0 +1,122 @@
+{
+ "asset": "Art/Baseline/player_walk_v1/down_2.png",
+ "scale": 1,
+ "size": [
+  64,
+  64
+ ],
+ "seams": [
+  {
+   "seam": {
+    "axis": "h",
+    "k": 50,
+    "from": 25,
+    "to": 30,
+    "bone": "hip_L",
+    "parts": [
+     "skirt",
+     "leg_L"
+    ]
+   },
+   "s1": {
+    "state": "pass",
+    "missing": [],
+    "pass": true
+   },
+   "s2": {
+    "gap": 0,
+    "bar": 0,
+    "positions": [],
+    "pass": true
+   },
+   "s3": {
+    "overlap": 1.0,
+    "bar": 0.8,
+    "iou_diag": 1.0,
+    "overlap_min_diag": 1.0,
+    "pass": true
+   },
+   "s4": {
+    "ink_lines": 0,
+    "ink_runs": 0,
+    "bar": 1,
+    "detail": [],
+    "pass": true
+   },
+   "s5": {
+    "width_a": 6,
+    "width_b": 6,
+    "width_diff": 0,
+    "center_a": 2.5,
+    "center_b": 2.5,
+    "center_shift": 0.0,
+    "bar_width": 2,
+    "bar_shift": 1.0,
+    "pass": true
+   },
+   "pass": true
+  },
+  {
+   "seam": {
+    "axis": "h",
+    "k": 50,
+    "from": 35,
+    "to": 40,
+    "bone": "hip_R",
+    "parts": [
+     "skirt",
+     "leg_R"
+    ]
+   },
+   "s1": {
+    "state": "pass",
+    "missing": [],
+    "pass": true
+   },
+   "s2": {
+    "gap": 0,
+    "bar": 0,
+    "positions": [],
+    "pass": true
+   },
+   "s3": {
+    "overlap": 1.0,
+    "bar": 0.8,
+    "iou_diag": 1.0,
+    "overlap_min_diag": 1.0,
+    "pass": true
+   },
+   "s4": {
+    "ink_lines": 0,
+    "ink_runs": 0,
+    "bar": 1,
+    "detail": [],
+    "pass": true
+   },
+   "s5": {
+    "width_a": 6,
+    "width_b": 6,
+    "width_diff": 0,
+    "center_a": 2.5,
+    "center_b": 2.5,
+    "center_shift": 0.0,
+    "bar_width": 2,
+    "bar_shift": 1.0,
+    "pass": true
+   },
+   "pass": true
+  }
+ ],
+ "result": "PASS",
+ "s6": "待用户判定",
+ "bars": {
+  "s3_overlap": 0.8,
+  "s4_ink_lines": 1,
+  "s5_width": 2,
+  "s5_shift": 1.0
+ },
+ "ink_colors": [
+  "#1C0F1B",
+  "#342216"
+ ]
+}

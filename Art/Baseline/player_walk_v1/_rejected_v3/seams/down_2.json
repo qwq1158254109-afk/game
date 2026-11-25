@@ -1,0 +1,49 @@
+{
+ "asset": "Art/Baseline/player_walk_v1/down_2.png",
+ "seams": [
+  {
+   "axis": "h",
+   "k": 52,
+   "x0": 27,
+   "x1": 32,
+   "bone": "knee_L",
+   "parts": [
+    "thigh_L",
+    "shin_L"
+   ]
+  },
+  {
+   "axis": "h",
+   "k": 52,
+   "x0": 36,
+   "x1": 41,
+   "bone": "knee_R",
+   "parts": [
+    "thigh_R",
+    "shin_R"
+   ]
+  },
+  {
+   "axis": "h",
+   "k": 57,
+   "x0": 26,
+   "x1": 31,
+   "bone": "ankle_L",
+   "parts": [
+    "shin_L",
+    "foot_L"
+   ]
+  },
+  {
+   "axis": "h",
+   "k": 57,
+   "x0": 36,
+   "x1": 41,
+   "bone": "ankle_R",
+   "parts": [
+    "shin_R",
+    "foot_R"
+   ]
+  }
+ ]
+}

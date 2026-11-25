@@ -158,6 +158,13 @@ namespace StudentGrowthEditor
 
         private static CapsulePackData GeneratePack()
         {
+            CapsulePackData existing = AssetDatabase.LoadAssetAtPath<CapsulePackData>(PackPath);
+            if (existing != null)
+            {
+                // 2026-11-08：内容资产是唯一真源。已有卡包配置只读，不再覆写数值。
+                return existing;
+            }
+
             CapsulePackData pack = GetOrCreateAsset<CapsulePackData>(PackPath);
             pack.packId = "capsule_default";
             pack.price = 40;
@@ -174,6 +181,13 @@ namespace StudentGrowthEditor
         {
             // 必须用独立子类 CapsuleGachaActivityData：共文件的 ActivityData 落资产
             // m_Script 必坏（2026-10-24 实测首版即如此，游戏里报「活动数据不存在」）。
+            CapsuleGachaActivityData existing = AssetDatabase.LoadAssetAtPath<CapsuleGachaActivityData>(ActivityPath);
+            if (existing != null)
+            {
+                // 2026-11-08：内容资产是唯一真源。已有资产只读，不再覆写数值。
+                return existing;
+            }
+
             CapsuleGachaActivityData activity = GetOrCreateAsset<CapsuleGachaActivityData>(ActivityPath);
             activity.activityId = "activity_shop_capsule_gacha";
             activity.displayName = "扭蛋抽卡";
