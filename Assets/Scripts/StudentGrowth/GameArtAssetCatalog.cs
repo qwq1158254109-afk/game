@@ -17,6 +17,8 @@ namespace StudentGrowth
         public const string CharacterPixelPortraitRoot = CharacterPortraitRoot;
         public const string CharacterPixelBossRoot = RuntimeArtRoot + "/Bosses";
         public const string CharacterPixelStatusRoot = RuntimeArtRoot + "/Status";
+        public const string ItemIconRoot = RuntimeArtRoot + "/Icons/Items";
+        public const string StatIconRoot = RuntimeArtRoot + "/Icons/Stats";
 
         public static readonly IReadOnlyDictionary<string, string> CardImagePaths = new Dictionary<string, string>
         {
@@ -56,34 +58,34 @@ namespace StudentGrowth
 
         public static readonly IReadOnlyDictionary<string, string> ItemIconPaths = new Dictionary<string, string>
         {
-            { "item_alarm_clock", PixelArtRoot + "/Icons/Items/icon_item_alarm_clock.png" },
-            { "item_energy_drink", PixelArtRoot + "/Icons/Items/icon_item_energy_drink.png" },
-            { "item_headphones", PixelArtRoot + "/Icons/Items/icon_item_headphones.png" },
-            { "item_lucky_pen", PixelArtRoot + "/Icons/Items/icon_item_lucky_pen.png" },
-            { "item_parent_note", PixelArtRoot + "/Icons/Items/icon_item_parent_note.png" },
-            { "item_pencil_case", PixelArtRoot + "/Icons/Items/icon_item_pencil_case.png" },
-            { "item_sticker_star", PixelArtRoot + "/Icons/Items/icon_item_sticker_star.png" },
-            { "item_warm_tea", PixelArtRoot + "/Icons/Items/icon_item_warm_tea.png" },
-            { "item_wrong_book", PixelArtRoot + "/Icons/Items/icon_item_wrong_book.png" }
+            { "item_alarm_clock", ItemIconRoot + "/icon_item_alarm_clock.png" },
+            { "item_energy_drink", ItemIconRoot + "/icon_item_energy_drink.png" },
+            { "item_headphones", ItemIconRoot + "/icon_item_headphones.png" },
+            { "item_lucky_pen", ItemIconRoot + "/icon_item_lucky_pen.png" },
+            { "item_parent_note", ItemIconRoot + "/icon_item_parent_note.png" },
+            { "item_pencil_case", ItemIconRoot + "/icon_item_pencil_case.png" },
+            { "item_sticker_star", ItemIconRoot + "/icon_item_sticker_star.png" },
+            { "item_warm_tea", ItemIconRoot + "/icon_item_warm_tea.png" },
+            { "item_wrong_book", ItemIconRoot + "/icon_item_wrong_book.png" }
         };
 
         public static readonly IReadOnlyDictionary<PlayerStatKey, string> StatIconPaths = new Dictionary<PlayerStatKey, string>
         {
-            { PlayerStatKey.Chinese, PixelArtRoot + "/Icons/Stats/icon_stat_chinese.png" },
-            { PlayerStatKey.Math, PixelArtRoot + "/Icons/Stats/icon_stat_math.png" },
-            { PlayerStatKey.English, PixelArtRoot + "/Icons/Stats/icon_stat_english.png" },
-            { PlayerStatKey.Energy, PixelArtRoot + "/Icons/Stats/icon_stat_energy.png" },
-            { PlayerStatKey.MaxEnergy, PixelArtRoot + "/Icons/Stats/icon_stat_energy.png" },
-            { PlayerStatKey.Pressure, PixelArtRoot + "/Icons/Stats/icon_stat_pressure.png" },
-            { PlayerStatKey.Mood, PixelArtRoot + "/Icons/Stats/icon_stat_mood.png" },
-            { PlayerStatKey.ParentRelation, PixelArtRoot + "/Icons/Stats/icon_stat_parent.png" },
-            { PlayerStatKey.Social, PixelArtRoot + "/Icons/Stats/icon_stat_social.png" },
-            { PlayerStatKey.Interest, PixelArtRoot + "/Icons/Stats/icon_stat_interest.png" },
-            { PlayerStatKey.Confidence, PixelArtRoot + "/Icons/Stats/icon_stat_confidence.png" },
-            { PlayerStatKey.Autonomy, PixelArtRoot + "/Icons/Stats/icon_stat_confidence.png" },
-            { PlayerStatKey.Money, PixelArtRoot + "/Icons/Stats/icon_stat_money.png" },
+            { PlayerStatKey.Chinese, StatIconRoot + "/icon_stat_chinese.png" },
+            { PlayerStatKey.Math, StatIconRoot + "/icon_stat_math.png" },
+            { PlayerStatKey.English, StatIconRoot + "/icon_stat_english.png" },
+            { PlayerStatKey.Energy, StatIconRoot + "/icon_stat_energy.png" },
+            { PlayerStatKey.MaxEnergy, StatIconRoot + "/icon_stat_energy.png" },
+            { PlayerStatKey.Pressure, StatIconRoot + "/icon_stat_pressure.png" },
+            { PlayerStatKey.Mood, StatIconRoot + "/icon_stat_mood.png" },
+            { PlayerStatKey.ParentRelation, StatIconRoot + "/icon_stat_parent.png" },
+            { PlayerStatKey.Social, StatIconRoot + "/icon_stat_social.png" },
+            { PlayerStatKey.Interest, StatIconRoot + "/icon_stat_interest.png" },
+            { PlayerStatKey.Confidence, StatIconRoot + "/icon_stat_confidence.png" },
+            { PlayerStatKey.Autonomy, StatIconRoot + "/icon_stat_confidence.png" },
+            { PlayerStatKey.Money, StatIconRoot + "/icon_stat_money.png" },
             // 体育还没有专属图标，暂借精力图标（与自主借自信图标同一做法）。
-            { PlayerStatKey.Sports, PixelArtRoot + "/Icons/Stats/icon_stat_energy.png" }
+            { PlayerStatKey.Sports, StatIconRoot + "/icon_stat_energy.png" }
         };
 
         public static readonly IReadOnlyDictionary<string, string> BackgroundPaths = new Dictionary<string, string>
@@ -309,6 +311,7 @@ namespace StudentGrowth
             Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             texture.filterMode = FilterMode.Point;
             texture.wrapMode = TextureWrapMode.Clamp;
+            texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
             if (!texture.LoadImage(bytes))
             {
                 UnityEngine.Object.Destroy(texture);

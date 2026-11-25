@@ -118,6 +118,25 @@ namespace StudentGrowth.Tests
             Assert.AreEqual(6, sessionState.stageState.remainingTime);
         }
 
+        [Test]
+        public void SchoolLocationAlwaysUsesBuildSceneName()
+        {
+            string[] stageIds = { "stage_01_adaptation", "stage_02_month_exam", "stage_03_final_sprint" };
+            foreach (string stageId in stageIds)
+            {
+                StageData stage = ScriptableObject.CreateInstance<StageData>();
+                stage.stageId = stageId;
+                createdObjects.Add(stage);
+
+                StageMapData mapData = MvpSampleDataFactory.CreateDefaultStageMapData(stage);
+                createdObjects.Add(mapData);
+                StageMapLocationEntry school = mapData.locations.Find(entry => entry.locationId == "location_school");
+
+                Assert.IsNotNull(school, stageId + " 缺少学校入口");
+                Assert.AreEqual("SchoolMapScene", school.sceneName, stageId + " 的学校入口应使用场景名而非资源路径");
+            }
+        }
+
         private void StartStage(string stageId, int timeLimit)
         {
             sessionState = new GameSessionState();

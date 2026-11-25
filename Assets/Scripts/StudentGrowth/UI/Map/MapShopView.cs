@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,7 +37,7 @@ namespace StudentGrowth
         /// 和场景里的店长不是同一个形象，摆一起会让人以为是另一个角色。）
         /// </summary>
         private const string ShopOwnerPortraitPath =
-            "Assets/Art/New2_0/Characters/ShopOwner/Yellow/Frames/yellow_shop_owner_down_1.png";
+            "StudentGrowth/Art/Portraits/yellow_shop_owner_down_1.png";
         /// <summary>32 的整数倍：6 倍 = 192，避免非整数缩放把像素块拉得宽窄不一。</summary>
         private const float PortraitSize = 192f;
 
@@ -110,9 +109,6 @@ namespace StudentGrowth
         private Text pageLabel;
         private int stockPage;
         private int cardPage;
-        // 2026-10-26：道具/卡牌的图标走 imagePath 按需读盘。Refresh 每次
-        // 买卖都会重跑，不缓存就是反复 IO。
-        private static readonly Dictionary<string, Sprite> iconCache = new Dictionary<string, Sprite>();
 
         public List<ItemData> stockItems = new List<ItemData>();
         public List<CardData> shopCards = new List<CardData>();
@@ -292,8 +288,7 @@ namespace StudentGrowth
             portraitImageRect.sizeDelta = new Vector2(PortraitSize, PortraitSize);
             portraitImageRect.anchoredPosition = Vector2.zero;
             portraitImage = portraitImageObject.AddComponent<Image>();
-            // 复用 LoadIconSprite：它已经做过「缓存验活 + DontUnloadUnusedAsset + 失败不缓存」
-            // 三项（2026-10-27 商店图标丢失的修复），立绘走同一条读盘链路即可。
+            // 立绘与商品图标共用 Resources 加载链路，避免打包后只剩空框。
             portraitSprite = LoadIconSprite(ShopOwnerPortraitPath);
             portraitImage.sprite = portraitSprite;
             portraitImage.type = Image.Type.Simple;
@@ -1324,8 +1319,8 @@ namespace StudentGrowth
         }
 
         /// <summary>
-        /// 解析道具图标：优先 imagePath 读盘，其次 ItemData.icon，再退到
-        /// GameArtAssetCatalog 的约定路径，最后用主题通用图标兜底。
+        /// 解析道具图标：优先 imagePath，其次 ItemData.icon，再退到
+        /// GameArtAssetCatalog 的 Resources 约定路径，最后用主题通用图标兜底。
         /// 运行时 CreateInstance 出来的道具 icon 字段是 null，只查它必然全空。
         /// </summary>
         private static Sprite ResolveItemSprite(ItemData item, UIThemeConfig resolved)
@@ -1391,92 +1386,10 @@ namespace StudentGrowth
             return resolved.inventoryIcon;
         }
 
-        /// <summary>
-        /// 从 Assets 目录读 PNG 并建 Sprite，结果进静态缓存。
-        /// 与 GiftPickerView.LoadIconSprite 同一套做法；打包后 Assets 不随包
-        /// 分发，会回退到通用图标，与项目内既有约定一致。
-        /// </summary>
+        /// <summary>统一走美术目录的 Resources 加载与缓存，保证玩家构建可用。</summary>
         private static Sprite LoadIconSprite(string assetPath)
         {
-            if (string.IsNullOrEmpty(assetPath))
-            {
-                return null;
-            }
-
-            if (iconCache.TryGetValue(assetPath, out Sprite cached))
-            {
-                // 2026-10-27：缓存里的 Sprite 是运行时 Sprite.Create 出来的，
-                // 可能已经被销毁（Resources.UnloadUnusedAssets 等）。Unity 重载的
-                // == 能识别「假 null」，这里必须验活 —— 直接把失效引用返回给
-                // Image.sprite，表现就是「第二次打开商店图标全没了」。
-                if (cached != null)
-                {
-                    return cached;
-                }
-
-                iconCache.Remove(assetPath);
-            }
-
-            Sprite sprite = null;
-            try
-            {
-                // Application.dataPath 末尾可能带斜杠，直接用 Path.Combine 会拼出
-                // 「Assets\/Art/...」这种混合分隔符，File.Exists 在某些情况下判假。
-                // 这里统一成目录分隔符再拼。
-                string dataPath = Application.dataPath.TrimEnd('/', '\\');
-                string fullPath = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
-                    ? Path.Combine(dataPath,
-                        assetPath.Substring("Assets/".Length).Replace('/', Path.DirectorySeparatorChar))
-                    : assetPath;
-
-                if (File.Exists(fullPath))
-                {
-                    byte[] bytes = File.ReadAllBytes(fullPath);
-                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
-                    {
-                        filterMode = FilterMode.Point,
-                        wrapMode = TextureWrapMode.Clamp
-                    };
-                    // 运行时贴图不在 Resources 里，默认会被 Resources.UnloadUnusedAssets 回收；
-                    // 缓存持有的只是 Sprite，贴图没了 Sprite 也就废了。
-                    texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
-
-                    if (texture.LoadImage(bytes))
-                    {
-                        texture.filterMode = FilterMode.Point;
-                        texture.wrapMode = TextureWrapMode.Clamp;
-                        sprite = Sprite.Create(texture,
-                            new Rect(0f, 0f, texture.width, texture.height),
-                            Vector2.one * 0.5f, 100f);
-                    }
-                    else
-                    {
-                        Destroy(texture);
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("[MapShop] 读取图标失败：" + assetPath + " / " + exception.Message);
-                sprite = null;
-            }
-
-            if (sprite == null)
-            {
-                // 2026-10-27：用户报「第二次打开商店图标丢失」，这里留下可追踪的日志，
-                // 下次复现时能直接从 Console 看到是哪个路径读不出来。
-                Debug.LogWarning("[MapShop] 图标为空：" + assetPath
-                    + " | exists=" + File.Exists(assetPath)
-                    + " | cache=" + iconCache.Count);
-            }
-            else
-            {
-                // 只缓存成功结果。原实现连 null 一起缓存，一旦某次读取失败
-                // （比如面板在资源就绪前就 Refresh 过一次），这个路径就永久坏掉。
-                iconCache[assetPath] = sprite;
-            }
-
-            return sprite;
+            return GameArtAssetCatalog.LoadSprite(assetPath);
         }
 
         /// <summary>

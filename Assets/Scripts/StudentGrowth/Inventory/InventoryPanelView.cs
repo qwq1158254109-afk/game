@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -968,7 +967,7 @@ namespace StudentGrowth
         }
 
         /// <summary>
-        /// 读 PNG 并**按不透明像素的包围盒**裁出 Sprite。
+        /// 从美术目录加载 Sprite，并**按不透明像素的包围盒**裁出背包用图标。
         ///
         /// 这一步是「图标和物品框不匹配」的真解：源图都是 48×48，但内容大小差很远
         /// （钢笔 10×37、茶壶 32×35、饮料 23×38）。按整张 48 图缩放，
@@ -992,57 +991,22 @@ namespace StudentGrowth
                 spriteCache.Remove(assetPath);
             }
 
-            Sprite sprite = null;
-            try
+            Sprite source = GameArtAssetCatalog.LoadSprite(assetPath);
+            if (source == null)
             {
-                string fullPath = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
-                    ? Path.Combine(Application.dataPath, assetPath.Substring("Assets/".Length))
-                    : assetPath;
-
-                if (File.Exists(fullPath))
-                {
-                    byte[] bytes = File.ReadAllBytes(fullPath);
-                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
-                    {
-                        filterMode = FilterMode.Point,
-                        wrapMode = TextureWrapMode.Clamp
-                    };
-
-                    if (texture.LoadImage(bytes))
-                    {
-                        texture.filterMode = FilterMode.Point;
-                        texture.wrapMode = TextureWrapMode.Clamp;
-                        // 运行时贴图没有资产引用，会被 Resources.UnloadUnusedAssets 收走，
-                        // 之后缓存里的 Sprite 变伪 null。标住不让卸。
-                        texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
-                        Rect rect = ContentRect(texture);
-                        if (rect.width >= 1f && rect.height >= 1f)
-                        {
-                            sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f);
-                        }
-                        else
-                        {
-                            Destroy(texture);
-                        }
-                    }
-                    else
-                    {
-                        Destroy(texture);
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("[Inventory] 读取图片失败：" + assetPath + " / " + exception.Message);
-                sprite = null;
+                return null;
             }
 
-            // 读失败不写缓存：一次临时失败不能变成永久缺图。
-            if (sprite != null)
+            Rect content = ContentRect(source.texture);
+            Sprite sprite = source;
+            if (content.width >= 1f && content.height >= 1f
+                && (content.x != source.rect.x || content.y != source.rect.y
+                    || content.width != source.rect.width || content.height != source.rect.height))
             {
-                spriteCache[assetPath] = sprite;
+                sprite = Sprite.Create(source.texture, content, new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
             }
 
+            spriteCache[assetPath] = sprite;
             return sprite;
         }
 

@@ -789,7 +789,7 @@ MonoBehaviour:
   - locationId: location_school
     displayName: "\u5B66\u6821"
     description: "\u5B66\u4E60\u3001\u8001\u5E08\u3001\u8BFE\u5802\u6311\u6218"
-    sceneName: Assets/Scenes/StudentGrowth/Maps/SchoolMapScene.unity
+    sceneName: SchoolMapScene
     defaultStatus: 3
     unlockConditionKey: 
     lockedReason: 

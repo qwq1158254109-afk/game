@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -64,13 +63,6 @@ namespace StudentGrowth
         private const float DetailWidth = 260f;
 
         private static GiftPickerView instance;
-
-        /// <summary>
-        /// 道具图标缓存。运行时道具由 MvpSampleDataFactory 用代码建，
-        /// 只填了 imagePath（磁盘路径），icon（Sprite）恒为 null，
-        /// 所以这里要从 PNG 现读，且必须缓存——Refresh 每次选格/翻页都会调。
-        /// </summary>
-        private static readonly Dictionary<string, Sprite> iconCache = new Dictionary<string, Sprite>();
 
         private GameSessionState session;
         private UIThemeConfig theme;
@@ -476,7 +468,7 @@ namespace StudentGrowth
         /// 取道具图标，并给出应当乘上去的着色。
         ///
         /// 运行时道具（MvpSampleDataFactory 建的）只有 imagePath，icon 恒为 null，
-        /// 所以这里按 icon → imagePath → 目录表 → 通用图标 的顺序回退。
+        /// 所以这里按 icon → imagePath → Resources 目录表 → 通用图标 的顺序回退。
         /// 回退到通用图标时按 itemId 加色相，至少能靠颜色区分不同道具。
         /// </summary>
         private Sprite ResolveIcon(ItemData item, out Color tint)
@@ -509,76 +501,9 @@ namespace StudentGrowth
             return theme != null ? theme.inventoryIcon : null;
         }
 
-        /// <summary>
-        /// 从 Assets 下的 PNG 现读图标（与 StudentGrowthMvpRuntimeUi.LoadSprite 同一做法）。
-        /// 结果进静态缓存：Refresh 在每次选格/翻页都会调用，不缓存会反复读盘。
-        /// 注意这是 Editor / 开发期的读法（依赖 Application.dataPath 下真实存在的 Assets 目录），
-        /// 打包后 Assets 不随包分发，届时会回退到通用图标——与项目内既有做法保持一致。
-        /// </summary>
         private static Sprite LoadIconSprite(string assetPath)
         {
-            if (string.IsNullOrEmpty(assetPath))
-            {
-                return null;
-            }
-
-            if (iconCache.TryGetValue(assetPath, out Sprite cached))
-            {
-                // 2026-10-28：命中必须验活。域重载 / 场景切换后缓存里的 Sprite 已被销毁，
-                // 字典仍返回一个「伪 null」引用（Unity 对象 == 重载后为 true），
-                // 之后图标就永远消失 —— 与商店第 7 轮「第二次打开图标丢失」同一根因。
-                if (cached != null)
-                {
-                    return cached;
-                }
-
-                iconCache.Remove(assetPath);
-            }
-
-            Sprite sprite = null;
-            try
-            {
-                string fullPath = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
-                    ? Path.Combine(Application.dataPath, assetPath.Substring("Assets/".Length))
-                    : assetPath;
-
-                if (File.Exists(fullPath))
-                {
-                    byte[] bytes = File.ReadAllBytes(fullPath);
-                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
-                    {
-                        filterMode = FilterMode.Point,
-                        wrapMode = TextureWrapMode.Clamp
-                    };
-
-                    if (texture.LoadImage(bytes))
-                    {
-                        texture.filterMode = FilterMode.Point;
-                        texture.wrapMode = TextureWrapMode.Clamp;
-                        // 运行时建的贴图没有任何资产引用，Resources.UnloadUnusedAssets 会把它当垃圾收走，
-                        // 之后缓存的 Sprite 变成伪 null。标住不让卸。
-                        texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
-                        sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f, 100f);
-                    }
-                    else
-                    {
-                        Destroy(texture);
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("[GiftPicker] 读取图标失败：" + assetPath + " / " + exception.Message);
-                sprite = null;
-            }
-
-            // 读失败（文件不存在 / 解码失败）不写缓存：写 null 会让一次临时失败变成永久缺图。
-            if (sprite != null)
-            {
-                iconCache[assetPath] = sprite;
-            }
-
-            return sprite;
+            return GameArtAssetCatalog.LoadSprite(assetPath);
         }
 
         // ── 小工具 ────────────────────────────────────────────────
