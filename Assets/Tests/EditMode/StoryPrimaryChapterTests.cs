@@ -11,7 +11,7 @@ namespace StudentGrowth.Tests
     /// 锁的契约：
     /// 1. 事件按阶段 / 已用行动数 / 条件触发，每局只弹一次，多个同时满足时按优先级；
     /// 2. 风波事件的两个选项分别开出地下线与考察期，各自接上对应的反应事件和书桌活动；
-    /// 3. 地下线画到亲子关系掉线会被发现并停掉活动，关系回升后能谈开，且这一轮可以重复发生；
+    /// 3. 地下线画到亲子关系掉线会被发现，谈开后改为妈妈知情的画画活动；
     /// 4. 考察期在小升初结算时转成许可线 / 禁画线，初中开头弹对应的结果事件；
     /// 5. 旧三阶段链上不会冒出任何剧情事件或路线活动。
     ///
@@ -226,7 +226,7 @@ namespace StudentGrowth.Tests
         }
 
         [Test]
-        public void SecretRouteGetsCaughtThenReconcilesAndCanRepeat()
+        public void SecretRouteGetsCaughtThenReconcilesAndCanPaintOpenly()
         {
             SpendActions(2);
             PlayEvent(EvIncident, 0);
@@ -265,15 +265,14 @@ namespace StudentGrowth.Tests
             PlayEvent(EvReconcile, 0);
             Assert.IsFalse(session.HasStoryFlag(StoryFlags.PaintingCaught));
             PlayEvent(EvAfterReconcile);
-            AssertDeskOffers("activity_story_paint_secret");
+            AssertDeskOffers("activity_story_paint_reconciled");
             Assert.IsNull(StoryEventDirector.FindPending(session));
 
-            // 再画到掉线，还会再被发现一次。
-            session.playerState.parentRelation = StoryThresholds.SecretCaughtParentLine;
-            PlayEvent(EvCaught);
-            session.playerState.parentRelation = StoryThresholds.ReconcileParentLine;
-            PlayEvent(EvReconcile, 0);
-            PlayEvent(EvAfterReconcile);
+            // 谈开后的画画是妈妈知道的活动，不再扣除信任。
+            var openPainting = AssertDeskOffers("activity_story_paint_reconciled");
+            int trust = session.playerState.parentRelation;
+            resolver.ApplyRewards(openPainting.fixedRewards, session);
+            Assert.AreEqual(trust, session.playerState.parentRelation);
         }
 
         [Test]
@@ -290,7 +289,19 @@ namespace StudentGrowth.Tests
             Assert.IsTrue(session.HasStoryFlag(StoryFlags.RouteSecret));
             Assert.IsFalse(session.HasStoryFlag(StoryFlags.RoutePermit));
             Assert.IsFalse(session.HasStoryFlag(StoryFlags.RouteBanned));
+            PlayEvent("ev_j1_secret_result");
             Assert.IsNull(StoryEventDirector.FindPending(session));
+        }
+
+        [Test]
+        public void NewGameUsesPrimaryStoryAndLegacySavesKeepTheirStages()
+        {
+            var bootstrap = gameObject.AddComponent<GameBootstrapper>();
+            var newStages = bootstrap.GetStageSequence();
+            Assert.AreEqual("stage_p1_painting", newStages[0].stageId);
+
+            var oldStage = MvpSampleDataFactory.CreateThreeStageSequence()[1];
+            Assert.AreEqual(oldStage.stageId, bootstrap.GetStageSequenceFor(oldStage)[1].stageId);
         }
 
         [Test]

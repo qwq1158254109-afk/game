@@ -592,11 +592,13 @@ namespace StudentGrowth
 
             sessionState = sharedState;
             stageController.challengeController = challengeController;
-            if (stageController.stageSequence == null || stageController.stageSequence.Count == 0)
+            StageData currentStage = sessionState.stageState.currentStage;
+            if (stageController.stageSequence == null || stageController.stageSequence.Count == 0
+                || (currentStage != null && !stageController.stageSequence.Exists(stage => stage != null && stage.stageId == currentStage.stageId)))
             {
                 stageController.stageSequence = gameBootstrapper == null
                     ? MvpSampleDataFactory.CreateThreeStageSequence()
-                    : gameBootstrapper.GetStageSequence();
+                    : gameBootstrapper.GetStageSequenceFor(currentStage);
             }
 
             stageController.SetSessionState(sessionState);

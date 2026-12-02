@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_p2_exam_start
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_p2_exam_start
+  note:
+  dialogue: {fileID: 11400000, guid: 44314078c70e4102bcf70c5e09674c38, type: 2}
+  stageIds:
+  - stage_p2_primary_exam
+  minStageActionsUsed: 0
+  conditions: []
+  triggerRewards: []
+  priority: 85

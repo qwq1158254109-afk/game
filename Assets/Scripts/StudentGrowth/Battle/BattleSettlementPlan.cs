@@ -62,19 +62,30 @@ namespace StudentGrowth
                             if(!flag||!string.IsNullOrEmpty(reward.description))
                                 descriptions.Add(MapInteractionPromptFormatter.BuildRewardPreview(new List<RewardData>{reward}));
                         });
-                        var outcome=StageProgression.ResolveNext(stage,copy,stageSequence);
-                        if(outcome.endsRun)StageProgression.EndRun(copy,outcome.endingId);
+                    }
+
+                    var currentStage = copy.stageState.currentStage;
+                    bool endsOnLoss = !success && StageProgression.TryEndRunOnBossFailure(currentStage, copy);
+                    if (!endsOnLoss && (success || currentStage.advanceOnBossFailure))
+                    {
+                        var outcome = StageProgression.ResolveNext(currentStage, copy, stageSequence);
+                        if (outcome.endsRun)
+                        {
+                            StageProgression.EndRun(copy, outcome.endingId);
+                        }
                         else
                         {
-                            var nextStage=outcome.nextStage;
-                            copy.itemInventory.ClearStageOnlyItems();copy.stageState.currentStage=nextStage;
-                            copy.stageState.remainingTime=Math.Max(0,nextStage.timeLimit);copy.stageState.bossUnlocked=false;copy.stageState.bossDefeated=false;
+                            var nextStage = outcome.nextStage;
+                            copy.itemInventory.ClearStageOnlyItems();
+                            copy.stageState.currentStage = nextStage;
+                            copy.stageState.remainingTime = Math.Max(0, nextStage.timeLimit);
+                            copy.stageState.bossUnlocked = false;
+                            copy.stageState.bossDefeated = false;
+                            copy.timeActionState.ResetToDefaults();
+                            copy.locationState.actionUseCount.Clear();
                             Apply(nextStage.enterStageRewards);
                         }
                     }
-                    // A loss is retryable, including the final stage. It claims no completion key.
-                    // 例外：阶段配了 bossFailureEndingId（如中考）时，失败直接以该结局结束本局。
-                    else StageProgression.TryEndRunOnBossFailure(copy.stageState.currentStage,copy);
                 }
             }
             copy.ClampAll();

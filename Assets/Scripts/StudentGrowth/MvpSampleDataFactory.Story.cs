@@ -64,8 +64,7 @@ namespace StudentGrowth
         /// 一局实际走 6 个阶段。两处真分叉走 StageData.nextStageBranches，路线内部差异留给事件层（P2 起）。
         ///
         /// 现在只是骨架：活动沿用旧三阶段的 9 个按学段分配，Boss 借旧卡面、数值按旧三档内插。
-        /// 写路线标记的抉择事件（绘画风波、方向抉择等）还没做，所以正式入口默认不启用这条链
-        /// （GameBootstrapperData.useStoryStageChain）。
+        /// 新档从小学章开始。初中和高中仍主要提供阶段和分叉骨架。
         /// </summary>
         public static List<StageData> CreateStoryStageSequence()
         {
@@ -108,6 +107,9 @@ namespace StudentGrowth
 
             // ---- 小学 ----
             p1.nextStageId = p2.stageId;
+            p1.advanceOnBossFailure = true;
+            p1.bossChallenge.bossClearRewards[0].description = "课堂小测完成，自信 +3。接下来准备小升初。";
+            p1.bossChallenge.bossFailureRewards[0].description = "小测失利，压力 +5。小升初备考照常开始。";
 
             // p2 结算。顺序有讲究：第 2 条靠「约定标记还在」判断第 1 条没命中。
             p2.clearStageRules.Add(Rule(

@@ -44,6 +44,9 @@ namespace StudentGrowth
         [Tooltip("非空 = 本阶段 Boss 失败不可重试，直接以该结局结束本局（例：中考落榜）。留空 = 失败可重试（默认）。")]
         public string bossFailureEndingId;
 
+        [Tooltip("失败后发放失败奖励并推进阶段，不发通关奖励。")]
+        public bool advanceOnBossFailure;
+
         [Tooltip("地点开放档位，供阶段地图的 stage_02_or_later / stage_03_or_later 判定用。" +
             "0 = 未配置，回退到旧的按 stageId 判定。")]
         public int locationTier;

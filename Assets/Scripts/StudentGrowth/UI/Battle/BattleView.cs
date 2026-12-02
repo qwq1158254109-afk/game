@@ -91,8 +91,12 @@ namespace StudentGrowth
             bool applied=result?.Consumption==BattleResultConsumption.Applied;
             var panel=Panel("BattleResult",content,new Vector2(0,-315),new Vector2(1300,350),"hud_tooltip_panel");
             string title=applied?(result.Success?"挑战完成":"本次未完成"):"战斗恢复";
-            string detail=applied?"结果已结算。"+(result.Challenge.isBoss&&!result.Success?"可以重新挑战，本次没有推进阶段。":"")
-                +"\n"+string.Join("  ·  ",result.Plan?.Rewards??Array.Empty<string>()):flow.Failure??"正在结算……";
+            string detail = applied ? "结果已结算。"
+                + (result.Challenge.isBoss && !result.Success && result.Stage != null
+                    && !result.Stage.advanceOnBossFailure && string.IsNullOrEmpty(result.Stage.bossFailureEndingId)
+                    ? "可以重新挑战，本次没有推进阶段。" : "")
+                + "\n" + string.Join("  ·  ", result.Plan?.Rewards ?? Array.Empty<string>())
+                : flow.Failure ?? "正在结算……";
             Label("ResultTitle",panel,title,new Vector2(0,120),new Vector2(1150,55),24,PrototypeUiKit.Ink);
             Label("ResultDetail",panel,detail,new Vector2(0,30),new Vector2(1170,110),18,PrototypeUiKit.Deep);
             if(applied)

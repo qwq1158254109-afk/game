@@ -39,6 +39,12 @@ MonoBehaviour:
     value: 40
     npcId: 
     flagKey: 
+  - subject: 2
+    statKey: 0
+    comparison: 3
+    value: 0
+    npcId:
+    flagKey: seen:ev_painting_after_reconcile
   triggerRewards:
   - battleTiming: 4
     rewardType: 14

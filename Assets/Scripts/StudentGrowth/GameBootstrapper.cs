@@ -84,6 +84,23 @@ namespace StudentGrowth
             return stageSequence.Count > 0 ? stageSequence : MvpSampleDataFactory.CreateThreeStageSequence();
         }
 
+        public List<StageData> GetStageSequenceFor(StageData currentStage)
+        {
+            List<StageData> sequence = GetStageSequence();
+            GameBootstrapperData data = GetData();
+            if (currentStage == null || sequence.Exists(stage => stage.stageId == currentStage.stageId)
+                || (data != null && data.stages != null && data.stages.Count > 0))
+            {
+                return sequence;
+            }
+
+            // 旧档继续沿其当前阶段所在的链推进。
+            List<StageData> alternative = data != null && data.useStoryStageChain
+                ? MvpSampleDataFactory.CreateThreeStageSequence()
+                : MvpSampleDataFactory.CreateStoryStageSequence();
+            return alternative.Exists(stage => stage.stageId == currentStage.stageId) ? alternative : sequence;
+        }
+
         public StageData GetFirstStage(IReadOnlyList<StageData> stageSequence)
         {
             GameBootstrapperData data = GetData();

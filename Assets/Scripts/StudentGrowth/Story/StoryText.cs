@@ -26,6 +26,8 @@ namespace StudentGrowth
                 .Replace("{avg}", average.ToString())
                 .Replace("{promise_line}", StoryThresholds.PromiseLine.ToString())
                 .Replace("{promise_gap}", Mathf.Max(0, StoryThresholds.PromiseLine - average).ToString())
+                .Replace("{junior_school}", state != null && state.HasStoryFlag(StoryFlags.SchoolQualityGood)
+                    ? "第一志愿的初中" : "调剂录取的初中")
                 .Replace("{good_school_line}", StoryThresholds.GoodSchoolLine.ToString())
                 .Replace("{zhongkao_line}", StoryThresholds.ZhongkaoLine.ToString());
         }

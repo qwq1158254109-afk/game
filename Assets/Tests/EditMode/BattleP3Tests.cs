@@ -167,6 +167,32 @@ namespace StudentGrowth.Tests
             Assert.IsTrue(session.BattleResults.CompleteEngine(r,terminal,before,null));Assert.AreSame(next,session.stageState.currentStage);
             Assert.AreEqual(112,session.playerState.money);Assert.AreEqual(7,session.stageState.remainingTime);Assert.AreEqual(1,session.stageState.clearedStageCount);
         }
+        [Test]
+        public void ClassroomQuizLossAdvancesWithoutVictoryRewardsAndResetsTheDay()
+        {
+            var stages = MvpSampleDataFactory.CreateStoryStageSequence();
+            session.stageState.currentStage = stages[0];
+            var quiz = Challenge(true);
+            quiz.bossFailureRewards.Add(new RewardData { rewardType = RewardType.AddPlayerStat,
+                targetStat = PlayerStatKey.Pressure, value = 5 });
+            quiz.bossClearRewards.Add(new RewardData { rewardType = RewardType.AddMoney, value = 50 });
+            session.timeActionState.currentPeriod = TimePeriod.Night;
+            session.locationState.actionUseCount.Add("study", 1);
+            var loss = Finish(quiz, false);
+            var before = new BattleCheckpoint(session);
+            var record = Record(quiz);
+            typeof(BattleResultRecord).GetField("StageSequence", Hidden).SetValue(record, stages);
+
+            Assert.IsTrue(session.BattleResults.CompleteEngine(record, loss, before, null));
+            Assert.AreSame(stages[1], session.stageState.currentStage);
+            Assert.AreEqual(5, session.stageState.remainingTime);
+            Assert.AreEqual(TimePeriod.Morning, session.timeActionState.currentPeriod);
+            Assert.IsEmpty(session.locationState.actionUseCount);
+            Assert.AreEqual(25, session.playerState.pressure);
+            Assert.AreEqual(100, session.playerState.money);
+            Assert.AreEqual(0, session.stageState.defeatedBossCount);
+        }
+
         [Test]public void MixedParticipationAndVictoryRewardsAreAppliedPerEntry()
         {
             var activity=Asset<ActivityData>();activity.activityId="exercise";
