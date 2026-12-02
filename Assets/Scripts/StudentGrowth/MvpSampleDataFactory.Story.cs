@@ -58,6 +58,8 @@ namespace StudentGrowth
     public static partial class MvpSampleDataFactory
     {
         public const string EndingNoHighSchoolId = "ending_no_highschool";
+        public const string PrimaryPaintingStageId = "stage_p1_painting";
+        public const string PrimaryExamStageId = "stage_p2_primary_exam";
 
         /// <summary>
         /// 剧情九阶段链：小学 p1→p2，初中 j1（好校 / 差校二选一）→j2，高中 h1→h2（艺考 / 体育 / 文化三选一）。
@@ -68,8 +70,8 @@ namespace StudentGrowth
         /// </summary>
         public static List<StageData> CreateStoryStageSequence()
         {
-            StageData p1 = CreateStoryStage("stage_p1_painting", "小学·绘画风波", 8, 1);
-            StageData p2 = CreateStoryStage("stage_p2_primary_exam", "小学·小升初", 5, 2);
+            StageData p1 = CreateStoryStage(PrimaryPaintingStageId, "小学·绘画风波", 8, 1);
+            StageData p2 = CreateStoryStage(PrimaryExamStageId, "小学·小升初", 5, 2);
             StageData j1Good = CreateStoryStage("stage_j1_good", "初中·好校", 8, 3);
             StageData j1Bad = CreateStoryStage("stage_j1_bad", "初中·差校", 8, 3);
             StageData j2 = CreateStoryStage("stage_j2_zhongkao", "初中·中考", 5, 3);

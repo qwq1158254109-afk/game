@@ -209,9 +209,41 @@ namespace StudentGrowth
                 && state.clearedStageIds.Contains(stage.stageId);
             taskObjectiveText.text = "主线 · "
                 + (string.IsNullOrWhiteSpace(stage.displayName) ? "当前阶段" : stage.displayName.Trim());
-            taskRemainingText.text = cleared
-                ? "阶段已完成"
-                : "剩余 " + Mathf.Max(0, stageState.remainingTime) + " 次行动";
+            taskRemainingText.text = cleared ? "阶段已完成" : DescribePrimaryObjective(state, stageState);
+        }
+
+        private static string DescribePrimaryObjective(GameSessionState state, StageState stage)
+        {
+            int remaining = Mathf.Max(0, stage.remainingTime);
+            string stageId = stage.currentStage.stageId;
+            if (stageId == MvpSampleDataFactory.PrimaryPaintingStageId)
+            {
+                if (stage.bossUnlocked || remaining == 0)
+                {
+                    return "准备好了就参加课堂小测";
+                }
+
+                if (!state.HasStoryFlag("seen:ev_p1_painting_incident"))
+                {
+                    int actionsToIncident = 2 - StoryEventDirector.GetStageActionsUsed(state);
+                    return actionsToIncident > 0 ? "再完成 " + actionsToIncident + " 次活动" : "绘画风波即将开始";
+                }
+
+                if (state.HasStoryFlag(StoryFlags.PaintingCaught))
+                {
+                    return "回客厅和妈妈聊一聊";
+                }
+
+                return "到书房看书桌 · 剩 " + remaining + " 次";
+            }
+
+            if (stageId == MvpSampleDataFactory.PrimaryExamStageId)
+            {
+                return stage.bossUnlocked || remaining == 0 ? "准备好了就参加小升初"
+                    : "小升初备考 · 剩 " + remaining + " 次";
+            }
+
+            return "剩余 " + remaining + " 次行动";
         }
 
         private void Update()

@@ -233,7 +233,12 @@ namespace StudentGrowth
                     narration ? new Vector2(768f, 120f) : new Vector2(708f, 96f), new Vector2(0f, 1f));
             }
 
-            ApplyPortrait(narration ? null : line.ResolvePortrait(currentDialogue.portrait));
+            Sprite portrait = narration ? null : line.ResolvePortrait(currentDialogue.portrait);
+            if (!narration && portrait == null)
+            {
+                portrait = ResolvePrimaryPortrait(currentDialogue.dialogueId, speaker);
+            }
+            ApplyPortrait(portrait);
             ClearOptions();
 
             bool hasOptions = line.HasOptions();
@@ -678,6 +683,37 @@ namespace StudentGrowth
             texture.Apply();
             heartSprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), width);
             return heartSprite;
+        }
+
+        private static Sprite openingMotherPortrait;
+
+        private static Sprite ResolvePrimaryPortrait(string dialogueId, string speaker)
+        {
+            if (string.IsNullOrEmpty(dialogueId) || (dialogueId != "dialogue_opening_wakeup"
+                && !dialogueId.StartsWith("story_", StringComparison.Ordinal)
+                && !dialogueId.StartsWith("dialogue_npc_mother_", StringComparison.Ordinal)))
+            {
+                return null;
+            }
+
+            if (speaker == "小满" || speaker == "我")
+            {
+                return GameArtAssetCatalog.TryGetPortraitSprite("player_pink");
+            }
+
+            if (speaker == "妈妈" && openingMotherPortrait == null)
+            {
+                // 复用已在卧室开场显示的妈妈形象。
+                Texture2D texture = Resources.Load<Texture2D>(OpeningCutsceneController.MotherTextureResourcePath);
+                if (texture != null)
+                {
+                    openingMotherPortrait = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        new Vector2(.5f, .5f));
+                    openingMotherPortrait.hideFlags = HideFlags.DontSave;
+                }
+            }
+
+            return speaker == "妈妈" ? openingMotherPortrait : null;
         }
 
         private void ApplyPortrait(Sprite sprite)

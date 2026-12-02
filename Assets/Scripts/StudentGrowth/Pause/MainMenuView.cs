@@ -95,8 +95,16 @@ namespace StudentGrowth
             bool hasSave = latest != null;
             continueButton.gameObject.SetActive(hasSave);
 
+            var bootstrap = Resources.Load<GameBootstrapperData>(GameBootstrapper.DefaultResourcePath);
+            bool startsPrimaryStory = bootstrap != null && bootstrap.useStoryStageChain;
+            if (startsPrimaryStory && startButton.GetComponentInChildren<Text>(true) is Text startLabel)
+            {
+                startLabel.text = text == null ? "小学章试玩" : text.Pick("小学章试玩", "Play Primary Chapter");
+            }
+
             string line = hasSave
                 ? BuildSaveLine(latest, text)
+                : startsPrimaryStory ? "从卧室出发，体验《没画完的猫》小学章。"
                 : "从自己的房间出发，书写新的成长故事。";
             string noticeLine = string.IsNullOrEmpty(notice) ? string.Empty : notice;
             summary.text = Compact(line, noticeLine, 74);

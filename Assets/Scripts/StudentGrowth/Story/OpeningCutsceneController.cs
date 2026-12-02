@@ -19,7 +19,7 @@ namespace StudentGrowth
     public sealed class OpeningCutsceneController : MonoBehaviour
     {
         private const string BedroomSceneName = "HomeBedroomScene";
-        private const string MotherTextureResourcePath = "StudentGrowth/Opening/mother_black_hair";
+        internal const string MotherTextureResourcePath = "StudentGrowth/Opening/mother_black_hair";
         private const string MotherWalkResourcePath = "StudentGrowth/Opening/mother_walk";
         private const int MotherWalkFrameSize = 32;
         private const int MotherFacingDown = 0;
@@ -800,6 +800,19 @@ namespace StudentGrowth
         {
             DialogueData data = ScriptableObject.CreateInstance<DialogueData>();
             data.dialogueId = "dialogue_opening_wakeup";
+            bool primaryChapter = map.sessionState?.stageState?.currentStage?.stageId == MvpSampleDataFactory.PrimaryPaintingStageId;
+            if (primaryChapter)
+            {
+                data.lines = new List<DialogueLine>
+                {
+                    new DialogueLine { text = "小满，起来吃早饭啦。窗外那只猫还蹲在墙头呢。", speakerOverride = "妈妈" },
+                    new DialogueLine { text = "它今天换了个地方。我想看看它从哪儿跳下去。", speakerOverride = "小满" },
+                    new DialogueLine { text = "那你先吃。吃完它要是还没走，你再看。", speakerOverride = "妈妈" },
+                    new DialogueLine { text = "先去学校听一会儿课，或者在书房整理计划。完成两次活动后，故事会继续。" }
+                };
+                return data;
+            }
+
             data.speakerName = "妈妈";
             data.lines = new List<DialogueLine>
             {
