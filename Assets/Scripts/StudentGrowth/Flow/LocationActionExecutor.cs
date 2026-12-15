@@ -124,6 +124,8 @@ namespace StudentGrowth
                 return Fail(result, ErrorActivityUnavailable, "活动数据不存在。");
             }
 
+            if (CampusWeekV2.IsActive(sessionState) && activity.activityType != ActivityType.Shop)
+                return Fail(result, ErrorActivityUnavailable, "第一周请用本地点的校园日程或专属互动安排活动，不消耗行动。");
             if (!activityController.CanActivityAppear(activity))
             {
                 return Fail(result, ErrorActivityUnavailable, "当前条件不满足，无法进行该活动。");

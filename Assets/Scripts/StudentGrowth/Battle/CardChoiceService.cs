@@ -66,6 +66,7 @@ namespace StudentGrowth
                 return false;
             }
 
+            if (CampusWeekDeck.IsActive(session)) return CampusWeekDeck.Acquire(session,card);
             session.deckState.AddCardToMasterDeck(card);
             return true;
         }

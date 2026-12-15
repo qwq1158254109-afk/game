@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_j1_same_numbers_blank_line
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_j1_same_numbers_blank_line
+  note: "新路线第一志愿线：开学时可记下在学校还没弄懂的一步。旧已播标记保留。"
+  dialogue: {fileID: 11400000, guid: 09e7c281472649eba984e6f8d734d435, type: 2}
+  stageIds:
+  - stage_j1_good
+  minStageActionsUsed: 0
+  afterActivityId: 
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  triggerRewards: []
+  priority: 60

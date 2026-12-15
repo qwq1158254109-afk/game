@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_p1_same_numbers_dinner
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_p1_same_numbers_dinner
+  note: "独练及小测后，实际选择家庭晚饭聊天才出现的可选回响。"
+  dialogue: {fileID: 11400000, guid: e65f57b286cf43db8d28cad564842a9e, type: 2}
+  stageIds:
+  - stage_p2_primary_exam
+  minStageActionsUsed: 0
+  afterActivityId: activity_home_family_dinner
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_two_numbers_desk_tried"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_two_numbers_quiz_settled"
+  triggerRewards: []
+  priority: 45

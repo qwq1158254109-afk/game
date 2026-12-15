@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Dialogue_npc_shop_owner_Gift
   m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
   dialogueId: dialogue_npc_shop_owner_gift
-  speakerName: "\u552E\u8D27\u5458"
-  portrait: {fileID: 0}
+  speakerName: "\u5C0F\u5356\u90E8\u5927\u7237"
+  portrait: {fileID: 21300000, guid: fdc10256d1294cb0bd417c8cdd696d18, type: 3}
   lines:
-  - text: "\u552E\u8D27\u5458\u6536\u4E0B\u4E86\u793C\u7269\uFF0C\u770B\u8D77\u6765\u5F88\u9AD8\u5174\u3002"
+  - text: "\u300C\u7ED9\u6211\u7684\uFF1F\u90A3\u6211\u53EF\u5F97\u6536\u597D\u4E86\u3002\u300D\u5927\u7237\u7B11\u7740\u63A5\u8FC7\u793C\u7269\u3002"
     speakerOverride: 
     portraitOverride: {fileID: 0}
     options: []

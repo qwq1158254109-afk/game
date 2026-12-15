@@ -167,10 +167,14 @@ namespace StudentGrowth.Tests
             Assert.IsTrue(session.BattleResults.CompleteEngine(r,terminal,before,null));Assert.AreSame(next,session.stageState.currentStage);
             Assert.AreEqual(112,session.playerState.money);Assert.AreEqual(7,session.stageState.remainingTime);Assert.AreEqual(1,session.stageState.clearedStageCount);
         }
-        [Test]
-        public void ClassroomQuizLossAdvancesWithoutVictoryRewardsAndResetsTheDay()
+        [TestCase(false, 20, 5)]
+        [TestCase(false, 98, 2)]
+        [TestCase(true, 20, 0)]
+        public void ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(bool victory, int pressure, int delta)
         {
             var stages = MvpSampleDataFactory.CreateStoryStageSequence();
+            owned.AddRange(stages);
+            session.playerState.pressure = pressure;
             session.stageState.currentStage = stages[0];
             var quiz = Challenge(true);
             quiz.bossFailureRewards.Add(new RewardData { rewardType = RewardType.AddPlayerStat,
@@ -178,19 +182,71 @@ namespace StudentGrowth.Tests
             quiz.bossClearRewards.Add(new RewardData { rewardType = RewardType.AddMoney, value = 50 });
             session.timeActionState.currentPeriod = TimePeriod.Night;
             session.locationState.actionUseCount.Add("study", 1);
-            var loss = Finish(quiz, false);
+            var outcome = Finish(quiz, victory);
             var before = new BattleCheckpoint(session);
             var record = Record(quiz);
             typeof(BattleResultRecord).GetField("StageSequence", Hidden).SetValue(record, stages);
 
-            Assert.IsTrue(session.BattleResults.CompleteEngine(record, loss, before, null));
+            Assert.IsTrue(session.BattleResults.CompleteEngine(record, outcome, before, null));
             Assert.AreSame(stages[1], session.stageState.currentStage);
             Assert.AreEqual(5, session.stageState.remainingTime);
             Assert.AreEqual(TimePeriod.Morning, session.timeActionState.currentPeriod);
             Assert.IsEmpty(session.locationState.actionUseCount);
-            Assert.AreEqual(25, session.playerState.pressure);
-            Assert.AreEqual(100, session.playerState.money);
-            Assert.AreEqual(0, session.stageState.defeatedBossCount);
+            Assert.AreEqual(pressure + delta, session.playerState.pressure);
+            Assert.AreEqual(victory ? 150 : 100, session.playerState.money);
+            Assert.AreEqual(victory ? 1 : 0, session.stageState.defeatedBossCount);
+            CollectionAssert.Contains(record.Plan.StatChanges, victory
+                ? (PlayerStatKey.Money, 50) : (PlayerStatKey.Pressure, delta));
+            Assert.AreSame(stages[1], record.Plan.NextStage);
+            Assert.IsTrue(session.BattleResults.CompleteEngine(record, outcome, before, null));
+            Assert.AreEqual(pressure + delta, session.playerState.pressure);
+            Assert.AreEqual(victory ? 150 : 100, session.playerState.money);
+        }
+
+        [Test]
+        public void LastPracticeReturnsToMapWhenTheSameStoryBlocksDirectChallenge()
+        {
+            StageData stageData = session.stageState.currentStage;
+            stageData.stageId = MvpSampleDataFactory.PrimaryPaintingStageId;
+            stageData.timeLimit = 8;
+            var boss = Challenge(true);
+            session.stageState.bossUnlocked = false;
+            session.stageState.remainingTime = 1;
+            var stage = Component<StageController>();
+            stage.SetSessionState(session);
+            var controller = Component<ChallengeController>();
+            var practice = Challenge();
+            var activity = Asset<ActivityData>();
+            activity.activityId = "last_practice";
+            activity.timeCost = 1;
+            Card();
+            int returns = 0;
+            BattleReturnContext origin = BattleReturnContext.Capture(() => returns++);
+            var flow = session.BattleFlow;
+
+            Assert.IsTrue(flow.Start("practice", practice, activity, stage, null, controller, origin, 1, out var error, false), error);
+            var snapshot = controller.SandboxEngine.Snapshot();
+            controller.EndEngineTurn(new BattleRequest(snapshot.RuntimeSessionId, snapshot.BattleId, snapshot.Revision, "end"));
+            flow.ProcessResult();
+
+            Assert.IsTrue(flow.AwaitsStoryBeforeChallenge);
+            Assert.IsNull(flow.FollowUpChallenge);
+            Assert.IsTrue(flow.TryReturn());
+            Assert.IsFalse(flow.TryReturn());
+            Assert.AreEqual(1, returns);
+            Assert.IsNull(controller.SandboxEngine);
+            Assert.IsFalse(stage.ShouldStartBoss());
+            Assert.IsFalse(flow.Start("quiz", boss, null, stage, null, controller, origin, 1, out error, false));
+            Assert.AreEqual("请先完成当前剧情。", error);
+
+            StoryEventData story;
+            while ((story = StoryEventDirector.FindPending(session)) != null)
+            {
+                session.SetStoryFlag(StoryEventDirector.SeenFlag(story.eventId));
+            }
+
+            Assert.IsTrue(stage.ShouldStartBoss());
+            Assert.IsTrue(flow.Start("quiz", boss, null, stage, null, controller, origin, 1, out error, false), error);
         }
 
         [Test]public void MixedParticipationAndVictoryRewardsAreAppliedPerEntry()

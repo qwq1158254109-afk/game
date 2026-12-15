@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: school_teacher_zhang_menu
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: school_teacher_zhang_menu
+  speakerName: 张老师
+  portrait: {fileID: 0}
+  lines:
+  - text: 你先把本子放这儿。想问新题，还是有话想说？
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options:
+    - text: 正式答疑（消耗 1 次行动）
+      rewards: []
+      nextDialogueId: ""
+      useFallbackActivity: 1
+      requirements: []
+    - text: 聊聊那次小测（压力 −2）
+      rewards:
+      - rewardType: 6
+        value: 2
+        description: 压力 −2
+      - rewardType: 14
+        flagKey: school_teacher_quiz_discussed
+      nextDialogueId: school_teacher_zhang_quiz_talk
+      requirements:
+      - subject: 2
+        comparison: 3
+        flagKey: school_teacher_quiz_discussed
+        unavailableOptionText: 聊聊那次小测（已经聊过）
+      - subject: 2
+        comparison: 2
+        flagKey: primary_two_numbers_quiz_settled
+        unavailableOptionText: 聊聊那次小测（小测结束后开放）
+    - text: 先离开
+      rewards: []
+      nextDialogueId: ""
+      requirements: []

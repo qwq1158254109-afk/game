@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_p2_same_numbers_review_plan
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_p2_same_numbers_review_plan
+  speakerName: ""
+  portrait: {fileID: 0}
+  lines:
+  - text: "下课铃响了。你们把六个点和四个点画成两排。同桌指着它们：「加起来是十，我知道。可题目问的两个，到底在哪儿？」"
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "桌上还摊着你的小测卷。趁这两分钟练一种方法？选中的牌会留在卡组，小升初也能抽到。"
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options:
+    - text: "自己重做｜错题重做：推进6，数学+1"
+      rewards:
+      - rewardType: 0
+        card: {fileID: 11400000, guid: 45903e0a588597a45b45edb5ea2e30f5, type: 2}
+        description: "加入主牌组：《错题重做》"
+      rewardReceipt: "已加入牌组：《错题重做》×1"
+      nextDialogueId: ""
+      requirements:
+      - subject: 2
+        comparison: 2
+        flagKey: "primary_two_numbers_quiz_partial"
+        unavailableOptionText: "自己重做（上次没做完时开放）"
+    - text: "讲给同桌｜帮助同学：推进4，自信+2"
+      rewards:
+      - rewardType: 0
+        card: {fileID: 11400000, guid: 228a0137c0d4aba47b39693e5c044e58, type: 2}
+        description: "加入主牌组：《帮助同学》"
+      rewardReceipt: "已加入牌组：《帮助同学》×1"
+      nextDialogueId: ""
+      requirements:
+      - subject: 2
+        comparison: 2
+        flagKey: "primary_two_numbers_quiz_passed"
+        unavailableOptionText: "讲给同桌（上次达标时开放）"
+    - text: "对照解法｜借阅笔记：推进5，抽1张"
+      rewards:
+      - rewardType: 0
+        card: {fileID: 11400000, guid: fe5af629a91546140a74a30b3846ee0e, type: 2}
+        description: "加入主牌组：《借阅笔记》"
+      rewardReceipt: "已加入牌组：《借阅笔记》×1"
+      nextDialogueId: ""
+      requirements: []
+    - text: "收起卷子，不往牌组加牌"
+      rewards: []
+      nextDialogueId: ""
+      requirements: []

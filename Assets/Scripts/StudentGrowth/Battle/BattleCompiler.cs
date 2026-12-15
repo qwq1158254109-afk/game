@@ -26,6 +26,11 @@ namespace StudentGrowth
             bool unified = challenge.battleRulesVersion == BattleRulesVersion.Unified;
             Check(challenge.focusIntensityLimit>=1 && challenge.focusIntensityLimit<=10000,path+".focusIntensityLimit: expected 1..10000",result);
             Check(!unified || challenge.unifiedHandLimit>=1, path+".unifiedHandLimit: must be positive", result);
+            bool splitPractice = challenge.splitPractice;
+            Check(!splitPractice || (challenge.challengeId == CampusWeekPractice.Id && unified && !challenge.isBoss
+                && !challenge.useMathExamRules && challenge.targetProgress == CampusWeekPractice.QuestionCount
+                && challenge.maxTurns == 2 && challenge.startingEnergy == 2 && challenge.startingHandSize == 3),
+                path+".splitPractice: expected Wednesday's two-question loan battle", result);
             var deck = new List<BattleCardDefinition>();
             var definitions = new Dictionary<string, CardData>();
             var compiled = new Dictionary<string, BattleCardDefinition>();
@@ -39,7 +44,7 @@ namespace StudentGrowth
                     else deck.Add(compiled[card.cardId]);
                     continue;
                 }
-                var definition = CompileCard(card, result);
+                var definition = CompileCard(card, challenge.useMathExamRules, result);
                 deck.Add(definition);
                 if (!string.IsNullOrWhiteSpace(card.cardId)) { definitions.Add(card.cardId, card); compiled.Add(card.cardId, definition); }
             }
@@ -74,10 +79,11 @@ namespace StudentGrowth
                 Check(!intents.GroupBy(i=>i.Id).Any(g=>g.Count()>1),path+".intents.intentId: duplicate ID",result);
             }
             var initialList=new List<BattleEffect>(opening??Enumerable.Empty<BattleEffect>());
+            var activePassiveIds=new HashSet<string>(StringComparer.Ordinal);
             foreach(var item in passiveItems??Enumerable.Empty<ItemData>())
             {
                 if(item==null){result.Errors.Add(path+".passiveItems: null reference");continue;}
-                if(item.itemType!=ItemType.Passive||item.triggerTiming!=(challenge.isBoss?ItemTriggerTiming.OnBossStart:ItemTriggerTiming.OnBattleStart))continue;
+                if(!ItemEffectResolver.RegisterOpeningPassive(item,challenge.isBoss,activePassiveIds))continue;
                 Check(!string.IsNullOrWhiteSpace(item.itemId),path+".passiveItems.itemId: required",result);
                 foreach(var effect in CompileEffects(item.effects,false,"Item["+item.itemId+"]",result))
                     initialList.Add(new BattleEffect(effect.Kind,effect.Amount,effect.Stat,item.itemId,effect.DurationTurns));
@@ -87,11 +93,12 @@ namespace StudentGrowth
             foreach(var effect in initial.Where(e=>e!=null))ValidateStatus(effect.Kind,effect.Amount,effect.DurationTurns,path+".opening",result);
             if(result.Errors.Count==0)result.Definition=new BattleDefinition(challenge.challengeId,challenge.displayName,challenge.isBoss,
                 challenge.battleRulesVersion,unified?(int?)challenge.unifiedHandLimit:null,challenge.targetProgress,challenge.maxTurns,
-                challenge.startingEnergy,challenge.startingHandSize,unified?challenge.intentMode:BattleIntentMode.ByTurn,deck,intents,fallback,initial,challenge.focusIntensityLimit);
+                challenge.startingEnergy,challenge.startingHandSize,unified?challenge.intentMode:BattleIntentMode.ByTurn,deck,intents,fallback,initial,challenge.focusIntensityLimit,
+                unified && challenge.useMathExamRules && challenge.isBoss && challenge.challengeId=="boss_p1_class_quiz", splitPractice);
             return result;
         }
 
-        private static BattleCardDefinition CompileCard(CardData card, BattlePreparation result)
+        private static BattleCardDefinition CompileCard(CardData card, bool useMathExamRules, BattlePreparation result)
         {
             string path="Card["+card.cardId+"]";
             Check(!string.IsNullOrWhiteSpace(card.cardId),path+".cardId: required",result);
@@ -117,8 +124,27 @@ namespace StudentGrowth
             else if(card.damage!=0||card.block!=0||card.drawCount!=0||card.exhaustAfterUse)
                 result.Warnings.Add(path+": Unified ignores legacy scalar fields and exhaustAfterUse");
             effects.AddRange(CompileEffects(card.effects,unified,path,result));
+            if (useMathExamRules && card.mathExamProgressBonus != 0)
+            {
+                int progressIndex = effects.FindIndex(effect => effect.Kind == BattleEffectKind.Progress && effect.Amount >= 0);
+                if (card.mathExamProgressBonus < 0 || progressIndex < 0)
+                {
+                    result.Errors.Add(path + ".mathExamProgressBonus: requires a positive bonus and a progress effect");
+                }
+                else
+                {
+                    var effect = effects[progressIndex];
+                    long boosted = (long)effect.Amount + card.mathExamProgressBonus;
+                    if (boosted > int.MaxValue)
+                        result.Errors.Add(path + ".mathExamProgressBonus: progress exceeds supported range");
+                    else
+                        effects[progressIndex] = new BattleEffect(effect.Kind, (int)boosted, effect.Stat, effect.SourceId, effect.DurationTurns);
+                }
+            }
             return new BattleCardDefinition(card.cardId,card.displayName,card.cost,target,effects,
-                card.exhaust||(!unified&&card.exhaustAfterUse),unified&&card.retain,unified&&card.ethereal,card.cardType==CardType.Study);
+                card.exhaust||(!unified&&card.exhaustAfterUse),unified&&card.retain,unified&&card.ethereal,card.cardType==CardType.Study,
+                useMathExamRules && card.ignoresMathExamDistraction,
+                useMathExamRules && card.tags != null && card.tags.Contains(ClassroomQuizTactics.ReviewTag));
         }
         private static bool Has(CardData card,CardEffectType effect)=>card.effects!=null&&card.effects.Any(e=>e!=null&&e.effectType==effect);
         private static BattleIntentDefinition CompileIntent(ChallengeIntentData intent,string path,BattlePreparation result)

@@ -38,5 +38,23 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StudentGrowth/Maps/HomeKitchenScene.unity
     guid: 0ba4313723aaec74f9a7674cc3255650
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/AfterRainYard.unity
+    guid: e858c4bdeba9b9b498bbfd9fd0073c66
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/SchoolYardRoom.unity
+    guid: b73f16d026614be48b78134475b28af7
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/SchoolCorridorRoom.unity
+    guid: 44fdbf15ea2ba364ab87e2ac12fe0ec7
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/SchoolFieldRoom.unity
+    guid: 4505bbccae1736c4d95573ff0a01a947
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/SchoolUpperCorridorRoom.unity
+    guid: 5429eeb4b653edf46b87ee7e3ad29179
+  - enabled: 1
+    path: Assets/Scenes/StudentGrowth/Maps/SchoolFrontGateRoom.unity
+    guid: 6153215f209044e3a52b9ebda65e9a38
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

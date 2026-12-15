@@ -15,29 +15,24 @@ namespace StudentGrowth
 
     public sealed class MapFunctionMenuView : MonoBehaviour
     {
-        // 2026-11-03：旧配色 #42D6A4 / #73E7C1（青绿）与 #9DA7B3 / #E9EDF2（冷灰）已清掉，
-        // 正文改用原型 9 色板：分节标题金、字段名纸、数值纸亮、提示纸半透明。
-        private const string HeaderColor = "#C9A66B";
-        private const string LabelColor = "#E8DCC0";
-        private const string ValueColor = "#F2E8D2";
-        private const string HintColor = "#E8DCC0B3";
+        private const string HeaderColor = "#77583E";
+        private const string LabelColor = "#6C5743";
+        private const string ValueColor = "#3C3025";
+        private const string HintColor = "#6C5743";
         private const float ListRowHeight = 44f;
         private const float ListRowSpacing = 4f;
         private const int MaxVisibleListItems = 4;
 
-        // 2026-11-05：状态页从 430×392 侧栏升级为 1180×690 属性面板。
-        // 画布基准 1280×720（CanvasScaler match width），1366×768 下整体放大 1.067，仍留边距。
         private const float NarrowPanelWidth = 430f;
         private const float NarrowPanelHeight = 392f;
-        private const float WidePanelWidth = 1180f;
-        private const float WidePanelHeight = 690f;
-        private const float StatusCardWidth = 552f;
-        private const float StatusCardHeight = 244f;
-        private const float StatusCardGap = 20f;
-        private const float StatusGridLeft = 28f;
-        private const float StatusGridTop = 132f;
+        private const float WidePanelWidth = 1120f;
+        private const float WidePanelHeight = 620f;
+        private const float StatusCardWidth = 420f;
+        private const float StatusCardHeight = 228f;
+        private const float StatusCardGap = 16f;
+        private const float StatusGridLeft = 240f;
+        private const float StatusGridTop = 100f;
         private const float StatusBarWidth = StatusCardWidth - 36f;
-        private const float StatusBarFillWidth = StatusBarWidth - 2f;
         private const float MoneyDisplayMax = 300f;
 
         public UIThemeConfig theme;
@@ -59,11 +54,14 @@ namespace StudentGrowth
 
         private readonly ItemEffectResolver itemEffectResolver = new ItemEffectResolver();
         private MapFunctionMenuTab currentTab;
+        private CampusJournalModal modal;
+        private MapTaskBoardView taskBoard;
         private FullscreenMapHudView wiredHudView;
         private string inventoryFeedbackMessage;
 
         // 状态页构件在首次打开时按需创建，避免预制体里的序列化实例缺少新节点。
         private RectTransform statusRoot;
+        private GameObject statusHeader;
         private Text statusSubtitleText;
         private Text progressLabelText;
         private Text progressValueText;
@@ -111,6 +109,10 @@ namespace StudentGrowth
         {
             ApplyStyle();
             EnsureCloseButtonBound();
+            WireButton(statusTabButton, ShowStatus);
+            WireButton(inventoryTabButton, ShowInventory);
+            WireButton(deckTabButton, ShowDeck);
+            WireButton(settingsTabButton, ShowSettings);
         }
 
         /// <summary>
@@ -142,11 +144,13 @@ namespace StudentGrowth
             closeButton.onClick.AddListener(Hide);
         }
 
-        public void Configure(GameSessionState state, SceneTransitionController sceneTransition, FullscreenMapHudView hud)
+        public void Configure(GameSessionState state, SceneTransitionController sceneTransition, FullscreenMapHudView hud,
+            MapTaskBoardView journal = null)
         {
             sessionState = state;
             sceneTransitionController = sceneTransition;
             hudView = hud;
+            taskBoard = journal;
             WireHudButtons();
             ApplyStyle();
             Refresh();
@@ -154,28 +158,46 @@ namespace StudentGrowth
 
         public void ShowStatus()
         {
-            Show(MapFunctionMenuTab.Status);
+            ShowStatusFrom(hudView?.statusButton);
+        }
+
+        public void ShowStatusFrom(Button opener)
+        {
+            Show(MapFunctionMenuTab.Status, opener);
         }
 
         public void ShowInventory()
         {
-            Show(MapFunctionMenuTab.Inventory);
+            OpenBackpack(false);
         }
 
         public void ShowDeck()
         {
-            Show(MapFunctionMenuTab.Deck);
+            OpenBackpack(true);
         }
 
         public void ShowSettings()
         {
-            Hide();
-            SettingsMenuController.Instance.Open();
+            if (modal != null && modal.IsOpen)
+            {
+                modal.SwitchTo(_ => SettingsMenuController.Instance.Open());
+            }
+            else
+            {
+                SettingsMenuController.Instance.Open();
+            }
         }
 
         public void Hide()
         {
-            SetVisible(false);
+            if (modal != null && modal.IsOpen)
+            {
+                modal.Close();
+            }
+            else
+            {
+                SetVisible(false);
+            }
         }
 
         public void Refresh()
@@ -247,10 +269,6 @@ namespace StudentGrowth
             inventoryTabButton = CreateButton("InventoryTab", panelRect, "背包", new Vector2(116f, -58f), new Vector2(88f, 32f), new Vector2(0f, 1f));
             deckTabButton = CreateButton("DeckTab", panelRect, "卡组", new Vector2(212f, -58f), new Vector2(88f, 32f), new Vector2(0f, 1f));
             settingsTabButton = CreateButton("SettingsTab", panelRect, "设置", new Vector2(308f, -58f), new Vector2(88f, 32f), new Vector2(0f, 1f));
-            statusTabButton.onClick.AddListener(ShowStatus);
-            inventoryTabButton.onClick.AddListener(ShowInventory);
-            deckTabButton.onClick.AddListener(ShowDeck);
-            settingsTabButton.onClick.AddListener(ShowSettings);
 
             bodyText = CreateText("Body", panelRect, string.Empty, 17, FontStyle.Normal, TextAnchor.UpperLeft);
             SetRect(bodyText.rectTransform, new Vector2(22f, -104f), new Vector2(386f, 246f), new Vector2(0f, 1f));
@@ -272,13 +290,65 @@ namespace StudentGrowth
             Hide();
         }
 
-        private void Show(MapFunctionMenuTab tab)
+        private void OpenBackpack(bool cards)
+        {
+            ResolveSessionState();
+            if (sessionState == null)
+            {
+                Show(cards ? MapFunctionMenuTab.Deck : MapFunctionMenuTab.Inventory, null);
+                return;
+            }
+
+            if (modal != null && modal.IsOpen)
+            {
+                modal.SwitchTo(opener => InventoryPanelView.Ensure().OpenTab(sessionState, cards, opener));
+            }
+            else
+            {
+                Button opener = cards ? hudView?.deckButton : hudView?.inventoryButton;
+                InventoryPanelView.Ensure().OpenTab(sessionState, cards, opener);
+            }
+        }
+
+        private void Show(MapFunctionMenuTab tab, Button opener)
         {
             ResolveReferences();
+            if (!EnsureWindow() || modal.IsOpen)
+            {
+                return;
+            }
+
             currentTab = tab;
-            SetVisible(true);
-            ApplyStyle();
-            Refresh();
+            ApplyPanelLayout();
+            if (modal.TryOpen(closeButton, opener))
+            {
+                SetVisible(true);
+                ApplyStyle();
+                Refresh();
+            }
+        }
+
+        private bool EnsureWindow()
+        {
+            if (modal != null)
+            {
+                return true;
+            }
+
+            if (!(panelRoot?.transform is RectTransform panel) || !(panel.parent is RectTransform parent))
+            {
+                return false;
+            }
+
+            RectTransform windowRoot = PrototypeUiKit.NewRect(parent, "CampusStatusRoot");
+            windowRoot.gameObject.SetActive(false);
+            windowRoot.anchorMin = Vector2.zero;
+            windowRoot.anchorMax = Vector2.one;
+            windowRoot.offsetMin = windowRoot.offsetMax = Vector2.zero;
+            panel.SetParent(windowRoot, false);
+            modal = CampusJournalModal.BuildAround(windowRoot, panel);
+            modal.Closed += () => SetVisible(false);
+            return true;
         }
 
         private void WireHudButtons()
@@ -298,25 +368,7 @@ namespace StudentGrowth
             WireButton(hudView.inventoryButton, ShowInventory);
             WireButton(hudView.deckButton, ShowDeck);
             WireButton(hudView.settingsButton, ShowSettings);
-            // SetOptionalButtonsInteractable 内部会 ApplyStyle → EnsurePrototypeHud，
-            // 所以必须排在它后面，才能拿到运行时新建的原型 HUD。
             hudView.SetOptionalButtonsInteractable(true);
-            // 原型 HUD 只保留右下「状态」按钮，点它开关状态侧栏（侧栏内再切背包/卡组/设置）。
-            if (hudView.prototypeHud != null)
-            {
-                WireButton(hudView.prototypeHud.menuButton, ToggleStatus);
-            }
-        }
-
-        private void ToggleStatus()
-        {
-            if (panelRoot != null && panelRoot.activeSelf)
-            {
-                Hide();
-                return;
-            }
-
-            ShowStatus();
         }
 
         private void UnwireHudButtons(FullscreenMapHudView hud)
@@ -330,10 +382,6 @@ namespace StudentGrowth
             UnwireButton(hud.inventoryButton, ShowInventory);
             UnwireButton(hud.deckButton, ShowDeck);
             UnwireButton(hud.settingsButton, ShowSettings);
-            if (hud.prototypeHud != null)
-            {
-                UnwireButton(hud.prototypeHud.menuButton, ToggleStatus);
-            }
         }
 
         private static void WireButton(Button button, UnityEngine.Events.UnityAction action)
@@ -425,7 +473,9 @@ namespace StudentGrowth
             }
 
             statusRoot = PrototypeUiKit.Place(panelRect, "StatusPanel", 0f, 0f, WidePanelWidth, WidePanelHeight);
-            statusRoot.SetAsLastSibling();
+            statusHeader = CampusJournalUi.Surface(panelRect, "StatusHeader", 0f, 0f, WidePanelWidth, 80f,
+                CampusJournalUi.Wood).gameObject;
+            statusHeader.transform.SetAsFirstSibling();
             BuildStatusPanel(statusRoot);
         }
 
@@ -441,7 +491,7 @@ namespace StudentGrowth
             panelRect.sizeDelta = new Vector2(
                 wide ? WidePanelWidth : NarrowPanelWidth,
                 wide ? WidePanelHeight : NarrowPanelHeight);
-            panelRect.anchoredPosition = wide ? new Vector2(-50f, 0f) : new Vector2(-18f, -4f);
+            panelRect.anchoredPosition = Vector2.zero;
 
             ApplyTabRects(wide);
 
@@ -457,9 +507,10 @@ namespace StudentGrowth
             if (closeButton != null)
             {
                 SetRect(closeButton.transform as RectTransform,
-                    wide ? new Vector2(734f, -20f) : new Vector2(378f, -16f),
-                    wide ? new Vector2(34f, 34f) : new Vector2(32f, 30f),
+                    wide ? new Vector2(WidePanelWidth - 124f, -22f) : new Vector2(378f, -16f),
+                    wide ? new Vector2(100f, 38f) : new Vector2(32f, 30f),
                     new Vector2(0f, 1f));
+                SetText(closeButton.GetComponentInChildren<Text>(true), wide ? "返回地图" : "关闭");
             }
 
             if (bodyText != null)
@@ -470,20 +521,25 @@ namespace StudentGrowth
             if (statusRoot != null)
             {
                 statusRoot.gameObject.SetActive(wide);
+                statusHeader.SetActive(wide);
             }
         }
 
         private void ApplyTabRects(bool wide)
         {
-            // 宽页把页签移到标题下方左半区，右侧让给进度卡；窄页保持原坐标。
-            float rowY = wide ? 86f : 58f;
-            float width = wide ? 92f : 88f;
-            float step = wide ? 100f : 96f;
-            float firstX = wide ? 28f : 20f;
-            PlaceTab(statusTabButton, firstX, rowY, width);
-            PlaceTab(inventoryTabButton, firstX + step, rowY, width);
-            PlaceTab(deckTabButton, firstX + step * 2f, rowY, width);
-            PlaceTab(settingsTabButton, firstX + step * 3f, rowY, width);
+            if (wide)
+            {
+                PlaceTab(statusTabButton, 24f, 528f, 94f);
+                PlaceTab(inventoryTabButton, 126f, 528f, 94f);
+                PlaceTab(deckTabButton, 24f, 570f, 94f);
+                PlaceTab(settingsTabButton, 126f, 570f, 94f);
+                return;
+            }
+
+            PlaceTab(statusTabButton, 20f, 58f, 88f);
+            PlaceTab(inventoryTabButton, 116f, 58f, 88f);
+            PlaceTab(deckTabButton, 212f, 58f, 88f);
+            PlaceTab(settingsTabButton, 308f, 58f, 88f);
         }
 
         private static void PlaceTab(Button button, float x, float y, float width)
@@ -500,98 +556,114 @@ namespace StudentGrowth
         {
             statusRowBindings.Clear();
 
-            Color secondary = PrototypeUiKit.Paper;
-            secondary.a = 0.75f;
+            statusSubtitleText = CampusJournalUi.Label(root, "Subtitle", 28f, 49f, 890f, 24f,
+                string.Empty, 15, CampusJournalUi.MutedInk, TextAnchor.MiddleLeft);
 
-            statusSubtitleText = PrototypeUiKit.Label(root, "Subtitle", 28f, 54f, 640f, 24f,
-                string.Empty, 15, secondary, TextAnchor.MiddleLeft);
-
+            BuildStudentRecord(root);
             BuildProgressCard(root);
 
-            BuildStatusGroup(root, "AcademicGroup", StatusGridLeft, StatusGridTop, "学业", new[]
-            {
-                PercentRow("语文", PlayerStatKey.Chinese),
-                PercentRow("数学", PlayerStatKey.Math),
-                PercentRow("英语", PlayerStatKey.English)
-            });
-            BuildStatusGroup(root, "BodyGroup", StatusGridLeft + StatusCardWidth + StatusCardGap, StatusGridTop, "身心", new[]
+            BuildStatusGroup(root, "BodyGroup", StatusGridLeft, StatusGridTop, "身心状态", new[]
             {
                 EnergyRow("精力"),
                 PressureRow("压力"),
                 PercentRow("心情", PlayerStatKey.Mood)
             });
-            BuildStatusGroup(root, "RelationGroup", StatusGridLeft, StatusGridTop + StatusCardHeight + StatusCardGap, "关系", new[]
+            BuildStatusGroup(root, "AcademicGroup", StatusGridLeft + StatusCardWidth + StatusCardGap, StatusGridTop,
+                "学业能力", new[]
+            {
+                PercentRow("语文", PlayerStatKey.Chinese),
+                PercentRow("数学", PlayerStatKey.Math),
+                PercentRow("英语", PlayerStatKey.English),
+                PercentRow("体育", PlayerStatKey.Sports)
+            });
+            BuildStatusGroup(root, "RelationGroup", StatusGridLeft, StatusGridTop + StatusCardHeight + StatusCardGap,
+                "人际关系", new[]
             {
                 PercentRow("亲子", PlayerStatKey.ParentRelation),
                 PercentRow("社交", PlayerStatKey.Social),
                 PercentRow("自信", PlayerStatKey.Confidence)
             });
             BuildStatusGroup(root, "OtherGroup", StatusGridLeft + StatusCardWidth + StatusCardGap,
-                StatusGridTop + StatusCardHeight + StatusCardGap, "其他", new[]
+                StatusGridTop + StatusCardHeight + StatusCardGap, "成长属性", new[]
             {
                 PercentRow("兴趣", PlayerStatKey.Interest),
                 PercentRow("自主", PlayerStatKey.Autonomy),
                 MoneyRow("金钱")
             });
+        }
 
-            PrototypeUiKit.Label(root, "Hint", 28f, 652f, 1124f, 24f,
-                "属性上限 100；精力按上限显示，金钱上限 300。数值实时同步 HUD、活动与商店结果。",
-                14, secondary, TextAnchor.MiddleLeft);
+        private void BuildStudentRecord(RectTransform root)
+        {
+            RectTransform record = CampusJournalUi.Surface(root, "StudentRecord", 24f, StatusGridTop, 196f, 278f,
+                CampusJournalUi.Cream).rectTransform;
+            CampusJournalUi.Label(record, "Title", 14f, 9f, 168f, 29f, "学生档案", 18, CampusJournalUi.Ink,
+                TextAnchor.MiddleLeft);
+            RectTransform photo = CampusJournalUi.Surface(record, "PortraitFrame", 14f, 43f, 168f, 146f,
+                CampusJournalUi.Sage).rectTransform;
+            Sprite portrait = GameArtAssetCatalog.TryGetPortraitSprite("player_pink");
+            if (portrait != null)
+            {
+                Image image = PrototypeUiKit.Solid(photo, "Portrait", 14f, 8f, 140f, 130f, Color.white);
+                image.sprite = portrait;
+                image.preserveAspect = true;
+            }
+
+            CampusJournalUi.Label(record, "StudentName", 14f, 195f, 168f, 28f, "小满", 22,
+                CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            if (taskBoard != null)
+            {
+                CampusJournalUi.Button(record, "OpenTasks", 14f, 232f, 168f, 32f, "查看主线任务",
+                    () => modal.SwitchTo(taskBoard.OpenFrom));
+            }
         }
 
         private void BuildProgressCard(RectTransform root)
         {
-            Image card = PrototypeUiKit.PaperBox(root, "EndingProgress",
-                WidePanelWidth - 28f - 372f, 16f, 372f, 88f);
+            Image card = CampusJournalUi.Surface(root, "EndingProgress", 24f, 392f, 196f, 118f,
+                CampusJournalUi.Cream);
             RectTransform rect = card.rectTransform;
 
-            progressLabelText = PrototypeUiKit.Label(rect, "Label", 14f, 8f, 344f, 22f,
-                string.Empty, 14, PrototypeUiKit.WoodDark, TextAnchor.MiddleLeft);
-            progressValueText = PrototypeUiKit.Label(rect, "Value", 14f, 30f, 220f, 34f,
-                string.Empty, 22, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
-            progressNoteText = PrototypeUiKit.Label(rect, "Note", 200f, 32f, 158f, 26f,
-                string.Empty, 14, PrototypeUiKit.WoodDark, TextAnchor.MiddleRight);
-
-            Image track = PrototypeUiKit.Solid(rect, "ProgressBar", 14f, 68f, 344f, 10f, PrototypeUiKit.Ink);
-            PrototypeUiKit.AddOutline(track.rectTransform, PrototypeUiKit.Deep, 1f);
-            progressFillRect = PrototypeUiKit.Solid(track.rectTransform, "Fill", 1f, 1f, 0f, 8f, PrototypeUiKit.Gold).rectTransform;
-            progressBarObject = track.gameObject;
+            progressLabelText = CampusJournalUi.Label(rect, "Label", 14f, 10f, 168f, 22f,
+                string.Empty, 14, CampusJournalUi.MutedInk, TextAnchor.MiddleLeft);
+            progressValueText = CampusJournalUi.Label(rect, "Value", 14f, 34f, 168f, 29f,
+                string.Empty, 18, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            progressNoteText = CampusJournalUi.Label(rect, "Note", 14f, 68f, 168f, 20f,
+                string.Empty, 13, CampusJournalUi.MutedInk, TextAnchor.MiddleLeft);
+            progressFillRect = CampusJournalUi.ProgressBar(rect, "ProgressBar", 14f, 94f, 168f, 10f, CampusJournalUi.Accent);
+            progressBarObject = progressFillRect.parent.gameObject;
         }
 
         private void BuildStatusGroup(RectTransform root, string name, float x, float y, string title, StatusRowSpec[] rows)
         {
-            Image card = PrototypeUiKit.PaperBox(root, name, x, y, StatusCardWidth, StatusCardHeight);
+            Image card = CampusJournalUi.Surface(root, name, x, y, StatusCardWidth, StatusCardHeight,
+                CampusJournalUi.Cream);
             RectTransform rect = card.rectTransform;
 
-            PrototypeUiKit.Label(rect, "Title", 18f, 8f, 240f, 32f, title, 18, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
-            PrototypeUiKit.Label(rect, "Count", StatusCardWidth - 18f - 120f, 10f, 120f, 28f,
-                rows.Length + " 项", 13, PrototypeUiKit.WoodDark, TextAnchor.MiddleRight);
-            PrototypeUiKit.Solid(rect, "Rule", 18f, 46f, StatusCardWidth - 36f, 2f, PrototypeUiKit.Gold);
+            CampusJournalUi.Label(rect, "Title", 18f, 8f, 240f, 32f, title, 18, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            PrototypeUiKit.Solid(rect, "Rule", 18f, 42f, StatusCardWidth - 36f, 1f, CampusJournalUi.Divider);
 
             for (int i = 0; i < rows.Length; i++)
             {
                 StatusRowSpec spec = rows[i];
-                float rowY = 58f + i * 60f;
+                float rowY = 51f + i * 43f;
 
-                PrototypeUiKit.Label(rect, "RowLabel_" + i, 18f, rowY, 150f, 24f,
-                    spec.Label, 16, PrototypeUiKit.Deep, TextAnchor.MiddleLeft);
+                CampusJournalUi.Label(rect, "RowLabel_" + i, 18f, rowY, 150f, 24f,
+                    spec.Label, 16, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
 
-                Text value = PrototypeUiKit.Label(rect, "RowValue_" + i,
+                Text value = CampusJournalUi.Label(rect, "RowValue_" + i,
                     StatusCardWidth - 18f - 170f, rowY, 170f, 24f,
-                    string.Empty, 16, PrototypeUiKit.WoodDark, TextAnchor.MiddleRight);
+                    string.Empty, 16, CampusJournalUi.Ink, TextAnchor.MiddleRight);
                 value.fontStyle = FontStyle.Bold;
 
-                Image track = PrototypeUiKit.Solid(rect, "RowTrack_" + i, 18f, rowY + 26f, StatusBarWidth, 8f, PrototypeUiKit.Tan);
-                PrototypeUiKit.AddOutline(track.rectTransform, PrototypeUiKit.Wood, 1f);
-                Image fill = PrototypeUiKit.Solid(track.rectTransform, "Fill", 1f, 1f, 0f, 6f,
-                    spec.Pressure ? PrototypeUiKit.Red : PrototypeUiKit.Gold);
+                RectTransform fill = CampusJournalUi.ProgressBar(rect, "RowTrack_" + i, 18f, rowY + 24f,
+                    StatusBarWidth, 9f, spec.Pressure ? CampusJournalUi.Theme.danger : CampusJournalUi.Accent);
 
                 StatusRowBinding binding = new StatusRowBinding();
                 binding.Key = spec.Key;
                 binding.MaxKind = spec.MaxKind;
                 binding.ShowMax = spec.ShowMax;
                 binding.ValueText = value;
-                binding.FillRect = fill.rectTransform;
+                binding.FillRect = fill;
                 statusRowBindings.Add(binding);
             }
         }
@@ -676,8 +748,7 @@ namespace StudentGrowth
 
                 if (binding.FillRect != null)
                 {
-                    float ratio = max <= 0f ? 0f : Mathf.Clamp01(value / max);
-                    binding.FillRect.sizeDelta = new Vector2(StatusBarFillWidth * ratio, 6f);
+                    CampusJournalUi.SetProgress(binding.FillRect, value, max);
                 }
             }
 
@@ -727,7 +798,7 @@ namespace StudentGrowth
 
                 if (progressFillRect != null)
                 {
-                    progressFillRect.sizeDelta = new Vector2(342f * ratio, 8f);
+                    CampusJournalUi.SetProgress(progressFillRect, average, target);
                 }
 
                 return;
@@ -1329,20 +1400,19 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             ResolveReferences();
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
+            if (panelStyle != null)
+            {
+                panelStyle.applyOnAwake = false;
+            }
+
             Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
             if (background != null)
             {
-                // 原型侧栏：深木底 + 金描边，不用菜单窗口贴图。
-                background.sprite = GameUiStyle.GetSolidSprite();
-                background.type = Image.Type.Simple;
-                background.color = PrototypeUiKit.WoodDark;
-                background.raycastTarget = true;
-                PrototypeUiKit.AddOutline((RectTransform)panelRoot.transform, PrototypeUiKit.Gold, 1f);
+                CampusJournalUi.ApplySurface(background, CampusJournalUi.Paper, true);
             }
 
-            ApplyMenuText(titleText, resolved, 22, PrototypeUiKit.Gold, true);
-            ApplyMenuText(bodyText, resolved, 14, PrototypeUiKit.Paper, false);
+            ApplyMenuText(titleText, currentTab == MapFunctionMenuTab.Status ? 26 : 22, true);
+            ApplyMenuText(bodyText, 14, false);
             ApplyButton(statusTabButton);
             ApplyButton(inventoryTabButton);
             ApplyButton(deckTabButton);
@@ -1351,24 +1421,12 @@ namespace StudentGrowth
             ApplyTabSelection();
         }
 
-        private static void ApplyMenuText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        private static void ApplyMenuText(Text label, int fontSize, bool bold)
         {
-            if (label == null)
+            if (label != null)
             {
-                return;
-            }
-
-            label.font = theme.ResolveFont();
-            label.fontSize = fontSize;
-            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-            label.color = color;
-
-            // 2026-11-03：PixelText.OnEnable 会把显式颜色/字号刷回主题 ButtonText。
-            // 侧栏每次重新打开都会走一遍，之前的「打开背包（6）」就是这样从纸色退回木色的。
-            PixelText pixelText = label.GetComponent<PixelText>();
-            if (pixelText != null)
-            {
-                pixelText.applyOnAwake = false;
+                label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+                CampusJournalUi.ApplyLabel(label, fontSize, CampusJournalUi.Ink);
             }
         }
 
@@ -1379,31 +1437,15 @@ namespace StudentGrowth
                 return;
             }
 
-            Image background = button.targetGraphic as Image;
-            Text label = button.GetComponentInChildren<Text>(true);
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
+            PixelButton legacy = button.GetComponent<PixelButton>();
+            if (legacy != null)
             {
-                // 原型按钮：木底纸字，悬停提亮；选中态由 SetSelected 再刷。
-                pixelButton.theme = theme;
-                pixelButton.applyOnAwake = false;
-                pixelButton.solidBackground = true;
-                pixelButton.solidNormal = PrototypeUiKit.Wood;
-                pixelButton.solidHover = PrototypeUiKit.Tan;
-                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
-                pixelButton.background = background;
-                pixelButton.labelText = label;
-                pixelButton.ApplyStyle();
-                ApplyMenuText(label, GameUiStyle.ResolveTheme(theme), 14, PrototypeUiKit.PaperHi, false);
-                if (background != null)
-                {
-                    PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
-                }
-                return;
+                legacy.applyOnAwake = false;
+                legacy.enabled = false;
             }
 
-            GameUiStyle.ApplyButton(button, background, theme);
-            GameUiStyle.ApplyPixelText(label, theme, GameUiTextStyle.ButtonText, true);
+            CampusJournalUi.ApplyButton(button, button == closeButton);
+            ApplyMenuText(button.GetComponentInChildren<Text>(true), 16, false);
         }
 
         private void ApplyTabSelection()
@@ -1414,43 +1456,11 @@ namespace StudentGrowth
             SetSelected(settingsTabButton, currentTab == MapFunctionMenuTab.Settings);
         }
 
-        private void SetSelected(Button button, bool selected)
+        private static void SetSelected(Button button, bool selected)
         {
-            if (button == null)
+            if (button != null)
             {
-                return;
-            }
-
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton == null)
-            {
-                return;
-            }
-
-            // 页签：选中纸底深字，未选中木底纸字。
-            Color tint = selected ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
-            Image background = pixelButton.background;
-            if (background != null)
-            {
-                background.sprite = GameUiStyle.GetSolidSprite();
-                background.type = Image.Type.Simple;
-                background.color = tint;
-            }
-
-            // PixelButton 的纯色模式只用 solidNormal / solidHover，
-            // 只写 background.color 会在 RefreshSelectionVisual 里被覆盖回木色。
-            pixelButton.solidNormal = tint;
-            pixelButton.solidHover = selected ? PrototypeUiKit.PaperHi : PrototypeUiKit.Tan;
-            pixelButton.hoverOnlyVisual = true;
-            pixelButton.restingSprite = null;
-            pixelButton.hoverSprite = null;
-            pixelButton.hoverWarmth = 0.25f;
-            pixelButton.SetRestingColor(tint);
-
-            Text label = button.GetComponentInChildren<Text>(true);
-            if (label != null)
-            {
-                label.color = selected ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
+                CampusJournalUi.SetButtonState(button, selected);
             }
         }
 
@@ -1545,7 +1555,7 @@ namespace StudentGrowth
                 case MapFunctionMenuTab.Settings:
                     return "设置";
                 default:
-                    return "状态面板";
+                    return "小满的状态";
             }
         }
 

@@ -110,6 +110,79 @@ namespace StudentGrowth.Tests
             Object.DestroyImmediate(gameObject);
         }
 
+        [TestCase(0, true)]
+        [TestCase(1, true)]
+        [TestCase(1, false)]
+        public void PurchasedSchoolSuppliesOnlyImproveOpeningAndBossPenIsExclusive(int stageIndex, bool boss)
+        {
+            var session = MvpSampleDataFactory.CreateSessionWithStarterDeck();
+            var shop = new ShopPurchaseService();
+            var stock = MvpSampleDataFactory.CreateDefaultShopItems();
+            var challenge = MvpSampleDataFactory.CreateStoryStageSequence()[stageIndex].bossChallenge;
+            challenge.isBoss = boss; // The third case is a comparable ordinary battle, not a change to the stage.
+            var empty = BattleCompiler.Prepare(challenge, session.deckState.masterDeck);
+            Assert.IsTrue(empty.Success, string.Join("; ", empty.Errors));
+            var baseline = new BattleEngine(empty.Definition, session.playerState, "s", "base", new BattleRandom(9));
+            var before = baseline.Snapshot();
+            foreach (string id in new[] { "item_wrong_book", "item_pencil_case", "item_lucky_pen" })
+            {
+                var item = stock.Find(i => i.itemId == id);
+                Assert.IsTrue(shop.TryPurchase(item, session).success, id);
+                session.itemInventory.AddItem(item); // A second copy stays available for a gift.
+            }
+            Assert.AreEqual(30, session.playerState.money);
+            Assert.AreEqual(6, session.itemInventory.ownedItems.Count);
+
+            var prepared = BattleCompiler.Prepare(challenge, session.deckState.masterDeck, passiveItems: session.itemInventory.ownedItems);
+            Assert.IsTrue(prepared.Success, string.Join("; ", prepared.Errors));
+            var game = new BattleEngine(prepared.Definition, session.playerState, "s", "exam", new BattleRandom(9));
+            try
+            {
+                var opening = game.Snapshot();
+                Assert.AreEqual(challenge.startingHandSize, before.InPile(BattlePile.Hand).Count);
+                Assert.AreEqual(before.InPile(BattlePile.Hand).Count + 1, opening.InPile(BattlePile.Hand).Count);
+                Assert.AreEqual(challenge.startingEnergy, before.Energy);
+                Assert.AreEqual(before.Energy + 1, opening.Energy);
+                Assert.AreEqual(before.Progress + (boss ? 10 : 0), opening.Progress);
+                Assert.IsTrue(game.TryEndTurn(new BattleRequest("s", "exam", opening.Revision, "next")).Accepted);
+                Assert.AreEqual(2, game.Snapshot().Turn);
+                Assert.AreEqual(challenge.startingEnergy, game.Snapshot().Energy);
+                Assert.AreEqual(60, session.playerState.energy);
+                Assert.AreEqual(6, session.itemInventory.ownedItems.Count);
+            }
+            finally { game.Dispose(); baseline.Dispose(); }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LegacyBattleUsesTheSameSchoolSuppliesWithoutChangingPlayerEnergy(bool boss)
+        {
+            var session = MvpSampleDataFactory.CreateSessionWithStarterDeck();
+            var stock = MvpSampleDataFactory.CreateDefaultShopItems();
+            foreach (string id in new[] { "item_wrong_book", "item_pencil_case", "item_lucky_pen" })
+            {
+                var item = stock.Find(i => i.itemId == id);
+                session.itemInventory.AddItem(item);
+                session.itemInventory.AddItem(item);
+            }
+            var challenge = MvpSampleDataFactory.CreateStoryStageSequence()[1].bossChallenge;
+            challenge.isBoss = boss;
+            var obj = new GameObject("LegacySchoolSupplies");
+            try
+            {
+                var battle = obj.AddComponent<ChallengeController>();
+                battle.SetSessionState(session);
+                battle.StartChallenge(challenge);
+                Assert.AreEqual(challenge.startingHandSize + 1, session.deckState.hand.Count);
+                Assert.AreEqual(challenge.startingEnergy + 1, battle.runtimeState.currentEnergy);
+                Assert.AreEqual(boss ? 10 : 0, battle.runtimeState.currentProgress);
+                battle.EndTurn();
+                Assert.AreEqual(challenge.startingEnergy, battle.runtimeState.currentEnergy);
+                Assert.AreEqual(60, session.playerState.energy);
+            }
+            finally { Object.DestroyImmediate(obj); }
+        }
+
         private static ItemData CreateItem(
             ItemType itemType,
             ItemTriggerTiming triggerTiming,

@@ -79,10 +79,10 @@ namespace StudentGrowth
                 return result;
             }
 
-            if (ShouldLoadUnityScene(entry) && !CanLoadScene(entry.sceneName))
+            if (ShouldLoadUnityScene(entry) && !CanLoadScene(result.sceneName))
             {
                 result.status = StageMapLocationStatus.Disabled;
-                result.message = "场景未加入 Build Settings，无法进入：" + entry.sceneName;
+                result.message = "场景未加入 Build Settings，无法进入：" + result.sceneName;
                 return result;
             }
 
@@ -105,7 +105,7 @@ namespace StudentGrowth
             result.remainingTimeAfter = GetRemainingTime();
             result.success = true;
             result.message = "进入地点：" + location.displayName + "。移动和进入地点不消耗时间。";
-            result.didLoadUnityScene = TryLoadLocationScene(entry);
+            result.didLoadUnityScene = TryLoadLocationScene(entry, result.sceneName);
             return result;
         }
 
@@ -213,14 +213,14 @@ namespace StudentGrowth
             {
                 success = false,
                 locationId = entry == null ? locationId : entry.locationId,
-                sceneName = entry == null ? string.Empty : entry.sceneName,
+                sceneName = entry == null ? string.Empty : useUnitySceneLoadingForLatestMaps && entry.locationId == "location_school" ? CampusFrontGate.SceneName : entry.sceneName,
                 status = status,
                 remainingTimeBefore = GetRemainingTime(),
                 remainingTimeAfter = GetRemainingTime()
             };
         }
 
-        private bool TryLoadLocationScene(StageMapLocationEntry entry)
+        private bool TryLoadLocationScene(StageMapLocationEntry entry, string entranceScene)
         {
             if (!ShouldLoadUnityScene(entry))
             {
@@ -235,14 +235,14 @@ namespace StudentGrowth
             }
 
             string activeSceneName = SceneManager.GetActiveScene().name;
-            if (activeSceneName == entry.sceneName)
+            if (activeSceneName == entranceScene)
             {
                 return false;
             }
 
             GameBootstrapper.SetSharedSession(sessionState);
             SchedulePlayerRebindAfterSceneLoad();
-            SceneManager.LoadScene(entry.sceneName, LoadSceneMode.Single);
+            SceneManager.LoadScene(entranceScene, LoadSceneMode.Single);
             return true;
         }
 
@@ -298,6 +298,8 @@ namespace StudentGrowth
 
                 controller.RebindPlayer(survivor);
                 controller.MovePlayerToSpawn(controller.defaultSpawnPointId);
+                if (controller.gameObject.scene.name == CampusFrontGate.SceneName)
+                    survivor.SetFacingDirection(Vector2.up);
             }
         }
 

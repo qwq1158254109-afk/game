@@ -31,7 +31,7 @@ namespace StudentGrowth
             }
 
             sessionState.stageState.currentStage = stageData;
-            sessionState.stageState.remainingTime = Mathf.Max(0, stageData.timeLimit);
+            sessionState.stageState.remainingTime = StageProgression.GetActionBudget(stageData, sessionState);
             sessionState.stageState.bossUnlocked = false;
             sessionState.stageState.bossDefeated = false;
 
@@ -111,21 +111,23 @@ namespace StudentGrowth
                 return;
             }
 
+            if (CampusWeekV2.IsActive(sessionState)) return;
             int timeCost = Mathf.Max(0, activityData.timeCost);
             sessionState.stageState.remainingTime = Mathf.Max(0, sessionState.stageState.remainingTime - timeCost);
             if (sessionState.stageState.remainingTime <= 0)
             {
                 sessionState.stageState.bossUnlocked = true;
             }
+
+            if (result == null || result.success)
+            {
+                StoryEventDirector.RecordActivityCompletion(activityData.activityId, sessionState);
+            }
         }
 
         public bool ShouldStartBoss()
         {
-            StageState stageState = sessionState.stageState;
-            return stageState.currentStage != null
-                && stageState.currentStage.bossChallenge != null
-                && !sessionState.BattleResults.IsStageCleared(stageState.currentStage)
-                && (stageState.bossUnlocked || stageState.remainingTime <= 0);
+            return StageProgression.GetChallengeStatus(sessionState) == StageChallengeStatus.Ready;
         }
 
         public void StartBoss()
@@ -160,6 +162,7 @@ namespace StudentGrowth
         {
             // 去向统一由 StageProgression 算：先看 nextStageBranches，再回落 nextStageId。
             // 与正式战斗结算（BattleSettlementPlan）走同一套规则。
+            if (CampusWeekV2.IsActive(sessionState)) return;
             StageData currentStage = sessionState.stageState.currentStage;
             StageProgression.Outcome outcome = StageProgression.ResolveNext(currentStage, sessionState, stageSequence);
             if (outcome.endsRun)

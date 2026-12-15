@@ -35,6 +35,13 @@ namespace StudentGrowth
 
         public ShopPurchaseResult TryPurchase(ItemData item, GameSessionState sessionState)
         {
+            return TryPurchase(item, sessionState, false);
+        }
+
+        public ShopPurchaseResult TryPurchase(ItemData item, GameSessionState sessionState, bool library)
+        {
+            if (CampusWeekEconomy.IsWeek(sessionState)) return CampusWeekEconomy.Buy(sessionState, item, library);
+            if (item is CampusSupplyData) return new ShopPurchaseResult { item = item, message = "本周商品不在当前货架上。" };
             ShopPurchaseResult result = new ShopPurchaseResult
             {
                 item = item,
@@ -86,6 +93,13 @@ namespace StudentGrowth
                 price = ResolveCardPrice(card)
             };
 
+            if (CampusWeekEconomy.IsWeek(sessionState))
+            {
+                result.moneyBefore = result.moneyAfter = sessionState.playerState?.money ?? 0;
+                result.deckSizeAfter = sessionState.deckState?.masterDeck?.Count ?? 0;
+                result.message = "本周不售卡牌；参加活动取得成长卡。";
+                return result;
+            }
             if (card == null)
             {
                 result.message = "卡牌数据缺失，暂时无法购买。";

@@ -91,7 +91,7 @@ namespace StudentGrowth
             }
         }
 
-        public void Show(string locationName, StageData stage, string activityName = null)
+        public void Show(string locationName, StageData stage, string activityName = null, string stageCaption = null)
         {
             if (locationText != null)
             {
@@ -100,9 +100,9 @@ namespace StudentGrowth
 
             if (stageText != null)
             {
-                string stageName = stage == null || string.IsNullOrWhiteSpace(stage.displayName)
+                string stageName = stageCaption ?? (stage == null || string.IsNullOrWhiteSpace(stage.displayName)
                     ? string.Empty
-                    : "阶段  " + stage.displayName.Trim();
+                    : "阶段  " + stage.displayName.Trim());
                 string activity = string.IsNullOrWhiteSpace(activityName) ? string.Empty : " · " + activityName.Trim();
                 stageText.text = stageName + activity;
             }

@@ -29,7 +29,8 @@ namespace StudentGrowth
                 .Replace("{junior_school}", state != null && state.HasStoryFlag(StoryFlags.SchoolQualityGood)
                     ? "第一志愿的初中" : "调剂录取的初中")
                 .Replace("{good_school_line}", StoryThresholds.GoodSchoolLine.ToString())
-                .Replace("{zhongkao_line}", StoryThresholds.ZhongkaoLine.ToString());
+                .Replace("{zhongkao_line}", StoryThresholds.ZhongkaoLine.ToString())
+                .Replace("{player_name}", CampusWeekIdentity.NameOf(state));
         }
     }
 }

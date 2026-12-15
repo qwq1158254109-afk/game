@@ -41,10 +41,21 @@ namespace StudentGrowth
                 var title = ReadTitle(path);
                 var record = ValidateGeneration(path, title);
                 return new SaveSlotSummary(slot,false,true,title.Day,title.Seconds,revision: Path.GetFileName(path)) {
-                    RunId = record.runId, Sequence = record.saveSequence, SavedAtUtc = record.savedAtUtc,
-                    LocationId = record.location?.currentLocationId, ScenePath = record.scenePath, Period = record.time.currentPeriod };
+                    CampusPlayerName = CampusWeekIdentity.SavedName(record.storyFlags), RunId = record.runId, Sequence = record.saveSequence, SavedAtUtc = record.savedAtUtc,
+                    LocationId = record.location?.currentLocationId, ScenePath = record.scenePath, Period = record.time.currentPeriod,
+                    CampusWeekCompleted = record.storyFlags?.Contains(CampusWeekIdentity.ActiveFlag) == true
+                        && record.storyFlags.Contains(CampusWeekV2.CompleteFlag) };
             }
             catch { return new SaveSlotSummary(slot,false,false,error: "SAVE_SLOT_DAMAGED"); }
+        }
+        internal bool HasWritableEmptySlot()
+        {
+            for(int i=0;i<SaveSlotId.Count;i++)
+            {
+                var summary=ReadSummary(new SaveSlotId(i));
+                if(summary.IsValid && summary.IsEmpty) return true;
+            }
+            return false;
         }
         public string ReadRecord(SaveSlotId slot)
         {
@@ -79,8 +90,14 @@ namespace StudentGrowth
                 var target = ReadSummary(slot);
                 if (!target.IsValid) throw new IOException("SAVE_SLOT_DAMAGED");
                 if (checkRevision && target.Revision != expectedRevision) throw new IOException("SAVE_TARGET_CHANGED");
-                if (slot.IsAutomatic && !target.IsEmpty && target.RunId != record.runId && !replaceAutomatic)
-                    throw new IOException("SAVE_AUTOMATIC_OTHER_RUN");
+                if (!target.IsEmpty && target.RunId != record.runId)
+                {
+                    // A matching display name does not mean this is the same campus run.
+                    if (record.storyFlags?.Contains(CampusWeekIdentity.ActiveFlag) == true)
+                        throw new IOException(slot.IsAutomatic ? "SAVE_CAMPUS_AUTOMATIC_OTHER_RUN" : "SAVE_CAMPUS_OTHER_RUN");
+                    if (slot.IsAutomatic && !replaceAutomatic)
+                        throw new IOException("SAVE_AUTOMATIC_OTHER_RUN");
+                }
                 for (int i=0;i<SaveSlotId.Count;i++) { var s=ReadSummary(new SaveSlotId(i)); if(s.IsValid) sequence=Math.Max(sequence,s.Sequence); }
                 record.version=2; record.saveSequence=checked(++sequence); record.savedAtUtc=DateTime.UtcNow.ToString("O");
                 if (string.IsNullOrEmpty(record.runId)) throw new IOException("SAVE_NO_SESSION");

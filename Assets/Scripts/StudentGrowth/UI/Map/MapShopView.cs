@@ -7,53 +7,25 @@ namespace StudentGrowth
 {
     public sealed class MapShopView : MonoBehaviour
     {
-        private const string HeaderColor = "#42D6A4";
-        private const string LabelColor = "#9DA7B3";
-        private const string ValueColor = "#E9EDF2";
-        private const string HintColor = "#73E7C1";
-        // 2026-10-27：横条改成货架格子（用户：「购买卡牌用这种栏不合适，
-        // 能做成货架上摆着卡牌或者物品的形式吗」）。
-        // 2026-10-28（T6）：左侧腾出立绘列，格子由 372 缩到 292 ——
-        // 3*292 + 2*22 = 920 = 列表区宽；2*162 + 20 = 344 = 列表区高。
-        // 原来 3*372+2*22=1160 铺满整行，没有立绘的位置。
-        private const float StockRowHeight = 162f;
-        private const float StockRowSpacing = 20f;
-        private const float StockColumnWidth = 292f;
-        private const float StockColumnGap = 22f;
+        // 旧档每页六件；校园柜台按实物数量排一整层，图书馆只有一本也不留五个空框。
+        private const float StockRowHeight = 178f;
+        private const float StockRowSpacing = 16f;
+        private const float StockColumnWidth = 236f;
+        private const float StockColumnGap = 14f;
         private const int StockColumns = 3;
-        private const int StockPageRows = 2;
-        private const int MaxVisibleStockItems = StockColumns * StockPageRows;
-
-        /// <summary>左侧立绘列（2026-10-28，T6）。列表区左边界 = 20 + 220 + 20 = 260。</summary>
-        private const float PortraitColumnWidth = 220f;
-        private const float PortraitColumnGap = 20f;
-        private const float StockListLeft = 20f + PortraitColumnWidth + PortraitColumnGap;
+        private const int MaxVisibleStockItems = StockColumns * 2;
+        private const float StockListLeft = 28f;
         private const float StockListWidth = StockColumns * StockColumnWidth + (StockColumns - 1) * StockColumnGap;
+        private const float StockListHeight = StockRowHeight * 2 + StockRowSpacing;
+        private const float ShopPanelHeight = 620f;
+        private const float ReceiptWidth = 382f;
 
-        /// <summary>
-        /// 店长立绘（占位，2026-10-28 T6）：用场景里同一套 32x32 角色帧放大 6 倍（192px），
-        /// Point 采样保持像素块。真立绘到位后换这张路径即可，布局不用动。
-        /// （另有一张 256x256 的 char_shop_owner.png，但那是带扫描线条纹的风格化图，
-        /// 和场景里的店长不是同一个形象，摆一起会让人以为是另一个角色。）
-        /// </summary>
+        // 使用与场景同一张店长图。图书馆则使用本柜台的练习册图标。
         private const string ShopOwnerPortraitPath =
-            "StudentGrowth/Art/Portraits/yellow_shop_owner_down_1.png";
-        /// <summary>32 的整数倍：6 倍 = 192，避免非整数缩放把像素块拉得宽窄不一。</summary>
-        private const float PortraitSize = 192f;
-
-        // 卡牌区在道具区下方。面板原高 424 放不下第二块列表，扩到 660；
-        // 场景里已序列化的实例不会重跑 BuildDefaultLayout，靠 EnsureLayoutExpanded 幂等修正。
-        private const float ShopPanelHeight = 540f;
-        private const float CardSectionTitleTop = -362f;
-        private const float CardListTop = -386f;
-        private const float CardListHeight = 198f;
-
-        // 2026-10-27：顶栏右侧三件套（金钱图标 / 金钱文本 / 关闭按钮）此前在
-        // BuildDefaultLayout 和 EnsureLayoutExpanded 里各写一份坐标，两处对不上，
-        // 表现为「金钱文本压住关闭按钮」（1400 宽下重叠 12px；旧版迁移分支更离谱，
-        // 直接把关闭按钮挪到 x=516 的顶栏中间）。现在坐标只在 LayoutTopBar 里推导一次。
-        // 画布参考分辨率 1280x720（MapUiFactory.EnsureRuntimeCanvas），
-        // 面板必须窄于 1280，否则左右被裁。1200 留 40px 边。
+            "StudentGrowth/Art/Portraits/ShopOwnerElder.png";
+        private const string LibrarianPortraitPath =
+            "StudentGrowth/Art/Portraits/LibrarianApproved.png";
+        private const float PortraitSize = 64f;
         private const float PanelWidth = 1200f;
         private const float TopBarRightMargin = 20f;
         private const float CloseButtonWidth = 112f;
@@ -62,23 +34,6 @@ namespace StudentGrowth
         private const float MoneyIconSize = 28f;
         private const float MoneyIconGap = 8f;
         private const float MoneyCloseGap = 16f;
-
-        /// <summary>
-        /// 商店格子专用底图（2026-10-27）：button_normal 去掉 y=7 那条金色高光线。
-        /// 木牌原图 64x24、九宫格 border 5，y=5..18 属于可拉伸区——1px 金线在 372x162
-        /// 的格子里被纵向拉成约 10px 的粗黄带（用户截图报的「黄条」）。
-        /// 按钮只有 46 高，同一张图拉伸 2px 是可用的高光，所以不去动全局贴图，
-        /// 只给高格子换这一张内容区纯木色的变体。
-        /// </summary>
-        private const string StockSkinResourcePath = "StudentGrowth/UI/button_normal_flat";
-
-        /// <summary>
-        /// 商店格子悬停底图（2026-10-27）：button_hover 去掉可拉伸区里的高光行。
-        /// 同一张九宫格，y=5 的近白高光和 y=7 的浅黄线在 162 高的格子里都被拉成
-        /// 约 10px 的粗带，悬停时格子上会横着两条亮条（用户报的「选中态黄条」）。
-        /// 内容区统一成金色，悬停就只剩边框。
-        /// </summary>
-        private const string StockHoverSkinResourcePath = "StudentGrowth/UI/button_hover_flat";
 
         public UIThemeConfig theme;
         public GameSessionState sessionState;
@@ -97,6 +52,7 @@ namespace StudentGrowth
 
         /// <summary>用户主动关闭时的一次性回调（见 SetCloseCallback）。</summary>
         private Action closeCallback;
+        private CampusJournalModal counterModal;
 
         // 2026-10-26 商店改版：道具与卡牌改用页签切换，共用同一块列表区域。
         private Button tabItemButton;
@@ -109,16 +65,28 @@ namespace StudentGrowth
         private Text pageLabel;
         private int stockPage;
         private int cardPage;
+        private bool weekLibrary, campusStockLoaded;
+        private ItemData selectedItem;
+        private CardData selectedCard;
+        private int selectedIndex = -1;
+        private bool checkoutArmed, purchaseComplete;
+        private RectTransform ticket;
+        private Image ticketIcon;
+        private Text ticketTitle, ticketDescription, ticketPrice, ticketBalance, ticketOwned, ticketStatus;
+        private Text shelfHeading, ledgerLabel, footerNote;
+        private Button checkout;
+        private readonly List<GameObject> markers = new List<GameObject>();
 
         public List<ItemData> stockItems = new List<ItemData>();
         public List<CardData> shopCards = new List<CardData>();
         public RectTransform cardListRoot;
         public Text cardSectionTitle;
 
-        /// <summary>左侧店长立绘列（2026-10-28，T6）。真立绘到位后只换 ShopOwnerPortraitPath。</summary>
+        /// <summary>左上柜台标识沿用场景中的店长头像。</summary>
         public RectTransform portraitRoot;
         public Image portraitImage;
         private static Sprite portraitSprite;
+        private static Sprite librarianPortraitSprite;
 
         private readonly ShopPurchaseService purchaseService = new ShopPurchaseService();
 
@@ -166,6 +134,13 @@ namespace StudentGrowth
 
         public void Configure(GameSessionState state, FullscreenMapHudView hud)
         {
+            Configure(state, hud, false);
+        }
+
+        public void Configure(GameSessionState state, FullscreenMapHudView hud, bool library)
+        {
+            ResetCounterVisit();
+            weekLibrary = library;
             sessionState = state;
             hudView = hud;
             EnsureDefaultStock();
@@ -190,6 +165,7 @@ namespace StudentGrowth
 
         public void SetCatalog(IReadOnlyList<ItemData> items)
         {
+            ResetCounterVisit();
             stockItems.Clear();
             if (items != null)
             {
@@ -245,113 +221,156 @@ namespace StudentGrowth
             panelStyle.variant = GameUiPanelVariant.Standard;
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(panelRoot);
 
+            DeskCollectionUi.Header(panelRect, "ShopHeader", PanelWidth);
+            // 旧场景仍序列化这些字段，保留节点和公共引用；新布局不再堆第二排图标。
             shopIcon = CreateIcon("ShopIcon", panelRect);
-            SetRect(shopIcon.rectTransform, new Vector2(26f, -24f), new Vector2(40f, 40f), new Vector2(0f, 1f));
-
-            titleText = CreateText("Title", panelRect, "商店", 30, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(titleText.rectTransform, new Vector2(78f, -20f), new Vector2(300f, 48f), new Vector2(0f, 1f));
-
+            portraitRoot = PrototypeUiKit.Place(panelRect, "ShopPortrait", 22, 7, PortraitSize, PortraitSize);
+            portraitImage = CreateIcon("ShopPortraitImage", portraitRoot);
+            SetRect(portraitImage.rectTransform, Vector2.zero, new Vector2(PortraitSize, PortraitSize), Vector2.up);
+            if (portraitSprite == null) portraitSprite = LoadIconSprite(ShopOwnerPortraitPath);
+            if (librarianPortraitSprite == null) librarianPortraitSprite = LoadIconSprite(LibrarianPortraitPath);
+            titleText = DeskCollectionUi.Label(panelRect, "Title", 99, 12, 300, 52, "校园小卖部", 26,
+                DeskCollectionUi.Ivory, TextAnchor.MiddleLeft, true);
+            ledgerLabel = DeskCollectionUi.Label(panelRect, "LedgerLabel", 724, 15, 142, 48, "零花钱", 16,
+                DeskCollectionUi.Paper, TextAnchor.MiddleRight);
             moneyIcon = CreateIcon("MoneyIcon", panelRect);
-
-            // 右对齐：数字变长时向左长，不会挤到关闭按钮。
-            moneyText = CreateText("Money", panelRect, string.Empty, 18, FontStyle.Bold, TextAnchor.MiddleRight);
-
-            closeButton = CreateButton("CloseButton", panelRect, "关闭", Vector2.zero, new Vector2(CloseButtonWidth, CloseButtonHeight), new Vector2(0f, 1f));
-            closeButton.onClick.AddListener(Hide);
+            moneyText = CreateText("Money", panelRect, "", 24, FontStyle.Normal, TextAnchor.MiddleLeft);
+            closeButton = CampusJournalUi.Button(panelRect, "CloseButton", 0, 0, CloseButtonWidth, CloseButtonHeight,
+                "返回地图", Hide);
+            // 工厂默认绑定的是闭包；改为具名处理器，便于序列化实例再次启用时幂等地补绑。
+            closeButton.onClick.RemoveAllListeners();
+            EnsureCloseButtonBound();
+            DeskCollectionUi.Tone(closeButton);
             LayoutTopBar(panelRect);
 
-            descriptionText = CreateText("Description", panelRect, string.Empty, 17, FontStyle.Normal, TextAnchor.UpperLeft);
-            descriptionText.supportRichText = true;
-            descriptionText.lineSpacing = 1.05f;
-            // 两行富文本（标题 + 说明）在 17 号下需要 50+ px，46 会把第二行裁成一条线。
-            SetRect(descriptionText.rectTransform, new Vector2(26f, -68f), new Vector2(790f, 58f), new Vector2(0f, 1f));
+            shelfHeading = DeskCollectionUi.Label(panelRect, "ShelfHeading", StockListLeft, 95, 226, 40, "", 20,
+                DeskCollectionUi.Ink, TextAnchor.MiddleLeft, true);
+            tabItemButton = CampusJournalUi.Button(panelRect, "TabItem", StockListLeft, 95, 100, 40, "道具", () => SetTab(0));
+            tabCardButton = CampusJournalUi.Button(panelRect, "TabCard", 138, 95, 100, 40, "卡牌", () => SetTab(1));
+            descriptionText = DeskCollectionUi.Label(panelRect, "Description", 248, 94, 516, 42, "", 16,
+                DeskCollectionUi.Muted, TextAnchor.MiddleRight);
 
-            tabItemButton = CreateButton("TabItem", panelRect, "道具", new Vector2(838f, -66f), new Vector2(160f, 46f), new Vector2(0f, 1f));
-            tabItemButton.onClick.AddListener(() => SetTab(0));
-            tabCardButton = CreateButton("TabCard", panelRect, "卡牌", new Vector2(1014f, -66f), new Vector2(160f, 46f), new Vector2(0f, 1f));
-            tabCardButton.onClick.AddListener(() => SetTab(1));
-
-            // 左侧店长立绘列（2026-10-28，T6）：占位图，真立绘到位后只换图不动布局。
-            // 容器 220x280 负责占位，真正的 Image 是它的子节点、固定 192x192（32 的 6 倍）。
-            GameObject portraitObject = new GameObject("ShopPortrait", typeof(RectTransform));
-            portraitRoot = portraitObject.transform as RectTransform;
-            portraitRoot.SetParent(panelRect, false);
-            SetRect(portraitRoot, new Vector2(20f, -170f),
-                new Vector2(PortraitColumnWidth, 280f), new Vector2(0f, 1f));
-
-            GameObject portraitImageObject = new GameObject("ShopPortraitImage", typeof(RectTransform));
-            RectTransform portraitImageRect = portraitImageObject.transform as RectTransform;
-            portraitImageRect.SetParent(portraitRoot, false);
-            portraitImageRect.anchorMin = new Vector2(0.5f, 0.5f);
-            portraitImageRect.anchorMax = new Vector2(0.5f, 0.5f);
-            portraitImageRect.pivot = new Vector2(0.5f, 0.5f);
-            portraitImageRect.sizeDelta = new Vector2(PortraitSize, PortraitSize);
-            portraitImageRect.anchoredPosition = Vector2.zero;
-            portraitImage = portraitImageObject.AddComponent<Image>();
-            // 立绘与商品图标共用 Resources 加载链路，避免打包后只剩空框。
-            portraitSprite = LoadIconSprite(ShopOwnerPortraitPath);
-            portraitImage.sprite = portraitSprite;
-            portraitImage.type = Image.Type.Simple;
-            portraitImage.preserveAspect = true;
-            portraitImage.raycastTarget = false;
-            // 立绘只是装饰：拿不到图就整块隐藏，不占位、不显示空框。
-            portraitObject.SetActive(portraitImage.sprite != null);
-
-            GameObject stockListObject = new GameObject("StockList", typeof(RectTransform));
-            stockListRoot = stockListObject.transform as RectTransform;
-            stockListRoot.SetParent(panelRect, false);
-            SetRect(stockListRoot, new Vector2(StockListLeft, -124f),
-                new Vector2(StockListWidth, 344f), new Vector2(0f, 1f));
-
-            cardSectionTitle = CreateText("CardSectionTitle", panelRect, "卡牌", 18, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(cardSectionTitle.rectTransform, new Vector2(24f, CardSectionTitleTop), new Vector2(572f, 22f), new Vector2(0f, 1f));
-            cardSectionTitle.gameObject.SetActive(false); // 页签替代了这个标题
-
-            GameObject cardListObject = new GameObject("CardList", typeof(RectTransform));
-            cardListRoot = cardListObject.transform as RectTransform;
-            cardListRoot.SetParent(panelRect, false);
-            SetRect(cardListRoot, new Vector2(StockListLeft, -124f),
-                new Vector2(StockListWidth, 344f), new Vector2(0f, 1f));
-
-            feedbackText = CreateText("Feedback", panelRect, string.Empty, 17, FontStyle.Bold, TextAnchor.MiddleLeft);
-            feedbackText.supportRichText = true;
-            SetRect(feedbackText.rectTransform, new Vector2(20f, 16f), new Vector2(860f, 36f), Vector2.zero);
-
-            // 翻页组固定在反馈行右侧，不占列表空间
-            // 2026-10-27：翻页原来是两个 96 宽的棕木牌按钮，和右上角的「道具/卡牌」
-            // 页签长得一模一样、又都在右侧，看起来像同一组控件（用户反复说
-            // 「翻页影响页签，两者应该独立」）。改成紧凑箭头 + 纯色底，视觉上分开。
-            prevPageButton = CreateButton("PrevPage", panelRect, "<", new Vector2(1018f, 14f), new Vector2(40f, 40f), new Vector2(0f, 0f));
-            StylePagerButton(prevPageButton);
-            prevPageButton.onClick.AddListener(() => ChangePage(-1));
-
-            pageLabel = CreateText("PageLabel", panelRect, string.Empty, 16, FontStyle.Bold, TextAnchor.MiddleCenter);
-            SetRect(pageLabel.rectTransform, new Vector2(1066f, 14f), new Vector2(60f, 40f), new Vector2(0f, 0f));
-
-            nextPageButton = CreateButton("NextPage", panelRect, ">", new Vector2(1134f, 14f), new Vector2(40f, 40f), new Vector2(0f, 0f));
-            StylePagerButton(nextPageButton);
-            nextPageButton.onClick.AddListener(() => ChangePage(1));
+            var shelf = PrototypeUiKit.Solid(panelRect, "ShelfCabinet", 20, 146,
+                StockListWidth + 16, StockListHeight + 16, DeskCollectionUi.Toast).rectTransform;
+            PrototypeUiKit.AddInsetFrame(shelf, DeskCollectionUi.Rule, DeskCollectionUi.Ivory, 1, 2);
+            stockListRoot = PrototypeUiKit.Place(panelRect, "StockList", StockListLeft, 154, StockListWidth, StockListHeight);
+            cardListRoot = PrototypeUiKit.Place(panelRect, "CardList", StockListLeft, 154, StockListWidth, StockListHeight);
+            cardSectionTitle = CreateText("CardSectionTitle", panelRect, "卡牌", 16, FontStyle.Normal, TextAnchor.MiddleLeft);
+            cardSectionTitle.gameObject.SetActive(false);
+            prevPageButton = CampusJournalUi.Button(panelRect, "PrevPage", StockListLeft, 550, 94, 40,
+                "上一页", () => ChangePage(-1));
+            nextPageButton = CampusJournalUi.Button(panelRect, "NextPage", 670, 550, 94, 40,
+                "下一页", () => ChangePage(1));
+            DeskCollectionUi.Tone(prevPageButton);
+            DeskCollectionUi.Tone(nextPageButton);
+            pageLabel = DeskCollectionUi.Label(panelRect, "PageLabel", 320, 550, 150, 40, "", 17,
+                DeskCollectionUi.Muted, TextAnchor.MiddleCenter);
+            footerNote = DeskCollectionUi.Label(panelRect, "ShelfNote", StockListLeft, 550, StockListWidth, 40,
+                "", 16, DeskCollectionUi.Muted, TextAnchor.MiddleCenter);
+            BuildTicket(panelRect);
 
             ApplyStyle();
             SetTab(0);
             Hide();
         }
 
+        private void BuildTicket(RectTransform panel)
+        {
+            ticket = DeskCollectionUi.Slip(panel, "Receipt", 790, 98, ReceiptWidth, 492);
+            ticketStatus = DeskCollectionUi.Label(ticket, "ReceiptStatus", 24, 18, 300, 32, "", 16,
+                DeskCollectionUi.Rust, TextAnchor.MiddleLeft, true);
+            PrototypeUiKit.Solid(ticket, "ReceiptRule", 24, 59, ReceiptWidth - 48, 2, DeskCollectionUi.Toast);
+            ticketIcon = CreateIcon("ReceiptIcon", ticket);
+            SetRect(ticketIcon.rectTransform, new Vector2(21, -72), new Vector2(64, 64), Vector2.up);
+            ticketTitle = DeskCollectionUi.Label(ticket, "ReceiptTitle", 100, 69, 260, 38, "", 22,
+                DeskCollectionUi.Ink, TextAnchor.MiddleLeft, true);
+            ticketOwned = DeskCollectionUi.Label(ticket, "ReceiptOwned", 100, 108, 258, 28, "", 15, DeskCollectionUi.Muted);
+            ticketDescription = DeskCollectionUi.Label(ticket, "ReceiptDescription", 24, 153, ReceiptWidth - 48,
+                80, "", 17, DeskCollectionUi.Ink, TextAnchor.UpperLeft);
+            ticketDescription.lineSpacing = 1.1f;
+            PrototypeUiKit.Solid(ticket, "TotalRule", 24, 242, ReceiptWidth - 48, 1, DeskCollectionUi.Rule);
+            DeskCollectionUi.Label(ticket, "PriceLabel", 24, 249, 125, 36, "单价", 17, DeskCollectionUi.Muted);
+            ticketPrice = DeskCollectionUi.Label(ticket, "ReceiptPrice", 134, 249, 224, 36, "", 20,
+                DeskCollectionUi.Ink, TextAnchor.MiddleRight, true);
+            ticketBalance = DeskCollectionUi.Label(ticket, "ReceiptBalance", 24, 286, 334, 36, "", 17,
+                DeskCollectionUi.Ink, TextAnchor.MiddleRight);
+            feedbackText = DeskCollectionUi.Label(ticket, "Feedback", 24, 328, 334, 88, "", 16,
+                DeskCollectionUi.Rust, TextAnchor.MiddleLeft);
+            feedbackText.resizeTextForBestFit = true;
+            feedbackText.resizeTextMinSize = 13;
+            feedbackText.resizeTextMaxSize = 16;
+            checkout = CampusJournalUi.Button(ticket, "Checkout", 24, 424, 334, 48, "确认购买", ConfirmPurchase);
+            DeskCollectionUi.Tone(checkout, true);
+        }
+
         public void Show()
         {
+            if (counterModal != null && counterModal.IsOpen) return;
             ResolveReferences();
             ResolveSession();
             EnsureLayoutExpanded();
             EnsureDefaultStock();
+            if (Application.isPlaying && counterModal == null) BuildCounterModal();
             SetVisible(true);
-            PanelIntroEffect.Attach(panelRoot, 6f);
+            if (counterModal != null)
+            {
+                // 售货员对话刚释放输入时本帧仍被消费；只允许该交接，不允许越过其他持有者。
+                bool fromDialogue = closeCallback != null && !GameplayInputGate.IsHeldByOthers(counterModal);
+                if (!counterModal.TryOpen(closeButton, null, fromDialogue))
+                {
+                    SetVisible(false);
+                    return;
+                }
+                FindAnyObjectByType<LocationToastView>()?.HideImmediate();
+            }
+            else FitCounter();
             Refresh();
+        }
+
+        // 保留场景对面板及按钮的全部序列化引用，外层只负责遮罩、焦点、Esc 和输入所有权。
+        private void BuildCounterModal()
+        {
+            if (panelRoot == null || !(panelRoot.transform is RectTransform sheet) ||
+                !(sheet.parent is RectTransform parent)) return;
+            RectTransform host = PrototypeUiKit.NewRect(parent, "ShopModalRoot");
+            host.gameObject.SetActive(false);
+            host.anchorMin = Vector2.zero;
+            host.anchorMax = Vector2.one;
+            host.offsetMin = host.offsetMax = Vector2.zero;
+            Canvas overlay = host.gameObject.AddComponent<Canvas>();
+            overlay.overrideSorting = true;
+            overlay.sortingOrder = 200;
+            host.gameObject.AddComponent<GraphicRaycaster>();
+            sheet.SetParent(host, false);
+            counterModal = CampusJournalModal.BuildAround(host, sheet, true);
+            counterModal.Closed += Hide;
+        }
+
+        private void OnDisable()
+        {
+            // 地图卸载时外层 Modal 自己释放；单独停用面板时不能留下阻挡移动的透明遮罩。
+            if (counterModal == null || !counterModal.IsOpen || !counterModal.gameObject.activeInHierarchy) return;
+            closeCallback = null;
+            counterModal.Close();
+        }
+
+        private void OnDestroy()
+        {
+            if (counterModal == null) return;
+            counterModal.Closed -= Hide;
+            if (counterModal.IsOpen && counterModal.gameObject.activeInHierarchy) counterModal.Close();
         }
 
         public void Hide()
         {
+            if (counterModal != null && counterModal.IsOpen)
+            {
+                counterModal.Close();
+                return;
+            }
             // 只有「面板确实可见」才算一次关闭：BuildDefaultLayout / EnsureLayoutExpanded
             // 末尾也会调 Hide 做初始收起，那种调用不能触发关闭回调。
+            ResetCounterVisit();
             bool wasVisible = panelRoot != null && panelRoot.activeSelf;
             SetVisible(false);
 
@@ -382,26 +401,35 @@ namespace StudentGrowth
                 return;
             }
 
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            SetText(titleText, "商店");
+            // 旧场景的子节点在首次 Show 时迁移，不能在 Configure 期间按新版路径访问它们。
+            if (ticket == null) return;
+            EnsureDefaultStock();
+            bool week = CampusWeekEconomy.IsWeek(ResolveSession());
+            if (week) currentTab = 0;
+            stockListRoot.gameObject.SetActive(currentTab == 0);
+            cardListRoot.gameObject.SetActive(currentTab == 1);
+            tabItemButton.gameObject.SetActive(!week);
+            tabCardButton.gameObject.SetActive(!week);
+            shelfHeading.gameObject.SetActive(week);
+            shelfHeading.text = weekLibrary ? "图书馆专柜" : "今日货架";
+            SetText(titleText, week && weekLibrary ? "图书馆 · 练习册" : "校园小卖部");
+            ledgerLabel.text = week ? "零花钱" : "持有金币";
             SetText(moneyText, ResolveMoneyText());
             SetText(descriptionText, BuildDescriptionText());
-            ApplyIcon(shopIcon, resolved.inventoryIcon, resolved.bodyText);
-            ApplyIcon(moneyIcon, resolved.moneyIcon, resolved.gold);
-            RefreshStockList();
-            RefreshCardList();
+            var resolved = GameUiStyle.ResolveTheme(theme);
+            ApplyIcon(portraitImage, weekLibrary
+                ? librarianPortraitSprite ?? DeskCollectionUi.SupplyIcon(CampusWeekEconomy.Workbook)
+                : portraitSprite ?? resolved.inventoryIcon, Color.white);
+            ApplyIcon(moneyIcon, resolved.moneyIcon, Color.white);
+            RefillShelves();
             RefreshTabState();
             RefreshPageState();
-            ApplyStyle();
+            RefreshTicket();
         }
 
-        /// <summary>
-        /// 切换道具 / 卡牌页签。两个列表挂在同一块区域（y -110 起、1160x252），
-        /// 靠 SetActive 切换，不再像旧版那样上下堆叠。
-        /// </summary>
-        /// <summary>翻页。页码在各自 Refresh 里做 Clamp，越界会自动收敛。</summary>
         private void ChangePage(int delta)
         {
+            ResetCounterVisit();
             if (currentTab == 0)
             {
                 stockPage += delta;
@@ -437,12 +465,18 @@ namespace StudentGrowth
             if (pageLabel != null)
             {
                 pageLabel.gameObject.SetActive(needsPaging);
+                footerNote.gameObject.SetActive(!needsPaging);
+                footerNote.text = CampusWeekEconomy.IsWeek(sessionState)
+                    ? "选择商品查看用法和余款    ·    确认后才扣款    ·    不消耗行动"
+                    : "选择商品查看详情    ·    点击确认购买或再次点击同一件商品";
                 pageLabel.text = needsPaging ? (current + 1) + "/" + pageCount : string.Empty;
             }
         }
 
         private void SetTab(int tab)
         {
+            if (CampusWeekEconomy.IsWeek(ResolveSession())) tab = 0;
+            if (currentTab != tab) ResetCounterVisit();
             currentTab = tab;
             if (stockListRoot != null)
             {
@@ -474,327 +508,154 @@ namespace StudentGrowth
 
         private void RefreshTabState()
         {
-            // 选中态用暖金底 + 深棕字，未选中用深褐底 + 米黄字。
-            // 不用 theme 字段是怕主题里没有对应的 button 配色项。
-            StyleTab(tabItemButton, currentTab == 0);
-            StyleTab(tabCardButton, currentTab == 1);
+            if (tabItemButton != null) DeskCollectionUi.ShelfTone(tabItemButton, currentTab == 0);
+            if (tabCardButton != null) DeskCollectionUi.ShelfTone(tabCardButton, currentTab == 1);
         }
 
-        private static void StyleTab(Button button, bool active)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            // 原型页签：选中的是纸底深字，未选中是木底纸字。
-            Color tint = active ? PrototypeUiKit.Paper : PrototypeUiKit.Wood;
-
-            Image background = button.targetGraphic as Image;
-            if (background != null)
-            {
-                // 页签靠纯色区分当前页。必须清掉 sprite：否则主题底图（尤其点击后
-                // 被换上的 button_selected.png）会被这个 tint 染成暗绿。
-                background.sprite = null;
-                background.type = Image.Type.Simple;
-                background.color = tint;
-            }
-
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                // 纯色方案：别换图，悬停只做提亮。
-                pixelButton.restingSprite = null;
-                pixelButton.hoverSprite = null;
-                pixelButton.SetRestingColor(tint);
-            }
-
-            Text label = button.GetComponentInChildren<Text>(true);
-            if (label != null)
-            {
-                label.color = active ? PrototypeUiKit.Deep : PrototypeUiKit.Paper;
-            }
-        }
-
-        private void RefreshStockList()
+        private void RefillShelves()
         {
             ClearStockList();
-            if (stockListRoot == null)
-            {
-                return;
-            }
-
-            EnsureDefaultStock();
-            if (stockItems.Count == 0)
-            {
-                Text emptyText = CreateText("Empty", stockListRoot, "今日暂无商品。", 17, FontStyle.Normal, TextAnchor.UpperLeft);
-                SetRect(emptyText.rectTransform, Vector2.zero, new Vector2(560f, 30f), new Vector2(0f, 1f));
-                GameUiStyle.ApplyPixelText(emptyText, theme, GameUiTextStyle.Body);
-                return;
-            }
-
-            int pageCount = Mathf.Max(1, (stockItems.Count + MaxVisibleStockItems - 1) / MaxVisibleStockItems);
-            stockPage = Mathf.Clamp(stockPage, 0, pageCount - 1);
-            int start = stockPage * MaxVisibleStockItems;
-            int count = Mathf.Min(MaxVisibleStockItems, stockItems.Count - start);
-            for (int i = 0; i < count; i++)
-            {
-                int col = i % StockColumns;
-                int row = i / StockColumns;
-                Button itemButton = CreateStockButton(stockItems[start + i], start + i);
-                RectTransform rect = itemButton.transform as RectTransform;
-                SetRect(rect,
-                    new Vector2(col * (StockColumnWidth + StockColumnGap), -row * (StockRowHeight + StockRowSpacing)),
-                    new Vector2(StockColumnWidth, StockRowHeight),
-                    new Vector2(0f, 1f));
-            }
-
-            // 翻页后不再需要「还有 N 件未显示」提示
-        }
-
-        private Button CreateStockButton(ItemData item, int index)
-        {
-            Button button = CreateButton("ShopItem_" + index, stockListRoot, ResolveItemName(item), Vector2.zero, new Vector2(StockColumnWidth, StockRowHeight), new Vector2(0f, 1f));
-            // 买不起时保持不可点，让 SetSelectedButtonVisual 走 disabled 灰态，
-            // 玩家一眼能看出哪些买不了（横条右下也写着「金钱不足」）。
-            // 点击反馈交给 feedbackText——下方仍会写原因。
-            button.interactable = CanAfford(item);
-            ItemData captured = item;
-            button.onClick.AddListener(() => Purchase(captured));
-            ConfigureStockButton(button, item);
-            return button;
-        }
-
-        private void ConfigureStockButton(Button button, ItemData item)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            RectTransform rect = button.transform as RectTransform;
-            if (rect == null)
-            {
-                return;
-            }
-
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-
-            // 悬停放大 1.05：主题默认 1.02 在格子上几乎看不出来。
-            // 底图用木牌贴图（用户要「悬停时那种形状」），变形问题在
-            // ForceStockBackground 里用 pixelsPerUnitMultiplier 压住。
-            PixelButton cellButton = button.GetComponent<PixelButton>();
-            if (cellButton != null)
-            {
-                cellButton.hoverScaleOverride = 1.05f;
-            }
-
-            // 2026-10-26：所有商品横条强制使用同一张底图。
-            // 之前左右两列出现不同外观（右边有内嵌亮边、左边没有），
-            // 说明某条分支改过 background.sprite（selected / disabled 都会换图）。
-            // 这里统一钉死，不依赖按钮状态。
-            ForceStockBackground(button, resolved);
-
-            Text label = button.GetComponentInChildren<Text>(true);
-            if (label != null)
-            {
-                label.text = ResolveItemName(item);
-                label.alignment = TextAnchor.MiddleLeft;
-                // 2026-10-27：名字此前用 ButtonText 的 24 号字塞进 28 高的框，
-                // 像素字一行就要 30+ px，被 verticalOverflow=Truncate 整行裁掉 ——
-                // 表现就是「商品名字没显示」。格子布局下给足 34 高，字号 20。
-                // 木牌有 5px 的上边框（九宫格拉伸后约 9px），内容从 -10 起会被压住，
-                // 统一往下挪到 -24。
-                // 2026-10-28（T6）：格子 372→292，格内四件套整体左移收窄。
-                SetRect(label.rectTransform, new Vector2(74f, -24f), new Vector2(150f, 34f), new Vector2(0f, 1f));
-                GameUiStyle.ApplyPixelText(label, resolved, GameUiTextStyle.ButtonText, true);
-                label.fontSize = 18;
-            }
-
-            // 第三个参数是染色：原来传 inverseText（深色），图标被整体压暗，
-            // 在深棕横条上等于看不见。图标应该保持原色。
-            CreateStockIcon("ItemIcon", rect, ResolveItemSprite(item, resolved), new Vector2(14f, -28f), new Vector2(52f, 52f), Color.white);
-
-            Text priceText = CreateText("Price", rect, "$" + ShopPurchaseService.ResolvePrice(item), 15, FontStyle.Bold, TextAnchor.MiddleRight);
-            // 2026-10-27：价格贴着格子右边缘，$98 这种三位数看起来溢出。
-            // 框右边缘从 358 收到 344，字号 18 -> 16。
-            // 2026-10-28（T6）：格子缩到 292，价格右边界跟着收到 278。
-            SetRect(priceText.rectTransform, new Vector2(214f, -24f), new Vector2(64f, 34f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(priceText, resolved, GameUiTextStyle.StatText, true);
-            priceText.fontSize = 15;
-            priceText.color = resolved.gold;
-
-            Text detailText = CreateText("Detail", rect, BuildStockDetail(item), 14, FontStyle.Normal, TextAnchor.UpperLeft);
-            // 效果说明原来 12 号（SmallText 样式），用户反馈偏小，提到 14。
-            // 2026-10-28（T6）：格子宽 292，扣掉图标列后还有 204，够放两行。
-            SetRect(detailText.rectTransform, new Vector2(74f, -62f), new Vector2(204f, 50f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(detailText, resolved, GameUiTextStyle.SmallText, true);
-            detailText.fontSize = 14;
-            detailText.lineSpacing = 1f;
-
-            bool affordable = CanAfford(item);
-            Text statusText = CreateText("Status", rect, affordable ? "可购买" : "金钱不足", 14, FontStyle.Bold, TextAnchor.MiddleRight);
-            // 2026-10-28：状态字原来是 x=278 宽 66（右边缘 344），这是 T6 把格子从 372
-            // 缩到 292 后漏改的坐标 —— 文字右对齐到格子外 52px，第三列直接被屏幕裁掉，
-            // 用户看到的就是「可购买飞出去了」。改成占满内容区（74..274，右对齐），
-            // 与价格列（214..278）同一条右边线，整块落在格子内。
-            SetRect(statusText.rectTransform, new Vector2(74f, -118f), new Vector2(200f, 26f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(statusText, resolved, GameUiTextStyle.SmallText, true);
-            statusText.fontSize = 13;
-            statusText.color = affordable ? resolved.success : resolved.danger;
-        }
-
-        private void RefreshCardList()
-        {
             ClearCardList();
-            if (cardListRoot == null)
+            markers.Clear();
+            bool cards = currentTab == 1;
+            int total = cards ? shopCards.Count : stockItems.Count;
+            int last = Mathf.Max(0, (total - 1) / MaxVisibleStockItems);
+            if (cards) cardPage = Mathf.Clamp(cardPage, 0, last);
+            else stockPage = Mathf.Clamp(stockPage, 0, last);
+            int start = (cards ? cardPage : stockPage) * MaxVisibleStockItems;
+            int count = Mathf.Min(MaxVisibleStockItems, total - start);
+            RectTransform parent = cards ? cardListRoot : stockListRoot;
+            if (count == 0)
             {
+                DeskCollectionUi.Label(parent, "Empty", 0, 0, StockListWidth, StockListHeight,
+                    "今天没有商品。", 18, DeskCollectionUi.Muted, TextAnchor.MiddleCenter);
+                ResetCounterVisit();
                 return;
             }
-
-            EnsureDefaultStock();
-            if (shopCards.Count == 0)
+            if (selectedIndex < start || selectedIndex >= start + count ||
+                (cards ? selectedCard != shopCards[selectedIndex] : selectedItem != stockItems[selectedIndex]))
             {
-                Text emptyText = CreateText("CardEmpty", cardListRoot, "今日暂无卡牌出售。", 16, FontStyle.Normal, TextAnchor.UpperLeft);
-                SetRect(emptyText.rectTransform, Vector2.zero, new Vector2(560f, 28f), new Vector2(0f, 1f));
-                GameUiStyle.ApplyPixelText(emptyText, theme, GameUiTextStyle.Body);
-                return;
+                ResetCounterVisit();
+                selectedIndex = start;
+                selectedItem = cards ? null : stockItems[start];
+                selectedCard = cards ? shopCards[start] : null;
             }
-
-            int pageCount = Mathf.Max(1, (shopCards.Count + MaxVisibleStockItems - 1) / MaxVisibleStockItems);
-            cardPage = Mathf.Clamp(cardPage, 0, pageCount - 1);
-            int start = cardPage * MaxVisibleStockItems;
-            int count = Mathf.Min(MaxVisibleStockItems, shopCards.Count - start);
             for (int i = 0; i < count; i++)
             {
-                int col = i % StockColumns;
-                int row = i / StockColumns;
-                Button cardButton = CreateCardButton(shopCards[start + i], start + i);
-                RectTransform rect = cardButton.transform as RectTransform;
-                SetRect(rect,
-                    new Vector2(col * (StockColumnWidth + StockColumnGap), -row * (StockRowHeight + StockRowSpacing)),
-                    new Vector2(StockColumnWidth, StockRowHeight),
-                    new Vector2(0f, 1f));
+                int index = start + i;
+                BuildMerchandise(parent, index, i, count, cards ? null : stockItems[index], cards ? shopCards[index] : null);
             }
-
-            // 翻页后不再需要「还有 N 张未显示」提示
         }
 
-        private Button CreateCardButton(CardData card, int index)
+        private Sprite ProductArt(ItemData item, CardData card)
         {
-            Button button = CreateButton("ShopCard_" + index, cardListRoot, ResolveCardName(card), Vector2.zero, new Vector2(StockColumnWidth, StockRowHeight), new Vector2(0f, 1f));
-            button.interactable = CanAffordCard(card);
-            CardData captured = card;
-            button.onClick.AddListener(() => PurchaseCard(captured));
-            ConfigureCardButton(button, card);
-            return button;
+            var resolved = GameUiStyle.ResolveTheme(theme);
+            if (card != null) return ResolveCardSprite(card, resolved);
+            if (item == null) return null;
+            return CampusJournalUi.ItemIcon(item, null) ?? DeskCollectionUi.SupplyIcon(item.itemId) ?? resolved.inventoryIcon;
         }
 
-        private void ConfigureCardButton(Button button, CardData card)
+        private string Amount(int price) => CampusWeekEconomy.IsWeek(sessionState) ? "¥" + price : price + " 金";
+
+        private string Blocked(ItemData item, CardData card)
         {
-            if (button == null)
+            if (sessionState?.playerState == null) return "暂无可用余额";
+            if (CampusWeekEconomy.IsWeek(sessionState))
+                return CampusWeekEconomy.BlockReason(sessionState, item, weekLibrary);
+            if (card == null && item == null) return "商品缺货";
+            int price = card != null ? ShopPurchaseService.ResolveCardPrice(card) : ShopPurchaseService.ResolvePrice(item);
+            return sessionState.playerState.money < price ? "余额不足" : null;
+        }
+
+        private void BuildMerchandise(RectTransform parent, int index, int slot, int count, ItemData item, CardData card)
+        {
+            bool isCard = currentTab == 1;
+            bool gallery = count <= StockColumns;
+            bool single = count == 1;
+            float width = single ? StockListWidth : count == 2 ? (StockListWidth - StockColumnGap) * .5f : StockColumnWidth;
+            float height = gallery ? StockListHeight : StockRowHeight;
+            float left = slot % StockColumns * (width + StockColumnGap);
+            float top = slot / StockColumns * (StockRowHeight + StockRowSpacing);
+            string title = isCard ? ResolveCardName(card) : ResolveItemName(item);
+            int price = isCard ? ShopPurchaseService.ResolveCardPrice(card) : ShopPurchaseService.ResolvePrice(item);
+            string reason = Blocked(item, card);
+            var rect = PrototypeUiKit.Place(parent, (isCard ? "ShopCard_" : "ShopItem_") + index, left, top, width, height);
+            var button = CampusJournalUi.Button(rect);
+            button.onClick.AddListener(() => Pick(index, item, card));
+            // 缺钱或售罄也可以读说明；只有收银按钮有扣款权。
+            button.interactable = item != null || card != null;
+            var mark = PrototypeUiKit.Solid(rect, "Selected", 3, 3, width - 6, 5, DeskCollectionUi.Rust);
+            markers.Add(mark.gameObject);
+            float picture = single ? 192 : gallery ? 112 : 64;
+            float x = single ? 54 : gallery ? (width - picture) / 2 : 12;
+            float y = single ? 74 : gallery ? 46 : 31;
+            var mount = PrototypeUiKit.Solid(rect, "MerchandiseFrame", x - 4, y - 4, picture + 8,
+                picture + 8, DeskCollectionUi.Paper).rectTransform;
+            CreateStockIcon(isCard ? "CardIcon" : "ItemIcon", mount, ProductArt(item, card),
+                new Vector2(4, -4), new Vector2(picture, picture), Color.white);
+            float textLeft = single ? 292 : gallery ? 16 : 88;
+            float textWidth = width - textLeft - 14;
+            TextAnchor align = gallery && !single ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            var nameLabel = DeskCollectionUi.Label(rect, "Text", textLeft, single ? 108 : gallery ? 182 : 12,
+                textWidth, gallery ? 39 : 33, title, single ? 27 : gallery ? 21 : 17, DeskCollectionUi.Ink, align, true);
+            nameLabel.resizeTextForBestFit = true;
+            nameLabel.resizeTextMinSize = 13;
+            nameLabel.resizeTextMaxSize = nameLabel.fontSize;
+            string info = isCard ? BuildCardDetail(card) : BuildStockDetail(item);
+            if (CampusWeekEconomy.IsWeek(sessionState) && item != null) info = item.description;
+            DeskCollectionUi.Label(rect, "Detail", textLeft, single ? 160 : gallery ? 223 : 44,
+                textWidth, gallery ? 70 : 79, info, gallery ? 16 : 14, DeskCollectionUi.Muted, align);
+            var strip = PrototypeUiKit.Solid(rect, "ShelfLabel", 9, height - 48, width - 18, 38, DeskCollectionUi.Toast).rectTransform;
+            DeskCollectionUi.Label(strip, "Price", 8, 1, 70, 36, Amount(price), 17, DeskCollectionUi.Ink,
+                TextAnchor.MiddleLeft, true);
+            DeskCollectionUi.Label(strip, "Status", 76, 1, width - 101, 36,
+                reason ?? "查看详情", 14, reason == null ? DeskCollectionUi.Rust : CampusJournalUi.Theme.danger, TextAnchor.MiddleRight);
+            DeskCollectionUi.ShelfTone(button, false);
+        }
+
+        private void Pick(int index, ItemData item, CardData card)
+        {
+            if (!panelRoot.activeSelf) return;
+            if (checkoutArmed && selectedIndex == index && selectedItem == item && selectedCard == card)
             {
+                ConfirmPurchase();
                 return;
             }
-
-            RectTransform rect = button.transform as RectTransform;
-            if (rect == null)
-            {
-                return;
-            }
-
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-
-            PixelButton cellButton = button.GetComponent<PixelButton>();
-            if (cellButton != null)
-            {
-                cellButton.hoverScaleOverride = 1.05f;
-            }
-
-            ForceStockBackground(button, resolved);
-
-            Text label = button.GetComponentInChildren<Text>(true);
-            if (label != null)
-            {
-                label.text = ResolveCardName(card);
-                label.alignment = TextAnchor.MiddleLeft;
-                // 木牌有 5px 的上边框（九宫格拉伸后约 9px），内容从 -10 起会被压住，
-                // 统一往下挪到 -24。
-                // 2026-10-28：名字宽度 190 → 118，右边缘收到 210，给价格（214 起）让位。
-                SetRect(label.rectTransform, new Vector2(92f, -24f), new Vector2(118f, 34f), new Vector2(0f, 1f));
-                GameUiStyle.ApplyPixelText(label, resolved, GameUiTextStyle.ButtonText, true);
-                label.fontSize = 20;
-            }
-
-            // 卡牌素材是竖版，给 64x84 让它像一张牌立在格子里。
-            CreateStockIcon("CardIcon", rect, ResolveCardSprite(card, resolved), new Vector2(16f, -22f), new Vector2(60f, 80f), Color.white);
-
-            Text priceText = CreateText("Price", rect, "$" + ShopPurchaseService.ResolveCardPrice(card), 15, FontStyle.Bold, TextAnchor.MiddleRight);
-            // 2026-10-27：价格贴着格子右边缘，$98 这种三位数看起来溢出。
-            // 框右边缘从 358 收到 344，字号 18 -> 16。
-            // 2026-10-28：价格右边缘原来到 344（格子只有 292），与道具页的 214..278 对齐。
-            SetRect(priceText.rectTransform, new Vector2(214f, -24f), new Vector2(60f, 34f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(priceText, resolved, GameUiTextStyle.StatText, true);
-            priceText.fontSize = 16;
-            priceText.color = resolved.gold;
-
-            Text detailText = CreateText("Detail", rect, BuildCardDetail(card), 14, FontStyle.Normal, TextAnchor.UpperLeft);
-            // 2026-10-28：detail 原来 92 宽 268（右边缘 360），超出格子 68px；
-            // 收到 84..274，与道具页同一条右边线。
-            SetRect(detailText.rectTransform, new Vector2(84f, -62f), new Vector2(190f, 50f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(detailText, resolved, GameUiTextStyle.SmallText, true);
-            detailText.fontSize = 14;
-            detailText.lineSpacing = 1f;
-
-            bool affordable = CanAffordCard(card);
-            Text statusText = CreateText("Status", rect, affordable ? "可购买" : "金钱不足", 14, FontStyle.Bold, TextAnchor.MiddleRight);
-            // 2026-10-28：与道具页同一个漏改，收到格子内（84..274）。
-            SetRect(statusText.rectTransform, new Vector2(84f, -118f), new Vector2(190f, 26f), new Vector2(0f, 1f));
-            GameUiStyle.ApplyPixelText(statusText, resolved, GameUiTextStyle.SmallText, true);
-            statusText.fontSize = 13;
-            statusText.color = affordable ? resolved.success : resolved.danger;
+            selectedIndex = index;
+            selectedItem = item;
+            selectedCard = card;
+            string blocked = Blocked(item, card);
+            purchaseComplete = false;
+            checkoutArmed = blocked == null;
+            int price = card != null ? ShopPurchaseService.ResolveCardPrice(card) : ShopPurchaseService.ResolvePrice(item);
+            SetFeedback(blocked ?? "确认支付 " + Amount(price) + "？\n点击下方按钮或再点一次商品。", checkoutArmed);
+            Sfx.Ui.Click();
+            RefreshTicket();
         }
 
-        private void PurchaseCard(CardData card)
+        private void RefreshTicket()
         {
-            ShopCardPurchaseResult result = purchaseService.TryPurchaseCard(card, sessionState);
-            SetCardFeedback(result);
-            if (result.success)
-            {
-                Sfx.World.Coin();
-            }
-
-            if (result.success && hudView != null)
-            {
-                hudView.Refresh();
-            }
-
-            Refresh();
-        }
-
-        private void SetCardFeedback(ShopCardPurchaseResult result)
-        {
-            if (feedbackText == null)
-            {
-                return;
-            }
-
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            Color color = result != null && result.success ? resolved.success : resolved.danger;
-            string hex = ColorUtility.ToHtmlStringRGB(color);
-            string message = result == null || string.IsNullOrEmpty(result.message) ? "购买处理失败。" : result.message;
-            feedbackText.text = "<color=#" + hex + ">" + message + "</color>";
-        }
-
-        private bool CanAffordCard(CardData card)
-        {
-            GameSessionState state = ResolveSession();
-            if (state == null || state.playerState == null)
-            {
-                return false;
-            }
-
-            return state.playerState.money >= ShopPurchaseService.ResolveCardPrice(card);
+            int offset = (currentTab == 0 ? stockPage : cardPage) * MaxVisibleStockItems;
+            for (int i = 0; i < markers.Count; i++) markers[i].SetActive(i + offset == selectedIndex);
+            bool has = selectedItem != null || selectedCard != null;
+            bool card = selectedCard != null;
+            string reason = Blocked(selectedItem, selectedCard);
+            if (reason != null) checkoutArmed = false;
+            int cash = sessionState?.playerState?.money ?? 0;
+            int cost = card ? ShopPurchaseService.ResolveCardPrice(selectedCard) : ShopPurchaseService.ResolvePrice(selectedItem);
+            ticketStatus.text = purchaseComplete ? "购物小票   /   已支付" : checkoutArmed ? "购物小票   /   待确认" : "商品详情";
+            ApplyIcon(ticketIcon, ProductArt(selectedItem, selectedCard), Color.white);
+            ticketTitle.text = !has ? "货架空了" : card ? ResolveCardName(selectedCard) : ResolveItemName(selectedItem);
+            ticketOwned.text = !has ? "" : card ? GetRarityLabel(selectedCard.rarity) + "  /  费用 " + selectedCard.cost
+                : selectedItem.itemId == CampusWeekEconomy.Snack ? "立即食用  /  每日一份"
+                : GetItemTypeLabel(selectedItem.itemType) + "  /  背包已有 " + InventoryModel.CountOf(sessionState, selectedItem) + " 件";
+            ticketDescription.text = !has ? "" : card ? selectedCard.description : selectedItem.description;
+            ticketPrice.text = has ? Amount(cost) : "—";
+            ticketBalance.text = !has || reason != null || purchaseComplete ? "现有余额    " + Amount(cash)
+                : "结账后    " + Amount(cash) + "  →  " + Amount(cash - cost);
+            checkout.interactable = has && checkoutArmed && reason == null;
+            checkout.GetComponentInChildren<Text>(true).text = !has ? "暂无商品" : reason ??
+                (checkoutArmed ? "确认支付  " + Amount(cost) : purchaseComplete ? "已购买" : "请先点选商品");
         }
 
         private static string ResolveCardName(CardData card)
@@ -905,71 +766,34 @@ namespace StudentGrowth
             portraitImage = null;
 
             panelRect.sizeDelta = new Vector2(PanelWidth, ShopPanelHeight);
+            Action pendingClose = closeCallback;
+            closeCallback = null;
             BuildDefaultLayout(originalParent as RectTransform);
+            closeCallback = pendingClose;
         }
 
-        /// <summary>
-        /// 幂等把面板撑到含卡牌区的高度，并补齐缺失的卡牌列表节点。
-        /// 场景里已序列化的 MapShopView 实例不会再走 BuildDefaultLayout，
-        /// 没有这一步就会出现「加了卡牌但界面上看不到」。
-        /// </summary>
         private void EnsureLayoutExpanded()
         {
-            if (panelRoot == null)
-            {
-                return;
-            }
+            if (panelRoot == null || !(panelRoot.transform is RectTransform panel)) return;
+            if (ticket == null || stockListRoot == null || cardListRoot == null || tabItemButton == null ||
+                tabCardButton == null || !Mathf.Approximately(panel.sizeDelta.x, PanelWidth) ||
+                !Mathf.Approximately(stockListRoot.sizeDelta.x, StockListWidth))
+                RebuildLayout(panel);
+            LayoutTopBar(panel);
+        }
 
-            RectTransform panelRect = panelRoot.transform as RectTransform;
-            if (panelRect == null)
-            {
-                return;
-            }
+        private void OnRectTransformDimensionsChange()
+        {
+            if (counterModal == null && ticket != null && isActiveAndEnabled) FitCounter();
+        }
 
-            // 2026-10-26：三列改版后，场景里序列化的旧实例（620x660 单列布局）
-            // 不会走 BuildDefaultLayout，只补高度是修不好的——旧高度 660 反而
-            // 比新高度 400 大，连高度判断都过不了。这里按面板宽度判定版本，
-            // 不是 1200 就拆掉子节点整体重建。
-            if (!Mathf.Approximately(panelRect.sizeDelta.x, PanelWidth))
-            {
-                RebuildLayout(panelRect);
-                return;
-            }
-
-            // 2026-10-28（T6）：加立绘列后列表区从 1160 缩到 920、左边界 20 → 260。
-            // 面板宽度没变，所以上面的版本判定抓不到这种旧实例，这里按列表宽度补一刀。
-            if (stockListRoot == null || !Mathf.Approximately(stockListRoot.sizeDelta.x, StockListWidth))
-            {
-                RebuildLayout(panelRect);
-                return;
-            }
-
-            if (panelRect != null && panelRect.sizeDelta.y < ShopPanelHeight)
-            {
-                panelRect.sizeDelta = new Vector2(panelRect.sizeDelta.x, ShopPanelHeight);
-            }
-
-            if (cardSectionTitle == null && panelRect != null)
-            {
-                cardSectionTitle = CreateText("CardSectionTitle", panelRect, "卡牌", 18, FontStyle.Bold, TextAnchor.MiddleLeft);
-                SetRect(cardSectionTitle.rectTransform, new Vector2(24f, CardSectionTitleTop), new Vector2(572f, 22f), new Vector2(0f, 1f));
-                // 卡牌已改成页签共用列表区，这个旧标题必须藏起来：它落在列表区下方，
-                // 18 号字塞进 22 高的框会被裁成一条绿色横带（截图里那条绿线就是它）。
-                cardSectionTitle.gameObject.SetActive(false);
-            }
-
-            if (cardListRoot == null && panelRect != null)
-            {
-                GameObject cardListObject = new GameObject("CardList", typeof(RectTransform));
-                cardListRoot = cardListObject.transform as RectTransform;
-                cardListRoot.SetParent(panelRect, false);
-                // 卡牌已改成页签共用列表区，兜底也按同一块区域建，不要再退回旧版上下堆叠坐标。
-                SetRect(cardListRoot, new Vector2(20f, -124f), new Vector2(1160f, 344f), new Vector2(0f, 1f));
-            }
-
-            // 关闭按钮也归位：场景里序列化的是旧版小尺寸，右边缘会被面板裁掉一半。
-            // 坐标统一由 LayoutTopBar 推导，不要再在这里写死旧版数字（会挪到顶栏中间）。
-            LayoutTopBar(panelRect);
+        private void FitCounter()
+        {
+            if (panelRoot == null || !(panelRoot.transform.parent is RectTransform viewport)) return;
+            Vector2 size = viewport.rect.size;
+            if (size.x < 48 || size.y < 48) return;
+            float factor = Mathf.Min(1f, Mathf.Min((size.x - 36f) / PanelWidth, (size.y - 36f) / ShopPanelHeight));
+            panelRoot.transform.localScale = new Vector3(factor, factor, 1f);
         }
 
         /// <summary>
@@ -990,53 +814,90 @@ namespace StudentGrowth
 
             if (moneyIcon != null)
             {
-                SetRect(moneyIcon.rectTransform, new Vector2(iconLeft, -28f), new Vector2(MoneyIconSize, MoneyIconSize), new Vector2(0f, 1f));
+                SetRect(moneyIcon.rectTransform, new Vector2(iconLeft, -25f), new Vector2(MoneyIconSize, MoneyIconSize), Vector2.up);
             }
 
             if (moneyText != null)
             {
-                SetRect(moneyText.rectTransform, new Vector2(moneyLeft, -24f), new Vector2(MoneyTextWidth, 36f), new Vector2(0f, 1f));
+                SetRect(moneyText.rectTransform, new Vector2(moneyLeft, -17f), new Vector2(MoneyTextWidth, 44f), Vector2.up);
             }
 
             if (closeButton != null)
             {
-                SetRect(closeButton.transform as RectTransform, new Vector2(closeLeft, -20f), new Vector2(CloseButtonWidth, CloseButtonHeight), new Vector2(0f, 1f));
+                SetRect(closeButton.transform as RectTransform, new Vector2(closeLeft, -16f), new Vector2(CloseButtonWidth, CloseButtonHeight), Vector2.up);
             }
         }
 
-        private void Purchase(ItemData item)
+        private void ConfirmPurchase()
         {
-            ShopPurchaseResult result = purchaseService.TryPurchase(item, sessionState);
-            SetFeedback(result);
-            if (result.success)
+            if (!checkoutArmed || panelRoot == null || !panelRoot.activeSelf) return;
+            // UI 只发一次确认。余额、限购、入包、精力和卡组仍由正式交易服务重新校验并结算。
+            checkoutArmed = false;
+            bool success;
+            string message;
+            if (selectedCard != null)
+            {
+                var result = purchaseService.TryPurchaseCard(selectedCard, sessionState);
+                success = result.success;
+                message = result.message;
+            }
+            else
+            {
+                var result = purchaseService.TryPurchase(selectedItem, sessionState, weekLibrary);
+                success = result.success;
+                message = result.message;
+            }
+            purchaseComplete = success;
+            SetFeedback(message, success);
+            if (success)
             {
                 Sfx.World.Coin();
+                if (hudView != null) hudView.Refresh();
             }
-
-            if (result.success && hudView != null)
-            {
-                hudView.Refresh();
-            }
-
+            else Sfx.Ui.Error();
             Refresh();
         }
 
-        private void SetFeedback(ShopPurchaseResult result)
+        private void ResetCounterVisit()
         {
-            if (feedbackText == null)
-            {
-                return;
-            }
+            selectedIndex = -1;
+            selectedCard = null;
+            selectedItem = null;
+            checkoutArmed = false;
+            purchaseComplete = false;
+            SetText(feedbackText, string.Empty);
+        }
 
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            Color color = result != null && result.success ? resolved.success : resolved.danger;
-            string hex = ColorUtility.ToHtmlStringRGB(color);
-            string message = result == null || string.IsNullOrEmpty(result.message) ? "购买处理失败。" : result.message;
-            feedbackText.text = "<color=#" + hex + ">" + message + "</color>";
+        private void SetFeedback(string message, bool success)
+        {
+            if (feedbackText == null) return;
+            feedbackText.color = success ? DeskCollectionUi.Rust : CampusJournalUi.Theme.danger;
+            feedbackText.text = string.IsNullOrEmpty(message) ? "购买处理失败。" : message;
         }
 
         private void EnsureDefaultStock()
         {
+            if (CampusWeekEconomy.IsWeek(ResolveSession()))
+            {
+                stockItems.Clear();
+                shopCards.Clear();
+                string[] ids = weekLibrary
+                    ? new [] { CampusWeekEconomy.Workbook }
+                    : new [] { CampusWeekEconomy.Snack, CampusWeekEconomy.Bookmark, CampusWeekEconomy.PencilCase };
+                foreach (string id in ids)
+                {
+                    var item = CampusWeekEconomy.Load(id);
+                    if (item != null) stockItems.Add(item);
+                }
+                campusStockLoaded = true;
+                return;
+            }
+            if (campusStockLoaded)
+            {
+                stockItems.Clear();
+                shopCards.Clear();
+                campusStockLoaded = false;
+            }
             if (stockItems.Count == 0)
             {
                 stockItems.AddRange(MvpSampleDataFactory.CreateDefaultShopItems());
@@ -1048,29 +909,19 @@ namespace StudentGrowth
             }
         }
 
-        private bool CanAfford(ItemData item)
-        {
-            GameSessionState state = ResolveSession();
-            if (state == null || state.playerState == null)
-            {
-                return false;
-            }
-
-            return state.playerState.money >= ShopPurchaseService.ResolvePrice(item);
-        }
 
         private string ResolveMoneyText()
         {
             GameSessionState state = ResolveSession();
             int money = state == null || state.playerState == null ? 0 : state.playerState.money;
-            return money.ToString();
+            return CampusWeekEconomy.IsWeek(state) ? "¥" + money : money.ToString();
         }
 
         private string BuildDescriptionText()
         {
-            // 2026-10-27：原来用 Section + Row 拼两行富文本，第二行在像素字体下
-            // 渲染成一条实心色带（看起来像装饰线）。描述区不需要富文本，改单行纯文本。
-            return "道具进背包，卡牌进主卡组；消耗品在背包使用，被动道具战斗时生效。";
+            if (CampusWeekEconomy.IsWeek(ResolveSession()))
+                return weekLibrary ? "练习册带回家后，可在书房使用。" : "吃的当场用，文具放进背包。";
+            return currentTab == 0 ? "道具放进背包后，可在背包查看用法。" : "购买的卡牌会加入主卡组。";
         }
 
         private static string ResolveItemName(ItemData item)
@@ -1114,141 +965,29 @@ namespace StudentGrowth
 
         public void ApplyStyle()
         {
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            // 原型商店是深木底、金描边、纸色文字，不用带旧配色的面板贴图。
+            if (panelStyle != null)
+            {
+                panelStyle.applyOnAwake = false;
+                panelStyle.enabled = false;
+            }
+
             Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
             if (background != null)
             {
-                background.sprite = GameUiStyle.GetSolidSprite();
-                background.type = Image.Type.Simple;
-                background.color = PrototypeUiKit.WoodDark;
-                background.raycastTarget = true;
-                if (panelRoot.transform is RectTransform)
-                {
-                    PrototypeUiKit.AddOutline((RectTransform)panelRoot.transform, PrototypeUiKit.Gold, 1f);
-                }
+                CampusJournalUi.ApplyWindow(background, DeskCollectionUi.Paper);
             }
-
-            ApplyShopText(titleText, 24, PrototypeUiKit.Gold, true);
-            ApplyShopText(cardSectionTitle, 12, PrototypeUiKit.Paper, true);
-            ApplyShopText(moneyText, 18, PrototypeUiKit.Gold, true);
-            ApplyShopText(descriptionText, 12, PrototypeUiKit.Paper, false);
-            ApplyShopText(feedbackText, 12, PrototypeUiKit.Paper, false);
-            ApplyButton(closeButton);
-            // 关闭按钮同样走纯色底：贴图版在浅色面板上只剩细边，用户反馈「关闭按钮不明显」。
-            EnsureRowReadable(closeButton);
-
-            if (stockListRoot != null)
-            {
-                Button[] buttons = stockListRoot.GetComponentsInChildren<Button>(true);
-                for (int i = 0; i < buttons.Length; i++)
-                {
-                    ApplyButton(buttons[i]);
-                    EnsureRowReadable(buttons[i]);
-                }
-            }
-
-            if (cardListRoot != null)
-            {
-                Button[] cardButtons = cardListRoot.GetComponentsInChildren<Button>(true);
-                for (int i = 0; i < cardButtons.Length; i++)
-                {
-                    ApplyButton(cardButtons[i]);
-                    EnsureRowReadable(cardButtons[i]);
-                }
-            }
+            ApplyShopText(titleText, 24, DeskCollectionUi.Ivory);
+            ApplyShopText(moneyText, 24, DeskCollectionUi.Honey);
+            if (closeButton != null) DeskCollectionUi.Tone(closeButton);
         }
 
-        /// <summary>
-        /// 商品行按钮的可读性兜底。
-        ///
-        /// 2026-10-23 用户截图反馈「商品没有图标和名字」。原因：按钮贴图在浅色面板上
-        /// Sliced 之后只剩一条细边，而行标题用的是 ButtonText + inverse 的浅色字，
-        /// 落在浅底上几乎不可见。这里把行按钮换成纯色底 + 高对比前景，不再依赖贴图。
-        /// </summary>
-        private void EnsureRowReadable(Button button)
+        private static void ApplyShopText(Text label, int fontSize, Color color)
         {
-            if (button == null)
-            {
-                return;
-            }
-
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-
-            // 商品横条 / 卡牌横条走 hoverOnlyVisual：底图由 ForceStockBackground 钉死，
-            // 这里再刷成纯色会把带内嵌亮边的木牌冲掉。
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null && pixelButton.hoverOnlyVisual)
-            {
-                return;
-            }
-
-            Image background = button.targetGraphic as Image;
-            if (background != null)
-            {
-                background.sprite = null;
-                background.type = Image.Type.Simple;
-                background.color = resolved.buttonNormal;
-            }
-
-            Text label = button.GetComponentInChildren<Text>(true);
             if (label != null)
             {
-                label.color = resolved.inverseText;
+                label.fontStyle = FontStyle.Normal;
+                CampusJournalUi.ApplyLabel(label, fontSize, color);
             }
-        }
-
-        private static void ApplyShopText(Text label, int fontSize, Color color, bool bold)
-        {
-            if (label == null)
-            {
-                return;
-            }
-
-            label.font = GameUiStyle.ResolveTheme(null).ResolveFont();
-            label.fontSize = fontSize;
-            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-            label.color = color;
-        }
-
-        private void ApplyShopSprite(UIThemeConfig resolved)
-        {
-            Image background = panelStyle == null ? null : panelStyle.background;
-            if (background == null || resolved.shopPanelSprite == null)
-            {
-                return;
-            }
-
-            background.sprite = resolved.shopPanelSprite;
-            background.type = Image.Type.Sliced;
-            GameUiStyle.ApplyPanelSprite(background, resolved.shopPanelSprite, resolved.panelBackground);
-        }
-
-        private void ApplyButton(Button button)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                pixelButton.theme = theme;
-                if (pixelButton.hoverOnlyVisual)
-                {
-                    // 底图由 ForceStockBackground 钉死（带内嵌亮边的木牌），
-                    // 这里若走 ApplyStyle 会被主题默认底图覆盖，只剩纯色。
-                    GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
-                    return;
-                }
-
-                pixelButton.ApplyStyle();
-                return;
-            }
-
-            GameUiStyle.ApplyButton(button, button.targetGraphic as Image, theme);
-            GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
         }
 
         private void ResolveReferences()
@@ -1296,15 +1035,6 @@ namespace StudentGrowth
             }
         }
 
-        private static string Section(string value)
-        {
-            return "<color=" + HeaderColor + ">■ " + value + "</color>\n";
-        }
-
-        private static string Row(string label, string value)
-        {
-            return "<color=" + LabelColor + ">" + label + "</color>  <color=" + ValueColor + ">" + value + "</color>";
-        }
 
         private static Image CreateIcon(string name, RectTransform parent)
         {
@@ -1316,42 +1046,6 @@ namespace StudentGrowth
             image.preserveAspect = true;
             image.enabled = false;
             return image;
-        }
-
-        /// <summary>
-        /// 解析道具图标：优先 imagePath，其次 ItemData.icon，再退到
-        /// GameArtAssetCatalog 的 Resources 约定路径，最后用主题通用图标兜底。
-        /// 运行时 CreateInstance 出来的道具 icon 字段是 null，只查它必然全空。
-        /// </summary>
-        private static Sprite ResolveItemSprite(ItemData item, UIThemeConfig resolved)
-        {
-            if (item == null)
-            {
-                return resolved.inventoryIcon;
-            }
-
-            Sprite loaded = LoadIconSprite(item.imagePath);
-            if (loaded != null)
-            {
-                return loaded;
-            }
-
-            if (item.icon != null)
-            {
-                return item.icon;
-            }
-
-            if (!string.IsNullOrEmpty(item.itemId)
-                && GameArtAssetCatalog.TryGetItemIconPath(item.itemId, out string catalogPath))
-            {
-                loaded = LoadIconSprite(catalogPath);
-                if (loaded != null)
-                {
-                    return loaded;
-                }
-            }
-
-            return resolved.inventoryIcon;
         }
 
         /// <summary>解析卡牌图标，顺序同道具。</summary>
@@ -1390,86 +1084,6 @@ namespace StudentGrowth
         private static Sprite LoadIconSprite(string assetPath)
         {
             return GameArtAssetCatalog.LoadSprite(assetPath);
-        }
-
-        /// <summary>
-        /// 把商品横条的底图钉死成主题的 buttonSprite（Sliced 九宫格），
-        /// 不随 selected / interactable 状态换图。买不起用整体压暗表示，
-        /// 不改底图本身，保证 6 个横条外观一致。
-        /// </summary>
-        private static void ForceStockBackground(Button button, UIThemeConfig resolved)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            Image background = button.targetGraphic as Image;
-            if (background == null)
-            {
-                return;
-            }
-
-            // 2026-11-03：原型格子是 9 色平涂，不再用带旧配色的木牌九宫格。
-            // 可购买是木底，买不起压到深木；悬停由 PixelButton 的暖色提亮负责。
-            background.sprite = GameUiStyle.GetSolidSprite();
-            background.type = Image.Type.Simple;
-            background.color = button.interactable ? PrototypeUiKit.Wood : PrototypeUiKit.WoodDark;
-            background.pixelsPerUnitMultiplier = 1f;
-            PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
-
-            // hoverOnlyVisual 的按钮靠颜色做悬停反馈，必须知道「常态色」是哪一档
-            // （可购买是木色、买不起是深木），否则悬停一过就被刷回默认。
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                pixelButton.restingSprite = null;
-                pixelButton.hoverSprite = null;
-                pixelButton.SetRestingColor(background.color);
-            }
-        }
-
-        private static Sprite stockSkin;
-        private static bool stockSkinResolved;
-
-        /// <summary>
-        /// 取商店格子底图。只在第一次调用时读 Resources，之后走静态缓存
-        /// （每次翻页/切页签都会重建格子，不能反复 Load）。
-        /// </summary>
-        private static Sprite ResolveStockSkin(UIThemeConfig resolved)
-        {
-            if (!stockSkinResolved)
-            {
-                stockSkinResolved = true;
-                stockSkin = Resources.Load<Sprite>(StockSkinResourcePath);
-                if (stockSkin == null)
-                {
-                    Debug.LogWarning("[MapShopView] 找不到格子底图 Resources/" + StockSkinResourcePath
-                        + "，退回主题按钮图（会出现被拉粗的金色横条）。");
-                }
-            }
-
-            return stockSkin != null ? stockSkin : (resolved != null ? resolved.buttonSprite : null);
-        }
-
-        private static Sprite stockHoverSkin;
-        private static bool stockHoverSkinResolved;
-
-        /// <summary>取商店格子悬停底图，语义同 ResolveStockSkin。</summary>
-        private static Sprite ResolveStockHoverSkin(UIThemeConfig resolved)
-        {
-            if (!stockHoverSkinResolved)
-            {
-                stockHoverSkinResolved = true;
-                stockHoverSkin = Resources.Load<Sprite>(StockHoverSkinResourcePath);
-                if (stockHoverSkin == null)
-                {
-                    Debug.LogWarning("[MapShopView] 找不到格子悬停底图 Resources/" + StockHoverSkinResourcePath
-                        + "，退回主题按钮悬停图（会出现被拉粗的亮色横条）。");
-                }
-            }
-
-            return stockHoverSkin != null ? stockHoverSkin : (resolved != null ? resolved.buttonHoverSprite : null);
         }
 
         private static Image CreateStockIcon(string name, RectTransform parent, Sprite sprite, Vector2 anchoredPosition, Vector2 sizeDelta, Color color)
@@ -1522,67 +1136,6 @@ namespace StudentGrowth
             return text;
         }
 
-        private Button CreateButton(string name, RectTransform parent, string label, Vector2 anchoredPosition, Vector2 sizeDelta, Vector2 anchor)
-        {
-            GameObject buttonObject = new GameObject(name, typeof(RectTransform));
-            RectTransform rect = buttonObject.transform as RectTransform;
-            rect.SetParent(parent, false);
-            SetRect(rect, anchoredPosition, sizeDelta, anchor);
-
-            Image image = buttonObject.AddComponent<Image>();
-            Button button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            // Button 默认 ColorTint 会接管 image.color：鼠标移开后把颜色刷成
-            // normalColor（白），而 PixelButton 设的底色被覆盖，看起来就像
-            // 「选中后再也不恢复」。送礼面板同样显式关掉（GiftPickerView:248）。
-            button.transition = Selectable.Transition.None;
-
-            Text text = CreateText("Text", rect, label, 16, FontStyle.Bold, TextAnchor.MiddleCenter);
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = Vector2.zero;
-            text.rectTransform.offsetMax = Vector2.zero;
-
-            PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
-            pixelButton.background = image;
-            pixelButton.labelText = text;
-            pixelButton.theme = theme;
-            // 2026-10-27 用户要求：商店里「所有的都不要变绿，只保留鼠标悬停变亮」。
-            // 变绿的根因是 SetSelectedButtonVisual 在 selected 时换 button_selected.png，
-            // 而那张图是绿的——点击任何按钮都会触发 EventSystem 的选中态。
-            // 所以商店内所有按钮都走 hoverOnlyVisual：屏蔽 selected / pointerDown，
-            // 悬停用 button_normal -> button_hover 换图（棕 -> 暖金，这才是「变亮」）。
-            pixelButton.hoverOnlyVisual = true;
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            pixelButton.restingSprite = resolved.buttonSprite;
-            pixelButton.hoverSprite = resolved.buttonHoverSprite;
-            pixelButton.ApplyStyle();
-            return button;
-        }
-
-        /// <summary>翻页箭头：纯色小方块 + 悬停放大，不要木牌贴图（会和页签混淆）。</summary>
-        private void StylePagerButton(Button button)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                pixelButton.solidBackground = true;
-                pixelButton.hoverScaleOverride = 1.08f;
-                pixelButton.ApplyStyle();
-            }
-
-            Text label = button.GetComponentInChildren<Text>(true);
-            if (label != null)
-            {
-                label.fontSize = 22;
-                label.color = GameUiStyle.ResolveTheme(theme).inverseText;
-            }
-        }
 
         private void SetVisible(bool visible)
         {

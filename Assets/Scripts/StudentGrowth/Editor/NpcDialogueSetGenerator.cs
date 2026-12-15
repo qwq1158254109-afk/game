@@ -69,7 +69,7 @@ namespace StudentGrowth.Editor
                 text = "一起吃晚饭（消耗时间）",
                 useFallbackActivity = true
             });
-            CreateNpcDialogueSet("npc_shop_owner", "售货员", new DialogueOption
+            CreateNpcDialogueSet("npc_shop_owner", "小卖部大爷", new DialogueOption
             {
                 text = "看看货架（打开商店）",
                 openShop = true

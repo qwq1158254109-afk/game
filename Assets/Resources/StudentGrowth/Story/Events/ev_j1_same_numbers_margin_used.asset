@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_j1_same_numbers_margin_used
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_j1_same_numbers_margin_used
+  note: "为没做完的事留格后，真正完成一次书房整理计划才出现；不新增消耗。"
+  dialogue: {fileID: 11400000, guid: 82807466a02e4269bb19363b1129d4c9, type: 2}
+  stageIds:
+  - stage_j1_bad
+  minStageActionsUsed: 0
+  afterActivityId: activity_home_desk_plan
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "seen:ev_j1_same_numbers_blank_line_home"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "junior_same_numbers_margin_noted"
+  triggerRewards:
+  - battleTiming: 4
+    rewardType: 3
+    targetStat: 6
+    value: 1
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId:
+    flagKey: ""
+    description: "心情 +1"
+  priority: 55

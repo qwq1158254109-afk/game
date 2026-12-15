@@ -6,6 +6,9 @@ namespace StudentGrowth
     [DisallowMultipleComponent]
     public sealed class RpgPlayerController : MonoBehaviour
     {
+        // 16 px per footfall at 12 fps and scale 1.25: 1.875 world units/s.
+        // Keep the scene base speed for sprinting and the Animator run threshold.
+        private const float WalkSpeedScale = 1.875f / 3f;
         public float moveSpeed = 3f;
         public bool canMove = true;
         public Rigidbody2D body;
@@ -28,10 +31,16 @@ namespace StudentGrowth
         public KeyCode alternateRunKey = KeyCode.RightShift;
         public float runSpeedMultiplier = 2f;
 
+        // A room-specific foot surface. Other rooms still use their native 2D colliders.
+        public ICampusYardFloor YardFloor { get; set; }
         private Vector2 moveInput;
         private bool isRunning;
         private bool legacyInputBlocked;
         private bool visualScaleApplied;
+        private readonly System.Collections.Generic.Dictionary<MapInteractionTarget, SpriteRenderer> interactionHints = new();
+        private readonly System.Collections.Generic.HashSet<MapInteractionTarget> hintedNow = new();
+
+        private UnityEngine.SceneManagement.Scene hintScene;
 
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
         public bool IsMoving => canMove && moveInput.sqrMagnitude > 0f;
@@ -92,6 +101,122 @@ namespace StudentGrowth
             UpdateAnimator();
         }
 
+        // Preview only known, live interactions inside the opening's maps. The existing
+        // targeting rules still decide when E is usable and supply the action's exact label.
+        private void LateUpdate()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene != hintScene)
+            {
+                ClearCampusHints();
+                hintScene = scene;
+            }
+            hintedNow.Clear();
+            var state = GameBootstrapper.SharedSession;
+            if (!canMove || GameplayInputGate.IsBlocked || PauseMenuRuntime.BlocksGameplayNavigation ||
+                SceneTransitionManager.HasActiveTransition || !TaskBoardService.SchoolStart(state) ||
+                facingInteractor == null || facingInteractor.targets == null)
+            {
+                HideStaleCampusHints();
+                return;
+            }
+
+            foreach (var target in facingInteractor.targets)
+            {
+                if (target == null || !target.isActiveAndEnabled || target.interactionRange <= 0f ||
+                    !CanPreviewCampusTarget(state, target)) continue;
+                float range = target.interactionRange + 1.2f;
+                if (((Vector2)(target.transform.position - transform.position)).sqrMagnitude > range * range)
+                    continue;
+
+                if (!interactionHints.TryGetValue(target, out var mark) || mark == null)
+                {
+                    var pin = new GameObject("CampusInteractionHint") { hideFlags = HideFlags.DontSave };
+                    pin.transform.SetParent(target.transform, false);
+                    pin.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    mark = pin.AddComponent<SpriteRenderer>();
+                    mark.sprite = GameUiStyle.GetSolidSprite();
+                    if (spriteRenderer != null) mark.sortingLayerID = spriteRenderer.sortingLayerID;
+                    mark.sortingOrder = 30000;
+                    var rim = new GameObject("Rim").AddComponent<SpriteRenderer>();
+                    rim.transform.SetParent(pin.transform, false);
+                    rim.transform.localScale = Vector3.one * 1.34f;
+                    rim.sprite = mark.sprite;
+                    rim.color = new Color32(75, 55, 44, 255);
+                    rim.sortingLayerID = mark.sortingLayerID;
+                    rim.sortingOrder = mark.sortingOrder - 1;
+                    interactionHints[target] = mark;
+                }
+
+                bool focused = target == facingInteractor.currentTarget;
+                mark.transform.position = target.transform.position + new Vector3(0f, .43f, 0f);
+                mark.transform.localScale = Vector3.one * (focused ? .18f : .12f);
+                mark.color = focused ? new Color32(255, 231, 164, 255) : new Color32(192, 152, 99, 255);
+                hintedNow.Add(target);
+                if (!mark.gameObject.activeSelf) mark.gameObject.SetActive(true);
+            }
+            HideStaleCampusHints();
+        }
+
+        private void HideStaleCampusHints()
+        {
+            foreach (var pair in interactionHints)
+                if (pair.Value != null && pair.Value.gameObject.activeSelf && !hintedNow.Contains(pair.Key))
+                    pair.Value.gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            foreach (var hint in interactionHints.Values)
+                if (hint != null) hint.gameObject.SetActive(false);
+        }
+
+        private void OnDestroy() => ClearCampusHints();
+
+        private void ClearCampusHints()
+        {
+            foreach (var hint in interactionHints.Values)
+                if (hint != null)
+                {
+                    hint.gameObject.SetActive(false);
+                    Destroy(hint.gameObject);
+                }
+            interactionHints.Clear();
+        }
+
+        private static bool CanPreviewCampusTarget(GameSessionState state, MapInteractionTarget target)
+        {
+            if (CampusFieldPractice.IsTarget(target)) return true;
+            switch (target.interactionId)
+            {
+                case CampusWindowWipe.PointId:
+                    return CampusWindowWipe.Available(state) && !CampusWindowWipe.Touched(state);
+                case CampusWeekSocial.SeatId:
+                    return CampusWeekSocial.CanGreet(state) || CampusWeekSocial.CanInviteAtDesk(state)
+                        || CampusWeekSocial.CanHelpAtDesk(state) || CampusWeekSocial.DueNow(state)
+                        || CampusEncounterRoute.PeerDue(state);
+                case CampusWeekBookShelf.PointId:
+                    return CampusWeekBookShelf.Available(state);
+                default:
+                    if (target.GetComponent<RoomDoor>() != null || target.isExitPortal) return true;
+                    string action = target.interactionPoint?.actionId;
+                    string scene = target.gameObject.scene.name;
+                    var period = CampusWeekV2.Moment(state);
+                    int day = CampusWeekV2.Day(state);
+                    if (scene == "SchoolMapScene" && period == TimePeriod.Afternoon)
+                    {
+                        if (action == "activity_school_teacher_help" || action == "school_teacher_help")
+                            return (day == 1 || day == 4) && !state.HasStoryFlag("campus_week_v2_teacher");
+                        if (action == "activity_school_class_study" || action == "school_blackboard_study")
+                            return CampusWeekMapProps.ShowSlip(state);
+                    }
+                    if (scene == "HomeStudyRoomScene")
+                        return action == "activity_home_desk_plan" && CampusWeekV2.IsFreeBlock(state);
+                    return scene == "HomeBedroomScene" && action == "activity_home_rest_early_sleep"
+                        && (period == TimePeriod.Night || CampusWeekV2.IsRecapDue(state));
+            }
+        }
+
         private void FixedUpdate()
         {
             if (!canMove || moveInput.sqrMagnitude <= 0f)
@@ -100,8 +225,9 @@ namespace StudentGrowth
             }
 
             EnsureComponents();
-            float speed = moveSpeed * GetMoveSpeedMultiplier();
+            float speed = moveSpeed * (isRunning ? GetMoveSpeedMultiplier() : WalkSpeedScale);
             Vector2 nextPosition = ClampMovePosition(body.position + moveInput * speed * Time.fixedDeltaTime);
+            if (YardFloor != null) nextPosition = YardFloor.Walk(body.position, nextPosition);
             body.MovePosition(nextPosition);
         }
 

@@ -20,12 +20,27 @@ namespace StudentGrowth
                 return;
             }
 
+            if (door.TryGetComponent<CampusYardLink>(out var school))
+            {
+                school.Cross();
+                return;
+            }
+            if (door.TryGetComponent<CampusSchoolWalk>(out var walk))
+            {
+                walk.Cross(door, Transition(door));
+                return;
+            }
             busy = true;
             // 开门音移到 RoomDoor：要在门开始动的那一刻响，而不是黑场前才响。
             FadeController.Instance.StartCoroutine(Transition(door));
         }
 
-        private static IEnumerator Transition(RoomDoor door)
+        private static IEnumerator Transition(RoomDoor door) =>
+            Transition(door.targetSceneName, door.targetSpawnPointId, true);
+
+        internal static IEnumerator ChangeFloor(string scene, string spawn) => Transition(scene, spawn, false);
+
+        private static IEnumerator Transition(string destination, string spawnId, bool doorSound)
         {
             FadeController fade = FadeController.Instance;
             yield return fade.FadeIn(0.18f);   // FadeIn = 变黑
@@ -36,8 +51,7 @@ namespace StudentGrowth
                 GameBootstrapper.SetSharedSession(source.sessionState);
             }
 
-            string spawnId = door.targetSpawnPointId;
-            SceneManager.LoadScene(door.targetSceneName, LoadSceneMode.Single);
+            SceneManager.LoadScene(destination, LoadSceneMode.Single);
             yield return null;
             yield return null;                 // 等新场景初始化（含控制器绑定玩家）
 
@@ -62,6 +76,7 @@ namespace StudentGrowth
                 if (!string.IsNullOrEmpty(spawnId))
                 {
                     map.MovePlayerToSpawn(spawnId);
+                    if (CampusSchoolWalk.InTransit && map.cameraController != null) map.cameraController.SnapToTarget();
                 }
             }
 
@@ -71,7 +86,7 @@ namespace StudentGrowth
             FaceRoomInterior(survivor);
 
             yield return fade.FadeOut(0.25f);  // FadeOut = 恢复透明
-            Sfx.World.DoorClose();             // 到房间后关门音
+            if (doorSound) Sfx.World.DoorClose();             // 到房间后关门音
             busy = false;
         }
 

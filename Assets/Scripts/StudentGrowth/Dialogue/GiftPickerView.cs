@@ -6,61 +6,26 @@ using UnityEngine.UI;
 namespace StudentGrowth
 {
     /// <summary>
-    /// 送礼选择条：对话里点「赠送礼物」后，在对话框上方原位弹出。
-    ///
-    /// 2026-10-26：替代原来的「打开完整背包窗口」方案。
-    /// 旧做法复用的是 InventoryPanelView（800×560 居中，占 y 80~640），
-    /// 而对话框是 1200×340 贴底、选项区从 y 424 往上长，两者几何上必然重叠，
-    /// 实测界面糊成一坨（背包压对话、选项区冲出屏幕）。
-    ///
-    /// 2026-10-26 二次修订（尺寸对齐对话选择栏）：
-    /// 尺寸改为 820×432，与 DialogueView 的 optionsRoot 完全一致（OptionCardWidth 820，
-    /// 4 项时高度 4×(92+12)+16=432），底边同为 y=424，取代原先的 820×268。
-    ///
-    /// 2026-10-28 三次修订（用户：字体太小、按钮太小、图标比格子大）：
-    /// 本组件是**独立根 Canvas**（自己 new 出来的 GameObject 上挂 Canvas + CanvasScaler），
-    /// 参考分辨率只决定「同样的数字在屏幕上画多大」，与对话 Canvas 无关。
-    /// 之前用 1920×1080，同一个 1200×400 面板只占屏幕 62%×37%；
-    /// 而商店（MapUiFactory）、背包（InventoryPanelView）、事件选项（MapEventChoiceView）
-    /// 全是 1280×720 —— 面板占 94%×56%。所以送礼条看起来比商店小一整圈，
-    /// 26 号标题落在屏幕上只有 14px。改成 1280×720 与商店对齐，全部内部坐标一个不动，
-    /// 整体放大 1.5 倍。PanelBottom 同步按 720/1080 换算，保证底边仍贴在对话框上方原位。
+    /// 对话中的赠礼选择面板，与下方对白保持同一宽度。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GiftPickerView : MonoBehaviour
     {
-        private const int Columns = 7;
+        private const int Columns = 5;
         private const int Rows = 2;
         private const int PageSize = Columns * Rows;
 
         private const float SlotSize = 112f;
-        private const float SlotGap = 16f;
-        private const float PanelWidth = 1200f;
-        private const float PanelHeight = 400f;
-
-        /// <summary>
-        /// 底边贴在对话框上方（对话 optionsRoot 顶边 400，留 24 缝）。
-        /// 2026-10-28：参考分辨率从 1920 换成 1280，本值按 720/1080 换算：
-        /// 424 × 0.667 ≈ 283。换算后占屏高度比例与换算前一致（39.3%），
-        /// 面板本身变高是刻意的（从 37% 屏高提到 56%）。
-        /// </summary>
-        // 2026-11-03：对话框改为原型版式后顶边降到 204，送礼条底边同步改到 216（留 12 缝）。
-        private const float PanelBottom = 216f;
-
-        /// <summary>
-        /// 图标显示边长。源图是 48×48。
-        /// 2026-10-28：96 → 72。96 铺进 112 的格子占 86%，图标压住纸纹框的边，
-        /// 用户反馈「图标和物品框不匹配，图标太大」。72/112 = 64%，
-        /// 与背包 SlotSize 92 / 图标 62（67%）同一比例，框边能露出来。
-        /// 72 = 1.5×48，非整数倍会有一点采样不均，但 1280 参考下落到屏幕上再缩 0.8，
-        /// 实际观感比 86% 压边好得多。
-        /// </summary>
-        private const float IconSize = 72f;
+        private const float SlotGap = 8f;
+        private const float PanelWidth = DialogueView.PanelWidth;
+        private const float PanelHeight = 344f;
+        private const float PanelBottom = DialogueView.PanelTop + 12f;
+        private const float IconSize = 64f;
 
         private const float Padding = 20f;
-        private const float GridTop = 64f;
-        private const float DetailLeft = 920f;
-        private const float DetailWidth = 260f;
+        private const float GridTop = 85f;
+        private const float DetailLeft = 640f;
+        private const float DetailWidth = PanelWidth - DetailLeft - Padding;
 
         private static GiftPickerView instance;
 
@@ -71,9 +36,11 @@ namespace StudentGrowth
 
         private GameObject root;
         private readonly List<Button> slots = new List<Button>();
-        private readonly List<Image> slotBackgrounds = new List<Image>();
         private readonly List<Image> slotIcons = new List<Image>();
         private readonly List<Text> slotCounts = new List<Text>();
+        private readonly List<Text> slotNames = new List<Text>();
+        private Text titleText;
+        private string receiverName;
 
         private Text pageLabel;
         private Text detailName;
@@ -90,7 +57,6 @@ namespace StudentGrowth
         private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
-        private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -108,10 +74,11 @@ namespace StudentGrowth
         }
 
         /// <summary>打开选择条。onPick 收到选中的道具，onCancel 表示玩家放弃送礼。</summary>
-        public void Open(GameSessionState state, Action<ItemData> onPick, Action onCancel)
+        public void Open(GameSessionState state, Action<ItemData> onPick, Action onCancel, string recipient = null)
         {
             session = state;
             pickCallback = onPick;
+            receiverName = recipient;
             cancelCallback = onCancel;
             page = 0;
             selected = null;
@@ -121,6 +88,7 @@ namespace StudentGrowth
                 Build();
             }
 
+            titleText.text = string.IsNullOrEmpty(receiverName) ? "挑选礼物" : "给" + receiverName + "挑选礼物";
             root.SetActive(true);
             SelectFirstOnPage();
             Refresh();
@@ -159,10 +127,7 @@ namespace StudentGrowth
 
             CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            // 2026-10-28：1920×1080 → 1280×720。理由见类注释「三次修订」：
-            // 本组件是独立根 Canvas，参考分辨率只影响屏幕占比；
-            // 跟商店 / 背包 / 事件选项统一到 1280，字号与按钮才会一样大。
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(PrototypeUiKit.CanvasWidth, PrototypeUiKit.CanvasHeight);
             scaler.matchWidthOrHeight = 0.5f;
 
             gameObject.AddComponent<GraphicRaycaster>();
@@ -179,23 +144,7 @@ namespace StudentGrowth
             panel.anchoredPosition = new Vector2(0f, PanelBottom);
 
             Image background = panel.gameObject.AddComponent<Image>();
-            PixelPanel panelStyle = panel.gameObject.AddComponent<PixelPanel>();
-            panelStyle.theme = theme;
-            panelStyle.background = background;
-            panelStyle.variant = GameUiPanelVariant.Standard;
-            panelStyle.createBorder = true;
-            panelStyle.applyOnAwake = false;
-            // 原型版式：纸面 + 金内框，不用带旧配色的面板贴图。
-            PrototypeUiKit.ApplyPaper(background);
-
-            // PixelPanel 在 ResolveReferences 里会把「面板下第一个 Text」认成自己的标题，
-            // 每次 OnEnable 都用 Subtitle 样式刷一遍（还会挂 PixelText 反复刷）。
-            // 实测「送点什么？」因此被压成 Subtitle 的字号，比正文还小。
-            // 这里先塞一个隐藏的占位给它抓，真标题就不会被碰。
-            Text panelTitlePlaceholder = CreateLabel(panel, "PanelTitle", string.Empty, GameUiTextStyle.Subtitle, false, TextAnchor.MiddleLeft);
-            panelTitlePlaceholder.gameObject.SetActive(false);
-            panelStyle.titleText = panelTitlePlaceholder;
-
+            CampusJournalUi.ApplyWindow(background, CampusJournalUi.Paper);
             BuildHeader(panel);
             BuildGrid(panel);
             BuildDetail(panel);
@@ -205,30 +154,14 @@ namespace StudentGrowth
 
         private void BuildHeader(RectTransform panel)
         {
-            Text title = CreateLabel(panel, "Title", "送点什么？", GameUiTextStyle.Title, false, TextAnchor.MiddleLeft);
-            // 字号显式指定：主题 Title 在运行时被 PixelPanel 的标题逻辑压成 Body 的字号。
-            // rect 高度必须大于「字号 × 行高」——Unity Text 实际渲染高度约 fontSize×1.3，
-            // 26 号至少要 34 高，这里给 44 留余量（之前 40 高装 26 号会裁掉底部）。
-            title.fontSize = 26;
-            // 2026-10-28：左边距 20 → 40。面板贴图自带的深色描边约 20px，
-            // 标题又正好是深色，压在描边上等于把「送」的偏旁吃掉（截图可见）。
-            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(Padding + 20f, -18f), new Vector2(300f, 44f));
-
-            // 翻页组右对齐到内容右边界（820-20=800），与标题分列两端。
-            // 文案用「上页/下页」而不是「‹ ›」：像素字体缺这两个字形，会渲染成几道横线。
-            prevButton = CreateButton(panel, "PrevPage", "上页", Vector2.zero, new Vector2(76f, 44f), () => ChangePage(-1));
-            Place(prevButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(900f, -16f), new Vector2(76f, 44f));
-
-            pageLabel = CreateLabel(panel, "PageLabel", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.MiddleCenter);
-            // SmallText 是 12 号，在 1920 参考下比正文小一圈，页码容易看不清，提到 18。
-            pageLabel.fontSize = 18;
-            Place(pageLabel.rectTransform, TopLeft, TopLeft, new Vector2(988f, -16f), new Vector2(44f, 44f));
-
-            nextButton = CreateButton(panel, "NextPage", "下页", Vector2.zero, new Vector2(76f, 44f), () => ChangePage(1));
-            Place(nextButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(1040f, -16f), new Vector2(76f, 44f));
-
-            // 曾加过一条分隔线（y=-76），实测距详情标题顶边只有 8px（屏幕像素），
-            // 视觉上和标题挤在一起，且纸纹底本身就有横线，加它没有信息价值，已删。
+            CampusJournalUi.Surface(panel, "Header", 3f, 3f, PanelWidth - 6f, 62f, CampusJournalUi.Wood);
+            titleText = CampusJournalUi.Label(panel, "Title", Padding, 13f, PanelWidth - 280f, 40f, "挑选礼物", 25,
+                CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            titleText.fontStyle = FontStyle.Bold;
+            prevButton = CampusJournalUi.Button(panel, "PrevPage", PanelWidth - 234f, 13f, 78f, 38f, "上页", () => ChangePage(-1));
+            pageLabel = CampusJournalUi.Label(panel, "PageLabel", PanelWidth - 150f, 13f, 58f, 38f, string.Empty, 16,
+                CampusJournalUi.Ink, TextAnchor.MiddleCenter);
+            nextButton = CampusJournalUi.Button(panel, "NextPage", PanelWidth - 87f, 13f, 67f, 38f, "下页", () => ChangePage(1));
         }
 
         private void BuildGrid(RectTransform panel)
@@ -247,21 +180,13 @@ namespace StudentGrowth
                 RectTransform slot = CreateRect("Slot" + i, panel, new Vector2(SlotSize, SlotSize), Vector2.zero);
                 Place(slot, TopLeft, TopLeft, pos, new Vector2(SlotSize, SlotSize));
 
-                Image slotBackground = slot.gameObject.AddComponent<Image>();
-                slotBackgrounds.Add(slotBackground);
-
-                Button button = slot.gameObject.AddComponent<Button>();
-                button.targetGraphic = slotBackground;
-                // Button 默认 ColorTint 会把 targetGraphic.color 刷成 normalColor（白），
-                // 手动设的格子底色会被抹掉——背包那边同样显式关掉（InventoryPanelView:259）。
-                button.transition = Selectable.Transition.None;
+                Button button = CampusJournalUi.Button(slot);
                 int captured = i;
                 button.onClick.AddListener(() => OnSlotClicked(captured));
-                HoverLiftEffect.Attach(slot.gameObject, 1.03f);
                 slots.Add(button);
 
                 Image icon = CreateImage("Icon", slot);
-                Place(icon.rectTransform, Center, Center, Vector2.zero, new Vector2(IconSize, IconSize));
+                Place(icon.rectTransform, Center, Center, new Vector2(0f, 9f), new Vector2(IconSize, IconSize));
                 icon.raycastTarget = false;
                 icon.preserveAspect = true;
                 // 初始关闭：Image 的 sprite 为 null 且 enabled=true 时会渲染一块白色方块，
@@ -269,9 +194,11 @@ namespace StudentGrowth
                 icon.enabled = false;
                 slotIcons.Add(icon);
 
-                Text count = CreateLabel(slot, "Count", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.LowerRight);
-                Place(count.rectTransform, BottomRight, BottomRight, new Vector2(-6f, 4f), new Vector2(48f, 22f));
+                Text count = CreateLabel(slot, "Count", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.MiddleRight);
+                Place(count.rectTransform, TopRight, TopRight, new Vector2(-7f, -5f), new Vector2(40f, 20f));
                 slotCounts.Add(count);
+                slotNames.Add(CampusJournalUi.Label(slot, "ItemName", 6f, 83f, SlotSize - 12f, 24f, string.Empty,
+                    13, CampusJournalUi.Ink, TextAnchor.MiddleCenter));
             }
 
             emptyHint = CreateLabel(panel, "EmptyHint", "身上没有可以送出的东西。", GameUiTextStyle.Body, false, TextAnchor.MiddleCenter);
@@ -281,31 +208,19 @@ namespace StudentGrowth
 
         private void BuildDetail(RectTransform panel)
         {
-            detailName = CreateLabel(panel, "DetailName", string.Empty, GameUiTextStyle.Subtitle, false, TextAnchor.UpperLeft);
-            detailName.fontSize = 24;
-            Place(detailName.rectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -64f), new Vector2(DetailWidth, 44f));
-
-            detailMeta = CreateLabel(panel, "DetailMeta", string.Empty, GameUiTextStyle.SmallText, false, TextAnchor.UpperLeft);
-            detailMeta.fontSize = 18;
-            detailMeta.lineSpacing = 1.15f;
-            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -116f), new Vector2(DetailWidth, 84f));
-
-            detailInfo = CreateLabel(panel, "DetailInfo", string.Empty, GameUiTextStyle.Body, false, TextAnchor.UpperLeft);
-            // 描述做成可换行 + Truncate，高度按「18 号 ≈ 每行 21，5 行」给足 104，
-            // 短描述标题不会被裁，长描述也有余量（旧版 94 高装 16 号只够 5 行，实测被裁）。
-            detailInfo.fontSize = 18;
+            CampusJournalUi.Surface(panel, "GiftDetail", DetailLeft - 12f, GridTop, DetailWidth + 12f, PanelHeight - GridTop - Padding,
+                CampusJournalUi.Cream);
+            detailName = CampusJournalUi.Label(panel, "DetailName", DetailLeft, 98f, DetailWidth - 12f, 36f,
+                string.Empty, 21, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            PrototypeUiKit.Solid(panel, "DetailRule", DetailLeft, 137f, DetailWidth - 12f, 1f, CampusJournalUi.Divider);
+            detailMeta = CampusJournalUi.Label(panel, "DetailMeta", DetailLeft, 148f, DetailWidth - 12f, 46f,
+                string.Empty, 15, CampusJournalUi.Accent, TextAnchor.UpperLeft);
+            detailInfo = CampusJournalUi.Label(panel, "DetailInfo", DetailLeft, 193f, DetailWidth - 12f, 73f,
+                string.Empty, 15, CampusJournalUi.Ink, TextAnchor.UpperLeft);
             detailInfo.lineSpacing = 1.15f;
-            detailInfo.horizontalOverflow = HorizontalWrapMode.Wrap;
-            detailInfo.verticalOverflow = VerticalWrapMode.Truncate;
-            Place(detailInfo.rectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -208f), new Vector2(DetailWidth, 80f));
 
-            // 按钮底边 -308-46=-354，距面板底 46：面板贴图自带约 20px 深色描边，
-            // 2026-10-28 之前放 -330 时按钮压在描边上（截图里像贴到了底边）。
-            giftButton = CreateButton(panel, "Gift", "赠送", Vector2.zero, new Vector2(124f, 46f), OnGift);
-            Place(giftButton.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft, -308f), new Vector2(124f, 46f));
-
-            Button cancel = CreateButton(panel, "Cancel", "取消", Vector2.zero, new Vector2(124f, 46f), OnCancel);
-            Place(cancel.transform as RectTransform, TopLeft, TopLeft, new Vector2(DetailLeft + 132f, -308f), new Vector2(124f, 46f));
+            giftButton = CampusJournalUi.Button(panel, "Gift", DetailLeft, 271f, 116f, 40f, "赠送", OnGift, true);
+            CampusJournalUi.Button(panel, "Cancel", DetailLeft + 124f, 271f, 100f, 40f, "取消", OnCancel);
         }
 
         // ── 数据 ────────────────────────────────────────────────
@@ -424,12 +339,11 @@ namespace StudentGrowth
                 // sprite 为 null 时必须关掉，否则会渲染成纯色方块（旧版就是这里恒为 true）。
                 slotIcons[i].enabled = icon != null;
 
-                bool showCount = entry.count > 1;
-                slotCounts[i].text = showCount ? entry.count.ToString() : string.Empty;
-                slotCounts[i].gameObject.SetActive(showCount);
+                slotCounts[i].text = "×" + entry.count;
+                slotNames[i].text = DisplayName(entry.item);
+                CampusJournalUi.SetButtonState(slots[i], selected == entry.item);
 
-                bool isSelected = selected == entry.item;
-                ApplySlotStyle(slotBackgrounds[i], slots[i], isSelected);
+
             }
 
             bool any = entries.Count > 0;
@@ -456,9 +370,9 @@ namespace StudentGrowth
             }
 
             detailName.text = DisplayName(selected);
-            detailMeta.text = "类型：" + TypeName(selected.itemType)
-                + "\n价格：" + selected.price
-                + "\n送出后：心情 +" + GiftMoodBonus(selected);
+            int bonus = GiftMoodBonus(selected);
+            detailMeta.text = TypeName(selected.itemType) + " · 赠送 1 件\n心情 +" + bonus
+                + (string.IsNullOrEmpty(receiverName) ? string.Empty : " · 好感 +" + bonus);
             detailInfo.text = string.IsNullOrEmpty(selected.description) ? "（没有描述）" : selected.description;
         }
 
@@ -473,37 +387,9 @@ namespace StudentGrowth
         /// </summary>
         private Sprite ResolveIcon(ItemData item, out Color tint)
         {
-            tint = Color.white;
-            if (item == null)
-            {
-                return null;
-            }
-
-            if (item.icon != null)
-            {
-                return item.icon;
-            }
-
-            Sprite loaded = LoadIconSprite(item.imagePath);
-            if (loaded == null
-                && !string.IsNullOrEmpty(item.itemId)
-                && GameArtAssetCatalog.TryGetItemIconPath(item.itemId, out string catalogPath))
-            {
-                loaded = LoadIconSprite(catalogPath);
-            }
-
-            if (loaded != null)
-            {
-                return loaded;
-            }
-
-            tint = FallbackColor(item);
-            return theme != null ? theme.inventoryIcon : null;
-        }
-
-        private static Sprite LoadIconSprite(string assetPath)
-        {
-            return GameArtAssetCatalog.LoadSprite(assetPath);
+            Sprite loaded = CampusJournalUi.ItemIcon(item, null);
+            tint = loaded != null ? Color.white : FallbackColor(item);
+            return item == null ? null : loaded != null ? loaded : theme?.inventoryIcon;
         }
 
         // ── 小工具 ────────────────────────────────────────────────
@@ -535,20 +421,6 @@ namespace StudentGrowth
             }
         }
 
-        private void ApplySlotStyle(Image background, Button button, bool isSelected)
-        {
-            // 2026-10-28：格子改用主题纸纹格（quickbarSlotSprite），与背包 ApplySlotVisual 同配方。
-            // 之前是纯色深棕块，压在米黄纸纹面板上是一块「贴上去的补丁」，边界发硬、和面板不咬合。
-            // 选中态仍用暖黄，只是把它作为 tint 乘在纸纹上，保留可辨识度。
-            // 与背包一致：纸面格 + 金内框，选中提亮到 PaperHi。
-            if (background.transform.Find("InsetTop") == null)
-            {
-                PrototypeUiKit.ApplyPaper(background);
-            }
-
-            background.color = isSelected ? PrototypeUiKit.PaperHi : Color.white;
-        }
-
         /// <summary>同一道具永远得到同一个颜色，让兜底图标也能一眼区分（与背包 TintFor 同算法）。</summary>
         private static Color FallbackColor(ItemData item)
         {
@@ -567,12 +439,6 @@ namespace StudentGrowth
             return Color.HSVToRGB(hue, 0.45f, 0.95f);
         }
 
-        private void ApplyPanelSprite(Image background)
-        {
-            Sprite sprite = theme.inventoryPanelSprite != null ? theme.inventoryPanelSprite : theme.panelSprite;
-            GameUiStyle.ApplyPanelSprite(background, sprite, theme.panelBackground);
-        }
-
         private Text CreateLabel(Transform parent, string name, string content, GameUiTextStyle style, bool inverse, TextAnchor alignment)
         {
             RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.zero);
@@ -583,7 +449,8 @@ namespace StudentGrowth
             // 2026-10-26：这里不用 ApplyPixelText。挂上 PixelText 组件后，OnEnable 会用
             // 组件自身的 textStyle 再刷一次字号，实测标题被刷成 Body 的字号（主题 Title 更大），
             // 表现为「标题比正文还小」。ApplyText 只设字体/字号/颜色，不挂组件，字号稳定。
-            GameUiStyle.ApplyText(text, theme, style, inverse);
+            GameUiStyle.ApplyText(text, CampusJournalUi.Theme, style, inverse);
+            CampusJournalUi.ApplyLabel(text, text.fontSize, CampusJournalUi.Ink);
             return text;
         }
 
@@ -591,34 +458,6 @@ namespace StudentGrowth
         {
             RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.zero);
             return rect.gameObject.AddComponent<Image>();
-        }
-
-        private Button CreateButton(Transform parent, string name, string label, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick)
-        {
-            RectTransform rect = CreateRect(name, parent, size, pos);
-            Image image = rect.gameObject.AddComponent<Image>();
-
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-
-            Text text = CreateLabel(rect, "Label", label, GameUiTextStyle.ButtonText, true, TextAnchor.MiddleCenter);
-            Stretch(text.rectTransform);
-
-            PixelButton pixel = rect.gameObject.AddComponent<PixelButton>();
-            pixel.theme = theme;
-            pixel.applyOnAwake = false;
-            pixel.solidBackground = true;
-            pixel.solidNormal = PrototypeUiKit.Wood;
-            pixel.solidHover = PrototypeUiKit.Tan;
-            pixel.solidDisabled = PrototypeUiKit.WoodDark;
-            pixel.background = image;
-            pixel.labelText = text;
-            pixel.ApplyStyle();
-            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
-            text.color = PrototypeUiKit.Paper;
-
-            button.onClick.AddListener(onClick);
-            return button;
         }
 
         private static RectTransform CreateRect(string name, Transform parent, Vector2 size, Vector2 pos)

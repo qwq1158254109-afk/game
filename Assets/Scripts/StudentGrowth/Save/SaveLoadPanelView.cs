@@ -18,10 +18,11 @@ namespace StudentGrowth
         private MenuTextService text;
         private IReadOnlyList<IReadOnlySaveSlotSummary> slots;
         private bool saving;
+        private string campusRunId;
         private string notice;
         public void Bind(MenuTextService service) { text = service; text.Changed += RefreshText; }
-        public void Show(IReadOnlyList<IReadOnlySaveSlotSummary> summaries,bool save,string message)
-        { slots = summaries; saving = save; notice = message; gameObject.SetActive(true); RefreshText(); }
+        public void Show(IReadOnlyList<IReadOnlySaveSlotSummary> summaries,bool save,string message,string currentCampusRunId = null)
+        { slots = summaries; saving = save; notice = message; campusRunId=currentCampusRunId; gameObject.SetActive(true); RefreshText(); }
         public void SetThumbnail(SaveSlotId slot,Texture2D texture)
         {
             // 防御：非工厂路径创建的实例 images[] 可能为空槽位——退出播放时
@@ -40,11 +41,13 @@ namespace StudentGrowth
             back.GetComponentInChildren<Text>().text = text.Pick("返回","Back"); status.text = text.Notice(notice);
             for(int i=0;i<10;i++)
             {
-                labels[i].text = text.Slot(slots[i]) + (saving && i==0 ? "\n替换自动档并启用" : "");
+                bool otherCharacter=saving && campusRunId!=null && !slots[i].IsEmpty
+                    && slots[i] is SaveSlotSummary detail && detail.RunId!=campusRunId;
+                labels[i].text = text.Slot(slots[i]) + (saving && i==0 && campusRunId==null ? "\n替换自动档并启用" : "");
                 labels[i].color = slots[i].IsValid ? PrototypeUiKit.Deep : PrototypeUiKit.WoodDark;
-                slotStatuses[i].text = !slots[i].IsValid ? "损坏" : slots[i].IsEmpty ? "空" : slots[i].SlotId.IsAutomatic ? "自动" : "存档";
+                slotStatuses[i].text = !slots[i].IsValid ? "损坏" : otherCharacter ? "已保护" : slots[i].IsEmpty ? "空" : slots[i].SlotId.IsAutomatic ? "自动" : "存档";
                 slotStatuses[i].color = !slots[i].IsValid ? PrototypeUiKit.Red : slots[i].IsEmpty ? PrototypeUiKit.Tan : PrototypeUiKit.WoodDark;
-                buttons[i].interactable = slots[i].IsValid && (saving || !slots[i].IsEmpty);
+                buttons[i].interactable = slots[i].IsValid && !otherCharacter && (saving || !slots[i].IsEmpty);
             }
         }
         private void OnDisable() { PanelClosed?.Invoke(); }

@@ -369,7 +369,12 @@ namespace StudentGrowth
 
             Type keyboardType = Type.GetType("UnityEngine.InputSystem.Keyboard, Unity.InputSystem");
             object keyboard = keyboardType?.GetProperty("current")?.GetValue(null, null);
-            object key = keyboardType?.GetProperty(inputSystemKey)?.GetValue(keyboard, null);
+            if (keyboard == null)
+            {
+                return false;
+            }
+
+            object key = keyboardType.GetProperty(inputSystemKey)?.GetValue(keyboard, null);
             object value = key?.GetType().GetProperty("wasPressedThisFrame")?.GetValue(key, null);
             return value is bool pressed && pressed;
         }

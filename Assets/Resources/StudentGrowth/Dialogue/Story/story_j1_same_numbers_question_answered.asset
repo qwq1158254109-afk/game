@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_j1_same_numbers_question_answered
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_j1_same_numbers_question_answered
+  speakerName: ""
+  portrait: {fileID: 0}
+  lines:
+  - text: "下课前，你把本子上的「这一整行不会」划掉，改成「为什么从这里开始算？」"
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "这回我知道要问哪儿了。"
+    speakerOverride: "小满"
+    portraitOverride: {fileID: 0}
+    options: []

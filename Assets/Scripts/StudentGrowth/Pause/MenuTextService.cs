@@ -17,9 +17,11 @@ namespace StudentGrowth
             var duration = TimeSpan.FromSeconds(Math.Min(slot.PlayedSeconds,TimeSpan.MaxValue.TotalSeconds - 1));
             string extra="";
             if(slot is SaveSlotSummary detail) {
+                if (!string.IsNullOrEmpty(detail.CampusPlayerName)) name += " · " + detail.CampusPlayerName;
                 string location=detail.LocationId;
                 switch(location) { case "location_home": location="家"; break; case "location_school": location="学校"; break; case "location_shop": location="商店"; break; case "location_park": location="公园"; break; }
-                extra=" · "+TimeActionRules.GetPeriodDisplayName(detail.Period)+" · "+(string.IsNullOrEmpty(location) ? "未知地点" : location);
+                extra=detail.CampusWeekCompleted ? "\n"+Pick("首周完成 · 可回看周记","Week complete · journal available") :
+                    " · "+TimeActionRules.GetPeriodDisplayName(detail.Period)+" · "+(string.IsNullOrEmpty(location) ? "未知地点" : location);
                 extra+="\n"+(DateTimeOffset.TryParse(detail.SavedAtUtc,out var date) ? date.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "保存时间未知");
             }
             return name + " · " + Pick("第 ","Day ") + slot.Day + Pick(" 天","") + extra;
@@ -27,9 +29,13 @@ namespace StudentGrowth
         public string Notice(string code)
         {
             if (string.IsNullOrEmpty(code)) return "";
+            if (code=="SAVE_WRONG_MODE") return Pick("存档不属于当前模式，请回主菜单选择正确的入口。","The save belongs to another game mode.");
             switch (code)
             {
                 case "SAVE_SUCCESS": return Pick("保存成功。","Game saved.");
+                case "SAVE_CAMPUS_AUTOMATIC_OTHER_RUN": return Pick("自动档保留了另一位角色，本次未保存。请打开暂停 → 保存，选择空的手动槽。已有本角色手动档也可以更新。",
+                    "The autosave belongs to another character. Open Pause → Save and choose an empty slot or your character's existing manual save.");
+                case "SAVE_CAMPUS_OTHER_RUN": return Pick("这是另一位角色的存档。请选空槽或本角色的存档。","This save belongs to another character. Choose an empty slot or your own save.");
                 case "SAVE_AUTOMATIC_OTHER_RUN": return "自动档保留了另一局进度，本次未自动保存。可在存档面板中启用本局自动存档。";
                 case "SAVE_TARGET_CHANGED": return "目标存档已变化，请重新选择并确认。";
                 case "SAVE_COMMIT_UNCERTAIN": return "保存提交结果待确认，暂不能离开或再次覆盖。";

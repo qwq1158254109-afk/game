@@ -1,0 +1,1694 @@
+fileFormatVersion: 2
+guid: 3964589403fd2574999956f7fd07bc7a
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 62a9f0aa5b59740cfbadc7e5f9823bb0, type: 3}
+  importerVersion: 2
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 0
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 64
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationDetail: -1
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  previousAsepriteImporterSettings:
+    fileImportMode: 2
+    importHiddenLayers: 0
+    layerImportMode: 1
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 7
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 1
+    generateAnimationClips: 1
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  asepriteImporterSettings:
+    fileImportMode: 2
+    importHiddenLayers: 0
+    layerImportMode: 1
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 7
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 1
+    generateAnimationClips: 1
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  importFileNodeState: 1
+  platformSettingsDirtyTick: 0
+  textureAssetName: 
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+  animatedSpriteImportData: []
+  spriteSheetImportData: []
+  tileSetImportData:
+  - name: CourtyardRain_1
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 249
+      width: 18
+      height: 12
+    spriteID: e38f609a9bd623542959e40616a04751
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 77, y: 239}
+  - name: CourtyardRain_2
+    originalName: 
+    pivot: {x: 0.5, y: 0.27272728}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 124
+      width: 20
+      height: 22
+    spriteID: 5a08a2093c37c174bb96fb85992577b4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 78, y: 114}
+  - name: CourtyardRain_3
+    originalName: 
+    pivot: {x: 0.35999998, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 184
+      width: 25
+      height: 14
+    spriteID: c7a23283e5a28674eb0789ae3b0b1f46
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 77, y: 175}
+  - name: CourtyardRain_4
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 230
+      width: 26
+      height: 23
+    spriteID: 46f883e39921c4b41bbe1c9212e31061
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 112, y: 221}
+  - name: CourtyardRain_5
+    originalName: 
+    pivot: {x: 0.5, y: 0.72727275}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 154
+      width: 20
+      height: 22
+    spriteID: 5de69b11387bf5d449acf163be2fe252
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 78, y: 154}
+  - name: CourtyardRain_6
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 190
+      width: 20
+      height: 32
+    spriteID: 3a866d7d12f587c45b1406159d7a32de
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 112, y: 190}
+  - name: CourtyardRain_7
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 261
+      width: 26
+      height: 23
+    spriteID: 30ef342fa1ab3b64eb32fd1b4776b340
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 112, y: 261}
+  - name: CourtyardRain_8
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 284
+      width: 26
+      height: 32
+    spriteID: 454a258839287ae4a98b086e91c4b543
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 38, y: 284}
+  - name: CourtyardRain_9
+    originalName: 
+    pivot: {x: 0.64, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 206
+      width: 25
+      height: 14
+    spriteID: db5c427eebe3e164a9305df5c70e376d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 84, y: 197}
+  - name: CourtyardRain_10
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 292
+      width: 26
+      height: 23
+    spriteID: ae07de5f725a96d49b606dab89dbd11e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 283}
+  - name: CourtyardRain_11
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 478
+      width: 32
+      height: 14
+    spriteID: e351c344253d3914f9cf5325084daf87
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 469}
+  - name: CourtyardRain_12
+    originalName: 
+    pivot: {x: 0.5, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 484
+      width: 32
+      height: 23
+    spriteID: 52bd608271f1efc43916c66d7c8401b8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 475}
+  - name: CourtyardRain_13
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 323
+      width: 26
+      height: 23
+    spriteID: d45267667bcd9fa42806fe584561fa59
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 323}
+  - name: CourtyardRain_14
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 324
+      width: 26
+      height: 32
+    spriteID: c6d745c953cbd2b4290173f358c68d88
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 324}
+  - name: CourtyardRain_15
+    originalName: 
+    pivot: {x: 0.5, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 484
+      width: 32
+      height: 23
+    spriteID: 0fdb98eb3c19af14e9d920c49ed3f479
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 484}
+  - name: CourtyardRain_16
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 32
+      height: 32
+    spriteID: 09129f124e7e303469e843a77262ed77
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
+  - name: CourtyardRain_17
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 354
+      width: 26
+      height: 23
+    spriteID: f974175945f53ad498e873a421179b1d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 112, y: 345}
+  - name: CourtyardRain_18
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 364
+      width: 26
+      height: 32
+    spriteID: 26a651e9fdab75943b0c8f87c7c1b61d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 38, y: 364}
+  - name: CourtyardRain_19
+    originalName: 
+    pivot: {x: 0.5, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 4
+      width: 32
+      height: 23
+    spriteID: edc8e46fa60fd614c8841561888901bb
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: -5}
+  - name: CourtyardRain_20
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 44
+      width: 32
+      height: 32
+    spriteID: 0dc0ad2a9bf572440847c8f8abe7e9e1
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 44}
+  - name: CourtyardRain_21
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 385
+      width: 26
+      height: 23
+    spriteID: 545376d163d5c714bad6a2d4fe006d5f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 112, y: 385}
+  - name: CourtyardRain_22
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 404
+      width: 26
+      height: 32
+    spriteID: 41d2b96a6ac2e0d48aa59f85b9a41ba6
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 38, y: 404}
+  - name: CourtyardRain_23
+    originalName: 
+    pivot: {x: 0.5, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 35
+      width: 32
+      height: 23
+    spriteID: f65e68d3353047a4fbdd0f133ab981b4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 35}
+  - name: CourtyardRain_24
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 84
+      width: 32
+      height: 32
+    spriteID: 03b066fc9270ff949822ae3b60ac33ba
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 84}
+  - name: CourtyardRain_25
+    originalName: 
+    pivot: {x: 0.3846154, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 444
+      width: 26
+      height: 32
+    spriteID: 0a22085a68f16944093d9f19c06331ae
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 38, y: 444}
+  - name: CourtyardRain_26
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 124
+      width: 32
+      height: 32
+    spriteID: 44c06b0e6d852b14eb38a664e51fdc4b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 124}
+  - name: CourtyardRain_27
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 416
+      width: 26
+      height: 23
+    spriteID: 6909c721ebf822d44a15ad8409aa7c74
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 416}
+  - name: CourtyardRain_28
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 4
+      width: 26
+      height: 32
+    spriteID: 779250c40cf838446a0ee9de3ce8b47a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 84, y: 4}
+  - name: CourtyardRain_29
+    originalName: 
+    pivot: {x: 0.5, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 66
+      width: 32
+      height: 23
+    spriteID: 6ee6d83f4a60a9441b3cc9eb1c110064
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 66}
+  - name: CourtyardRain_30
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 164
+      width: 32
+      height: 32
+    spriteID: 49286dd0900000142965ddd70e7a5122
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 164}
+  - name: CourtyardRain_31
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 204
+      width: 32
+      height: 32
+    spriteID: 73cfb097c585d0a448b6fdb50a805be7
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 204}
+  - name: CourtyardRain_32
+    originalName: 
+    pivot: {x: 0.5, y: 0.6956522}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 97
+      width: 32
+      height: 23
+    spriteID: 35304ead1fe06554f8d69ed2eedf4e09
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 97}
+  - name: CourtyardRain_33
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 244
+      width: 32
+      height: 32
+    spriteID: 9beea796bbfea714583aa7e3e6a18982
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 244}
+  - name: CourtyardRain_34
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 284
+      width: 32
+      height: 32
+    spriteID: 9fe5b257789c0e349a935eb4fa4c83ae
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 284}
+  - name: CourtyardRain_35
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 447
+      width: 26
+      height: 23
+    spriteID: 72e32105c1ea5d740add6c6131318964
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 438}
+  - name: CourtyardRain_36
+    originalName: 
+    pivot: {x: 0.5, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 128
+      width: 32
+      height: 23
+    spriteID: 60b9b7a1bf207ad4bbb0af60b066171d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 119}
+  - name: CourtyardRain_37
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 44
+      width: 26
+      height: 32
+    spriteID: 2e4754333d4d18849b44808074a4848f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 84, y: 44}
+  - name: CourtyardRain_38
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 324
+      width: 32
+      height: 32
+    spriteID: 82d5e28fe347dec42938025260d5a9b0
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 324}
+  - name: CourtyardRain_39
+    originalName: 
+    pivot: {x: 0.5, y: 0.30434784}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 159
+      width: 32
+      height: 23
+    spriteID: 3d559c5498c5f81489affff75dcf1fe1
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 118, y: 150}
+  - name: CourtyardRain_40
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 364
+      width: 32
+      height: 32
+    spriteID: 6ee964de281348c4baea8ea29d01dc09
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 364}
+  - name: CourtyardRain_41
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 404
+      width: 32
+      height: 32
+    spriteID: e374622ffca865240abdbef0afd0240d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 404}
+  - name: CourtyardRain_42
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 444
+      width: 32
+      height: 32
+    spriteID: ed128fb4b35125b4f8c5faf3f8cbf345
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 444}
+  - name: CourtyardRain_43
+    originalName: 
+    pivot: {x: 0.61538464, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 84
+      width: 26
+      height: 32
+    spriteID: dfa445297820664438e0b7dd999d043b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 84, y: 84}
+  - name: CourtyardRain_44
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 4
+      width: 32
+      height: 32
+    spriteID: 6aabfd94576158042a556ffafd198003
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 4}
+  - name: CourtyardRain_45
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 44
+      width: 32
+      height: 32
+    spriteID: 0a613eb3b73d0c24a9636be47e6a863a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 44}
+  - name: CourtyardRain_46
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 84
+      width: 32
+      height: 32
+    spriteID: fe04301fb4099f340ba1ae90c5443751
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 84}
+  - name: CourtyardRain_47
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 124
+      width: 32
+      height: 32
+    spriteID: ff1cc748107448c40ae52e7153aef3ed
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 124}
+  - name: CourtyardRain_48
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 164
+      width: 32
+      height: 32
+    spriteID: 7925c7c3cf0c8b24dbb5c5f2e5998ee3
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 164}
+  - name: CourtyardRain_49
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 204
+      width: 32
+      height: 32
+    spriteID: e5bb66cc5775a654d90e41a5f67b731c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 204}
+  - name: CourtyardRain_50
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 44
+      y: 244
+      width: 32
+      height: 32
+    spriteID: c8b7dc2bf525f7548918552d30a016b9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 44, y: 244}
+  - name: CourtyardRain_51
+    originalName: 
+    pivot: {x: 0.5714286, y: 0.53333336}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 269
+      width: 14
+      height: 15
+    spriteID: e9a1c6302ae12dc4aaf84300db74120f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 76, y: 261}
+  - name: CourtyardRain_52
+    originalName: 
+    pivot: {x: 0.6, y: 0.5714286}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 118
+      y: 500
+      width: 15
+      height: 7
+    spriteID: c2168592e512cee4f8cee166ba16e248
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 111, y: 488}
+  - name: CourtyardRain_53
+    originalName: 
+    pivot: {x: 0.5714286, y: 0.16666667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 141
+      y: 500
+      width: 7
+      height: 6
+    spriteID: 80bb0d7fa19f12349b541e14641fc590
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 129, y: 485}
+  - name: CourtyardRain_54
+    originalName: 
+    pivot: {x: 0.53846157, y: 0.42857146}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 309
+      width: 13
+      height: 7
+    spriteID: 3625a6e7b1b4ffa4f9426ac4bcf30aeb
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 75, y: 296}
+  - name: CourtyardRain_55
+    originalName: 
+    pivot: {x: 0.5263158, y: 0.44444445}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 292
+      width: 19
+      height: 9
+    spriteID: 0b042cac182f4e544b926c091cdcb1b4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 78, y: 280}
+  - name: CourtyardRain_56
+    originalName: 
+    pivot: {x: 0.52, y: 0.4615385}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 84
+      y: 228
+      width: 25
+      height: 13
+    spriteID: 8beb8c95f8203594abe71cb57335f39d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 81, y: 218}
+  asepriteLayers:
+  - layerIndex: 0
+    uuid:
+      value0: 3594681834
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Rain on paving
+    layerFlags: 3
+    layerType: 2
+    blendMode: 0
+    cells: []
+    linkedCells: []
+    tileCells:
+    - layerIndex: 0
+      frameIndex: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 8
+        height: 7
+      tileIndices: 0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000015000000160000001700000018000000190000001a0000001b0000001c0000001d0000001e0000001f000000200000002100000022000000230000002400000025000000260000002700000028000000290000002a0000002b0000002c0000002d0000002e0000002f000000300000003100000032000000330000003400000035000000360000003700000038000000
+    tileSetIndex: 0
+    parentIndex: -1
+  tileSets:
+  - id: 0
+    name: CourtyardRain
+    tileSize:
+      x: 32
+      y: 32
+    tiles:
+    - tileId: 1
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_1
+      spriteId: e38f609a9bd623542959e40616a04751
+    - tileId: 2
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_2
+      spriteId: 5a08a2093c37c174bb96fb85992577b4
+    - tileId: 3
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_3
+      spriteId: c7a23283e5a28674eb0789ae3b0b1f46
+    - tileId: 4
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_4
+      spriteId: 46f883e39921c4b41bbe1c9212e31061
+    - tileId: 5
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_5
+      spriteId: 5de69b11387bf5d449acf163be2fe252
+    - tileId: 6
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_6
+      spriteId: 3a866d7d12f587c45b1406159d7a32de
+    - tileId: 7
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_7
+      spriteId: 30ef342fa1ab3b64eb32fd1b4776b340
+    - tileId: 8
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_8
+      spriteId: 454a258839287ae4a98b086e91c4b543
+    - tileId: 9
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_9
+      spriteId: db5c427eebe3e164a9305df5c70e376d
+    - tileId: 10
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_10
+      spriteId: ae07de5f725a96d49b606dab89dbd11e
+    - tileId: 11
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_11
+      spriteId: e351c344253d3914f9cf5325084daf87
+    - tileId: 12
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_12
+      spriteId: 52bd608271f1efc43916c66d7c8401b8
+    - tileId: 13
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_13
+      spriteId: d45267667bcd9fa42806fe584561fa59
+    - tileId: 14
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_14
+      spriteId: c6d745c953cbd2b4290173f358c68d88
+    - tileId: 15
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_15
+      spriteId: 0fdb98eb3c19af14e9d920c49ed3f479
+    - tileId: 16
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_16
+      spriteId: 09129f124e7e303469e843a77262ed77
+    - tileId: 17
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_17
+      spriteId: f974175945f53ad498e873a421179b1d
+    - tileId: 18
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_18
+      spriteId: 26a651e9fdab75943b0c8f87c7c1b61d
+    - tileId: 19
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_19
+      spriteId: edc8e46fa60fd614c8841561888901bb
+    - tileId: 20
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_20
+      spriteId: 0dc0ad2a9bf572440847c8f8abe7e9e1
+    - tileId: 21
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_21
+      spriteId: 545376d163d5c714bad6a2d4fe006d5f
+    - tileId: 22
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_22
+      spriteId: 41d2b96a6ac2e0d48aa59f85b9a41ba6
+    - tileId: 23
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_23
+      spriteId: f65e68d3353047a4fbdd0f133ab981b4
+    - tileId: 24
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_24
+      spriteId: 03b066fc9270ff949822ae3b60ac33ba
+    - tileId: 25
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_25
+      spriteId: 0a22085a68f16944093d9f19c06331ae
+    - tileId: 26
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_26
+      spriteId: 44c06b0e6d852b14eb38a664e51fdc4b
+    - tileId: 27
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_27
+      spriteId: 6909c721ebf822d44a15ad8409aa7c74
+    - tileId: 28
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_28
+      spriteId: 779250c40cf838446a0ee9de3ce8b47a
+    - tileId: 29
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_29
+      spriteId: 6ee6d83f4a60a9441b3cc9eb1c110064
+    - tileId: 30
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_30
+      spriteId: 49286dd0900000142965ddd70e7a5122
+    - tileId: 31
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_31
+      spriteId: 73cfb097c585d0a448b6fdb50a805be7
+    - tileId: 32
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_32
+      spriteId: 35304ead1fe06554f8d69ed2eedf4e09
+    - tileId: 33
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_33
+      spriteId: 9beea796bbfea714583aa7e3e6a18982
+    - tileId: 34
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_34
+      spriteId: 9fe5b257789c0e349a935eb4fa4c83ae
+    - tileId: 35
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_35
+      spriteId: 72e32105c1ea5d740add6c6131318964
+    - tileId: 36
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_36
+      spriteId: 60b9b7a1bf207ad4bbb0af60b066171d
+    - tileId: 37
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_37
+      spriteId: 2e4754333d4d18849b44808074a4848f
+    - tileId: 38
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_38
+      spriteId: 82d5e28fe347dec42938025260d5a9b0
+    - tileId: 39
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_39
+      spriteId: 3d559c5498c5f81489affff75dcf1fe1
+    - tileId: 40
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_40
+      spriteId: 6ee964de281348c4baea8ea29d01dc09
+    - tileId: 41
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_41
+      spriteId: e374622ffca865240abdbef0afd0240d
+    - tileId: 42
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_42
+      spriteId: ed128fb4b35125b4f8c5faf3f8cbf345
+    - tileId: 43
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_43
+      spriteId: dfa445297820664438e0b7dd999d043b
+    - tileId: 44
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_44
+      spriteId: 6aabfd94576158042a556ffafd198003
+    - tileId: 45
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_45
+      spriteId: 0a613eb3b73d0c24a9636be47e6a863a
+    - tileId: 46
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_46
+      spriteId: fe04301fb4099f340ba1ae90c5443751
+    - tileId: 47
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_47
+      spriteId: ff1cc748107448c40ae52e7153aef3ed
+    - tileId: 48
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_48
+      spriteId: 7925c7c3cf0c8b24dbb5c5f2e5998ee3
+    - tileId: 49
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_49
+      spriteId: e5bb66cc5775a654d90e41a5f67b731c
+    - tileId: 50
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_50
+      spriteId: c8b7dc2bf525f7548918552d30a016b9
+    - tileId: 51
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_51
+      spriteId: e9a1c6302ae12dc4aaf84300db74120f
+    - tileId: 52
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_52
+      spriteId: c2168592e512cee4f8cee166ba16e248
+    - tileId: 53
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_53
+      spriteId: 80bb0d7fa19f12349b541e14641fc590
+    - tileId: 54
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_54
+      spriteId: 3625a6e7b1b4ffa4f9426ac4bcf30aeb
+    - tileId: 55
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_55
+      spriteId: 0b042cac182f4e544b926c091cdcb1b4
+    - tileId: 56
+      size:
+        x: 32
+        y: 32
+      name: CourtyardRain_56
+      spriteId: 8beb8c95f8203594abe71cb57335f39d
+    guid: -21517871
+  platformSettings:
+  - name: Standalone
+    overridden: 1
+    ignorePlatformSupport: 0
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  generatePhysicsShape: 0
+  secondarySpriteTextures: []
+  spritePackingTag: 
+  canvasSize: {x: 256, y: 224}
+  previousTextureSize: {x: 256, y: 512}

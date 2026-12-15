@@ -9,10 +9,16 @@ namespace StudentGrowth
         private static bool pending;
 
         public static bool Pending => pending;
+        public static string CampusName { get; private set; }
+        public static void RequestCampusWeek(string validatedName)
+        {
+            if (!CampusWeekIdentity.TryName(validatedName, out var name)) throw new System.ArgumentException(nameof(validatedName));
+            Request(); CampusName = name;
+        }
 
         public static void Request()
         {
-            pending = true;
+            CampusName = null; pending = true;
         }
 
         public static bool Consume()
@@ -28,7 +34,7 @@ namespace StudentGrowth
 
         public static void Clear()
         {
-            pending = false;
+            CampusName = null; pending = false;
         }
     }
 }

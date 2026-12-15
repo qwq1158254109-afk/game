@@ -248,10 +248,6 @@ namespace StudentGrowth
             RefreshQuickbarLabels();
             RefreshProgressBars(player);
             ApplyDynamicTextColors(player);
-            if (prototypeHud != null)
-            {
-                prototypeHud.Refresh(state, currentLocationName);
-            }
         }
 
         private void EnsurePrototypeHud()
@@ -290,7 +286,10 @@ namespace StudentGrowth
             SetPanelVisible(questPanel, false);
             SetPanelVisible(quickbarPanel, false);
             SetPanelVisible(actionPanel, false);
-            // 2026-11-03：原型 HUD 不再隐藏右下菜单按钮——它是状态/背包/卡组侧栏的唯一入口。
+            if (statusButton != null)
+            {
+                statusButton.gameObject.SetActive(false);
+            }
         }
 
         private void ApplySchoolPresentation()

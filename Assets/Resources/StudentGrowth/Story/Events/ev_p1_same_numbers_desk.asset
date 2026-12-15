@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_p1_same_numbers_desk
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_p1_same_numbers_desk
+  note: "书房习题挑战结算后，小满有一次独练回响。"
+  dialogue: {fileID: 11400000, guid: 7b86e1ae79b1406c9e44d4ab83490db8, type: 2}
+  stageIds:
+  - stage_p1_painting
+  minStageActionsUsed: 0
+  afterActivityId:
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_two_numbers_desk_tried"
+  triggerRewards: []
+  priority: 105

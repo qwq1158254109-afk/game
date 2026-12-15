@@ -6,14 +6,8 @@ using UnityEngine.UI;
 
 namespace StudentGrowth
 {
-    /// <summary>
-    /// 扭蛋抽奖界面——街机全屏机台版（Docs/CapsuleGachaDesign-2026-10-24.md §4）。
-    /// 不是「面板 + 按钮」：整屏就是一台大扭蛋机，点击机器本身完成抽奖。
-    /// 演出链：投币抛物线 → 旋钮转动 + 罩内扭蛋翻滚 → 出蛋弹跳 → 摇蛋 →
-    /// 蛋缝漏光预告品质（白/蓝/金）→ 炸壳 + 集中线 + 粒子 → 卡牌翻面浮现。
-    /// 演出中点击机器 = 跳过。素材全部程序生成（48×64 机台、蛋壳、放射线），
-    /// 真实美术到位后换 Sprite 引用即可。
-    /// </summary>
+    /// <summary>小卖部扭蛋台。保留现有扣款、保底、历史和可跳过的翻卡演出。</summary>
+
     public sealed class CapsuleView : MonoBehaviour
     {
         // 参考分辨率 1920×1080 下的布局常量。机台上移腾出下方演出区：
@@ -33,6 +27,7 @@ namespace StudentGrowth
         private RectTransform rootRect;
         private CanvasGroup canvasGroup;
         private Image backdrop;
+        private Image machineStage;
         private RectTransform machineRect;
         private Image machineImage;
         private RectTransform capsuleRect;
@@ -45,11 +40,10 @@ namespace StudentGrowth
         private Text resultText;
         private Text moneyText;
         private Text hintText;
+        private Text machineRulesText;
         private Text leaveButtonText;
-        private PixelButton leavePixelButton;
         private Button pullButton;
         private Text pullButtonText;
-        private PixelButton pullPixelButton;
         private RectTransform textStripRect;
         private RectTransform historyRoot;
         private Text historySummaryText;
@@ -121,6 +115,7 @@ namespace StudentGrowth
 
         public void Open(GameSessionState state, CapsulePackData packData, List<CardData> cardPool)
         {
+            if (CampusWeekEconomy.IsWeek(state)) { SetVisible(false); return; }
             sessionState = state;
             pack = packData;
             pool = cardPool;
@@ -134,65 +129,27 @@ namespace StudentGrowth
             GameplayInputGate.Acquire(this);
         }
 
-        /// <summary>
-        /// 用「已解析主题」给全部文字过一遍字体与配色。创建时传的 theme 可能为 null，
-        /// 不补这一步文字会没有字体（按钮上的字看不见的根源，2026-10-24）。
-        /// DialogueView 的 ApplyStyle 做的就是这件事。
-        /// </summary>
         private void ApplyStyles()
         {
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            // 全部文字显式白色：本界面背景是深色（压黑幕/深灰按钮），主题的
-            // 按钮反向色在此不可见（2026-10-25 按钮字/提示看不见的修复）。
-            ApplyTextWhite(moneyText, resolved, GameUiTextStyle.Subtitle);
-            ApplyTextWhite(hintText, resolved, GameUiTextStyle.Body);
-            ApplyTextWhite(cardNameText, resolved, GameUiTextStyle.Title);
-            ApplyTextWhite(cardCostText, resolved, GameUiTextStyle.Body);
-            ApplyTextWhite(resultText, resolved, GameUiTextStyle.Subtitle);
-            ApplyTextWhite(pullButtonText, resolved, GameUiTextStyle.ButtonText);
-            ApplyTextWhite(leaveButtonText, resolved, GameUiTextStyle.ButtonText);
-
-            // 9 色板：金钱 / 结果用金色强调，提示压到浅木。
-            if (moneyText != null)
-            {
-                moneyText.color = PrototypeUiKit.Gold;
-            }
-
-            if (resultText != null)
-            {
-                resultText.color = PrototypeUiKit.Gold;
-            }
-
-            if (hintText != null)
-            {
-                hintText.color = PrototypeUiKit.Tan;
-            }
-        }
-
-        private static void ApplyTextWhite(Text text, UIThemeConfig resolved, GameUiTextStyle style)
-        {
-            if (text == null)
-            {
-                return;
-            }
-
-            GameUiStyle.ApplyPixelText(text, resolved, style);
-            text.color = PrototypeUiKit.Paper;
-            // 像素字体在主题的 Truncate 设置下高/宽不足时会被裁切挤压
-            // （「费用 2」被挤扁，2026-10-25）；放开启用溢出显示。
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CampusJournalUi.ApplyLabel(moneyText, 28, CampusJournalUi.Ink);
+            CampusJournalUi.ApplyLabel(hintText, 20, CampusJournalUi.MutedInk);
+            CampusJournalUi.ApplyLabel(cardNameText, 32, CampusJournalUi.Ink);
+            CampusJournalUi.ApplyLabel(cardCostText, 22, CampusJournalUi.MutedInk);
+            CampusJournalUi.ApplyLabel(resultText, 24, CampusJournalUi.Accent);
+            CampusJournalUi.ApplyLabel(pullButtonText, 21, CampusJournalUi.Ink);
+            CampusJournalUi.ApplyLabel(leaveButtonText, 21, CampusJournalUi.Ink);
         }
 
         public void Close()
         {
-            if (!gameObject.activeSelf)
+            if (!IsOpen)
             {
                 return;
             }
 
             StopAllCoroutines();
             animating = false;
+            CloseHistory();
             // 释放 EventSystem 选中态：Close 时指针不会正常抬起到按钮上，
             // PixelButton 会停在按压/选中的视觉状态（2026-10-25 用户反馈）。
             if (EventSystem.current != null)
@@ -204,7 +161,7 @@ namespace StudentGrowth
             GameplayInputGate.Release(this, true);
         }
 
-        public bool IsOpen => gameObject.activeSelf;
+        public bool IsOpen => rootRect != null && rootRect.gameObject.activeInHierarchy;
 
         private void Update()
         {
@@ -346,6 +303,7 @@ namespace StudentGrowth
 
         private void TryPull()
         {
+            if (CampusWeekEconomy.IsWeek(sessionState)) return;
             if (animating || pack == null || sessionState == null || sessionState.playerState == null)
             {
                 return;
@@ -629,10 +587,12 @@ namespace StudentGrowth
             {
                 float p = (end - Time.unscaledTime) / 0.4f;
                 backdrop.color = new Color(1f, 0.85f, 0.35f, 0.4f * p);
+                machineStage.color = Color.Lerp(CampusJournalUi.Frame, CampusJournalUi.Wood, 0.5f * p);
                 yield return null;
             }
 
             backdrop.color = BackdropColor;
+            machineStage.color = CampusJournalUi.Frame;
         }
 
         /// <summary>
@@ -773,6 +733,8 @@ namespace StudentGrowth
 
         private void ResetStage()
         {
+            backdrop.color = BackdropColor;
+            machineStage.color = CampusJournalUi.Frame;
             capsuleRect.gameObject.SetActive(false);
             capsuleGlow.gameObject.SetActive(false);
             cardRect.gameObject.SetActive(false);
@@ -827,7 +789,12 @@ namespace StudentGrowth
 
             if (hintText != null && pack != null)
             {
-                hintText.text = "点击机器或按钮抽奖 · 每局首抽必得非凡以上 · ESC 离开";
+                hintText.text = animating ? "点击抽取按钮可跳过演出" : "Esc 离开扭蛋台";
+                string minimum = pack.pityMinRarity == CardRarity.Rare ? "稀有"
+                    : pack.pityMinRarity == CardRarity.Uncommon ? "非凡" : "普通";
+                machineRulesText.text = "单抽 " + pack.price + " 金\n\n"
+                    + (sessionState != null && sessionState.capsulePityUsed ? "本局保底已使用" : "首抽至少 " + minimum)
+                    + (pack.duplicateRefund > 0 ? "\n重复卡返还 " + pack.duplicateRefund + " 金" : string.Empty);
             }
         }
 
@@ -865,49 +832,28 @@ namespace StudentGrowth
 
         private void BuildHistoryPanel()
         {
-            GameObject overlayObject = new GameObject("HistoryPanel", typeof(RectTransform));
-            historyRoot = overlayObject.transform as RectTransform;
-            historyRoot.SetParent(rootRect, false);
+            historyRoot = PrototypeUiKit.NewRect(rootRect, "HistoryPanel");
             historyRoot.anchorMin = Vector2.zero;
             historyRoot.anchorMax = Vector2.one;
             historyRoot.offsetMin = historyRoot.offsetMax = Vector2.zero;
-            Image overlay = overlayObject.AddComponent<Image>();
-            overlay.color = new Color(0f, 0f, 0f, 0.88f);
+            PrototypeUiKit.Fill(historyRoot, CampusJournalUi.Theme.panelShadow, true);
 
-            Text title = CreateText("Title", historyRoot, "抽卡记录", 42, FontStyle.Bold, TextAnchor.MiddleCenter);
-            title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            title.rectTransform.sizeDelta = new Vector2(600f, 70f);
-            title.rectTransform.anchoredPosition = new Vector2(0f, -50f);
-            ApplyTextWhite(title, GameUiStyle.ResolveTheme(theme), GameUiTextStyle.Title);
+            RectTransform sheet = PrototypeUiKit.Place(historyRoot, "HistorySheet", 0f, 0f, 1140f, 884f);
+            sheet.anchorMin = sheet.anchorMax = sheet.pivot = Vector2.one * 0.5f;
+            sheet.anchoredPosition = Vector2.zero;
+            CampusJournalUi.ApplyWindow(PrototypeUiKit.Fill(sheet, CampusJournalUi.Paper, true), CampusJournalUi.Paper);
+            CampusJournalUi.Surface(sheet, "HistoryHeader", 3f, 3f, 1134f, 86f, CampusJournalUi.Wood);
+            CampusJournalUi.Label(sheet, "Title", 42f, 20f, 620f, 52f, "抽卡记录", 32,
+                CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            CampusJournalUi.Button(sheet, "Back", 932f, 22f, 160f, 48f, "返回机台", CloseHistory, true);
+            historySummaryText = CampusJournalUi.Label(sheet, "Summary", 42f, 104f, 1056f, 56f, string.Empty,
+                22, CampusJournalUi.MutedInk, TextAnchor.MiddleLeft);
 
-            historySummaryText = CreateText("Summary", historyRoot, string.Empty, 28, FontStyle.Bold, TextAnchor.MiddleCenter);
-            historySummaryText.rectTransform.anchorMin = historySummaryText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            historySummaryText.rectTransform.sizeDelta = new Vector2(1100f, 46f);
-            historySummaryText.rectTransform.anchoredPosition = new Vector2(0f, -130f);
-            // 2026-10-28：这两块原来只走 CreateText 的默认（主题**深色**字），
-            // 压在 0.88 的黑蒙层上完全看不见 —— 用户报的「抽卡记录看不见」。
-            // 标题走了 ApplyTextWhite 所以一直正常，正好反证了原因。
-            // 这里只改颜色、不调 ApplyTextWhite：那会把 fontSize 覆盖成主题样式字号，
-            // 列表 20 行会因此挤成一片；字号保持 CreateText 传入的 28 / 24。
-            historySummaryText.color = Color.white;
-
-            historyEntriesText = CreateText("Entries", historyRoot, string.Empty, 24, FontStyle.Normal, TextAnchor.UpperLeft);
-            historyEntriesText.supportRichText = true;
-            historyEntriesText.rectTransform.anchorMin = historyEntriesText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            historyEntriesText.rectTransform.sizeDelta = new Vector2(1000f, 640f);
-            historyEntriesText.rectTransform.anchoredPosition = new Vector2(0f, -180f);
-            historyEntriesText.color = Color.white;
-            // 20 行 × 24 号在 640 高的容器里贴边，交给 Overflow 兜住，别被裁掉最后一行。
-            historyEntriesText.verticalOverflow = VerticalWrapMode.Overflow;
-
-            Button backButton = CreateButton("Back", "返 回", new Vector2(0.5f, 0f), new Vector2(0f, 56f), new Vector2(240f, 80f), CloseHistory);
-            Text backLabel = backButton.GetComponentInChildren<Text>();
-            ApplyTextWhite(backLabel, GameUiStyle.ResolveTheme(theme), GameUiTextStyle.ButtonText);
-            // 必须挂进面板里：CreateButton 默认挂主界面根，会让「返 回」在
-            // 面板关闭时也浮在抽奖界面上（2026-10-25 用户撞见）。
-            backButton.transform.SetParent(historyRoot, true);
-
-            overlayObject.SetActive(false);
+            var paper = CampusJournalUi.Surface(sheet, "HistoryPage", 42f, 172f, 1056f, 656f, CampusJournalUi.Cream);
+            historyEntriesText = CampusJournalUi.Label(paper.rectTransform, "Entries", 24f, 16f, 1008f, 624f,
+                string.Empty, 21, CampusJournalUi.Ink, TextAnchor.UpperLeft);
+            historyEntriesText.lineSpacing = 1.15f;
+            historyRoot.gameObject.SetActive(false);
         }
 
         private void ShowHistory()
@@ -967,6 +913,7 @@ namespace StudentGrowth
             // 注意：背景上不放关闭按钮——演出中随手点击容易落在背景上，
             // 会把抽奖直接打断退出（2026-10-25 实测）。退出只走 ESC 和「离开」按钮。
             canvasGroup = UiAnimationHelper.EnsureCanvasGroup(root);
+            BuildMachineFurniture();
 
             // 机台（可点击 = 抽奖 / 演出中 = 跳过）
             GameObject machineObject = new GameObject("Machine", typeof(RectTransform));
@@ -1052,8 +999,7 @@ namespace StudentGrowth
             textStripRect.sizeDelta = new Vector2(760f, 130f);
             textStripRect.localPosition = new Vector3(0f, -285f, 0f);
             Image strip = stripObject.AddComponent<Image>();
-            strip.color = new Color(PrototypeUiKit.Deep.r, PrototypeUiKit.Deep.g, PrototypeUiKit.Deep.b, 0.90f);
-            strip.raycastTarget = false;
+            CampusJournalUi.ApplyWindow(strip, CampusJournalUi.Cream, false);
             stripObject.SetActive(false);
 
             cardNameText = CreateText("CardName", rootRect, string.Empty, 38, FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -1062,16 +1008,13 @@ namespace StudentGrowth
             Place(cardCostText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(720f, 36f), new Vector2(0f, -288f));
 
             resultText = CreateText("Result", rootRect, string.Empty, 34, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Place(resultText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(900f, 44f), new Vector2(0f, -330f));
-
-            moneyText = CreateText("Money", rootRect, string.Empty, 34, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Place(moneyText.rectTransform, new Vector2(0f, 1f), new Vector2(420f, 52f), new Vector2(40f, -64f));
+            Place(resultText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(900f, 44f), new Vector2(0f, -326f));
 
             hintText = CreateText("Hint", rootRect, string.Empty, 26, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Place(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 42f), new Vector2(0f, 160f));
+            Place(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1100f, 36f), new Vector2(0f, 158f));
 
             // 底部操作条：抽一次 / 记录 / 离开。
-            pullButton = CreateButton("Pull", "抽一次", new Vector2(0.5f, 0f), new Vector2(-230f, 64f), new Vector2(280f, 84f), () =>
+            pullButton = CreateButton("Pull", "抽一次", new Vector2(0.5f, 0f), new Vector2(-230f, 102f), new Vector2(270f, 64f), () =>
             {
                 if (animating)
                 {
@@ -1083,17 +1026,46 @@ namespace StudentGrowth
                 }
             });
             pullButtonText = pullButton.GetComponentInChildren<Text>();
-            pullPixelButton = pullButton.GetComponent<PixelButton>();
 
-            Button historyButton = CreateButton("History", "记录", new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(160f, 84f), ShowHistory);
+            CreateButton("History", "抽卡记录", new Vector2(0.5f, 0f), new Vector2(0f, 102f), new Vector2(170f, 64f), ShowHistory);
 
-            Button leaveButton = CreateButton("Leave", "离 开", new Vector2(0.5f, 0f), new Vector2(200f, 64f), new Vector2(200f, 84f), Close);
+            Button leaveButton = CreateButton("Leave", "离开", new Vector2(0.5f, 0f), new Vector2(180f, 102f), new Vector2(150f, 64f), Close);
             leaveButtonText = leaveButton.GetComponentInChildren<Text>();
-            leavePixelButton = leaveButton.GetComponent<PixelButton>();
 
             BuildHistoryPanel();
 
             SetVisible(false);
+        }
+
+        private void BuildMachineFurniture()
+        {
+            var cabinet = CampusJournalUi.Surface(rootRect, "Cabinet", 282f, 42f, 1356f, 984f,
+                CampusJournalUi.Paper, true);
+            RectTransform cabinetRect = cabinet.rectTransform;
+            cabinetRect.anchorMin = cabinetRect.anchorMax = cabinetRect.pivot = Vector2.one * 0.5f;
+            cabinetRect.anchoredPosition = new Vector2(0f, 6f);
+            CampusJournalUi.ApplyWindow(cabinet, CampusJournalUi.Paper);
+            CampusJournalUi.Surface(cabinet.rectTransform, "Header", 5f, 5f, 1346f, 94f, CampusJournalUi.Wood);
+            var title = CampusJournalUi.Label(cabinetRect, "Title", 40f, 22f, 500f, 58f,
+                "小卖部扭蛋台", 38, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            title.fontStyle = FontStyle.Bold;
+            var wallet = CampusJournalUi.Surface(cabinetRect, "Wallet", 1110f, 24f, 206f, 54f,
+                CampusJournalUi.Cream);
+            moneyText = CampusJournalUi.Label(wallet.rectTransform, "Money", 12f, 0f, 182f, 54f,
+                string.Empty, 28, CampusJournalUi.Ink, TextAnchor.MiddleCenter);
+            moneyText.fontStyle = FontStyle.Bold;
+
+            machineStage = CampusJournalUi.Surface(cabinetRect, "MachineStage", 350f, 124f, 656f, 674f,
+                CampusJournalUi.Frame);
+            PrototypeUiKit.Solid(machineStage.rectTransform, "Floor", 6f, 595f, 644f, 73f, CampusJournalUi.MutedInk);
+            PrototypeUiKit.AddInsetFrame(machineStage.rectTransform, CampusJournalUi.Wood, CampusJournalUi.Ink, 6f, 2f);
+            var rules = CampusJournalUi.Surface(cabinet.rectTransform, "Rules", 46f, 174f, 262f, 250f,
+                CampusJournalUi.Cream);
+            CampusJournalUi.Label(rules.rectTransform, "Title", 18f, 14f, 226f, 32f,
+                "抽取说明", 24, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
+            PrototypeUiKit.Solid(rules.rectTransform, "Rule", 18f, 57f, 226f, 2f, CampusJournalUi.Divider);
+            machineRulesText = CampusJournalUi.Label(rules.rectTransform, "Terms", 18f, 76f, 226f, 148f,
+                string.Empty, 20, CampusJournalUi.Ink, TextAnchor.UpperLeft);
         }
 
         private RectTransform CreateShell(string name, Vector3 position, bool mirror)
@@ -1117,39 +1089,17 @@ namespace StudentGrowth
         /// 按钮走对话菜单同款配方（PixelButton + 主题）——那套在本项目里被证明
         /// 一定能显示字；自己拼 Image+Text 的做法两次都翻车（字看不见）。
         /// </summary>
-        private Button CreateButton(string name, string label, Vector2 anchor, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction action)
+        private Button CreateButton(string name, string label, Vector2 anchor, Vector2 position, Vector2 size,
+            UnityEngine.Events.UnityAction action)
         {
-            GameObject buttonObject = new GameObject(name, typeof(RectTransform));
-            RectTransform rect = buttonObject.transform as RectTransform;
-            rect.SetParent(rootRect, false);
+            RectTransform rect = PrototypeUiKit.NewRect(rootRect, name);
             rect.anchorMin = rect.anchorMax = anchor;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
             rect.sizeDelta = size;
-
-            Image background = buttonObject.AddComponent<Image>();
-            Button button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = background;
+            rect.anchoredPosition = position;
+            Button button = CampusJournalUi.Button(rect, name == "Pull");
+            CampusJournalUi.Label(rect, "Text", 0f, 0f, size.x, size.y, label,
+                22, CampusJournalUi.Ink, TextAnchor.MiddleCenter);
             button.onClick.AddListener(action);
-
-            Text text = CreateText("Text", rect, label, 26, FontStyle.Bold, TextAnchor.MiddleCenter);
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = new Vector2(12f, 0f);
-            text.rectTransform.offsetMax = new Vector2(-12f, 0f);
-
-            PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
-            pixelButton.background = background;
-            pixelButton.labelText = text;
-            pixelButton.theme = GameUiStyle.ResolveTheme(theme);
-            pixelButton.applyOnAwake = false;
-            pixelButton.solidBackground = true;
-            pixelButton.solidNormal = PrototypeUiKit.Wood;
-            pixelButton.solidHover = PrototypeUiKit.Tan;
-            pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
-            pixelButton.ApplyStyle();
-            PrototypeUiKit.AddOutline(rect, PrototypeUiKit.Ink, 1f);
-            text.color = PrototypeUiKit.Paper;
             return button;
         }
 

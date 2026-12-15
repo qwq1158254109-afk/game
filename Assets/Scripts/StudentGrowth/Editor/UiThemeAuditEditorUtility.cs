@@ -539,7 +539,7 @@ namespace StudentGrowth.Editor
 
         private static bool FixButton(Button button, UIThemeConfig theme, UiThemeFixSummary summary, bool useUndo)
         {
-            if (button == null)
+            if (button == null || CampusJournalUi.Owns(button))
             {
                 return false;
             }
@@ -598,7 +598,7 @@ namespace StudentGrowth.Editor
 
         private static bool FixPanelImage(Image image, UIThemeConfig theme, UiThemeFixSummary summary, bool useUndo)
         {
-            if (image == null || !UiThemeAuditUtility.LooksLikePanel(image.gameObject.name))
+            if (image == null || !UiThemeAuditUtility.LooksLikePanel(image.gameObject.name) || CampusJournalUi.Owns(image))
             {
                 return false;
             }
@@ -641,7 +641,7 @@ namespace StudentGrowth.Editor
 
         private static bool FixText(Text text, UIThemeConfig theme, UiThemeFixSummary summary, bool useUndo)
         {
-            if (text == null)
+            if (text == null || CampusJournalUi.Owns(text))
             {
                 return false;
             }

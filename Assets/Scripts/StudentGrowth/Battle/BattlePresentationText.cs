@@ -11,7 +11,9 @@ namespace StudentGrowth
             var parts=new List<string>();
             foreach(var e in changes)
             {
-                if(e.Kind=="Status"){parts.Add(e.Reason);continue;}
+                // The quiz receipt already includes the actual (capped) changes of its own bonus.
+                if(e.Source==ClassroomQuizTactics.HurryEffectSource)continue;
+                if(e.Kind=="Status"||e.Kind==ClassroomQuizTactics.EventKind){parts.Add(e.Reason);continue;}
                 if(e.Kind=="Draw"){parts.Add("抽牌 "+e.After);continue;}
                 if((e.Kind!="Value"&&e.Kind!="LegacyStat")||e.After==e.Before)continue;
                 // Energy payment is not a card effect; the cost has its own label.
@@ -21,6 +23,59 @@ namespace StudentGrowth
                 parts.Add(field+" "+Signed(e.After-e.Before));
             }
             return parts.Count==0?"本次无数值变化":string.Join("；",parts);
+        }
+
+        // V2 Friday grading is already settled. The receipt only connects it to recorded play.
+        public static string CampusWeekQuizReceipt(EngineBattleResult result, BattleSettlementPlan plan)
+        {
+            var final = result.Final;
+            string submission = result.Reason switch
+            {
+                BattleEndReason.TargetReached => "到达满分，自动交卷",
+                BattleEndReason.HpDepleted => "专注耗尽，保留已得分",
+                BattleEndReason.TurnLimit => "完成最后检查，交卷",
+                _ => "交卷"
+            };
+
+            var approach = final.Events.FirstOrDefault(e => e.Kind == ClassroomQuizTactics.EventKind);
+            string tactic = final.Turn < 2 ? "尚未进入应用题。" : "未触发理题或抢答。";
+            if (approach != null)
+            {
+                var first = final.Cards.FirstOrDefault(c => c.InstanceId == approach.Source);
+                string played = first == null ? "" : $"先出《{first.Definition.Name}》：";
+                if (approach.Field == ClassroomQuizTactics.Answer.Read.ToString())
+                {
+                    tactic = played + "理清题意，后续普通学习牌恢复原分。";
+                }
+                else if (approach.Field == ClassroomQuizTactics.Answer.Hurry.ToString())
+                {
+                    var extra = final.Events.FirstOrDefault(e => e.Kind == "LegacyStat" && e.Field == "Pressure"
+                        && e.Source == ClassroomQuizTactics.HurryEffectSource);
+                    int pressure = extra == null ? 0 : extra.After - extra.Before;
+                    tactic = played + $"抢答额外得分 {Signed(approach.After - approach.Before)}、压力 {Signed(pressure)}；普通学习牌仍受分心影响。";
+                }
+            }
+
+            var preparation = new List<string>();
+            var desk = final.Events.FirstOrDefault(e => e.Kind == "Draw" && e.Source == PrimarySameNumbers.DeskQuizDrawSource);
+            if (desk != null && desk.After > 0) preparation.Add($"书桌练习让起手多抽 {desk.After} 张");
+            var review = final.Cards.FirstOrDefault(c => c.DefinitionId == CampusWeekDeck.IdPrefix + "after_class");
+            if (review != null)
+            {
+                bool used = final.Events.Any(e => e.Kind == "Move" && e.Source == review.InstanceId && e.Reason == "PlayStarted");
+                preparation.Add(used ? "用到了答疑学来的《课后复盘》" : "带了《课后复盘》，本场未打出");
+            }
+
+            string Delta(PlayerStatKey key)
+            {
+                int change = plan.StatChanges.FirstOrDefault(s => s.Stat == key).Delta;
+                return MapInteractionPromptFormatter.FormatStatName(key) + (change == 0 ? "不变" : " " + Signed(change));
+            }
+            return $"得分 {final.Progress} / {final.Definition.Target} · 第 {final.Turn} 回合：{submission}\n"
+                + "应用题：" + tactic + "\n"
+                + "备考：" + (preparation.Count == 0 ? "本场没有额外起手或复盘牌。" : string.Join("；", preparation) + "。") + "\n"
+                + "生活结算：" + Delta(PlayerStatKey.Pressure) + " · " + Delta(PlayerStatKey.Confidence) + "\n"
+                + "放学后可到教室黑板复盘，也可以安排别的活动。";
         }
         public static string Effects(IEnumerable<BattleEffect> effects)=>string.Join("；",effects.Select(Effect));
         private static string Effect(BattleEffect e)

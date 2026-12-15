@@ -34,11 +34,14 @@ namespace StudentGrowth
         public bool Retain { get; }
         public bool Ethereal { get; }
         public bool IsStudy { get; }
+        public bool IgnoresDistraction { get; }
+        public bool ReviewsExamWork { get; }
         public IReadOnlyList<BattleEffect> Effects { get; }
         public BattleCardDefinition(string id, string name, int cost, CardTargetType target, IEnumerable<BattleEffect> effects,
-            bool exhaust = false, bool retain = false, bool ethereal = false, bool isStudy = false)
+            bool exhaust = false, bool retain = false, bool ethereal = false, bool isStudy = false, bool ignoresDistraction = false, bool reviewsExamWork = false)
         {
             Id = id; Name = name; Cost = cost; Target = target; Exhaust = exhaust; Retain = retain; Ethereal = ethereal; IsStudy = isStudy;
+            IgnoresDistraction = ignoresDistraction; ReviewsExamWork = reviewsExamWork;
             Effects = Array.AsReadOnly(effects.ToArray());
         }
     }
@@ -54,6 +57,8 @@ namespace StudentGrowth
     public sealed class BattleDefinition
     {
         public const string CompilerVersion = "p4.1";
+        public bool IsClassroomQuiz { get; }
+        public bool IsSplitPractice { get; }
         public string Id { get; }
         public string Name { get; }
         public bool IsBoss { get; }
@@ -71,11 +76,11 @@ namespace StudentGrowth
         public IReadOnlyList<BattleEffect> OpeningEffects { get; }
         public BattleDefinition(string id, string name, bool boss, BattleRulesVersion rules, int? handLimit, int target,
             int maxTurns, int energy, int draw, BattleIntentMode mode, IEnumerable<BattleCardDefinition> deck,
-            IEnumerable<BattleIntentDefinition> intents, BattleIntentDefinition fallback, IEnumerable<BattleEffect> opening, int focusIntensityLimit = 10)
+            IEnumerable<BattleIntentDefinition> intents, BattleIntentDefinition fallback, IEnumerable<BattleEffect> opening, int focusIntensityLimit = 10, bool isClassroomQuiz = false, bool isSplitPractice = false)
         {
             Id=id; Name=name; IsBoss=boss; Rules=rules; HandLimit=handLimit; Target=target; MaxTurns=maxTurns; Energy=energy;
             DrawCount=draw; FocusIntensityLimit=focusIntensityLimit; IntentMode=mode; Deck=Array.AsReadOnly(deck.ToArray()); Intents=Array.AsReadOnly(intents.ToArray());
-            Fallback=fallback; OpeningEffects=Array.AsReadOnly(opening.ToArray());
+            Fallback=fallback; OpeningEffects=Array.AsReadOnly(opening.ToArray()); IsClassroomQuiz=isClassroomQuiz; IsSplitPractice=isSplitPractice;
         }
     }
 }

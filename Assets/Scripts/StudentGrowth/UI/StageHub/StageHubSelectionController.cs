@@ -188,6 +188,15 @@ namespace StudentGrowth
             }
 
             SetText(stageTimeBadge, PeriodBadge(time.currentPeriod));
+            if (TaskBoardService.SchoolStart(sessionState))
+            {
+                SetText(stageTimeDate, CampusWeekV2.TermWeekday(sessionState) + " · " + CampusWeekV2.PhaseName(sessionState));
+                SetText(stageTimeActions, CampusWeekSocial.DueNow(sessionState) ? "阿禾在教室等你 · 赶路不耗时"
+                    : CampusWeekV2.IsFreeBlock(sessionState) ? "自由安排 · 换地点不耗时"
+                    : CampusWeekV2.IsRecapDue(sessionState) ? "回家写周记" : time.currentPeriod == TimePeriod.Night ? "回家休息"
+                    : CampusWeekV2.IsExamDue(sessionState) ? "到教室参加" + CampusWeekV2.PhaseName(sessionState) : "到教室上课");
+                return;
+            }
             SetText(stageTimeDate, "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod));
             SetText(stageTimeActions, "剩余行动 " + time.RemainingDailyActionPoints);
         }

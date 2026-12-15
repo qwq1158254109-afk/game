@@ -49,6 +49,7 @@ namespace StudentGrowth
         {
             pendingOpenShop = false;
             pendingFallbackActivity = false;
+            GiftRecipient = null;
             pendingGiftOption = null;
             giftReturnDialogue = null;
             jumpReturnDialogue = null;
@@ -60,6 +61,8 @@ namespace StudentGrowth
 
         /// <summary>送礼等待中的选项（含收礼对话 nextDialogueId）。背包关闭后由 ResumeAfterGift 消费。</summary>
         private DialogueOption pendingGiftOption;
+        // Set only on actual transfer. Repeated gifts in this conversation share one reply.
+        internal NpcData GiftRecipient { get; private set; }
         /// <summary>送礼选项所在的那段对话（通常是菜单），取消送礼时回到它重选。</summary>
         private DialogueData currentDialogueData;
         /// <summary>
@@ -248,6 +251,8 @@ namespace StudentGrowth
             }
 
             rewardResolver.ApplyRewards(option.rewards, sessionState);
+            if (!string.IsNullOrEmpty(option.rewardReceipt))
+                GameToastView.Show(option.rewardReceipt);
         }
         /// <summary>
         /// 「赠送礼物」：等对话框收起一帧，再打开背包的选择模式。
@@ -271,19 +276,19 @@ namespace StudentGrowth
             GiftPickerView picker = GiftPickerView.Ensure();
             picker.Open(sessionState, item =>
             {
-                if (item == null)
+                if (item == null || !InventoryModel.Drop(sessionState, item))
                 {
                     ResumeAfterGift(false);
                     return;
                 }
 
-                InventoryModel.Drop(sessionState, item);
                 int bonus = Mathf.Clamp(2 + item.price / 8, 2, 8);
                 sessionState.playerState.AddStat(PlayerStatKey.Mood, bonus);
                 // 送礼同时积累 NPC 好感，曲线与心情一致（价格越贵加得越多）。
                 if (currentNpc != null && !string.IsNullOrEmpty(currentNpc.npcId))
                 {
                     sessionState.npcRelationships.Add(currentNpc.npcId, bonus);
+                    GiftRecipient = currentNpc;
                     // 送礼当场涨好感，对话框里的小心心要同步点亮。
                     if (view != null)
                     {
@@ -292,7 +297,7 @@ namespace StudentGrowth
                 }
                 Sfx.Ui.Confirm();
                 ResumeAfterGift(true);
-            }, () => ResumeAfterGift(false));
+            }, () => ResumeAfterGift(false), currentNpc?.displayName);
         }
 
         /// <summary>

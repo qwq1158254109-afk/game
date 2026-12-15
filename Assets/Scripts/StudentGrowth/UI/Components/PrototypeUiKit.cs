@@ -156,14 +156,15 @@ namespace StudentGrowth
                 return;
             }
 
-            AddEdgeInset(rect, "InsetTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(thickness, 0f),
-                new Vector2(inset, -inset), topLeft);
-            AddEdgeInset(rect, "InsetBottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, thickness),
-                new Vector2(inset, inset), bottomRight);
-            AddEdgeInset(rect, "InsetLeft", Vector2.zero, new Vector2(0f, 1f), new Vector2(thickness, 0f),
-                new Vector2(inset, -inset), topLeft);
-            AddEdgeInset(rect, "InsetRight", new Vector2(1f, 0f), Vector2.one, new Vector2(0f, thickness),
-                new Vector2(-inset, inset), bottomRight);
+            float inner = inset + thickness;
+            AddEdgeInset(rect, "InsetTop", new Vector2(0f, 1f), Vector2.one,
+                new Vector2(inset, -inner), new Vector2(-inset, -inset), topLeft);
+            AddEdgeInset(rect, "InsetBottom", Vector2.zero, new Vector2(1f, 0f),
+                new Vector2(inset, inset), new Vector2(-inset, inner), bottomRight);
+            AddEdgeInset(rect, "InsetLeft", Vector2.zero, new Vector2(0f, 1f),
+                new Vector2(inset, inner), new Vector2(inner, -inner), topLeft);
+            AddEdgeInset(rect, "InsetRight", new Vector2(1f, 0f), Vector2.one,
+                new Vector2(-inner, inner), new Vector2(-inset, -inner), bottomRight);
         }
 
         private static void AddEdge(RectTransform rect, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 sizeDelta, Color color)
@@ -178,14 +179,13 @@ namespace StudentGrowth
         }
 
         private static void AddEdgeInset(RectTransform rect, string name, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 sizeDelta, Vector2 anchoredPosition, Color color)
+            Vector2 offsetMin, Vector2 offsetMax, Color color)
         {
             RectTransform edge = FindOrCreate(rect, name);
             edge.anchorMin = anchorMin;
             edge.anchorMax = anchorMax;
-            edge.pivot = new Vector2(anchorMin.x, anchorMin.y);
-            edge.anchoredPosition = anchoredPosition;
-            edge.sizeDelta = sizeDelta;
+            edge.offsetMin = offsetMin;
+            edge.offsetMax = offsetMax;
             FillIfMissing(edge, color);
         }
 

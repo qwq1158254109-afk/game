@@ -1,32 +1,67 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace StudentGrowth
 {
-    /// <summary>
-    /// 原型 HUD：左上身份卡（头像 / 日期 / 行动点）、右上金钱与地点、
-    /// 左下精力条 + 四档表情、条件警告、右下状态菜单入口。
-    /// 版式基准为 640×480 原型的 1.5 倍（地图画布 1280×720），字号 12 / 24。
-    /// </summary>
+    // One local palette for the map and its pocket journal. Leave the project-wide
+    // theme, PixelText, EventSystem focus tint and input ownership untouched.
+    internal static class MapStudyInk
+    {
+        public static readonly Color Dark = new Color32(54, 46, 41, 255);
+        public static readonly Color Glass = new Color32(42, 36, 32, 232);
+        public static readonly Color Paper = new Color32(246, 237, 219, 255);
+        public static readonly Color Brass = new Color32(205, 171, 108, 255);
+        public static readonly Color Mint = new Color32(209, 185, 156, 255);
+        public static readonly Color Chalk = new Color32(229, 213, 190, 255);
+        public static readonly Color Pen = new Color32(102, 82, 70, 255);
+        public static readonly Color Line = new Color32(204, 190, 164, 255);
+
+        // Keep the theme's top seam, but replace four heavy bevels with a single hairline.
+        public static void Seam(RectTransform rect)
+        {
+            var seam = rect.Find("BorderTop") as RectTransform;
+            if (seam != null) seam.sizeDelta = new Vector2(0f, 1f);
+            foreach (var name in new[] { "BorderLeft", "BorderBottom", "BorderRight" })
+            {
+                Transform edge = rect.Find(name);
+                if (edge != null) edge.gameObject.SetActive(false);
+            }
+        }
+
+        public static void Style(Button button, bool night, bool chosen = false)
+        {
+            Seam((RectTransform)button.transform);
+            button.image.color = night ? (Color)new Color32(111, 83, 66, 255) : Color.white;
+            ColorBlock tint = button.colors;
+            tint.normalColor = night
+                ? (chosen ? new Color(0.91f, 0.94f, 0.91f, 1f) : new Color(0.59f, 0.65f, 0.67f, 0.70f))
+                : (chosen ? Mint : (Color)new Color32(230, 219, 200, 255));
+            tint.highlightedColor = night ? Color.white : Mint;
+            tint.pressedColor = night ? new Color(0.39f, 0.52f, 0.47f, 1f) : Brass;
+            tint.disabledColor = night ? new Color(0.53f, 0.47f, 0.42f, 0.42f) : (Color)new Color32(213, 203, 179, 255);
+            tint.fadeDuration = 0.075f;
+            button.colors = tint;
+            var label = button.transform.Find("Label")?.GetComponent<Text>();
+            if (label != null) label.color = night ? Paper : Dark;
+        }
+    }
+
+    /// <summary>探索地图的日期、行动点、地点、精力与任务便签。</summary>
     public sealed class PrototypeMapHudView : MonoBehaviour
     {
-        // 2026-11-03：原型按 1.5× 排之后在 16:9 屏上偏小，整体再放大一档。
         private const int DateSize = 16;
-        private const int LabelSize = 14;
-        private const int SmallSize = 12;
-        private const int TaskKickerSize = 12;
-        private const int TaskObjectiveSize = 16;
-        private const int TaskRemainingSize = 13;
+        private const int LabelSize = 16;
+        private const int SmallSize = 15;
+        private const int TaskKickerSize = 14;
+        private const int TaskObjectiveSize = 18;
+        private const int TaskRemainingSize = 14;
         private const float Margin = 24f;
 
-        private static readonly Color Ink = Hex("#2A1C12");
-        private static readonly Color Deep = Hex("#3B2A1E");
-        private static readonly Color WoodDark = Hex("#5A4128");
-        private static readonly Color Wood = Hex("#7A5A3A");
-        private static readonly Color Tan = Hex("#9C7B4E");
-        private static readonly Color Gold = Hex("#C9A66B");
-        private static readonly Color PaperHi = Hex("#F2E8D2");
-        private static readonly Color Red = Hex("#C0392B");
+        private static Color Ink => MapStudyInk.Paper;
+        private static Color WoodDark => MapStudyInk.Chalk;
+        private static Color Gold => MapStudyInk.Brass;
+        private static Color Red => new Color32(255, 177, 133, 255);
 
         public UIThemeConfig theme;
         public Text dateText;
@@ -39,7 +74,6 @@ namespace StudentGrowth
         public Image energyFill;
         public Image[] dotFills = new Image[3];
         public RectTransform warningRoot;
-        public Button menuButton;
         public Button taskButton;
         public Text taskKickerText;
         public Text taskObjectiveText;
@@ -47,7 +81,16 @@ namespace StudentGrowth
         public Image periodIcon;
         public RawImage portraitImage;
 
+        internal MapTaskBoardView Journal { get; set; }
+        private GameObject energyCorner;
+        private Text legacyActionLabel;
+        private Text campusActionText;
+        private Text openJournalText;
+        private bool classroomHeader;
+        private Button campusScheduleButton;
+        private UnityAction openCampusSchedule;
         private Sprite portraitSprite;
+        internal bool HoldingExerciseBooks { get; set; }
         private string activeWarning;
         private float warningHideAt;
 
@@ -72,48 +115,32 @@ namespace StudentGrowth
         public void ApplyStyle(UIThemeConfig config)
         {
             theme = config != null ? config : theme;
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            // 2026-11-03：三张 HUD 卡改纸色卡 + 墨字，和深棕地图拉开对比。
-            ApplyCard(transform.Find("IdentityPanel") as RectTransform);
-            ApplyCard(transform.Find("PlacePanel") as RectTransform);
-            ApplyCard(transform.Find("EnergyPanel") as RectTransform);
-            ApplyCard(transform.Find("MenuButton") as RectTransform);
-
-            ApplyLabel(dateText, resolved, DateSize, Ink);
-            ApplyLabel(faceLabelText, resolved, LabelSize, Ink);
-            ApplyLabel(moneyText, resolved, DateSize, Ink);
-            ApplyLabel(locationText, resolved, DateSize, Ink);
-            ApplyLabel(energyValueText, resolved, LabelSize, Ink);
-            ApplyLabel(warningText, resolved, LabelSize, Red);
-            Text actionLabel = null;
-            Text menuLabel = null;
-            Transform identity = transform.Find("IdentityPanel");
-            if (identity != null)
-            {
-                Transform child = identity.Find("ActionLabel");
-                actionLabel = child == null ? null : child.GetComponent<Text>();
-            }
-
-            Transform menu = transform.Find("MenuButton");
-            if (menu != null)
-            {
-                Transform child = menu.Find("MenuLabel");
-                menuLabel = child == null ? null : child.GetComponent<Text>();
-            }
-
-            ApplyLabel(actionLabel, resolved, LabelSize, WoodDark);
-            ApplyLabel(menuLabel, resolved, SmallSize, Ink);
-            ApplyLabel(taskKickerText, resolved, TaskKickerSize, WoodDark);
-            ApplyLabel(taskObjectiveText, resolved, TaskObjectiveSize, Ink);
-            ApplyLabel(taskRemainingText, resolved, TaskRemainingSize, WoodDark);
+            ApplyLabel(dateText, DateSize, Ink);
+            ApplyLabel(faceLabelText, LabelSize, Ink);
+            ApplyLabel(moneyText, DateSize, Ink);
+            ApplyLabel(locationText, DateSize, MapStudyInk.Mint);
+            locationText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            locationText.verticalOverflow = VerticalWrapMode.Truncate;
+            locationText.resizeTextForBestFit = true;
+            locationText.resizeTextMinSize = 11;
+            locationText.resizeTextMaxSize = DateSize;
+            ApplyLabel(energyValueText, LabelSize, Ink);
+            ApplyLabel(warningText, LabelSize, Red);
+            ApplyLabel(legacyActionLabel, LabelSize, WoodDark);
+            ApplyLabel(campusActionText, LabelSize, WoodDark);
+            ApplyLabel(taskKickerText, TaskKickerSize, WoodDark);
+            ApplyLabel(taskObjectiveText, TaskObjectiveSize, Ink);
+            ApplyLabel(taskRemainingText, TaskRemainingSize, WoodDark);
             if (taskObjectiveText != null)
             {
+                taskObjectiveText.fontStyle = classroomHeader || guideLayout ? FontStyle.Normal : FontStyle.Bold;
+                if (classroomHeader) taskObjectiveText.fontSize = DateSize;
                 taskObjectiveText.verticalOverflow = VerticalWrapMode.Truncate;
             }
 
-            portraitSprite = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
-            // 时段图标是旧调色板的亮黄/青，和 9 色板冲突；改用纸底墨框 + 单字时段徽章。
-            ApplyLabel(periodBadgeText, resolved, 24, Ink);
+            Sprite face = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/XiaomanHudFace");
+            portraitSprite = face != null ? face : Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
+            ApplyLabel(periodBadgeText, 24, Gold);
 
             // 头像只取上半身：用 RawImage 的 uvRect 裁头部，避免整只小人缩在 68×68 里。
             if (portraitImage != null && portraitSprite != null)
@@ -121,11 +148,12 @@ namespace StudentGrowth
                 Texture2D texture = portraitSprite.texture;
                 Rect tr = portraitSprite.textureRect;
                 portraitImage.texture = texture;
-                portraitImage.uvRect = new Rect(
-                    (tr.x + tr.width * 0.12f) / texture.width,
-                    (tr.y + tr.height * 0.32f) / texture.height,
-                    tr.width * 0.76f / texture.width,
-                    tr.height * 0.52f / texture.height);
+                portraitImage.uvRect = face != null
+                    ? new Rect(tr.x / texture.width, tr.y / texture.height,
+                        tr.width / texture.width, tr.height / texture.height)
+                    : new Rect((tr.x + tr.width * 0.12f) / texture.width,
+                        (tr.y + tr.height * 0.32f) / texture.height,
+                        tr.width * 0.76f / texture.width, tr.height * 0.52f / texture.height);
                 portraitImage.enabled = true;
             }
             else if (portraitImage != null)
@@ -139,29 +167,23 @@ namespace StudentGrowth
             PlayerState player = state == null ? null : state.playerState;
             TimeActionState time = state == null ? null : state.timeActionState;
 
-            SetText(dateText, time == null
-                ? "第 1 天 · 早晨"
-                : "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod));
+            bool liveCampus = TaskBoardService.SchoolStart(state);
+            SetClassroomHeader((liveCampus || (gameObject.scene.name == "SchoolMapScene" && CampusWeekV2.IsActive(state)
+                && state.HasStoryFlag(CampusWeekV2.Prologue) && !CampusWeekV2.IsComplete(state)
+                && CampusWeekV2.Moment(state) == TimePeriod.Morning)) && !CampusWeekV2.IsExamDue(state), liveCampus);
+            RefreshIdentity(state, time);
             SetText(locationText, ShortLocation(locationName));
             SetText(moneyText, player == null ? "¥0" : "¥" + player.money);
 
             int energy = player == null ? 0 : player.energy;
             int maxEnergy = player == null ? 1 : Mathf.Max(1, player.maxEnergy);
-            SetText(energyValueText, "精力 " + energy);
+            SetText(energyValueText, "精力 " + energy + " / " + maxEnergy);
             if (energyFill != null)
             {
                 RectTransform fill = energyFill.rectTransform;
                 float ratio = Mathf.Clamp01((float)energy / maxEnergy);
-                fill.sizeDelta = new Vector2(198f * ratio, 10f);
-            }
-
-            int remaining = time == null ? 0 : time.RemainingDailyActionPoints;
-            for (int i = 0; i < dotFills.Length; i++)
-            {
-                if (dotFills[i] != null)
-                {
-                    dotFills[i].color = i < remaining ? Gold : WoodDark;
-                }
+                fill.sizeDelta = new Vector2(Mathf.Round(156f * ratio), 4f);
+                energyFill.color = ratio < 0.25f ? Gold : MapStudyInk.Mint;
             }
 
             if (periodBadgeText != null)
@@ -172,7 +194,7 @@ namespace StudentGrowth
             FaceState face = ResolveFace(player);
             SetText(faceLabelText, FaceLabel(face));
 
-            string warning = ResolveWarning(player);
+            string warning = ResolveWarning(state, player);
             if (!string.Equals(warning, activeWarning))
             {
                 activeWarning = warning;
@@ -188,6 +210,101 @@ namespace StudentGrowth
             RefreshTaskCard(state);
         }
 
+        private void RefreshIdentity(GameSessionState state, TimeActionState time)
+        {
+            bool campus = CampusWeekV2.IsActive(state) && state.HasStoryFlag(CampusWeekV2.Prologue);
+            string phase = !campus ? string.Empty
+                : classroomHeader && CampusWeekV2.Moment(state) == TimePeriod.Morning && !CampusWeekV2.IsExamDue(state)
+                    ? "课前" : CampusWeekV2.PhaseName(state);
+            SetText(dateText, campus
+                ? CampusWeekV2.TermWeekday(state) + " · " + phase
+                : time == null ? "第 1 天 · 早晨"
+                : "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod));
+
+            if (legacyActionLabel != null) legacyActionLabel.gameObject.SetActive(!campus);
+            if (campusActionText != null)
+            {
+                campusActionText.gameObject.SetActive(campus && !classroomHeader);
+                if (campus)
+                {
+                    SetText(campusActionText, CampusWeekV2.IsFreeBlock(state) ? (state.HasStoryFlag(CampusWeekIdentity.SchoolStart) ? "自由安排" : "可行动 1 次")
+                        : CampusWeekV2.Moment(state) == TimePeriod.Night ? "无自由行动" : "固定日程");
+                }
+            }
+
+            int remaining = !campus && time != null ? time.RemainingDailyActionPoints : 0;
+            foreach (Image dot in dotFills)
+            {
+                if (dot == null) continue;
+                dot.transform.parent.gameObject.SetActive(!campus);
+            }
+            if (!campus)
+            {
+                for (int i = 0; i < dotFills.Length; i++)
+                {
+                    if (dotFills[i] != null)
+                    {
+                        dotFills[i].color = i < remaining ? MapStudyInk.Mint : MapStudyInk.Pen;
+                    }
+                }
+            }
+        }
+
+        internal void SetCampusScheduleControl(bool visible, bool interactable, UnityAction onOpen)
+        {
+            if (campusScheduleButton == null) return;
+            if (onOpen != openCampusSchedule)
+            {
+                if (openCampusSchedule != null) campusScheduleButton.onClick.RemoveListener(openCampusSchedule);
+                openCampusSchedule = onOpen;
+                if (openCampusSchedule != null) campusScheduleButton.onClick.AddListener(openCampusSchedule);
+            }
+
+            if (campusScheduleButton.gameObject.activeSelf != visible)
+                campusScheduleButton.gameObject.SetActive(visible);
+            if (campusScheduleButton.interactable != interactable)
+                campusScheduleButton.interactable = interactable;
+        }
+
+        // Use the existing journal opener below the date, not over the school door.
+        // The exam still uses the right-hand TaskCard as the anchor for its entry button.
+        private bool guideLayout;
+        private void SetClassroomHeader(bool compact, bool campusGuide)
+        {
+            if ((classroomHeader == compact && guideLayout == campusGuide) || !taskButton || !openJournalText || !campusScheduleButton) return;
+            guideLayout = campusGuide;
+            classroomHeader = compact;
+            var identity = (RectTransform)dateText.transform.parent;
+            var schedule = (RectTransform)campusScheduleButton.transform;
+            var task = (RectTransform)taskButton.transform;
+            identity.sizeDelta = new Vector2(compact ? 324f : 240f, compact && campusGuide ? 96f : 80f);
+            dateText.rectTransform.anchoredPosition = new Vector2(72f, compact ? -6f : -12f);
+            dateText.rectTransform.sizeDelta = new Vector2(compact ? 180f : 160f, 28f);
+            schedule.anchoredPosition = compact ? new Vector2(256f, -6f) : new Vector2(172f, -44f);
+
+            // Keep the button, its listeners, and its no-navigation policy intact.
+            task.SetParent(compact ? identity : transform, false);
+            task.anchoredPosition = compact ? new Vector2(-8f, -40f) : new Vector2(-Margin, -(Margin + 50f));
+            task.sizeDelta = compact ? new Vector2(244f, campusGuide ? 48f : 32f) : new Vector2(256f, 84f);
+            taskKickerText.gameObject.SetActive(!compact);
+            taskRemainingText.gameObject.SetActive(!compact || campusGuide);
+            taskRemainingText.resizeTextForBestFit = campusGuide;
+            taskRemainingText.resizeTextMinSize = 12;
+            taskRemainingText.resizeTextMaxSize = TaskRemainingSize;
+            var action = taskRemainingText.rectTransform;
+            action.anchoredPosition = compact ? new Vector2(8f, -23f) : new Vector2(12f, -56f);
+            action.sizeDelta = compact ? new Vector2(220f, 20f) : new Vector2(232f, 18f);
+            var line = taskObjectiveText.rectTransform;
+            line.anchoredPosition = compact ? new Vector2(8f, campusGuide ? -1f : 0f) : new Vector2(12f, -27f);
+            line.sizeDelta = compact ? new Vector2(172f, campusGuide ? 24f : 32f) : new Vector2(232f, 24f);
+            taskObjectiveText.fontStyle = compact || campusGuide ? FontStyle.Normal : FontStyle.Bold;
+            taskObjectiveText.fontSize = compact ? DateSize : TaskObjectiveSize;
+            var link = openJournalText.rectTransform;
+            link.anchoredPosition = compact ? new Vector2(182f, 0f) : new Vector2(172f, -6f);
+            link.sizeDelta = compact ? new Vector2(54f, 32f) : new Vector2(70f, 18f);
+            openJournalText.fontSize = compact ? LabelSize : SmallSize;
+        }
+
         private void RefreshTaskCard(GameSessionState state)
         {
             if (taskObjectiveText == null || taskRemainingText == null)
@@ -195,55 +312,52 @@ namespace StudentGrowth
                 return;
             }
 
-            StageState stageState = state == null ? null : state.stageState;
-            StageData stage = stageState == null ? null : stageState.currentStage;
-            if (stage == null)
+            if (TaskBoardService.SchoolStart(state))
             {
-                taskObjectiveText.text = "主线 · 尚未进入阶段";
-                taskRemainingText.text = "先选择阶段";
+                var next = TaskBoardService.CampusNext(state, gameObject.scene.name);
+                SetText(taskKickerText, "下一步");
+                SetText(taskObjectiveText, HoldingExerciseBooks ? "帮忙收练习本" : next.goal);
+                SetText(taskRemainingText, HoldingExerciseBooks ? "交到讲桌，也能放回原桌" : next.action);
+                return;
+            }
+            SetText(taskKickerText,"下一步");
+            if (CampusWeekV2.IsActive(state) && state.HasStoryFlag(CampusWeekV2.Prologue)
+                && !CampusWeekV2.IsComplete(state) && CampusWeekV2.Moment(state) == TimePeriod.Morning)
+            {
+                if (classroomHeader)
+                {
+                    SetText(taskObjectiveText, HoldingExerciseBooks ? "讲台交本，原桌可放回"
+                        : CampusWeekSocial.CanHelpAtDesk(state) ? "上课铃还没响"
+                        : CampusWeekSocial.CanInviteAtDesk(state) ? "离上课还有一会儿"
+                        : "点日程就能上课");
+                    return;
+                }
+                bool examDue = CampusWeekV2.IsExamDue(state);
+                SetText(taskObjectiveText, examDue ? (CampusEncounterRoute.Pilot(state) ? "主线 · 随堂小测" : "主线 · 参加课堂小测")
+                    : CampusWeekV2.Day(state) == 1 ? "主线 · 到学校认识教室" : "主线 · 到学校上课");
+                SetText(taskRemainingText, examDue && CampusEncounterRoute.Pilot(state) && gameObject.scene.name=="SchoolMapScene"
+                    ? "点「随堂小测 · 不记分」" : CampusSchoolWalk.IsAnnex(state, gameObject.scene.name)
+                    ? CampusSchoolWalk.WayToClass(gameObject.scene.name) : CampusMorningHint(gameObject.scene.name, examDue));
                 return;
             }
 
-            bool cleared = state.clearedStageIds != null
-                && !string.IsNullOrEmpty(stage.stageId)
-                && state.clearedStageIds.Contains(stage.stageId);
-            taskObjectiveText.text = "主线 · "
-                + (string.IsNullOrWhiteSpace(stage.displayName) ? "当前阶段" : stage.displayName.Trim());
-            taskRemainingText.text = cleared ? "阶段已完成" : DescribePrimaryObjective(state, stageState);
+            StageTaskProgress progress = TaskBoardService.DescribeStage(state);
+            SetText(taskObjectiveText, "主线 · " + progress.Name);
+            SetText(taskRemainingText, progress.NextStep);
         }
 
-        private static string DescribePrimaryObjective(GameSessionState state, StageState stage)
+        private static string CampusMorningHint(string scene, bool examDue)
         {
-            int remaining = Mathf.Max(0, stage.remainingTime);
-            string stageId = stage.currentStage.stageId;
-            if (stageId == MvpSampleDataFactory.PrimaryPaintingStageId)
+            switch (scene)
             {
-                if (stage.bossUnlocked || remaining == 0)
-                {
-                    return "准备好了就参加课堂小测";
-                }
-
-                if (!state.HasStoryFlag("seen:ev_p1_painting_incident"))
-                {
-                    int actionsToIncident = 2 - StoryEventDirector.GetStageActionsUsed(state);
-                    return actionsToIncident > 0 ? "再完成 " + actionsToIncident + " 次活动" : "绘画风波即将开始";
-                }
-
-                if (state.HasStoryFlag(StoryFlags.PaintingCaught))
-                {
-                    return "回客厅和妈妈聊一聊";
-                }
-
-                return "到书房看书桌 · 剩 " + remaining + " 次";
+                case "HomeBedroomScene": return "卧室门按 E，先去客厅";
+                case "HomeLivingRoomScene": return "客厅出口按 E，地图选学校";
+                case "HomeKitchenScene":
+                case "HomeStudyRoomScene": return "从房门回客厅，再出发";
+                case CampusFrontGate.SceneName: return "向上走到门口，按 E 进教学楼";
+                case "SchoolMapScene": return examDue ? "点「参加课堂小测」" : "点左上「日程 ›」上课";
+                default: return "返阶段地图，选择「学校」";
             }
-
-            if (stageId == MvpSampleDataFactory.PrimaryExamStageId)
-            {
-                return stage.bossUnlocked || remaining == 0 ? "准备好了就参加小升初"
-                    : "小升初备考 · 剩 " + remaining + " 次";
-            }
-
-            return "剩余 " + remaining + " 次行动";
         }
 
         private void Update()
@@ -254,11 +368,23 @@ namespace StudentGrowth
             }
         }
 
+        // Both overlays cut across the lower-left portrait. Watch only these owners,
+        // not the shared input gate (which is also held by transitions and other menus).
+        private void LateUpdate()
+        {
+            var conversation = MapEventChoiceView.Instance;
+            bool covered = (conversation && conversation.IsOpen) || (Journal && Journal.IsOpen);
+            if (energyCorner && energyCorner.activeSelf == covered)
+                energyCorner.SetActive(!covered);
+        }
+
         private void Build(RectTransform root)
         {
             RectTransform identity = Panel(root, "IdentityPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Margin, -Margin), new Vector2(240f, 80f));
-            RectTransform badge = RectImage(identity, "PeriodBadge", 12f, 12f, 48f, 48f, PaperHi);
-            PrototypeUiKit.AddOutline(badge, Deep, 1f);
+            // The time and the place belong to the same little timetable, not opposite corners.
+            RectImage(identity, "Ribbon", 0f, 0f, 3f, 80f, Gold);
+            RectImage(identity, "Spine", 62f, 10f, 1f, 60f, MapStudyInk.Pen);
+            RectTransform badge = PrototypeUiKit.Place(identity, "PeriodBadge", 9f, 6f, 48f, 34f);
             periodBadgeText = Label(badge, "PeriodText", Vector2.zero, new Vector2(48f, 48f), "晨", TextAnchor.MiddleCenter);
             RectTransform badgeTextRect = periodBadgeText.rectTransform;
             badgeTextRect.anchorMin = Vector2.zero;
@@ -266,47 +392,48 @@ namespace StudentGrowth
             badgeTextRect.offsetMin = badgeTextRect.offsetMax = Vector2.zero;
             badgeTextRect.pivot = new Vector2(0.5f, 0.5f);
 
+            locationText = Label(identity, "LocationText", new Vector2(5f, 39f), new Vector2(55f, 35f),
+                "学校", TextAnchor.MiddleCenter);
             dateText = Label(identity, "DateText", new Vector2(72f, 12f), new Vector2(160f, 28f), "第 1 天 · 早晨", TextAnchor.MiddleLeft);
             // 行动标签与行动点挪到日期下方，避开左侧 48×48 的时段徽章。
-            Label(identity, "ActionLabel", new Vector2(72f, 50f), new Vector2(44f, 16f), "行动", TextAnchor.MiddleLeft);
+            legacyActionLabel = Label(identity, "ActionLabel", new Vector2(72f, 50f), new Vector2(44f, 16f), "行动", TextAnchor.MiddleLeft);
             for (int i = 0; i < dotFills.Length; i++)
             {
                 RectTransform dot = RectImage(identity, "Dot" + i, 122f + i * 26f, 50f, 16f, 16f, Ink);
                 dotFills[i] = RectImage(dot, "Fill", 2f, 2f, 12f, 12f, Gold).GetComponent<Image>();
             }
 
-            RectTransform place = Panel(root, "PlacePanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(224f, 64f));
-            RectTransform coin = RectImage(place, "Coin", 12f, 12f, 14f, 14f, Gold);
-            RectImage(coin, "CoinInner", 2f, 2f, 10f, 10f, Ink);
-            moneyText = Label(place, "MoneyText", new Vector2(34f, 6f), new Vector2(176f, 22f), "¥0", TextAnchor.MiddleLeft);
-            locationText = Label(place, "LocationText", new Vector2(12f, 36f), new Vector2(196f, 20f), "地图", TextAnchor.MiddleLeft);
+            campusActionText = Label(identity, "CampusWeekActionText", new Vector2(72f, 46f), new Vector2(96f, 24f), string.Empty, TextAnchor.MiddleLeft);
+            campusActionText.gameObject.SetActive(false);
+            RectTransform schedule = PrototypeUiKit.Place(identity, "CampusWeekSchedule", 172f, 44f, 56f, 28f);
+            campusScheduleButton = CampusJournalUi.Button(schedule, true);
+            CampusJournalUi.Label(schedule, "Label", 0f, 0f, 56f, 28f, "日程 ›", LabelSize, Ink, TextAnchor.MiddleCenter);
+            MapStudyInk.Style(campusScheduleButton, true, true);
+            schedule.gameObject.SetActive(false);
 
-            // 2026-11-05：任务手账入口。放在右上角地点卡下方，整张纸卡可点。
+            RectTransform place = Panel(root, "PlacePanel", Vector2.one, Vector2.one,
+                new Vector2(-Margin, -Margin), new Vector2(112f, 36f));
+            // A stepped bronze token, drawn on the same integer grid as the energy gauge.
+            RectImage(place, "Coin", 13f, 11f, 10f, 14f, Gold);
+            RectImage(place, "CoinRim", 11f, 13f, 14f, 10f, Gold);
+            RectImage(place, "CoinInner", 16f, 16f, 4f, 4f, MapStudyInk.Dark);
+            moneyText = Label(place, "MoneyText", new Vector2(30f, 4f), new Vector2(70f, 28f), "¥0", TextAnchor.MiddleRight);
+
             RectTransform task = Panel(root, "TaskCard", new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-Margin, -(Margin + 64f + 12f)), new Vector2(224f, 66f));
-            Image taskBackground = task.GetComponent<Image>();
-            taskBackground.raycastTarget = true;
-            // 纯白底 + Button 状态色，悬停才能从纸色提到纸亮色。
-            taskBackground.color = Color.white;
-            taskButton = task.gameObject.AddComponent<Button>();
-            taskButton.targetGraphic = taskBackground;
-            taskButton.transition = Selectable.Transition.ColorTint;
-            ColorBlock taskColors = taskButton.colors;
-            taskColors.normalColor = PrototypeUiKit.Paper;
-            taskColors.highlightedColor = PrototypeUiKit.PaperHi;
-            taskColors.pressedColor = PrototypeUiKit.Tan;
-            taskColors.selectedColor = PrototypeUiKit.Paper;
-            taskColors.disabledColor = PrototypeUiKit.WoodDark;
-            taskColors.colorMultiplier = 1f;
-            taskColors.fadeDuration = 0.05f;
-            taskButton.colors = taskColors;
-            RectImage(task, "TaskStripe", 0f, 0f, 4f, 66f, Gold);
-            taskKickerText = Label(task, "TaskKicker", new Vector2(12f, 6f), new Vector2(60f, 16f), "任务", TextAnchor.MiddleLeft);
-            taskObjectiveText = Label(task, "TaskObjective", new Vector2(12f, 22f), new Vector2(200f, 24f), "主线 · 当前阶段", TextAnchor.MiddleLeft);
-            taskRemainingText = Label(task, "TaskRemaining", new Vector2(12f, 46f), new Vector2(200f, 16f), "剩余 0 次行动", TextAnchor.MiddleLeft);
+                new Vector2(-Margin, -(Margin + 42f + 8f)), new Vector2(256f, 84f));
+            taskButton = CampusJournalUi.Button(task);
+            MapStudyInk.Style(taskButton, true);
+            // 地图移动和 UI 导航共享方向键。便签通过指针打开，手账内仍可用键盘导航。
+            taskButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            taskKickerText = Label(task, "TaskKicker", new Vector2(12f, 6f), new Vector2(160f, 18f), "下一步", TextAnchor.MiddleLeft);
+            openJournalText = CampusJournalUi.Label(task, "OpenJournal", 172f, 6f, 70f, 18f,
+                "手账 ›", SmallSize, MapStudyInk.Mint, TextAnchor.MiddleRight);
+            taskObjectiveText = Label(task, "TaskObjective", new Vector2(12f, 27f), new Vector2(232f, 24f), "主线 · 当前阶段", TextAnchor.MiddleLeft);
+            taskRemainingText = Label(task, "TaskRemaining", new Vector2(12f, 56f), new Vector2(232f, 18f), "剩余 0 次行动", TextAnchor.MiddleLeft);
 
-            RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(300f, 88f));
-            RectTransform portraitRect = RectImage(energy, "Portrait", 12f, 10f, 68f, 68f, Color.white);
+            RectTransform energy = Panel(root, "EnergyPanel", Vector2.zero, Vector2.zero, new Vector2(Margin, Margin), new Vector2(224f, 52f));
+            energyCorner = energy.gameObject;
+            RectTransform portraitRect = RectImage(energy, "Portrait", 8f, 6f, 40f, 40f, Color.white);
             portraitRect.GetComponent<Image>().enabled = false;
             GameObject rawObject = new GameObject("PortraitFace", typeof(RectTransform), typeof(RawImage));
             RectTransform rawRect = rawObject.transform as RectTransform;
@@ -317,30 +444,18 @@ namespace StudentGrowth
             portraitImage = rawObject.GetComponent<RawImage>();
             portraitImage.raycastTarget = false;
             portraitImage.enabled = false;
-            // 纸卡上给头像加 1px 墨框，和原型的 face-btn 一致。
-            PrototypeUiKit.AddOutline(portraitRect, Deep, 1f);
-            faceLabelText = Label(energy, "FaceLabel", new Vector2(92f, 12f), new Vector2(80f, 20f), "平静", TextAnchor.MiddleLeft);
-            energyValueText = Label(energy, "EnergyValue", new Vector2(176f, 12f), new Vector2(112f, 20f), "精力 0", TextAnchor.MiddleRight);
+            faceLabelText = Label(energy, "FaceLabel", new Vector2(56f, 6f), new Vector2(46f, 22f), "平静", TextAnchor.MiddleLeft);
+            energyValueText = Label(energy, "EnergyValue", new Vector2(102f, 6f), new Vector2(110f, 22f), "精力 0", TextAnchor.MiddleRight);
+            RectTransform track = RectImage(energy, "EnergyTrack", 56f, 34f, 156f, 4f, MapStudyInk.Pen);
+            energyFill = RectImage(track, "EnergyFill", 0f, 0f, 0f, 4f, MapStudyInk.Mint).GetComponent<Image>();
+            for (int i = 1; i < 4; i++)
+                RectImage(track, "Tick" + i, 39f * i - 1f, 0f, 2f, 4f, MapStudyInk.Dark);
 
-            RectTransform track = RectImage(energy, "EnergyTrack", 92f, 46f, 200f, 12f, Ink);
-            RectImage(track, "EnergyTrackInner", 1f, 1f, 198f, 10f, Deep);
-            energyFill = RectImage(track, "EnergyFill", 1f, 1f, 0f, 10f, Gold).GetComponent<Image>();
-
-            warningRoot = PlainPanel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 124f), new Vector2(420f, 30f));
-            warningRoot.GetComponent<Image>().color = Ink;
-            RectImage(warningRoot, "WarningBorderLeft", 0f, 0f, 3f, 30f, Red);
-            RectImage(warningRoot, "WarningBorderRight", 417f, 0f, 3f, 30f, Red);
-            warningText = Label(warningRoot, "WarningText", new Vector2(10f, 7f), new Vector2(400f, 16f), string.Empty, TextAnchor.MiddleLeft);
+            warningRoot = Panel(root, "Warning", Vector2.zero, Vector2.zero, new Vector2(Margin, 84f), new Vector2(414f, 34f));
+            RectImage(warningRoot, "WarningBorderLeft", 0f, 0f, 3f, 34f, Red);
+            warningText = Label(warningRoot, "WarningText", new Vector2(10f, 4f), new Vector2(400f, 26f), string.Empty, TextAnchor.MiddleLeft);
             warningRoot.gameObject.SetActive(false);
 
-            RectTransform menu = Panel(root, "MenuButton", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-Margin, Margin), new Vector2(120f, 30f));
-            Image menuBackground = menu.GetComponent<Image>();
-            // 2026-11-03：Panel() 默认把底图设成 raycastTarget=false（装饰面板不抢点击），
-            // 但这是按钮；不打开射线就收不到点击（文字也被 ApplyLabel 关掉，整块点不动）。
-            menuBackground.raycastTarget = true;
-            menuButton = menu.gameObject.AddComponent<Button>();
-            menuButton.targetGraphic = menuBackground;
-            Label(menu, "MenuLabel", new Vector2(0f, 6f), new Vector2(120f, 18f), "状态", TextAnchor.MiddleCenter);
         }
 
         private static string PeriodBadge(TimePeriod period)
@@ -390,10 +505,21 @@ namespace StudentGrowth
             }
         }
 
-        private static string ResolveWarning(PlayerState player)
+        private static string ResolveWarning(GameSessionState state, PlayerState player)
         {
             if (player == null)
             {
+                return string.Empty;
+            }
+
+            if (CampusWeekV2.IsActive(state))
+            {
+                if (!state.HasStoryFlag(CampusWeekV2.Prologue) || CampusWeekV2.IsComplete(state))
+                    return string.Empty;
+                if (player.energy < 25)
+                    return "有些累：练习类收益降低，压力会上升";
+                if (player.pressure >= 60)
+                    return CampusEncounterRoute.Pilot(state) ? "压力偏高" : "压力偏高：小测开始时专注会减少";
                 return string.Empty;
             }
 
@@ -408,29 +534,6 @@ namespace StudentGrowth
             }
 
             return string.Empty;
-        }
-
-        private static void ApplyCard(RectTransform target)
-        {
-            if (target == null)
-            {
-                return;
-            }
-
-            Image image = target.GetComponent<Image>();
-            if (image != null)
-            {
-                PrototypeUiKit.ApplyPaper(image);
-                // 纸卡在浅色地砖上会“糊”进背景，补一圈 2px 半透明墨影把边缘拉出来。
-                Outline outline = image.GetComponent<Outline>();
-                if (outline == null)
-                {
-                    outline = image.gameObject.AddComponent<Outline>();
-                }
-
-                outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
-                outline.effectDistance = new Vector2(2f, -2f);
-            }
         }
 
         private static string ShortLocation(string locationName)
@@ -454,16 +557,14 @@ namespace StudentGrowth
             return name.Length > 10 ? name.Substring(0, 10) : name;
         }
 
-        private static void ApplyLabel(Text text, UIThemeConfig theme, int size, Color color)
+        private static void ApplyLabel(Text text, int size, Color color)
         {
             if (text == null)
             {
                 return;
             }
 
-            text.font = theme.ResolveFont();
-            text.fontSize = size;
-            text.color = color;
+            CampusJournalUi.ApplyLabel(text, size, color);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false;
@@ -471,35 +572,14 @@ namespace StudentGrowth
 
         private static RectTransform Panel(RectTransform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {
-            GameObject go = new GameObject(name, typeof(RectTransform));
-            RectTransform rect = go.transform as RectTransform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchor;
-            rect.anchorMax = anchor;
+            RectTransform rect = PrototypeUiKit.NewRect(parent, name);
+            rect.anchorMin = rect.anchorMax = anchor;
             rect.pivot = pivot;
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
-            Image image = go.AddComponent<Image>();
-            image.raycastTarget = false;
-            PrototypeUiKit.ApplyPaper(image);
-            return rect;
-        }
-
-        /// <summary>无描边的深色底板（警告条用，避免和金内框打架）。</summary>
-        private static RectTransform PlainPanel(RectTransform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform));
-            RectTransform rect = go.transform as RectTransform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchor;
-            rect.anchorMax = anchor;
-            rect.pivot = pivot;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            Image image = go.AddComponent<Image>();
-            image.sprite = GameUiStyle.GetSolidSprite();
-            image.color = Ink;
-            image.raycastTarget = false;
+            Image image = PrototypeUiKit.Fill(rect, MapStudyInk.Glass, false);
+            CampusJournalUi.ApplySurface(image, MapStudyInk.Glass);
+            MapStudyInk.Seam(rect);
             return rect;
         }
 
@@ -542,12 +622,6 @@ namespace StudentGrowth
             {
                 target.text = value;
             }
-        }
-
-        private static Color Hex(string hex)
-        {
-            ColorUtility.TryParseHtmlString(hex, out Color color);
-            return color;
         }
 
         private enum FaceState

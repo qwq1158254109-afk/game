@@ -67,30 +67,22 @@ namespace StudentGrowth
             if (IsKeyPressed(KeyCode.Alpha6, "digit6Key") || IsKeyPressed(KeyCode.B, "bKey"))
             {
                 InventoryPanelView panel = InventoryPanelView.Ensure();
-                panel.Toggle(session);
                 if (panel.IsOpen)
                 {
+                    panel.Close();
+                    Sfx.Ui.Close();
+                }
+                else if (panel.CanOpen)
+                {
+                    // 2026-11-25：别的界面（对话 / 战斗 / 确认框 / 过场）占着输入时不打开背包，
+                    // 避免背包盖在它们上面。已打开时的关闭不受这个限制。
+                    panel.Open(session);
                     Sfx.Ui.Open();
                 }
-                else
-                {
-                    Sfx.Ui.Close();
-                }
 
                 return;
             }
 
-            InventoryPanelView current = InventoryPanelView.Instance;
-            if (current != null && current.IsOpen)
-            {
-                if (IsKeyPressed(KeyCode.Escape, "escapeKey"))
-                {
-                    current.Close();
-                    Sfx.Ui.Close();
-                }
-
-                return;
-            }
         }
 
         /// <summary>旧输入优先、被禁则回退新 Input System（与本工程其它输入入口同一套写法）。</summary>

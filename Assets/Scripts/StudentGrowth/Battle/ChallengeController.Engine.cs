@@ -22,6 +22,7 @@ namespace StudentGrowth
             return prepared;
         }
         public BattleActionReceipt PlayEngineCard(BattleRequest request)=>EngineAction(request,()=>SandboxEngine.TryPlayCard(request));
+        public BattleActionReceipt SelectPracticeClip(BattleRequest request)=>EngineAction(request,()=>SandboxEngine.TrySelectPracticeClip(request));
         public BattleActionReceipt EndEngineTurn(BattleRequest request)=>EngineAction(request,()=>SandboxEngine.TryEndTurn(request));
         public BattleActionReceipt SetEngineTurnCost(BattleRequest request,int delta)=>EngineAction(request,()=>SandboxEngine.TrySetTurnCostDelta(request,delta));
         private BattleActionReceipt EngineAction(BattleRequest request,Func<BattleActionReceipt> action)

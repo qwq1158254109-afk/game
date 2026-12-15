@@ -30,7 +30,7 @@ namespace StudentGrowth.Editor
 
         private const string PlayerSpritePath = "Assets/Art/New2_0/Characters/Home/New/PinkPlayer/Frames/pink_player_down_1.png";
         private const string PlayerAnimatorPath = "Assets/Animations/StudentGrowth/New2_0/HomeMap/New20_HomePlayer.controller";
-        private const string ShopOwnerSpritePath = "Assets/Art/New2_0/Characters/ShopOwner/Yellow/Frames/yellow_shop_owner_down_1.png";
+        private const string ShopOwnerSpritePath = "Assets/Art/New2_0/Characters/ShopOwner/Yellow/Frames/ShopOwnerElderIdle64.png";
         private const string ShopOwnerAnimatorPath = "Assets/Animations/StudentGrowth/New2_0/ShopMap/ShopOwner.controller";
 
         private const float Ppu = 16f;

@@ -11,7 +11,7 @@ namespace StudentGrowth
     ///
     /// 入口：开始 / 继续（主按钮）、读取 / 设置 / 退出（次级按钮）。
     /// </summary>
-    public sealed class MainMenuView : MonoBehaviour
+    public sealed partial class MainMenuView : MonoBehaviour
     {
         private const float RefW = 1920f;
         private const float RefH = 1080f;
@@ -27,21 +27,21 @@ namespace StudentGrowth
         private const float ActionBarW = 1640f;
         private const float ActionBarH = 180f;
 
-        private const float SummaryX = 168f;
-        private const float SummaryY = 846f;
-        private const float SummaryW = 780f;
-        private const float SummaryH = 44f;
+        private const float SummaryX = 670f;
+        private const float SummaryY = 838f;
+        private const float SummaryW = 1000f;
+        private const float SummaryH = 55f;
 
-        private const float PrimaryX1 = 168f;
-        private const float PrimaryX2 = 532f;
-        private const float PrimaryY = 898f;
-        private const float PrimaryW = 340f;
-        private const float PrimaryH = 76f;
+        private const float PrimaryX1 = 670f;
+        private const float PrimaryX2 = 902f;
+        private const float PrimaryY = 918f;
+        private const float PrimaryW = 214f;
+        private const float PrimaryH = 56f;
 
-        private const float SecondaryX1 = 1180f;
-        private const float SecondaryX2 = 1376f;
-        private const float SecondaryX3 = 1572f;
-        private const float SecondaryY = 908f;
+        private const float SecondaryX1 = 1134f;
+        private const float SecondaryX2 = 1330f;
+        private const float SecondaryX3 = 1526f;
+        private const float SecondaryY = 918f;
         private const float SecondaryW = 180f;
         private const float SecondaryH = 56f;
 
@@ -76,6 +76,7 @@ namespace StudentGrowth
 
         private void Start()
         {
+            EnsureWeekEntry();
             PlayTitleIntro();
         }
 
@@ -99,13 +100,12 @@ namespace StudentGrowth
             bool startsPrimaryStory = bootstrap != null && bootstrap.useStoryStageChain;
             if (startsPrimaryStory && startButton.GetComponentInChildren<Text>(true) is Text startLabel)
             {
-                startLabel.text = text == null ? "小学章试玩" : text.Pick("小学章试玩", "Play Primary Chapter");
+                startLabel.text = text == null ? "经典小学章" : text.Pick("经典小学章", "Classic Chapter");
             }
 
             string line = hasSave
-                ? BuildSaveLine(latest, text)
-                : startsPrimaryStory ? "从卧室出发，体验《没画完的猫》小学章。"
-                : "从自己的房间出发，书写新的成长故事。";
+                ? "经典小学章 · " + BuildSaveLine(latest, text)
+                : "经典小学章 · 保留旧剧情和存档，和校园首周分开。";
             string noticeLine = string.IsNullOrEmpty(notice) ? string.Empty : notice;
             summary.text = Compact(line, noticeLine, 74);
             version.text = "v" + Application.version;
@@ -113,7 +113,7 @@ namespace StudentGrowth
             LayoutActions(hasSave);
             if (controls != null && controls.interactable)
             {
-                (hasSave ? continueButton : startButton).Select();
+                (weekEntry != null ? weekEntry : (hasSave ? continueButton : startButton)).Select();
             }
         }
 
@@ -179,7 +179,7 @@ namespace StudentGrowth
             }
 
             // 压暗房间截图，让纸卡与木按钮成为视觉中心；操作栏落在底部，下半屏不再空。
-            Image dim = Block(root, "RoomDim", 0f, 0f, RefW, RefH, new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, .52f));
+            Image dim = Block(root, "RoomDim", 0f, 0f, RefW, RefH, new Color(PrototypeUiKit.Ink.r, PrototypeUiKit.Ink.g, PrototypeUiKit.Ink.b, .40f));
             dim.raycastTarget = false;
 
             Block(root, "GoldFrameTop", 20f, 20f, RefW - 40f, 2f, PrototypeUiKit.Gold);
@@ -201,13 +201,13 @@ namespace StudentGrowth
             Block(titleCard, "FoldBottom", CardW - fold, fold - 2f, fold, 2f, PrototypeUiKit.Deep);
 
             var kicker = MenuUi.Label(titleCard, font, 30f, 24f, CardW - 60f, 28f, KickerFont);
-            kicker.text = "2D PIXEL / STUDENT LIFE";
+            kicker.text = "校园生活 · 像素角色扮演";
             kicker.alignment = TextAnchor.MiddleCenter;
             kicker.color = PrototypeUiKit.WoodDark;
             kicker.verticalOverflow = VerticalWrapMode.Overflow;
 
             var title = MenuUi.Label(titleCard, font, 30f, 54f, CardW - 60f, 90f, TitleFont);
-            title.text = "学生成长物语";
+            title.text = "青春卡牌";
             title.alignment = TextAnchor.MiddleCenter;
             title.color = PrototypeUiKit.Deep;
             title.verticalOverflow = VerticalWrapMode.Overflow;
@@ -216,7 +216,7 @@ namespace StudentGrowth
             Block(titleCard, "TitleRule", (CardW - 360f) * .5f, 148f, 360f, 2f, PrototypeUiKit.Gold);
 
             var sub = MenuUi.Label(titleCard, font, 30f, 166f, CardW - 60f, 28f, KickerFont);
-            sub.text = "学生成长 · 地图探索 · 卡牌挑战";
+            sub.text = "从入学第一天，写下自己的成长故事";
             sub.alignment = TextAnchor.MiddleCenter;
             sub.color = PrototypeUiKit.WoodDark;
             sub.verticalOverflow = VerticalWrapMode.Overflow;
@@ -236,8 +236,8 @@ namespace StudentGrowth
             float barY = PrimaryY - ActionBarY;
             float secondaryRelY = SecondaryY - ActionBarY;
 
-            startButton = MakeAction(bar.rectTransform, font, barX, barY, PrimaryW, PrimaryH, "开始游戏", () => StartRequested?.Invoke(), true);
-            continueButton = MakeAction(bar.rectTransform, font, PrimaryX2 - ActionBarX, barY, PrimaryW, PrimaryH, "继续游戏", () => ContinueRequested?.Invoke(), true);
+            startButton = MakeAction(bar.rectTransform, font, barX, barY, PrimaryW, PrimaryH, "经典小学章", () => StartRequested?.Invoke(), false);
+            continueButton = MakeAction(bar.rectTransform, font, PrimaryX2 - ActionBarX, barY, PrimaryW, PrimaryH, "继续经典档", () => ContinueRequested?.Invoke(), false);
             continueButton.gameObject.SetActive(false);
 
             summaryRect = MenuUi.Label(bar.rectTransform, font, SummaryX - ActionBarX, SummaryY - ActionBarY, SummaryW, SummaryH, SecondaryFont).rectTransform;
@@ -284,6 +284,63 @@ namespace StudentGrowth
             focus.indicatorX = primary ? 8f : 6f;
             focus.outlineDistance = 2f;
             return button;
+        }
+
+        private void ApplyMainMenuPresentation(RectTransform bar, Font font)
+        {
+            // MainMenuScene contains a serialized view. Keep it and all existing listeners, but give it
+            // the same presentation as the code-created fallback instead of requiring a prefab rebuild.
+            if (GetComponent<CanvasScaler>() != null && GetComponent<SettingsCanvasFitView>() == null)
+                gameObject.AddComponent<SettingsCanvasFitView>();
+
+            if (titleCard != null)
+            {
+                foreach (var label in titleCard.GetComponentsInChildren<Text>(true))
+                {
+                    switch (label.text)
+                    {
+                        case "学生成长物语": label.text = "青春卡牌"; break;
+                        case "2D PIXEL / STUDENT LIFE": label.text = "校园生活 · 像素角色扮演"; break;
+                        case "学生成长 · 地图探索 · 卡牌挑战": label.text = "从入学第一天，写下自己的成长故事"; break;
+                    }
+                }
+            }
+
+            if (transform.Find("RoomDim")?.GetComponent<Image>() is Image dim)
+            {
+                var color = dim.color;
+                color.a = .40f;
+                dim.color = color;
+            }
+
+            if (summaryRect != null)
+                MenuUi.Place(summaryRect, SummaryX - ActionBarX, SummaryY - ActionBarY, SummaryW, SummaryH);
+
+            var recommended = MenuUi.Label(bar, font, 28f, 22f, 450f, 32f, SecondaryFont);
+            recommended.name = "RecommendedEntryLabel";
+            recommended.text = "推荐开局 · 小学第一周";
+            recommended.color = PrototypeUiKit.PaperHi;
+            recommended.alignment = TextAnchor.MiddleLeft;
+
+            PlaceClassicAction(startButton, PrimaryX1, PrimaryY, PrimaryW, PrimaryH, "经典小学章");
+            PlaceClassicAction(continueButton, PrimaryX2, PrimaryY, PrimaryW, PrimaryH, "继续经典档");
+            PlaceClassicAction(loadButton, SecondaryX1, SecondaryY, SecondaryW, SecondaryH, null);
+            PlaceClassicAction(settingsButton, SecondaryX2, SecondaryY, SecondaryW, SecondaryH, null);
+            PlaceClassicAction(quitButton, SecondaryX3, SecondaryY, SecondaryW, SecondaryH, null);
+        }
+
+        private static void PlaceClassicAction(Button button, float x, float y, float width, float height, string caption)
+        {
+            if (button == null) return;
+            MenuUi.Place((RectTransform)button.transform, x - ActionBarX, y - ActionBarY, width, height);
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label == null) return;
+            if (caption != null) label.text = caption;
+            label.fontSize = SecondaryFont;
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(10f, 4f);
+            label.rectTransform.offsetMax = new Vector2(-10f, -4f);
         }
 
         private void LayoutActions(bool hasSave)

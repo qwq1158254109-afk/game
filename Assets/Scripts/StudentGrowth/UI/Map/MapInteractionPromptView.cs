@@ -6,13 +6,12 @@ namespace StudentGrowth
 {
     public sealed class MapInteractionPromptView : MonoBehaviour
     {
-        // 2026-11-03：1.5×（288×48）在 16:9 屏幕上偏小，按屏宽再放大到 420×64、字号 16；
-        // 左侧加 4px 金色竖条，呼应原型浮窗的 inset 高光。
+        // Low-profile key hint: one clear line over the world, with room to grow for warnings.
         private const float PromptBarWidth = 420f;
-        private const float PromptBarMinHeight = 64f;
+        private const float PromptBarMinHeight = 40f;
         private const float PromptBarMaxHeight = 96f;
-        private const float PromptBarPadding = 10f;
-        private const int PromptFontSize = 16;
+        private const float PromptBarPadding = 8f;
+        private const int PromptFontSize = 18;
         private const float PromptLineSpacing = 1.15f;
 
         // ---- 入场 / 出场动效（LitMotion，2026-10-20 接入） ----
@@ -20,9 +19,14 @@ namespace StudentGrowth
         // 任何"慢动作"都会让操作反馈显得迟钝。
         private const float ShowDuration = 0.14f;
         private const float HideDuration = 0.09f;
-        // 位移取偶数 12px：Canvas 缩放 1.1523 下 12 落在整数像素上，
-        // 不会让像素字体在动画过程中出现半像素发虚。
-        private const float SlideOffsetY = 12f;
+        // A short, even offset keeps this context cue from feeling like a panel.
+        private const float SlideOffsetY = 6f;
+
+        // Share the campus palette without changing the legacy theme assets or map PPU.
+        private static readonly Color32 PromptSurface = new Color32(54, 46, 41, 246);
+        private static readonly Color32 PromptEdge = new Color32(209, 185, 156, 162);
+        private static readonly Color32 PromptSignal = new Color32(205, 171, 108, 255);
+        private static readonly Color32 PromptInk = new Color32(246, 237, 219, 255);
 
         public UIThemeConfig theme;
         public GameObject panelRoot;
@@ -46,6 +50,7 @@ namespace StudentGrowth
         private bool visibleState;
         private bool hasState;
         private string lastMessage;
+        private bool byDesk;
 
         private void Awake()
         {
@@ -67,14 +72,18 @@ namespace StudentGrowth
         }
 
         /// <summary>
-        /// 禁用 / 销毁时收掉补间。补间是按目标绑定的（同一 CanvasGroup.alpha 上只有一条存活），
-        /// 若不显式取消，对象池复用或场景切换时会留下"半透明 + 偏移 12px"的残留状态。
+        /// 停用时结束补间；停用期间不能再通过 Hide 排入新补间。
         /// </summary>
         private void OnDisable()
         {
             CancelActiveMotions();
             // 下次启用时重新开始，避免带着上次的显示状态跳过入场动画。
             hasState = false;
+        }
+
+        private void OnDestroy()
+        {
+            CancelActiveMotions();
         }
 
         public void ApplyStyle()
@@ -90,21 +99,14 @@ namespace StudentGrowth
                 // 把 PromptText 当标题重刷成 Subtitle/浅色、并把底板换回 panelSprite——
                 // 那是「提示栏字色/底板漂移」的另一半根因。置为被动，防再犯。
                 panel.applyOnAwake = false;
-                // 2026-10-17 保留 hud_plate 贴图，但把九宫格边框压回贴图原始像素宽（方案A）。
-                // 可算的原因：贴图 72×28、spriteBorder 4px、PPU 16，画布 referencePPU 100 →
-                // 默认边宽 = 4 × 100/16 = 25px，96 高的条子上下各被吃掉 25px，且顶描边落在贴图
-                // 第 4 行、底描边落在倒数第 3 行，可见纸面中心比容器中心低约 6px —— 字看着偏上、
-                // 下边发空。把 pixelsPerUnitMultiplier 设成 referencePPU/spritePPU（=6.25）后，
-                // 边宽回到贴图原始像素宽，上下描边等厚。
-                // 注意：这里刻意沿用贴图自带的 4px 边框（不改 spriteBorder），所以贴图中段那两道
-                // 内嵌装饰线（金 #E2B24C / 深棕 #5B3B24）会随纵向拉伸被拉开 —— 这是方案A 的预期外观。
+                // Use a thin keyline with a single small accent; no decorative double frame.
                 panel.createBorder = false;
                 panel.ApplyStyle();
                 if (panel.background != null)
                 {
-                    GameUiStyle.ApplyPanelSprite(panel.background, null, resolved.panelDarkBackground);
-                    EnsureOutline(panel.background, resolved.gold);
-                    EnsureGoldAccent(panel.background.rectTransform, resolved.gold);
+                    GameUiStyle.ApplyPanelSprite(panel.background, null, PromptSurface);
+                    EnsureOutline(panel.background, PromptEdge);
+                    EnsureGoldAccent(panel.background.rectTransform, PromptSignal);
                 }
             }
 
@@ -135,7 +137,7 @@ namespace StudentGrowth
                 promptText.lineSpacing = PromptLineSpacing;
                 // 两行时不允许被裁：撑高由 FitPanelHeightToText 负责。
                 promptText.verticalOverflow = VerticalWrapMode.Overflow;
-                promptText.color = resolved.gold;
+                promptText.color = PromptInk;
 
                 // 样式归本视图所有：PromptText 上的 PixelText 若保留 applyOnAwake，会在地图 UI
                 // 被激活时（OnEnable）二次应用它自己的 inverse 样式，把这里刚设好的深色文字
@@ -171,6 +173,18 @@ namespace StudentGrowth
         /// </summary>
         public void Hide()
         {
+            if (byDesk)
+            {
+                // A local key hint should disappear with its target, never fly to the footer.
+                CancelActiveMotions();
+                if (canvasGroup) canvasGroup.alpha = 0f;
+                EnsureVisibleRoot(false);
+                RestoreFooter();
+                visibleState = false;
+                hasState = false;
+                lastMessage = null;
+                return;
+            }
             hasState = false;
             lastMessage = null;
             SetVisible(false);
@@ -184,11 +198,80 @@ namespace StudentGrowth
                 return;
             }
 
-            ShowMessage(BuildPromptForTarget(target));
+            if (!TryShowDeskHint(target)) ShowMessage(BuildPromptForTarget(target));
+        }
+
+        // Move the ordinary prompt only when the real interaction resolver chose one of
+        // these two targets. Never create a marker that can trigger an interaction itself.
+        private bool TryShowDeskHint(MapInteractionTarget target)
+        {
+            bool podium = target.interactionId == CampusExerciseDelivery.PodiumId;
+            if ((!podium && target.interactionId != CampusWeekSocial.SeatId) || !promptText ||
+                target.gameObject.scene.name != "SchoolMapScene" || !target.transform.parent) return false;
+
+            var state = GameBootstrapper.SharedSession;
+            bool helping = CampusWeekSocial.CanHelpAtDesk(state);
+            if (!helping && !CampusWeekSocial.CanInviteAtDesk(state)) return false;
+            var camera = Camera.main;
+            var rect = ResolvePanelRect();
+            if (!camera || !rect || !camera.TryGetComponent<MapCameraController>(out var view) ||
+                !view.followTarget) return false;
+            string action;
+            if (podium)
+            {
+                if (!helping || target.interactionRange <= 0) return false;
+                action = "E  放上讲台";
+            }
+            else if (target.TryGetComponent<CampusExerciseDelivery>(out var delivery))
+                action = !helping ? "E  看看折角" : delivery.Carrying ? "E  放回原桌" : "E  扶住练习本";
+            else return false;
+
+            var surface = target.transform.parent.position + Vector3.up * (podium ? 1.68f : 1.5f);
+            Vector3 anchor = camera.WorldToViewportPoint(surface);
+            if (anchor.z <= 0 || anchor.x < .04f || anchor.x > .96f || anchor.y < .1f || anchor.y > .9f)
+                return false;
+            if (!byDesk || !hasState || !visibleState || lastMessage != action)
+            {
+                CancelActiveMotions();
+                EnsureVisibleRoot(true);
+                byDesk = hasState = visibleState = true;
+                lastMessage = action;
+                if (canvasGroup)
+                {
+                    canvasGroup.interactable = false;
+                    canvasGroup.blocksRaycasts = false;
+                    canvasGroup.alpha = 1f;
+                }
+                rect.sizeDelta = new Vector2(142f, 40f);
+                promptText.text = action;
+                promptText.fontSize = 18;
+                promptText.color = PromptInk;
+                promptText.raycastTarget = false;
+                promptText.rectTransform.offsetMin = new Vector2(8f, 2f);
+                promptText.rectTransform.offsetMax = new Vector2(-6f, -2f);
+            }
+            // Keep the book and the player clear. Normalised anchors survive changes in
+            // resolution and canvas scale. If room is tight the default prompt remains safe.
+            bool left = view.followTarget.position.x >= surface.x;
+            rect.anchorMin = rect.anchorMax = new Vector2(anchor.x, anchor.y);
+            rect.pivot = new Vector2(left ? 1f : 0f, .5f);
+            rect.anchoredPosition = new Vector2(left ? -54f : 54f, 0f);
+            return true;
+        }
+
+        private void RestoreFooter()
+        {
+            if (!byDesk) return;
+            byDesk = false;
+            ApplyCompactLayout();
+            if (!promptText) return;
+            promptText.fontSize = PromptFontSize;
+            promptText.color = GameUiStyle.ResolveTheme(theme).gold;
         }
 
         public void ShowMessage(string message)
         {
+            RestoreFooter();
             bool visible = !string.IsNullOrEmpty(message);
 
             // 同一状态重复调用直接返回：RefreshTarget 每帧都会走到这里，
@@ -324,13 +407,17 @@ namespace StudentGrowth
         {
             CancelActiveMotions();
             EnsureVisibleRoot(true);
+            if (!isActiveAndEnabled)
+            {
+                return;
+            }
 
             if (canvasGroup != null)
             {
                 showMotion = LMotion.Create(canvasGroup.alpha, 1f, ShowDuration)
                     .WithEase(Ease.OutQuad)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .Bind(canvasGroup, static (x, target) => target.alpha = x);
+                    .Bind(canvasGroup, ApplyAlpha);
             }
 
             RectTransform rect = ResolvePanelRect();
@@ -342,25 +429,25 @@ namespace StudentGrowth
                 slideMotion = LMotion.Create(start, end, ShowDuration)
                     .WithEase(Ease.OutQuad)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .Bind(rect, static (x, target) => target.anchoredPosition = x);
+                    .Bind(rect, ApplyPosition);
             }
         }
 
         private void BeginHide()
         {
-            // 原实现是直接 SetActive(false)，这里必须留到补间结束后再关，否则动画不可见。
-            if (canvasGroup == null)
+            CancelActiveMotions();
+            // 场景卸载或父节点停用后，外部仍可能请求收起提示。
+            // 已不可见的目标直接隐藏，不能在 OnDisable 之后再挂一条淡出。
+            if (canvasGroup == null || !isActiveAndEnabled || !canvasGroup.gameObject.activeInHierarchy)
             {
                 EnsureVisibleRoot(false);
                 return;
             }
 
-            CancelActiveMotions();
-            EnsureVisibleRoot(true);
             showMotion = LMotion.Create(canvasGroup.alpha, 0f, HideDuration)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(FinishHide)
-                .Bind(canvasGroup, static (x, target) => target.alpha = x);
+                .Bind(canvasGroup, ApplyAlpha);
 
             RectTransform rect = ResolvePanelRect();
             if (rect != null)
@@ -370,7 +457,7 @@ namespace StudentGrowth
                 slideMotion = LMotion.Create(start, end, HideDuration)
                     .WithEase(Ease.InQuad)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .Bind(rect, static (x, target) => target.anchoredPosition = x);
+                    .Bind(rect, ApplyPosition);
             }
         }
 
@@ -386,6 +473,18 @@ namespace StudentGrowth
             }
 
             panelRoot.SetActive(false);
+        }
+
+        // 面板子组件可能先于视图销毁（例如场景卸载）；Unity 的 == null
+        // 同时识别原生对象已销毁、但补间仍持有其托管引用的情况。
+        private static void ApplyAlpha(float value, CanvasGroup target)
+        {
+            if (target != null) target.alpha = value;
+        }
+
+        private static void ApplyPosition(Vector2 value, RectTransform target)
+        {
+            if (target != null) target.anchoredPosition = value;
         }
 
         private void EnsureVisibleRoot(bool visible)
@@ -587,10 +686,10 @@ namespace StudentGrowth
 
             outline.effectColor = color;
             outline.effectDistance = new Vector2(1f, -1f);
-            outline.useGraphicAlpha = false;
+            outline.useGraphicAlpha = true;
         }
 
-        /// <summary>原型交互浮窗左侧的 4px 金色内嵌高光。</summary>
+        /// <summary>Small brass mark to identify the focused world interaction.</summary>
         private static void EnsureGoldAccent(RectTransform root, Color color)
         {
             if (root == null)
@@ -618,7 +717,7 @@ namespace StudentGrowth
             accent.anchorMax = new Vector2(0f, 1f);
             accent.pivot = new Vector2(0f, 0.5f);
             accent.anchoredPosition = new Vector2(3f, 0f);
-            accent.sizeDelta = new Vector2(4f, -6f);
+            accent.sizeDelta = new Vector2(2f, -14f);
             Image accentImage = accent.GetComponent<Image>();
             accentImage.sprite = GameUiStyle.GetSolidSprite();
             accentImage.color = color;

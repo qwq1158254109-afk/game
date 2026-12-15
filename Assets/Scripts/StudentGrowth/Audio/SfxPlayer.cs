@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace StudentGrowth
 {
+    internal enum SfxCue { Direct, Tap, Page, Panel, Choice, Result }
+
     /// <summary>
     /// 全局音效池：素材放在 Resources/Audio/SFX/&lt;组&gt;/ 下，用 <see cref="Sfx.Play"/> 按相对路径播放。
     /// 每个声道挂 AudioChannelSource，音量自动跟随「设置 → 音效」滑条。
@@ -51,34 +53,45 @@ namespace StudentGrowth
             }
         }
 
-        internal static void PlayInternal(string clipPath, float volume, float pitch)
+        // Button、面板和对话常由同一次输入在同一帧触发。结算 > 选择 > 面板 >
+        // 翻页 > 通用点击。脚步、开关门、扭蛋等独立的声音不参与这次合并。
+        private SfxCue pendingCue;
+        private string pendingPath;
+        private float pendingVolume, pendingPitch;
+
+        internal static void PlayInternal(string clipPath, float volume, float pitch, SfxCue cue)
         {
-            // 2026-10-28（T7）：编辑器非运行态不能 DontDestroyOnLoad（会抛
-            // 「can only be used in play mode」）。EditMode 用例只想验「没素材不炸」，
-            // 这里直接静默返回即可，Play 模式行为不变。
-            if (!Application.isPlaying)
+            if (!Application.isPlaying || string.IsNullOrEmpty(clipPath)) return;
+            if (instance == null) Bootstrap();
+            if (instance == null || instance.sources == null) return;
+
+            if (cue == SfxCue.Direct)
             {
+                instance.Emit(clipPath, volume, pitch);
                 return;
             }
 
-            if (instance == null)
-            {
-                Bootstrap();
-            }
+            if (cue <= instance.pendingCue) return;
+            instance.pendingCue = cue;
+            instance.pendingPath = clipPath;
+            instance.pendingVolume = volume;
+            instance.pendingPitch = pitch;
+        }
 
-            if (instance == null || instance.sources == null || string.IsNullOrEmpty(clipPath))
-            {
-                return;
-            }
+        private void LateUpdate()
+        {
+            if (pendingCue == SfxCue.Direct) return;
+            pendingCue = SfxCue.Direct;
+            Emit(pendingPath, pendingVolume, pendingPitch);
+        }
 
-            AudioClip clip = instance.Resolve(clipPath);
-            if (clip == null)
-            {
-                return;
-            }
+        private void Emit(string clipPath, float volume, float pitch)
+        {
+            AudioClip clip = Resolve(clipPath);
+            if (clip == null) return;
 
-            AudioSource source = instance.sources[instance.cursor];
-            instance.cursor = (instance.cursor + 1) % instance.sources.Length;
+            AudioSource source = sources[cursor];
+            cursor = (cursor + 1) % sources.Length;
             source.pitch = Mathf.Clamp(pitch, 0.5f, 2f);
             source.PlayOneShot(clip, Mathf.Clamp01(volume));
         }

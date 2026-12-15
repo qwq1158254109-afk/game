@@ -35,6 +35,34 @@ namespace StudentGrowth
             return effectResult;
         }
 
+        // Ordinary battle-opening gear also works in exams. Buying another copy leaves
+        // one for gifts; it does not equip another identical passive for the same battle.
+        internal static bool RegisterOpeningPassive(ItemData item, bool isBoss, HashSet<string> activeIds)
+        {
+            if (item == null || item.itemType != ItemType.Passive
+                || (item.triggerTiming != ItemTriggerTiming.OnBattleStart
+                    && !(isBoss && item.triggerTiming == ItemTriggerTiming.OnBossStart)))
+            {
+                return false;
+            }
+
+            // Keep anonymous legacy/test items eligible; the compiler reports their missing IDs.
+            return string.IsNullOrWhiteSpace(item.itemId) || activeIds.Add(item.itemId);
+        }
+
+        internal void ApplyBattleOpeningPassives(bool isBoss, GameSessionState state,
+            ChallengeRuntimeState challenge, DeckController deck)
+        {
+            var activeIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in new List<ItemData>(state.itemInventory.ownedItems))
+            {
+                if (RegisterOpeningPassive(item, isBoss, activeIds))
+                {
+                    ApplyItemEffects(item, item.triggerTiming, state, challenge, deck);
+                }
+            }
+        }
+
         public int ApplyPassiveItems(
             ItemTriggerTiming timing,
             GameSessionState sessionState,

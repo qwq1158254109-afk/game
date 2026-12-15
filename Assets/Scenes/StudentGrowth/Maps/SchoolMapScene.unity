@@ -2491,7 +2491,7 @@ Transform:
   m_GameObject: {fileID: 418423771}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.59375, y: -3.84375, z: 0}
+  m_LocalPosition: {x: -4.59375, y: -3.71875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3662,7 +3662,7 @@ Transform:
   m_GameObject: {fileID: 735217417}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.59375, y: -6.703125, z: 0}
+  m_LocalPosition: {x: 4.59375, y: -6.578125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4480,10 +4480,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.MapInteractionTarget
   interactionId: school_blackboard_study
   displayName: "\u8BFE\u5802\u5B66\u4E60"
-  promptText: "\u6309 E \u5F00\u59CB\u8BFE\u5802\u5B66\u4E60"
+  promptText: "\u6309 E \u770B\u9ED1\u677F"
   locationAction: {fileID: 0}
   fallbackActivity: {fileID: 11400000, guid: 98f07ec407c158f4088e838066a59742, type: 2}
-  dialogue: {fileID: 0}
+  dialogue: {fileID: 11400000, guid: ac8a0732e3ff4214b693406f337b8c88, type: 2}
   npc: {fileID: 0}
   interactionPoint: {fileID: 791450443}
   isExitPortal: 0
@@ -5325,7 +5325,7 @@ Transform:
   m_GameObject: {fileID: 904757399}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.703125, z: 0}
+  m_LocalPosition: {x: 0, y: -6.578125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6485,7 +6485,7 @@ Transform:
   m_GameObject: {fileID: 1328725135}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.59375, y: -1, z: 0}
+  m_LocalPosition: {x: 4.59375, y: -0.875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6583,7 +6583,7 @@ Transform:
   m_GameObject: {fileID: 1341161598}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: 0}
+  m_LocalPosition: {x: 0, y: -0.875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6779,7 +6779,7 @@ Transform:
   m_GameObject: {fileID: 1522086028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.59375, y: -1, z: 0}
+  m_LocalPosition: {x: -4.59375, y: -0.875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7518,7 +7518,7 @@ Transform:
   m_GameObject: {fileID: 1744063955}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.59375, y: -6.703125, z: 0}
+  m_LocalPosition: {x: -4.59375, y: -6.578125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7941,7 +7941,7 @@ Transform:
   m_GameObject: {fileID: 1818761373}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -3.84375, z: 0}
+  m_LocalPosition: {x: 0, y: -3.71875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8412,7 +8412,7 @@ Transform:
   m_GameObject: {fileID: 2027487493}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.59375, y: -3.84375, z: 0}
+  m_LocalPosition: {x: 4.59375, y: -3.71875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -9512,12 +9512,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.MapInteractionTarget
   interactionId: school_teacher_help
-  displayName: "\u8001\u5E08\u7B54\u7591"
-  promptText: "\u6309 E \u5411\u8001\u5E08\u8BF7\u6559"
+  displayName: "讲桌 · 张老师"
+  promptText: "按 E 和张老师交谈"
   locationAction: {fileID: 0}
   fallbackActivity: {fileID: 11400000, guid: a77bd9e4afc49214785aacad8a3778a4, type: 2}
-  dialogue: {fileID: 0}
-  npc: {fileID: 0}
+  dialogue: {fileID: 11400000, guid: 8f5b7bb8929f4423b58abddf96b1cd8e, type: 2}
+  npc: {fileID: 11400000, guid: 8c493ab759e74d868327e7c5d5cbdf81, type: 2}
   interactionPoint: {fileID: 2132268335}
   isExitPortal: 0
   consumeTimeOnInteraction: 1
@@ -9540,8 +9540,8 @@ MonoBehaviour:
   locationId: location_school
   actionId: school_teacher_help
   interactionType: 0
-  displayName: "\u8001\u5E08\u7B54\u7591"
-  description: "\u6309 E \u5411\u8001\u5E08\u8BF7\u6559"
+  displayName: "讲桌 · 张老师"
+  description: "靠近教室右侧讲桌，可问新题或聊聊小测。"
   requiresUnlockedLocation: 0
 --- !u!61 &2132268336
 BoxCollider2D:

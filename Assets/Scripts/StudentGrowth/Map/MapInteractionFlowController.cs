@@ -192,6 +192,7 @@ namespace StudentGrowth
             }
 
             currentTarget = target;
+            if (ShowCampusChildPrompt(target)) return;
             if (target == null)
             {
                 SetState(debugVisible ? MapInteractionFlowState.Debug : MapInteractionFlowState.Idle);
@@ -301,8 +302,17 @@ namespace StudentGrowth
                 return true;
             }
 
+            if (TryCampusChildInteraction(target)) return true;
+
+            if (!skipDialogue && CampusFieldPractice.TryInteract(target)) return true;
+            if (!skipDialogue && TryOpenLibraryFoldout(target)) return true;
+            if (!skipDialogue && TryBeginCampusCommerce(target)) return true;
+            if (!skipDialogue && TryBeginCampusLife(target)) return true;
+            if (!skipDialogue && TryBeginCampusScheduleAt(target)) return true;
+
             // 剧情对话优先于一切：不消耗时间、不计次数、不弹确认面板。
             // 剧情组往 target.dialogue 里填资产即可，不用碰这里的流程。
+            if (!skipDialogue && CampusWeekSocial.TryOpenSeat(ResolveSessionState(), target)) return true;
             if (!skipDialogue && target.dialogue != null)
             {
                 BeginDialogue(target);
@@ -599,12 +609,11 @@ namespace StudentGrowth
         /// 播放交互点绑定的剧情对话。对话不改时间、不计次数，
         /// 结束后玩家仍可再点（剧情通常需要复听）。
         /// </summary>
-        private void BeginDialogue(MapInteractionTarget target)
+        private bool BeginDialogue(MapInteractionTarget target, DialogueData overrideDialogue=null,
+            System.Action after=null,System.Action<DialogueOption> onPick=null)
         {
-            if (target == null || target.dialogue == null)
-            {
-                return;
-            }
+            var data=overrideDialogue ?? target?.dialogue;
+            if (target == null || data == null) return false;
 
             if (dialogueRunner == null)
             {
@@ -627,12 +636,17 @@ namespace StudentGrowth
                 dialogueRunner.view = EnsureDialogueView();
             }
 
-            bool started = dialogueRunner.Play(target.dialogue, () => EndDialogue(target), target.npc);
+            var view=dialogueRunner.view;
+            bool started = dialogueRunner.Play(data, () => {
+                if(onPick!=null && view!=null) view.onOptionChosen-=onPick;
+                EndDialogue(target); after?.Invoke();
+            }, target.npc);
             if (!started)
             {
                 ShowPrompt("对话播放失败：缺少对话界面。");
-                return;
+                return false;
             }
+            if(onPick!=null && view!=null) view.onOptionChosen+=onPick;
 
             // 对话期间锁住玩法输入：否则玩家能一边看对话一边走开，
             // 结束回调回来时目标已换，提示栏和交互状态就"卡住不恢复"。
@@ -640,6 +654,7 @@ namespace StudentGrowth
             dialogueGateHeld = true;
             SetState(MapInteractionFlowState.Completed);
             ApplyVisuals();
+            return true;
         }
 
         /// <summary>
@@ -725,6 +740,9 @@ namespace StudentGrowth
                 dialogueGateHeld = false;
                 GameplayInputGate.Release(this, true);
             }
+
+            if (target && target.npc && dialogueRunner && dialogueRunner.GiftRecipient == target.npc)
+                NpcReaction.Show(target, NpcReaction.Face.Delighted);
 
             if (openShop)
             {

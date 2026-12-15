@@ -61,6 +61,8 @@ namespace StudentGrowth
                 var d = caps.Displays[display.value];
                 sizes.AddRange(d.Modes.Select(m => new Vector2Int(m.Width, m.Height)).Distinct());
                 sizes.Add(new Vector2Int(Math.Min(1280, d.WorkWidth), Math.Min(720, d.WorkHeight)));
+                if (intent.WindowMode == SettingsWindowIntent.Windowed && d.WorkWidth >= 960 && d.WorkHeight >= 540)
+                    sizes.Add(new Vector2Int(960, 540));
                 sizes.Add(new Vector2Int(intent.Width, intent.Height));
                 var sorted = sizes.Distinct().OrderBy(s => s.x).ThenBy(s => s.y).ToArray(); sizes.Clear(); sizes.AddRange(sorted);
                 SetOptions(resolution, sizes.Select(s => s.x + " × " + s.y).ToList(), sizes.FindIndex(s => s.x == intent.Width && s.y == intent.Height));
@@ -129,7 +131,11 @@ namespace StudentGrowth
             var dropdown = go.GetComponent<Dropdown>(); dropdown.ClearOptions(); dropdown.interactable = false;
             var arrow = Label((RectTransform)go.transform, font, "▼", width - 30, 10, 24, 28, 18);
             foreach (var option in go.GetComponentsInChildren<Toggle>(true))
-            { if (option.graphic is Image tick) { tick.sprite = GameUiStyle.GetSolidSprite(); tick.color = Color.black; } }
+            {
+                ((RectTransform)option.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36);
+                ((RectTransform)option.transform.parent).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 48);
+                if (option.graphic is Image tick) { tick.sprite = GameUiStyle.GetSolidSprite(); tick.color = Color.black; }
+            }
             return go.GetComponent<Dropdown>();
         }
         private static Text Label(RectTransform parent, Font font, string value, float x, float y, float w, float h, int size)

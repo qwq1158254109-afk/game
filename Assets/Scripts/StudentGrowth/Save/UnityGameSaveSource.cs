@@ -37,6 +37,8 @@ namespace StudentGrowth
         }
         public byte[] CaptureThumbnail()
         {
+            // Without a graphics device, saving still works; only the optional preview is unavailable.
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return null;
             Camera camera = Camera.main;
             if (camera == null) return null;
             var previous = camera.targetTexture; var active = RenderTexture.active; var target = new RenderTexture(288,162,24);

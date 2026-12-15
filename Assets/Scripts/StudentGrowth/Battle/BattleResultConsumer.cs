@@ -59,8 +59,9 @@ namespace StudentGrowth
                 CommitProbe?.Invoke("BeforeWrite");
                 record.Plan.Final.Restore(session);
                 CommitProbe?.Invoke("AfterWrite");
-                record.Success=result.Outcome==BattleOutcome.Victory;record.IsComplete=true;
-                record.FinalProgress=result.Final.Progress;record.TargetProgress=result.Final.Definition.Target;
+                record.Success=record.Plan.Success;record.IsComplete=true;
+                record.FinalProgress=result.Final.Definition.IsSplitPractice ? result.Final.SolvedQuestions : result.Final.Progress;
+                record.TargetProgress=result.Final.Definition.Target;
                 record.TurnsUsed=result.Final.Turn;record.OutcomeReason=result.Reason.ToString();
                 record.Consumption=BattleResultConsumption.Applied;record.Failure=null;
             }
@@ -107,6 +108,8 @@ namespace StudentGrowth
                 bool stageBoss = challenge != null && challenge.isBoss && record.Stage != null
                     && record.Stage.bossChallenge == challenge;
                 // A restored/completed stage must not issue another challenge or stage reward.
+                if (stageBoss && CampusWeekV2.IsActive(session))
+                { record.Consumption = BattleResultConsumption.Faulted; record.Failure="校园周小测需要实际交卷成绩。"; return false; }
                 if (stageBoss && IsStageCleared(record.Stage))
                 {
                     record.Consumption = BattleResultConsumption.Applied;

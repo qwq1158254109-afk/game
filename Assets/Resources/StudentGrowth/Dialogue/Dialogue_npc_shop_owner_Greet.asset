@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Dialogue_npc_shop_owner_Greet
   m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
   dialogueId: dialogue_npc_shop_owner_greet
-  speakerName: "\u552E\u8D27\u5458"
-  portrait: {fileID: 0}
+  speakerName: "\u5C0F\u5356\u90E8\u5927\u7237"
+  portrait: {fileID: 21300000, guid: fdc10256d1294cb0bd417c8cdd696d18, type: 3}
   lines:
-  - text: "\uFF08\u548C\u552E\u8D27\u5458\u6253\u4E86\u4E2A\u62DB\u547C\u3002\uFF09"
+  - text: "\uFF08\u5C0F\u6EE1\u671D\u67DC\u53F0\u540E\u7684\u5927\u7237\u6253\u4E86\u4E2A\u62DB\u547C\u3002\uFF09"
     speakerOverride: 
     portraitOverride: {fileID: 0}
     options: []
-  - text: "\u300C\u4ECA\u5929\u4E5F\u8F9B\u82E6\u5566\u3002\u300D\u552E\u8D27\u5458\u70B9\u4E86\u70B9\u5934\u3002"
+  - text: "\u300C\u653E\u5B66\u5566\uFF1F\u4E0D\u6025\uFF0C\u6162\u6162\u6311\u3002\u300D\u5927\u7237\u628A\u84B2\u6247\u5F80\u67DC\u53F0\u8FB9\u4E00\u6401\u3002"
     speakerOverride: 
     portraitOverride: {fileID: 0}
     options: []

@@ -5,7 +5,7 @@ namespace StudentGrowth
 {
     public sealed class MapDialogueView : MonoBehaviour
     {
-        private const string HintColor = "#73E7C1";
+        private const string HintColor = "#59694A";
 
         public UIThemeConfig theme;
         public GameObject panelRoot;
@@ -169,69 +169,31 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
+            if (panelStyle != null)
+            {
+                panelStyle.applyOnAwake = false;
+                panelStyle.enabled = false;
+            }
+
             Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
             if (background != null)
             {
-                // 原型结果卡：纸面 + 墨边 + 金内框。
-                PrototypeUiKit.ApplyPaper(background);
-                background.raycastTarget = true;
+                CampusJournalUi.ApplyWindow(background, CampusJournalUi.Paper);
             }
 
-            ApplyInfoPanel(choicePanelStyle, resolved);
-            ApplyInfoPanel(rewardPanelStyle, resolved);
-            ApplyEventText(titleText, resolved, 20, PrototypeUiKit.Ink, true);
-            ApplyEventText(bodyText, resolved, 14, PrototypeUiKit.Deep, false);
-            ApplyEventText(choiceText, resolved, 14, PrototypeUiKit.Paper, true);
-            ApplyEventText(rewardText, resolved, 14, PrototypeUiKit.Paper, true);
-            ApplyIcon(choiceIcon, resolved.confirmIcon, resolved.success);
-            ApplyIcon(rewardIcon, resolved.inventoryIcon == null ? resolved.moneyIcon : resolved.inventoryIcon, resolved.gold);
-            ApplyButton(closeButton);
-        }
-
-        private void ApplyDialogueSprite(UIThemeConfig resolved)
-        {
-            Image background = panelStyle == null ? null : panelStyle.background;
-            if (background == null || resolved.dialoguePanelSprite == null)
+            ApplyInfoPanel(choicePanelStyle, CampusJournalUi.Wood);
+            ApplyInfoPanel(rewardPanelStyle, CampusJournalUi.Sage);
+            ApplyEventText(titleText, 22, CampusJournalUi.Ink, true);
+            ApplyEventText(bodyText, 16, CampusJournalUi.Ink, false);
+            ApplyEventText(choiceText, 15, CampusJournalUi.Ink, true);
+            ApplyEventText(rewardText, 15, CampusJournalUi.Ink, true);
+            ApplyIcon(choiceIcon, resolved.confirmIcon, CampusJournalUi.Accent);
+            ApplyIcon(rewardIcon, resolved.inventoryIcon ?? resolved.moneyIcon, CampusJournalUi.Theme.gold);
+            if (closeButton != null)
             {
-                return;
+                CampusJournalUi.ApplyButton(closeButton, true);
+                ApplyEventText(closeButton.GetComponentInChildren<Text>(true), 15, CampusJournalUi.Ink, true);
             }
-
-            background.sprite = resolved.dialoguePanelSprite;
-            background.type = Image.Type.Sliced;
-            GameUiStyle.ApplyPanelSprite(background, resolved.dialoguePanelSprite, resolved.panelBackground);
-        }
-
-        private void ApplyButton(Button button)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            Image background = button.targetGraphic as Image;
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                pixelButton.theme = theme;
-                pixelButton.applyOnAwake = false;
-                pixelButton.solidBackground = true;
-                pixelButton.solidNormal = PrototypeUiKit.Wood;
-                pixelButton.solidHover = PrototypeUiKit.Tan;
-                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
-                pixelButton.background = background;
-                pixelButton.labelText = button.GetComponentInChildren<Text>(true);
-                pixelButton.ApplyStyle();
-                if (background != null)
-                {
-                    PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
-                }
-
-                ApplyEventText(pixelButton.labelText, GameUiStyle.ResolveTheme(theme), 14, PrototypeUiKit.Paper, true);
-                return;
-            }
-
-            GameUiStyle.ApplyButton(button, background, theme);
-            GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
         }
 
         private void ApplyEventIcon(GameEventData eventData)
@@ -297,28 +259,23 @@ namespace StudentGrowth
             return "<color=" + HintColor + ">" + value + "</color>";
         }
 
-        private static void ApplyInfoPanel(PixelPanel panel, UIThemeConfig theme)
+        private static void ApplyInfoPanel(PixelPanel panel, Color color)
         {
-            if (panel == null || panel.background == null)
+            if (panel != null && panel.background != null)
             {
-                return;
+                panel.applyOnAwake = false;
+                panel.enabled = false;
+                CampusJournalUi.ApplySurface(panel.background, color);
             }
-
-            // 行动 / 奖励两行用木底纸条，压在纸卡上。
-            PrototypeUiKit.ApplyWood(panel.background);
         }
 
-        private static void ApplyEventText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        private static void ApplyEventText(Text label, int fontSize, Color color, bool bold)
         {
-            if (label == null)
+            if (label != null)
             {
-                return;
+                label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+                CampusJournalUi.ApplyLabel(label, fontSize, color);
             }
-
-            label.font = theme.ResolveFont();
-            label.fontSize = fontSize;
-            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-            label.color = color;
         }
 
         private static void ApplyIcon(Image icon, Sprite sprite, Color color)

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc64f56fd8b8b6418886aa27cd607e1, type: 3}
+  m_Name: card_week_shared_sketch
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.BattleCardAsset
+  effectSchemaVersion: 1
+  requireSupportedBattleContent: 0
+  cardId: card_week_shared_sketch
+  displayName: "共同留白"
+  cardType: 4
+  rarity: 0
+  cost: 0
+  price: 0
+  description: "纪念卡。留给你的半张画，不加入学习套牌。 来源：和阿禾赴约画画。"
+  cardSprite: {fileID: 0}
+  icon: {fileID: 0}
+  imagePath: StudentGrowth/Art/Cards/card_social_group_discussion.png
+  targetType: 0
+  effects: []
+  tags: []
+  ignoresMathExamDistraction: 0

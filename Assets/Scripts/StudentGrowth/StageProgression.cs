@@ -4,6 +4,15 @@ using UnityEngine;
 
 namespace StudentGrowth
 {
+    public enum StageChallengeStatus
+    {
+        Unavailable,
+        Complete,
+        NeedsActions,
+        PendingStory,
+        Ready
+    }
+
     /// <summary>
     /// 阶段推进规则的唯一出处（2026-11-16，剧情 P1）：通关结算规则、下一阶段分叉、Boss 失败即结局。
     ///
@@ -13,6 +22,60 @@ namespace StudentGrowth
     /// </summary>
     public static class StageProgression
     {
+        /// <summary>Use the saved pacing for this run without modifying the shared stage or older saves.</summary>
+        public static int GetActionBudget(StageData stage, GameSessionState state)
+        {
+            if (CampusWeekV2.IsActive(state) && PrimarySameNumbers.IsFirstChapter(stage)) return 9;
+            if (PrimarySameNumbers.IsFirstChapter(stage) && PrimarySameNumbers.IsActive(state)
+                && state.HasStoryFlag(PrimarySameNumbers.DemoPacing))
+            {
+                return PrimarySameNumbers.DemoActionBudget;
+            }
+
+            return Mathf.Max(0, stage?.timeLimit ?? 0);
+        }
+
+        public static StageChallengeStatus GetChallengeStatus(GameSessionState state)
+        {
+            StageState stage = state?.stageState;
+            if (stage?.currentStage == null)
+            {
+                return StageChallengeStatus.Unavailable;
+            }
+
+            ChallengeData challenge = stage.currentStage.bossChallenge;
+            if (CampusWeekV2.IsActive(state))
+            {
+                if (state.HasStoryFlag(CampusWeekV2.QuizSettled)) return StageChallengeStatus.Complete;
+                if (challenge==null || state.endingReached) return StageChallengeStatus.Unavailable;
+                return CampusWeekV2.IsExamDue(state) ? StageChallengeStatus.Ready : StageChallengeStatus.NeedsActions;
+            }
+            if (stage.bossDefeated || state.BattleResults.IsStageCleared(stage.currentStage)
+                || (!string.IsNullOrEmpty(challenge?.challengeId)
+                    && state.defeatedBossIds?.Contains(challenge.challengeId) == true))
+            {
+                return StageChallengeStatus.Complete;
+            }
+
+            if (challenge == null || state.endingReached)
+            {
+                return StageChallengeStatus.Unavailable;
+            }
+
+            if (!stage.bossUnlocked && stage.remainingTime > 0)
+            {
+                return StageChallengeStatus.NeedsActions;
+            }
+
+            return StoryEventDirector.FindPending(state) == null
+                ? StageChallengeStatus.Ready : StageChallengeStatus.PendingStory;
+        }
+
+        public static string ChallengeName(ChallengeData challenge)
+        {
+            return string.IsNullOrWhiteSpace(challenge?.displayName) ? "阶段挑战" : challenge.displayName.Trim();
+        }
+
         public struct Outcome
         {
             /// <summary>true = 本局到此结束（终局阶段、命中结局分支、或找不到下一阶段）。</summary>

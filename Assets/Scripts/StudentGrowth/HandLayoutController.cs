@@ -23,6 +23,7 @@ namespace StudentGrowth
 
         private readonly List<BattleCardView> cards = new List<BattleCardView>();
         private Canvas canvas;
+        private float cardCenterY = 98f;
         private BattleCardView hoveredCard;
         private BattleCardView draggingCard;
         private int lastScreenWidth;
@@ -43,6 +44,20 @@ namespace StudentGrowth
             ApplyConfig();
             lastScreenWidth = Screen.width;
             lastScreenHeight = Screen.height;
+        }
+
+        public void UseStudyTableLayout()
+        {
+            // Present battle cards as a reading row. The older preview can still use its configured fan.
+            cardSpacing = 220f;
+            maxHandWidthRatio = .86f;
+            maxCardRotation = 0f;
+            arcHeight = 0f;
+            baseScale = 1f;
+            hoverScale = 1.04f;
+            cardCenterY = 129f;
+            hoverYOffset = 20f;
+            hoverSpread = 0f;
         }
 
         public void RegisterCard(BattleCardView card)
@@ -240,7 +255,7 @@ namespace StudentGrowth
                 float centeredIndex = i - (count - 1) * 0.5f;
                 float normalized = count <= 1 ? 0f : centeredIndex / ((count - 1) * 0.5f);
                 float x = centeredIndex * spacing;
-                float y = 98f + arcHeight * Mathf.Abs(normalized);
+                float y = cardCenterY + arcHeight * Mathf.Abs(normalized);
                 float rotation = -normalized * maxCardRotation;
                 float targetScale = baseScale;
 

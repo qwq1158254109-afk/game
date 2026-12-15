@@ -71,6 +71,9 @@ namespace StudentGrowth
         [Tooltip("选中后发放的奖励。为空表示纯分支。")]
         public List<RewardData> rewards = new List<RewardData>();
 
+        [Tooltip("非空时，在该选项的奖励实际发放后给出简短提示。")]
+        public string rewardReceipt;
+
         [Tooltip("选中后跳转到的对话 ID。留空表示这段对话到此结束。")]
         public string nextDialogueId;
 

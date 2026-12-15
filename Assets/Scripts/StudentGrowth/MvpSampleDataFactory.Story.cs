@@ -70,7 +70,7 @@ namespace StudentGrowth
         /// </summary>
         public static List<StageData> CreateStoryStageSequence()
         {
-            StageData p1 = CreateStoryStage(PrimaryPaintingStageId, "小学·绘画风波", 8, 1);
+            StageData p1 = CreateStoryStage(PrimaryPaintingStageId, "小学·课堂小测", 8, 1);
             StageData p2 = CreateStoryStage(PrimaryExamStageId, "小学·小升初", 5, 2);
             StageData j1Good = CreateStoryStage("stage_j1_good", "初中·好校", 8, 3);
             StageData j1Bad = CreateStoryStage("stage_j1_bad", "初中·差校", 8, 3);
@@ -80,7 +80,36 @@ namespace StudentGrowth
             StageData h2Sports = CreateStoryStage("stage_h2_sports", "高中·体育冲刺", 6, 3);
             StageData h2Culture = CreateStoryStage("stage_h2_culture", "高中·文化冲刺", 6, 3);
 
-            p1.bossChallenge = CreateBoss("boss_p1_class_quiz", "课堂小测", p1.stageId, 45, 3);
+            p1.bossChallenge = CreateBoss("boss_p1_class_quiz", "课堂小测", p1.stageId, 75, 3);
+            p1.bossChallenge.useMathExamRules = true;
+            p1.bossChallenge.battleRulesVersion = BattleRulesVersion.Unified;
+            p1.bossChallenge.mathExamExcellentRewards.Add(CreateStatReward(PlayerStatKey.Confidence, 2));
+            p1.bossChallenge.intents.Add(new ChallengeIntentData
+            {
+                intentId = "math_quiz_stuck",
+                displayName = "应用题卡壳",
+                triggerTurn = 1,
+                effects = new List<CardEffectData>
+                {
+                    new CardEffectData { effectType = CardEffectType.DamageBattleHp, value = 6 },
+                    new CardEffectData { effectType = CardEffectType.ApplyDistraction, value = 7500, durationTurns = 1 }
+                }
+            });
+            p1.bossChallenge.intents.Add(new ChallengeIntentData
+            {
+                intentId = "math_quiz_hurry",
+                displayName = "交卷前催促",
+                triggerTurn = 2,
+                effects = new List<CardEffectData>
+                {
+                    new CardEffectData { effectType = CardEffectType.DamageBattleHp, value = 10 }
+                }
+            });
+            p1.bossChallenge.fallbackIntent = new ChallengeIntentData
+            {
+                intentId = "math_quiz_check",
+                displayName = "最后检查"
+            };
             p2.bossChallenge = CreateBoss("boss_p2_primary_exam", "小升初考试", p2.stageId, 60, 4);
             j1Good.bossChallenge = CreateBoss("boss_j1_good_month_exam", "月考", j1Good.stageId, 90, 5);
             j1Bad.bossChallenge = CreateBoss("boss_j1_bad_month_exam", "月考", j1Bad.stageId, 80, 5);

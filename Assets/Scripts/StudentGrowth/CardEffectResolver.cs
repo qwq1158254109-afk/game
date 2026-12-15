@@ -60,6 +60,12 @@ namespace StudentGrowth
                         deckController.DrawCards(effect.value);
                     }
                     break;
+                case CardEffectType.GainBattleEnergy:
+                    if (challengeState != null)
+                    {
+                        challengeState.currentEnergy += Math.Max(0, effect.value);
+                    }
+                    break;
                 case CardEffectType.GainEnergy:
                     sessionState.playerState.AddStat(PlayerStatKey.Energy, effect.value);
                     break;

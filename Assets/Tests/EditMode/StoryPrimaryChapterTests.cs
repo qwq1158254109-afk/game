@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using StudentGrowth;
+using UnityEditor;
 using UnityEngine;
 
 namespace StudentGrowth.Tests
@@ -180,6 +181,106 @@ namespace StudentGrowth.Tests
             Assert.AreEqual(EvIncident, incident.eventId);
             Assert.AreEqual(2, ChoiceLine(incident).options.Count);
             Assert.AreEqual(0, DeskActivities().Count, "做出选择之前书桌上不该有画画");
+        }
+
+        [Test]
+        public void TeacherHelpOnLastActionSurvivesSaveLoadAndPlaysBeforeQuiz()
+        {
+            const string eventId = "ev_p1_teacher_help";
+            const string activityPath = "Assets/Data/StudentGrowth/New2_0/SchoolMap/SchoolTeacherHelp.asset";
+            const string scenePath = "Assets/Scenes/StudentGrowth/Maps/SchoolMapScene.unity";
+            ActivityData teacherHelp = AssetDatabase.LoadAssetAtPath<ActivityData>(activityPath);
+            Assert.IsNotNull(teacherHelp);
+
+            SpendActions(2);
+            PlayEvent(EvIncident, 0);
+            PlayEvent(EvAfterSecret);
+            SpendActions(session.stageState.remainingTime - 1);
+            Assert.IsNull(StoryEventDirector.FindPending(session), "答疑前不能播放答疑对白");
+            int mathBefore = session.playerState.math;
+            int confidenceBefore = session.playerState.confidence;
+            stageController.CompleteActivity(teacherHelp, null);
+
+            Assert.AreEqual(0, session.stageState.remainingTime);
+            Assert.AreEqual(mathBefore + 3, session.playerState.math);
+            Assert.AreEqual(confidenceBefore + 3, session.playerState.confidence);
+            Assert.AreEqual(StageChallengeStatus.PendingStory, StageProgression.GetChallengeStatus(session));
+
+            var content = new SaveContentResolver();
+            content.Register(stages[0]);
+            var review = Resources.Load<CardData>("StudentGrowth/Battle/P2/card_study_after_class_review");
+            Assert.IsNotNull(review);
+            content.Register(review);
+            var codec = new SaveGameCodec(content);
+            session = codec.Decode(codec.Encode(codec.Capture(session, scenePath, 0, null, Vector2.down))).Session;
+            PlayEvent(eventId);
+
+            session = codec.Decode(codec.Encode(codec.Capture(session, scenePath, 0, null, Vector2.down))).Session;
+            CollectionAssert.AreEqual(new[] { review }, session.deckState.masterDeck);
+            Assert.IsNull(StoryEventDirector.FindPending(session), "答疑对白读档后不能重播");
+            Assert.AreEqual(StageChallengeStatus.Ready, StageProgression.GetChallengeStatus(session));
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, true)]
+        public void DinnerAfterIncidentSurvivesSaveLoadAndPlaysBeforeTheExam(int paintingChoice, bool inExamPrep)
+        {
+            const string eventId = "ev_primary_dinner";
+            const string activityPath = "Assets/Data/StudentGrowth/New2_0/HomeMap/New20_HomeFamilyDinner.asset";
+            const string scenePath = "Assets/Scenes/StudentGrowth/Maps/HomeLivingRoomScene.unity";
+            ActivityData dinner = AssetDatabase.LoadAssetAtPath<ActivityData>(activityPath);
+            Assert.IsNotNull(dinner);
+
+            var executor = gameObject.AddComponent<LocationActionExecutor>();
+            var activities = gameObject.AddComponent<ActivityController>();
+            var time = gameObject.AddComponent<TimeActionController>();
+            time.SetSessionState(session);
+            activities.SetSessionState(session);
+            executor.Configure(session, stageController, activities, null, null, time);
+            void EatDinner()
+            {
+                var result = executor.TryExecute(new LocationActionExecutionRequest
+                {
+                    source = LocationActionSource.Map,
+                    requiresUnlockedLocation = false,
+                    activity = dinner
+                });
+                Assert.IsTrue(result.success && result.activityResult.success, result.message);
+            }
+
+            EatDinner();
+            Assert.IsNull(StoryEventDirector.FindPending(session), "风波前吃饭不会登记饭桌谈话");
+            SpendActions(1);
+            PlayEvent(EvIncident, paintingChoice);
+            PlayEvent(inExamPrep ? EvAfterPromise : EvAfterSecret);
+            if (inExamPrep)
+            {
+                ClearCurrentStage();
+                PlayEvent("ev_p2_exam_start");
+            }
+
+            SpendActions(session.stageState.remainingTime - 1);
+            Assert.IsNull(StoryEventDirector.FindPending(session), "风波前吃过饭也必须重新完成活动");
+            int trustBefore = session.playerState.parentRelation;
+            int moodBefore = session.playerState.mood;
+            int dailyBefore = session.timeActionState.RemainingDailyActionPoints;
+            EatDinner();
+            Assert.AreEqual(0, session.stageState.remainingTime);
+            Assert.AreEqual(dailyBefore - 1, session.timeActionState.RemainingDailyActionPoints);
+            Assert.AreEqual(StageChallengeStatus.PendingStory, StageProgression.GetChallengeStatus(session));
+
+            var content = new SaveContentResolver();
+            content.Register(session.stageState.currentStage);
+            var codec = new SaveGameCodec(content);
+            GameSessionState RoundTrip() => codec.Decode(codec.Encode(codec.Capture(session, scenePath, 0, null, Vector2.down))).Session;
+
+            session = RoundTrip();
+            PlayEvent(eventId);
+            session = RoundTrip();
+            Assert.AreEqual(trustBefore + 5, session.playerState.parentRelation);
+            Assert.AreEqual(moodBefore + 5, session.playerState.mood);
+            Assert.IsNull(StoryEventDirector.FindPending(session), "饭桌谈话读档后不能重播");
+            Assert.AreEqual(StageChallengeStatus.Ready, StageProgression.GetChallengeStatus(session));
         }
 
         [Test]
@@ -401,7 +502,10 @@ namespace StudentGrowth.Tests
                 StoryFlags.RoutePermit, StoryFlags.RouteSecret, StoryFlags.RouteBanned,
                 StoryFlags.PaintingPromise, StoryFlags.PaintingCaught, StoryFlags.SchoolQualityGood,
                 StoryFlags.RouteArt, StoryFlags.RouteSports,
-                StoryFlags.ExamArtPassed, StoryFlags.ExamSportsPassed, StoryFlags.ExamGaokaoPassed
+                StoryFlags.ExamArtPassed, StoryFlags.ExamSportsPassed, StoryFlags.ExamGaokaoPassed,
+                "primary_story_two_numbers_v1", "primary_two_numbers_desk_tried",
+                "primary_two_numbers_quiz_settled", "primary_two_numbers_quiz_passed", "primary_two_numbers_quiz_partial",
+                "junior_same_numbers_question_noted", "junior_same_numbers_margin_noted"
             };
             foreach (string eventId in eventIds)
             {

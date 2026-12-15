@@ -89,6 +89,18 @@ namespace StudentGrowth
                 return false;
             }
 
+            if (CampusWeekEconomy.IsWeek(session) && item.itemId == CampusWeekEconomy.PencilCase)
+            {
+                bool enabled = CampusWeekEconomy.TryEnablePencilCase(session, out message);
+                if (enabled) Changed?.Invoke();
+                return enabled;
+            }
+            if (item.itemId == CampusWeekPocketNote.ItemId)
+            {
+                bool used = CampusWeekPocketNote.TryUse(session, item, out message);
+                if (used) Changed?.Invoke();
+                return used;
+            }
             ItemUseResult result = new ItemEffectResolver().UseItem(item, session);
             message = string.IsNullOrEmpty(result.message) ? (result.success ? "已使用。" : "用不了。") : result.message;
             if (!result.success)
@@ -142,9 +154,9 @@ namespace StudentGrowth
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(a.itemId) && a.itemId == b.itemId)
+            if (!string.IsNullOrEmpty(a.itemId) || !string.IsNullOrEmpty(b.itemId))
             {
-                return true;
+                return a.itemId == b.itemId;
             }
 
             return a.name == b.name;

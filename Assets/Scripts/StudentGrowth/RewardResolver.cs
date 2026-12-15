@@ -27,7 +27,8 @@ namespace StudentGrowth
             switch (reward.rewardType)
             {
                 case RewardType.AddCard:
-                    sessionState.deckState.AddCardToMasterDeck(reward.card);
+                    if (CampusWeekDeck.IsActive(sessionState)) CampusWeekDeck.Acquire(sessionState,reward.card);
+                    else sessionState.deckState.AddCardToMasterDeck(reward.card);
                     break;
                 case RewardType.UpgradeCard:
                     UpgradeRewardCard(reward, sessionState.deckState);

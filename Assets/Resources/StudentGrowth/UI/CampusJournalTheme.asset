@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 765156f043f745a280cc3912891283f4, type: 3}
+  m_Name: CampusJournalTheme
+  m_EditorClassIdentifier:
+  font: {fileID: 12800000, guid: 923e76123ba667b43ae1fc776f528c52, type: 3}
+  titleSize: 26
+  subtitleSize: 18
+  bodySize: 16
+  buttonTextSize: 16
+  statTextSize: 16
+  hintTextSize: 14
+  smallTextSize: 13
+  panelPadding: 24
+  panelBorderThickness: 2
+  buttonBorderThickness: 2
+  panelBackground: {r: 0.96862745, g: 0.90588235, b: 0.78823529, a: 1}
+  panelDarkBackground: {r: 0.23529412, g: 0.18823529, b: 0.14509804, a: 1}
+  panelBorder: {r: 0.46666667, g: 0.34509804, b: 0.24313725, a: 1}
+  panelShadow: {r: 0.23529412, g: 0.18823529, b: 0.14509804, a: 0.54901961}
+  titleText: {r: 0.23529412, g: 0.18823529, b: 0.14509804, a: 1}
+  bodyText: {r: 0.23529412, g: 0.18823529, b: 0.14509804, a: 1}
+  inverseText: {r: 1, g: 0.96862745, b: 0.90980392, a: 1}
+  hintText: {r: 0.83137255, g: 0.71764706, b: 0.55294118, a: 1}
+  disabledText: {r: 0.42352941, g: 0.34117647, b: 0.2627451, a: 1}
+  buttonNormal: {r: 0.87058824, g: 0.76078431, b: 0.60392157, a: 1}
+  buttonHover: {r: 1, g: 0.96862745, b: 0.90980392, a: 1}
+  buttonPressed: {r: 0.78823529, g: 0.6745098, b: 0.50196078, a: 1}
+  buttonSelected: {r: 0.82745098, g: 0.85490196, b: 0.74509804, a: 1}
+  buttonDisabled: {r: 0.84705882, g: 0.79607843, b: 0.71372549, a: 1}
+  danger: {r: 0.61176471, g: 0.21176471, b: 0.14509804, a: 1}
+  success: {r: 0.40392157, g: 0.45882353, b: 0.32941176, a: 1}
+  gold: {r: 0.69411765, g: 0.50980392, b: 0.24705882, a: 1}

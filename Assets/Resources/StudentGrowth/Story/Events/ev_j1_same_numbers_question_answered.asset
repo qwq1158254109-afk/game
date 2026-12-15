@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_j1_same_numbers_question_answered
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_j1_same_numbers_question_answered
+  note: "记录了黑板旁的问题后，真正完成一次课堂学习才出现；不新增消耗。"
+  dialogue: {fileID: 11400000, guid: 8526cebd51074626979d0d16a3df37a7, type: 2}
+  stageIds:
+  - stage_j1_good
+  minStageActionsUsed: 0
+  afterActivityId: activity_school_class_study
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "seen:ev_j1_same_numbers_blank_line"
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "junior_same_numbers_question_noted"
+  triggerRewards:
+  - battleTiming: 4
+    rewardType: 3
+    targetStat: 10
+    value: 1
+    card: {fileID: 0}
+    item: {fileID: 0}
+    activity: {fileID: 0}
+    stage: {fileID: 0}
+    npcId:
+    flagKey: ""
+    description: "自信 +1"
+  priority: 55

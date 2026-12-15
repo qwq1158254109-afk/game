@@ -9,17 +9,20 @@ namespace StudentGrowth
     /// 给场景里所有 Button 自动挂一个点击音，不需要改任何预制体。
     /// 每次场景加载后扫描一遍，已经挂过的跳过。
     /// </summary>
-    public sealed class UiClickSfx : MonoBehaviour, IPointerClickHandler
+    public sealed class UiClickSfx : MonoBehaviour, IPointerClickHandler, ISubmitHandler
     {
         public void OnPointerClick(PointerEventData eventData)
         {
-            Button button = GetComponent<Button>();
-            if (button != null && !button.interactable)
-            {
-                return;
-            }
+            if (eventData != null && eventData.button == PointerEventData.InputButton.Left) PlayClick();
+        }
 
-            Sfx.Ui.Click();
+        public void OnSubmit(BaseEventData eventData) => PlayClick();
+
+        private void PlayClick()
+        {
+            var button = GetComponent<Button>();
+            if (button != null && button.isActiveAndEnabled && button.IsInteractable())
+                Sfx.Ui.Click();
         }
     }
 

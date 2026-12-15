@@ -22,6 +22,16 @@ namespace StudentGrowth.Editor
 
         private static void ApplyIfUnset()
         {
+            // Unity Test Framework creates its own scene containing the PlayMode controller.
+            // Starting the main menu instead leaves the runner waiting for a controller that never loads.
+            if (UnityEngine.Application.isBatchMode
+                && System.Array.Exists(System.Environment.GetCommandLineArgs(),
+                    arg => string.Equals(arg, "-runTests", System.StringComparison.OrdinalIgnoreCase)))
+            {
+                EditorSceneManager.playModeStartScene = null;
+                return;
+            }
+
             if (EditorSceneManager.playModeStartScene != null)
             {
                 return;

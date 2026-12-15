@@ -281,7 +281,7 @@ namespace StudentGrowthEditor
             ConfigureShellTexture(FloorPath, layout.ppu);
             ConfigureShellTexture(WallsPath, layout.ppu);
             ConfigureShellTexture(ShadePath, layout.ppu);
-            for (int i = 0; i < SideDoorFrames.Length; i++)
+            for (int i = 0; !WideHome(layout) && i < SideDoorFrames.Length; i++)
             {
                 ConfigureShellTexture(SideDoorFrames[i], layout.ppu);
             }
@@ -318,6 +318,7 @@ namespace StudentGrowthEditor
             PlaceSpawns(scene, layout, space);
             ConfigureCameraAndPlayer(scene, layout, space);
             ApplySortingOrders(scene);
+            if (WideHome(layout)) BindHomeDetails(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             bool saved = EditorSceneManager.SaveScene(scene);
@@ -382,6 +383,7 @@ namespace StudentGrowthEditor
             }
 
             EnsureFolder(TileDir);
+            if (WideHome(layout)) return RefreshHomeTiles(layout, floor, walls);
             if (AssetDatabase.LoadAssetAtPath<RoomShellTileSet>(TileSetPath) != null)
             {
                 AssetDatabase.DeleteAsset(TileSetPath);
@@ -481,14 +483,13 @@ namespace StudentGrowthEditor
         {
             EnsureFolder(PaletteDir);
             string palettePath = PaletteDir + "/" + PaletteName + ".prefab";
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(palettePath) != null)
-            {
-                AssetDatabase.DeleteAsset(palettePath);
-            }
-
-            GameObject palette = GridPaletteUtility.CreateNewPalette(
-                PaletteDir, PaletteName, GridLayout.CellLayout.Rectangle,
-                GridPalette.CellSizing.Manual, Vector3.one, GridLayout.CellSwizzle.XYZ);
+            // Update the palette in place. Keeping the prefab GUID also preserves the
+            // currently selected Unity Tile Palette and other project references.
+            GameObject palette = AssetDatabase.LoadAssetAtPath<GameObject>(palettePath);
+            if (palette == null)
+                palette = GridPaletteUtility.CreateNewPalette(
+                    PaletteDir, PaletteName, GridLayout.CellLayout.Rectangle,
+                    GridPalette.CellSizing.Manual, Vector3.one, GridLayout.CellSwizzle.XYZ);
             if (palette == null)
             {
                 Debug.LogWarning(LogTag + "调色板创建失败，场景仍会生成，只是 Tile Palette 里没有这套瓦片。");
@@ -499,6 +500,7 @@ namespace StudentGrowthEditor
             Tilemap tilemap = contents.GetComponentInChildren<Tilemap>();
             if (tilemap != null)
             {
+                tilemap.ClearAllTiles();
                 // 调色板里按画布原样摆一份：上半是墙，隔一行是地板，方便整块框选。
                 for (int topRow = 0; topRow < tileSet.Rows; topRow++)
                 {
@@ -601,7 +603,8 @@ namespace StudentGrowthEditor
             }
 
             shadeRenderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ShadePath);
-            shadeRenderer.sortingOrder = -90;
+            // The enlarged rooms include native furniture contact shadows above rugs (4).
+            shadeRenderer.sortingOrder = WideHome(layout) ? 5 : -90;
         }
 
         private static Tilemap FindTilemap(GameObject grid, string name, int sortingOrder)
@@ -989,7 +992,7 @@ namespace StudentGrowthEditor
                     visual.localScale = Vector3.one;
                     bool sideWall = entry.side == "west" || entry.side == "east";
                     SpriteRenderer doorRenderer = visual.GetComponent<SpriteRenderer>();
-                    if (sideWall && ApplySideDoorFrames(visual))
+                    if (sideWall && ApplySideDoorFrames(visual, WideHome(layout)))
                     {
                         // 侧墙门按西墙朝向画的；东墙用同一套帧水平翻转
                         visual.localRotation = Quaternion.identity;
@@ -1132,6 +1135,15 @@ namespace StudentGrowthEditor
                     continue;
                 }
 
+                // Keep the authored 1.25x Visual, shoe pivot and interaction children.
+                // The root alone follows the same foot point as the Aseprite contact shadow.
+                if (entry.name == "FamilyNpcObject" && renderer.sprite.name == "MotherIdle64")
+                {
+                    npc.transform.localPosition = new Vector3(space.X(entry.ax + entry.aw * .5f), space.Y(entry.ay + entry.ah), 0f);
+                    renderer.color = new Color(1f, .955f, .91f, 1f);
+                    continue;
+                }
+
                 float bodyHeight = entry.ah / space.Ppu;
                 float feetX = space.X(entry.ax + entry.aw * .5f);
                 float feetY = space.Y(entry.ay + entry.ah);
@@ -1207,15 +1219,18 @@ namespace StudentGrowthEditor
         /// 把门面换成侧墙门的四帧。MapDoorAnimator 的约定：openFrames[0] 是关门帧，关门 = 开门倒放。
         /// 任何一帧缺失就不换（返回 false），调用方回退到旋转正面门的旧做法。
         /// </summary>
-        private static bool ApplySideDoorFrames(Transform visual)
+        private static bool ApplySideDoorFrames(Transform visual, bool wideHome)
         {
             Sprite[] open = new Sprite[SideDoorFrames.Length];
             for (int i = 0; i < open.Length; i++)
             {
-                open[i] = AssetDatabase.LoadAssetAtPath<Sprite>(SideDoorFrames[i]);
+                string path = wideHome
+                    ? HomePropDir + "/home_ref_living_door_side" + (i == 0 ? "" : "_open_0" + i) + ".png"
+                    : SideDoorFrames[i];
+                open[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 if (open[i] == null)
                 {
-                    Debug.LogWarning(LogTag + "侧墙门缺帧 " + SideDoorFrames[i] + "，回退到旋转的正面门。");
+                    Debug.LogWarning(LogTag + "侧墙门缺帧 " + path + "，回退到旋转的正面门。");
                     return false;
                 }
             }
@@ -1266,8 +1281,9 @@ namespace StudentGrowthEditor
 
         private static void ConfigureCameraAndPlayer(Scene scene, Layout layout, RoomSpace space)
         {
-            // 相机固定取景：16:9 下可见宽正好等于画布宽，上下各裁掉一点外墙，不留黑边。
-            float ortho = space.HalfW * 9f / 16f;
+            // Match the school camera exactly. A narrow wooden frame fills the extra
+            // 0.22 units at the left and right of a 16:9 view without stretching any art.
+            float ortho = WideHome(layout) ? space.HalfH : space.HalfW * 9f / 16f;
             Vector2 view = new Vector2(space.HalfW * 2f, ortho * 2f);
 
             GameObject cameraObject = Find(scene, "Main Camera");
@@ -1277,6 +1293,7 @@ namespace StudentGrowthEditor
                 if (camera != null)
                 {
                     camera.orthographicSize = ortho;
+                    if (WideHome(layout)) camera.backgroundColor = new Color32(66, 37, 25, 255);
                 }
 
                 Vector3 p = cameraObject.transform.position;

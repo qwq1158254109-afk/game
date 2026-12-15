@@ -11,6 +11,7 @@ namespace StudentGrowth
     {
         public const string ResourceRoot = "StudentGrowth/Story/Events";
         private const string SeenPrefix = "seen:";
+        private const string ActivityReadyPrefix = "activity_ready:";
 
         private static StoryEventData[] cachedEvents;
 
@@ -28,6 +29,19 @@ namespace StudentGrowth
             }
 
             return cachedEvents;
+        }
+
+        public static StoryEventData FindById(string eventId)
+        {
+            foreach (StoryEventData storyEvent in LoadAll())
+            {
+                if (storyEvent != null && storyEvent.eventId == eventId)
+                {
+                    return storyEvent;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>资产在编辑器里增删后调用，下一次 LoadAll 重新读盘。</summary>
@@ -74,8 +88,56 @@ namespace StudentGrowth
 
         public static bool CanTrigger(StoryEventData storyEvent, GameSessionState state)
         {
-            if (storyEvent == null || state == null || string.IsNullOrEmpty(storyEvent.eventId)
-                || storyEvent.dialogue == null || state.HasStoryFlag(SeenFlag(storyEvent.eventId)))
+            return MeetsEventConditions(storyEvent, state)
+                && (string.IsNullOrEmpty(storyEvent.afterActivityId)
+                    || state.HasStoryFlag(ActivityReadyPrefix + storyEvent.eventId));
+        }
+
+        /// <summary>活动结算后登记符合条件的剧情。和已播标记一样，待播状态随剧情标记存档。</summary>
+        public static void RecordActivityCompletion(string activityId, GameSessionState state)
+        {
+            if (string.IsNullOrEmpty(activityId) || state == null || state.endingReached)
+            {
+                return;
+            }
+
+            foreach (StoryEventData storyEvent in LoadAll())
+            {
+                if (storyEvent != null && storyEvent.afterActivityId == activityId
+                    && MeetsEventConditions(storyEvent, state))
+                {
+                    state.SetStoryFlag(ActivityReadyPrefix + storyEvent.eventId);
+                }
+            }
+        }
+
+        public static DialogueData GetDialogue(StoryEventData storyEvent, GameSessionState state)
+        {
+            if (storyEvent?.eventId == "ev_p1_teacher_help" && PrimarySameNumbers.IsActive(state))
+            {
+                return Resources.Load<DialogueData>(PrimarySameNumbers.TeacherHelpDialogue) ?? storyEvent.dialogue;
+            }
+
+            return storyEvent?.dialogue;
+        }
+
+        private static bool MeetsEventConditions(StoryEventData storyEvent, GameSessionState state)
+        {
+            if (CampusWeekV2.IsActive(state)) return false; // Week scenes are dated interactions, not legacy counter triggers.
+            if (storyEvent == null || state == null || state.endingReached || string.IsNullOrEmpty(storyEvent.eventId)
+                || storyEvent.dialogue?.lines == null || storyEvent.dialogue.lines.Count == 0
+                || state.HasStoryFlag(SeenFlag(storyEvent.eventId)))
+            {
+                return false;
+            }
+
+            if (PrimarySameNumbers.IsActive(state) && PrimarySameNumbers.SuppressesOldEvent(storyEvent.eventId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(storyEvent.requiredLocationId)
+                && state.locationState?.currentLocationId != storyEvent.requiredLocationId)
             {
                 return false;
             }
@@ -103,7 +165,8 @@ namespace StudentGrowth
                 return 0;
             }
 
-            return Mathf.Max(0, state.stageState.currentStage.timeLimit - state.stageState.remainingTime);
+            int budget = StageProgression.GetActionBudget(state.stageState.currentStage, state);
+            return Mathf.Max(0, budget - state.stageState.remainingTime);
         }
 
         /// <summary>
@@ -112,7 +175,7 @@ namespace StudentGrowth
         /// </summary>
         public static void Begin(StoryEventData storyEvent, GameSessionState state, RewardResolver resolver = null)
         {
-            if (storyEvent == null || state == null)
+            if (storyEvent == null || state == null || state.HasStoryFlag(SeenFlag(storyEvent.eventId)))
             {
                 return;
             }

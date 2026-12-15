@@ -12,7 +12,7 @@ namespace StudentGrowth
         public float LoadTimeout=30, BindTimeout=10;
         private int operationId;
         public UnityGameFlowBackend(UnityGameSaveSource source, GameApplicationRuntime app=null) { this.source=source; this.app=app; }
-        public IEnumerator RestoreAsync(LoadedGameState state,Action<CommandResult> completed) => Enter(state.Record.scenePath,state,completed);
+        public IEnumerator RestoreAsync(LoadedGameState state,Action<CommandResult> completed) => Enter(CampusYardLink.RestorePath(state),state,completed);
         public IEnumerator StartNewAsync(string path,Action<CommandResult> completed) => Enter(path,null,completed);
         public IEnumerator ReturnToMenuAsync(Action<CommandResult> completed) => Enter(GameApplicationRuntime.MainMenuPath,null,completed);
         private IEnumerator Enter(string path,LoadedGameState loaded,Action<CommandResult> completed)
@@ -20,7 +20,7 @@ namespace StudentGrowth
             GameFlowDiagnostics.Trace("Enter "+path);
             if(IsBusy || AudioSettingsController.DisplayTransitionBlocked) { completed(new CommandResult(false,"FLOW_NOT_READY")); yield break; }
             bool menu=path==GameApplicationRuntime.MainMenuPath;
-            if(SceneUtility.GetBuildIndexByScenePath(path)<0) { if(menu) app?.Recovery.Show("主菜单资源不可用。"); completed(new CommandResult(false,"FLOW_SCENE_UNAVAILABLE")); yield break; }
+            if(string.IsNullOrEmpty(path) || SceneUtility.GetBuildIndexByScenePath(path)<0) { if(menu) app?.Recovery.Show("主菜单资源不可用。"); completed(new CommandResult(false,"FLOW_SCENE_UNAVAILABLE")); yield break; }
             if(app!=null && (app.SaveService.IsBusy || app.SaveService.CommitUncertain)) { completed(new CommandResult(false,"SAVE_COMMIT_UNCERTAIN")); yield break; }
             IsBusy=true; int token=++operationId; bool success=false;
             GameplayInputGate.Acquire(this); PlayerManager.Instance.SetInputLocked(true);
@@ -77,8 +77,35 @@ namespace StudentGrowth
                     foreach(var stage in UnityEngine.Object.FindObjectsByType<StageController>(FindObjectsInactive.Exclude)) stage.SetSessionState(session);
                     foreach(var time in UnityEngine.Object.FindObjectsByType<TimeActionController>(FindObjectsInactive.Exclude)) time.SetSessionState(session);
                     foreach(var transition in UnityEngine.Object.FindObjectsByType<SceneTransitionController>(FindObjectsInactive.Exclude)) transition.SetSessionState(session);
-                    if(loaded!=null && loaded.Record.hasPlayerPosition) {
-                        player.TeleportTo(new Vector2(loaded.Record.playerX,loaded.Record.playerY));
+                    if(loaded!=null && loaded.Record.scenePath==CampusYardLink.Yard)
+                    {
+                        if(map==null)continue;
+                        map.sessionState=session;
+                        map.RebindPlayer(player);
+                        if(path==CampusYardLink.School)
+                        {
+                            map.MovePlayerToSpawn("school_entry");
+                            player.SetFacingDirection(Vector2.down);
+                        }
+                        else
+                        {
+                            var floor=player.YardFloor;
+                            if(floor==null || !floor.Bind(map,player)){failure="YARD_BIND_FAILED";break;}
+                            var root=new Vector2(loaded.Record.playerX,loaded.Record.playerY);
+                            if(loaded.Record.hasPlayerPosition && floor.SafeLanding(root))
+                            {
+                                player.TeleportTo(root);
+                                player.SetFacingDirection(new Vector2(loaded.Record.facingX,loaded.Record.facingY));
+                            }
+                            else
+                            {
+                                map.MovePlayerToSpawn("yard_from_class");
+                                player.SetFacingDirection(Vector2.up);
+                            }
+                        }
+                    }
+                    else if(loaded!=null && loaded.Record.hasPlayerPosition) {
+                        player.TeleportTo(HomeLanding.Resolve(map,player,new Vector2(loaded.Record.playerX,loaded.Record.playerY)));
                         player.SetFacingDirection(new Vector2(loaded.Record.facingX,loaded.Record.facingY));
                     }
                     if(map!=null) { map.sessionState=session; map.RebindPlayer(player); map.RefreshHud(); }

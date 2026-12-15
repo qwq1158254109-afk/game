@@ -69,7 +69,20 @@ namespace StudentGrowth
 
             Type keyboardType = Type.GetType("UnityEngine.InputSystem.Keyboard, Unity.InputSystem");
             object keyboard = keyboardType?.GetProperty("current")?.GetValue(null, null);
-            object key = keyboardType?.GetProperty(inputSystemKey)?.GetValue(keyboard, null);
+            if (keyboard == null || !(keyboardType.GetProperty("added")?.GetValue(keyboard, null) is true))
+            {
+                return false;
+            }
+
+            // Keyboard.current can exist before FinishSetup populates the key controls.
+            // allKeys is empty in that state; aKey/enterKey index the uninitialized array.
+            object keys = keyboardType.GetProperty("allKeys")?.GetValue(keyboard, null);
+            if (!(keys?.GetType().GetProperty("Count")?.GetValue(keys, null) is int keyCount) || keyCount <= 0)
+            {
+                return false;
+            }
+
+            object key = keyboardType.GetProperty(inputSystemKey)?.GetValue(keyboard, null);
             object value = key?.GetType().GetProperty("wasPressedThisFrame")?.GetValue(key, null);
             return value is bool pressed && pressed;
         }

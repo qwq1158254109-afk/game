@@ -20,6 +20,10 @@ namespace StudentGrowth
         private BattlePhase phase;
         private BattleIntentDefinition intent;
         private int revision,turn=1,hp,maxHp,block,energy,progress;
+        // This page and paper-clip state is confined to a single engine, including its preview clones.
+        private int firstProgress;
+        private string clippedInstanceId;
+        private bool usedClip;
         public EngineBattleResult Result { get; private set; }
         public string EnemyTargetId => "challenge:"+definition.Id;
         public const string SelfTargetId="player";
@@ -54,6 +58,7 @@ namespace StudentGrowth
             definition=source.definition;sessionId=source.sessionId;battleId=source.battleId;random=source.random.Copy();legacy=source.legacy.Copy();
             phase=source.phase;intent=source.intent;revision=source.revision;turn=source.turn;hp=source.hp;maxHp=source.maxHp;
             block=source.block;energy=source.energy;progress=source.progress;Result=source.Result;
+            firstProgress=source.firstProgress;clippedInstanceId=source.clippedInstanceId;usedClip=source.usedClip;
             foreach(var p in source.piles)piles.Add(p.Key,new List<string>(p.Value));
             foreach(var pair in source.definitions)definitions.Add(pair.Key,pair.Value);
             foreach(var pair in source.costs)costs.Add(pair.Key,pair.Value);
@@ -65,7 +70,7 @@ namespace StudentGrowth
             var cards=new List<CardInstance>();
             foreach(var pile in piles)foreach(string id in pile.Value)cards.Add(new CardInstance(id,definitions[id],pile.Key,costs[id]));
             return new BattleSnapshot(sessionId,battleId,definition,revision,phase,turn,hp,maxHp,block,energy,progress,random.Seed,
-                random.Draws,cards,legacy.Snapshot(),intent,events,statuses);
+                random.Draws,cards,legacy.Snapshot(),intent,events,statuses,firstProgress,clippedInstanceId,usedClip);
         }
         private BattleFailure Validate(BattleRequest request)
         {
@@ -82,6 +87,7 @@ namespace StudentGrowth
         {
             var failure=Validate(request);if(failure!=BattleFailure.None)return failure;
             if(request.InstanceId==null||!piles[BattlePile.Hand].Contains(request.InstanceId))return BattleFailure.CardNotInHand;
+            if(turn==1 && request.InstanceId==clippedInstanceId)return BattleFailure.WrongPhase;
             var card=definitions[request.InstanceId];
             if(Cost(request.InstanceId)>energy)return BattleFailure.InsufficientEnergy;
             string target=card.Target==CardTargetType.SingleEnemy?EnemyTargetId:card.Target==CardTargetType.Self?SelfTargetId:null;
@@ -95,8 +101,31 @@ namespace StudentGrowth
             {
                 string id=request.InstanceId;var card=definitions[id];phase=BattlePhase.ResolvingAction;
                 Change("Energy",energy,energy-Cost(id),id,v=>energy=v);MoveCard(id,BattlePile.Resolving,"PlayStarted");
+                var approach = definition.IsClassroomQuiz && turn == 2
+                    && ActiveIntensity(BattleStatusKind.Distraction,10000)<10000
+                    && !events.Any(e=>e.Kind==ClassroomQuizTactics.EventKind)
+                    ? ClassroomQuizTactics.Response(card) : ClassroomQuizTactics.Answer.None;
                 Apply(card.Effects,id,card);
+                if(turn==2 && id==clippedInstanceId)usedClip=true;
+                ResolveQuizApproach(approach,id);
                 MoveCard(id,card.Exhaust?BattlePile.Exhaust:BattlePile.Discard,"PlayResolved");
+            });
+        }
+        // Selecting or clearing the clip is a revisioned action, not a second physical card or an AP payment.
+        public BattleActionReceipt TrySelectPracticeClip(BattleRequest request)
+        {
+            var error=Validate(request);if(error!=BattleFailure.None)return Reject(error);
+            if(!definition.IsSplitPractice || turn!=1 || progress<CampusWeekPractice.FirstGoal)
+                return Reject(BattleFailure.WrongPhase);
+            if(request.TargetId!=null)return Reject(BattleFailure.InvalidTarget);
+            string id=request.InstanceId;
+            if(id!=null && !piles[BattlePile.Hand].Contains(id))return Reject(BattleFailure.CardNotInHand);
+            if(id==clippedInstanceId)return Reject(BattleFailure.AlreadyHandled);
+            return Execute(request,()=>
+            {
+                events.Add(new BattleEvent("PracticeClip",id??clippedInstanceId,"Selected",
+                    clippedInstanceId==null?0:1,id==null?0:1,id==null?"取消夹牌":"夹到第二题"));
+                clippedInstanceId=id;
             });
         }
         public BattleActionReceipt TryEndTurn(BattleRequest request)
@@ -104,23 +133,30 @@ namespace StudentGrowth
             var error=Validate(request);if(error!=BattleFailure.None)return Reject(error);
             return Execute(request,()=>
             {
-                if(hp<=0||progress>=definition.Target)return;
+                if(hp<=0 || (!definition.IsSplitPractice && progress>=definition.Target))return;
                 if(turn>=definition.MaxTurns){phase=BattlePhase.Finished;return;}
                 phase=BattlePhase.PlayerTurnEnd;
-                var endHand=piles[BattlePile.Hand].ToArray();
+                // Leave the clipped instance in Hand. It cannot appear among discarded cards during a reshuffle.
+                var endHand=piles[BattlePile.Hand].Where(id=>id!=clippedInstanceId).ToArray();
                 foreach(string id in endHand)
                 {
                     if(!piles[BattlePile.Hand].Contains(id))continue;
                     var card=definitions[id];
                     if(card.Ethereal)MoveCard(id,BattlePile.Exhaust,"Ethereal");
-                    else if(!card.Retain)MoveCard(id,BattlePile.Discard,"EndTurnCleanup");
+                    else if(definition.IsSplitPractice || !card.Retain)MoveCard(id,BattlePile.Discard,"EndTurnCleanup");
                 }
                 foreach(string id in costs.Keys.ToArray())costs[id]=0;
                 ExpireStatuses();
                 phase=BattlePhase.EnemyAction;Apply(intent.Effects,intent.Id);
-                if(hp<=0||progress>=definition.Target)return;
+                if(hp<=0 || (!definition.IsSplitPractice && progress>=definition.Target))return;
                 phase=BattlePhase.PlayerTurnStart;turn++;block=0;energy=definition.Energy;
-                Draw(definition.DrawCount,"TurnStart");SelectIntent();
+                if(definition.IsSplitPractice)
+                {
+                    firstProgress=progress;
+                    progress=0;
+                    events.Add(new BattleEvent("PracticePage","turn","Question",1,2,"翻到第二题"));
+                }
+                Draw(definition.DrawCount-(clippedInstanceId==null?0:1),"TurnStart");SelectIntent();
             });
         }
         public BattleActionReceipt TrySetTurnCostDelta(BattleRequest request,int delta)
@@ -161,9 +197,10 @@ namespace StudentGrowth
                 {
                     case BattleEffectKind.Progress:
                         if(card!=null && card.IsStudy && amount>=0)
-                            amount=Modified(amount,ActiveIntensity(BattleStatusKind.Focus,0),ActiveIntensity(BattleStatusKind.Distraction,10000));
+                            amount=Modified(amount,ActiveIntensity(BattleStatusKind.Focus,0),
+                                card.IgnoresDistraction ? 10000 : ActiveIntensity(BattleStatusKind.Distraction,10000));
                         int next=checked(progress+amount);next=Math.Max(0,next);
-                        if(definition.Rules==BattleRulesVersion.Unified)next=Math.Min(definition.Target,next);
+                        if(definition.Rules==BattleRulesVersion.Unified && !definition.IsSplitPractice)next=Math.Min(definition.Target,next);
                         Change("Progress",progress,next,actor,v=>progress=v);break;
                     case BattleEffectKind.Block:
                         if(card!=null)amount=Modified(Math.Max(0,amount),0,ActiveIntensity(BattleStatusKind.WeakDefense,10000));
@@ -184,6 +221,23 @@ namespace StudentGrowth
                     default:throw new InvalidOperationException("Unsupported compiled effect");
                 }
             }
+        }
+        private void ResolveQuizApproach(ClassroomQuizTactics.Answer choice,string source)
+        {
+            if (choice==ClassroomQuizTactics.Answer.None) return;
+            if (choice==ClassroomQuizTactics.Answer.Read)
+            {
+                statuses.RemoveAll(s=>s.Kind==BattleStatusKind.Distraction);
+                events.Add(new BattleEvent(ClassroomQuizTactics.EventKind,source,choice.ToString(),0,0,"理清题意：解除分心"));
+                return;
+            }
+            int before=progress;
+            int pressureBefore=legacy.Snapshot()[PlayerStatKey.Pressure];
+            Apply(new[]{new BattleEffect(BattleEffectKind.Progress,ClassroomQuizTactics.HurryProgress),
+                new BattleEffect(BattleEffectKind.LegacyStat,ClassroomQuizTactics.HurryPressure,PlayerStatKey.Pressure)},ClassroomQuizTactics.HurryEffectSource);
+            int pressureGained=legacy.Snapshot()[PlayerStatKey.Pressure]-pressureBefore;
+            events.Add(new BattleEvent(ClassroomQuizTactics.EventKind,source,choice.ToString(),before,progress,
+                "抢答：额外进度 +"+(progress-before)+"，压力 +"+pressureGained));
         }
         private int ActiveIntensity(BattleStatusKind kind,int fallback)
             =>statuses.FirstOrDefault(s=>s.Kind==kind&&s.IsActive(turn))?.Intensity??fallback;
@@ -245,6 +299,13 @@ namespace StudentGrowth
         {
             if(Result!=null)return true;
             if(hp<=0){Finish(BattleOutcome.Defeat,BattleEndReason.HpDepleted);return true;}
+            if(definition.IsSplitPractice)
+            {
+                if(turn!=2 || progress<CampusWeekPractice.SecondGoal)return false;
+                if(firstProgress>=CampusWeekPractice.FirstGoal)Finish(BattleOutcome.Victory,BattleEndReason.TargetReached);
+                else Finish(BattleOutcome.Defeat,BattleEndReason.TurnLimit);
+                return true;
+            }
             if(progress>=definition.Target){Finish(BattleOutcome.Victory,BattleEndReason.TargetReached);return true;}
             return false;
         }

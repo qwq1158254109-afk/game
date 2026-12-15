@@ -13,7 +13,7 @@ namespace StudentGrowth
     public sealed class CardChoiceView : MonoBehaviour
     {
         private static readonly Color Ink = PrototypeUiKit.Ink;
-        private static readonly Color Selected = new Color(.95f, .88f, .70f, 1f);
+        private static readonly Color Selected = new Color(.98f, .84f, .36f, 1f); // 金色：在白色卡框上一眼能看出选中
 
         /// <summary>
         /// 工程只启用新 Input System（activeInputHandler=1）时读旧 Input 会抛异常。
@@ -83,7 +83,7 @@ namespace StudentGrowth
 
             RectTransform panel = Panel("CardChoicePanel", root, new Vector2(0, 10), new Vector2(1240, 660), "hud_tooltip_panel");
             Label("Title", panel, "选择一张卡加入牌组", new Vector2(0, 262), new Vector2(1100, 60), 24, Ink);
-            Label("Hint", panel, "←/→ 切换　Enter/E 确认　Esc 跳过（跳过没有补偿）",
+            Label("Hint", panel, "←/→ 或点击选中　再点一次 / Enter / E 确认　Esc 跳过（跳过没有补偿）",
                 new Vector2(0, 214), new Vector2(1100, 40), 12, PrototypeUiKit.WoodDark);
 
             if (offer.Count == 0)
@@ -119,6 +119,13 @@ namespace StudentGrowth
             {
                 if (closed)
                 {
+                    return;
+                }
+
+                // 2026-11-25：点已选中的那张卡 = 确认。原来点卡只做选中，选中色又很淡，看起来像点了没反应。
+                if (selected == index)
+                {
+                    Confirm();
                     return;
                 }
 

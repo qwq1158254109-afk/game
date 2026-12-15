@@ -2,7 +2,8 @@
     "name": "StudentGrowth.PlayMode.Tests",
     "rootNamespace": "StudentGrowth.Tests",
     "references": [
-        "StudentGrowth.Runtime"
+        "StudentGrowth.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

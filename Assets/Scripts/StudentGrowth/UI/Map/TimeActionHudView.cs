@@ -324,6 +324,16 @@ namespace StudentGrowth
                 SetGraphicActive(dateLogoBackground, false);
             }
             ApplyPeriodVisual(state.currentPeriod);
+            if (CampusWeekV2.IsActive(sessionState))
+            {
+                SetText(dayText,CampusWeekV2.Weekday(sessionState));SetText(periodText,CampusWeekV2.PhaseName(sessionState));
+                bool spring = sessionState.HasStoryFlag(CampusWeekIdentity.SchoolStart);
+                SetText(actionPointText,CampusWeekV2.IsFreeBlock(sessionState)?(spring?"自由安排":"本时段 1 次"):"固定日程");
+                SetText(remainingDailyText,"本周余 "+CampusWeekV2.FreeLeft(sessionState)+(spring?" 段":" 次"));
+                SetText(sleepWarningText,state.currentPeriod==TimePeriod.Night && !CampusWeekV2.IsComplete(sessionState)?"回家休息":string.Empty);
+                for(int i=0;i<actionPointIcons.Length;i++) if(actionPointIcons[i]!=null) actionPointIcons[i].enabled=false;
+                return;
+            }
             SetText(dayText, BuildDayLabel(state));
             SetText(periodText, TimeActionRules.GetPeriodDisplayName(state.currentPeriod));
             SetText(actionPointText, "今天 " + state.RemainingDailyActionPoints + " 次");
@@ -369,7 +379,7 @@ namespace StudentGrowth
                 return "-/-天";
             }
 
-            int days = TimeActionState.DaysForStage(stage.timeLimit);
+            int days = TimeActionState.DaysForStage(StageProgression.GetActionBudget(stage, sessionState));
             int day = Mathf.Clamp(state.currentDay, 1, days);
             // 槽位只有 106px，22px 像素字体下「第2/3天」会顶到边，所以省掉「第」。
             return day + "/" + days + "天";

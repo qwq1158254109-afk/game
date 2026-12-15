@@ -64,6 +64,14 @@ namespace StudentGrowth
 
         public TimeActionPreview PreviewAction(int cost)
         {
+            if(CampusWeekV2.IsActive(sessionState))
+            {
+                var phase=CampusWeekV2.Moment(sessionState);
+                return new TimeActionPreview {cost=cost, canConsume=cost==0, periodBefore=phase,periodAfter=phase,
+                    actionPointsBefore=State.currentActionPoints, actionPointsAfter=State.currentActionPoints,
+                    remainingBefore=CampusWeekV2.FreeLeft(sessionState),remainingAfter=CampusWeekV2.FreeLeft(sessionState),
+                    message=cost==0?"不消耗自由行动。":"请从校园日程选择本时段的活动。"};
+            }
             return TimeActionRules.Preview(State, cost);
         }
 
@@ -75,6 +83,7 @@ namespace StudentGrowth
                 return false;
             }
 
+            if (CampusWeekV2.IsActive(sessionState)) return true;
             TimeActionRules.Apply(State, result);
             Publish(ActionConsumed,result);
             if (result.periodChanged)
@@ -93,6 +102,7 @@ namespace StudentGrowth
 
         public SleepResult Sleep(SleepLocation location)
         {
+            if (CampusWeekV2.IsActive(sessionState)) return new SleepResult { success=false, message="请在校园日程结算入夜。" };
             TimeActionState state = State;
             TimePeriod periodBefore = state.currentPeriod;
             int dayBefore = state.currentDay;
@@ -161,6 +171,13 @@ namespace StudentGrowth
             sessionState.timeActionState.Normalize();
         }
 
+        public void NotifyCampusChange(int oldDay, TimePeriod oldPeriod)
+        {
+            if (!CampusWeekV2.IsActive(sessionState)) return;
+            if(oldPeriod!=State.currentPeriod) PublishPeriod(oldPeriod,State.currentPeriod);
+            if(oldDay!=State.currentDay) Publish(DayStarted,State.currentDay);
+            NotifyStateChanged();
+        }
         private void NotifyStateChanged()
         {
             if(StateChanged!=null)foreach(Action listener in StateChanged.GetInvocationList())Emit(listener);

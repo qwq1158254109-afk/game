@@ -48,5 +48,21 @@ namespace StudentGrowth.Tests
                 "第一名道具应显示自己的图标，而不是卡牌兜底图标");
             Assert.AreEqual(Color.white, first.color, "真实图标不应被 itemId 染色（染色只给兜底图标用）");
         }
+
+        [Test]
+        public void RuntimeItemsWithDifferentIdsRemainDistinct()
+        {
+            GameSessionState session = new GameSessionState();
+            MvpSampleDataFactory.AddDefaultStarterItems(session);
+
+            ItemData drink = session.itemInventory.ownedItems.Single(item => item.itemId == "item_energy_drink");
+            ItemData pen = session.itemInventory.ownedItems.Single(item => item.itemId == "item_lucky_pen");
+            session.itemInventory.ownedItems.Reverse();
+
+            Assert.IsTrue(InventoryModel.Drop(session, drink));
+            CollectionAssert.AreEqual(new[] { pen }, session.itemInventory.ownedItems,
+                "Dropping the drink must leave the pen in the inventory, even when their Unity object names match.");
+            Assert.AreEqual(0, InventoryModel.CountOf(session, drink));
+        }
     }
 }

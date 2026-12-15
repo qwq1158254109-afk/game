@@ -16,7 +16,7 @@ namespace StudentGrowth
         public float fadeDuration = 0.3f;
         public float holdDuration = 0.3f;
         public bool IsTransitioning { get; private set; }
-        public static bool HasActiveTransition => instance != null && instance.IsTransitioning;
+        public static bool HasActiveTransition => CampusSchoolWalk.InTransit || CampusYardLink.InTransit || (instance != null && instance.IsTransitioning);
 
         public static SceneTransitionManager Instance
         {

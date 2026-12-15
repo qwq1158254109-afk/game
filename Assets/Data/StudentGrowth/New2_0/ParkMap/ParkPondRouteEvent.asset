@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 546c588664154625a8e0a7f66eeba2a1, type: 3}
+  m_Name: ParkPondRouteEvent
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.ParkMapEventData
+  eventId: event_park_pond_route
+  title: 池边小路
+  description: 绕过池塘有两条路。近的一条有树荫，远的那条路宽，可以小跑一圈。
+  backgroundSprite: {fileID: 0}
+  icon: {fileID: 0}
+  imagePath:
+  choices:
+  - choiceText: 沿树荫慢慢走
+    requirements: []
+    rewards:
+    - battleTiming: 4
+      rewardType: 6
+      targetStat: 5
+      value: 5
+      description: 压力 -5
+    - battleTiming: 4
+      rewardType: 3
+      targetStat: 6
+      value: 3
+      description: 心情 +3
+  - choiceText: 沿外圈小跑一圈
+    requirements:
+    - statKey: 3
+      comparison: 0
+      value: 6
+    rewards:
+    - battleTiming: 4
+      rewardType: 3
+      targetStat: 13
+      value: 2
+      description: 体育 +2
+    - battleTiming: 4
+      rewardType: 3
+      targetStat: 3
+      value: -3
+      description: 精力 -3
+    - battleTiming: 4
+      rewardType: 6
+      targetStat: 5
+      value: 2
+      description: 压力 -2
+  appearConditions: []

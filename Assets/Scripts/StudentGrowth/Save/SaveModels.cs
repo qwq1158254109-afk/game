@@ -32,6 +32,8 @@ namespace StudentGrowth
         public string RunId { get; set; }
         public long Sequence { get; set; }
         public string SavedAtUtc { get; set; }
+        public string CampusPlayerName { get; set; }
+        public bool CampusWeekCompleted { get; set; }
         public string LocationId { get; set; }
         public string ScenePath { get; set; }
         public TimePeriod Period { get; set; }

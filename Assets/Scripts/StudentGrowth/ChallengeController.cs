@@ -58,8 +58,8 @@ namespace StudentGrowth
             };
             Result = sessionState.BattleResults.Begin(challengeData);
 
-            itemEffectResolver.ApplyPassiveItems(
-                challengeData.isBoss ? ItemTriggerTiming.OnBossStart : ItemTriggerTiming.OnBattleStart,
+            itemEffectResolver.ApplyBattleOpeningPassives(
+                challengeData.isBoss,
                 sessionState,
                 runtimeState,
                 deckController);

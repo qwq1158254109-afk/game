@@ -132,6 +132,8 @@ namespace StudentGrowth
         public bool retain;
         public List<CardEffectData> effects = new List<CardEffectData>();
         public List<string> tags = new List<string>();
+        public int mathExamProgressBonus;
+        public bool ignoresMathExamDistraction;
         public bool exhaustAfterUse;
         public bool isUpgradeable;
         public CardData upgradedVersion;
@@ -152,6 +154,9 @@ namespace StudentGrowth
     public class ChallengeData : ScriptableObject
     {
         public BattleRulesVersion battleRulesVersion = BattleRulesVersion.Legacy;
+        public bool useMathExamRules;
+        // Runtime-only option on the detached Wednesday challenge; never serialized into authored challenges or saves.
+        [NonSerialized] internal bool splitPractice;
         public int unifiedHandLimit = 10;
         public int focusIntensityLimit = 10;
         [Tooltip("Optional loan deck for a learning challenge. Empty uses the permanent deck; never saved as owned cards.")]
@@ -179,6 +184,7 @@ namespace StudentGrowth
         public List<RewardData> failureRewards = new List<RewardData>();
         public List<RewardData> bossClearRewards = new List<RewardData>();
         public List<RewardData> bossFailureRewards = new List<RewardData>();
+        public List<RewardData> mathExamExcellentRewards = new List<RewardData>();
 
         [Tooltip("胜利后是否弹「三选一」：从玩家自己的牌组抽 N 张互不重复的卡，选一张复制进牌组（批次 1）")]
         public bool victoryCardChoice;
@@ -290,5 +296,8 @@ namespace StudentGrowth
 
         [Tooltip("subject = StoryFlag 时生效：判哪个剧情标记。Equal = 已设置，NotEqual = 未设置。")]
         public string flagKey;
+
+        [Tooltip("仅用于对话：条件未满足时显示的完整选项文字。留空沿用通用提示。")]
+        public string unavailableOptionText;
     }
 }

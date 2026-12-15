@@ -51,15 +51,14 @@ namespace StudentGrowth
                 return;
             }
 
-            // 先记账再播：对话没播完时切场景 / 读档，不会把同一个事件再弹一次。
-            StoryEventDirector.Begin(storyEvent, state);
-            if (!runner.Play(storyEvent.dialogue, EndStoryEvent))
+            if (!runner.Play(StoryEventDirector.GetDialogue(storyEvent, state), EndStoryEvent))
             {
-                state.ClearStoryFlag(StoryEventDirector.SeenFlag(storyEvent.eventId));
                 nextStoryEventCheck = Time.unscaledTime + 3f;
                 return;
             }
 
+            // 仅在对话已成功打开后记账；必须先于玩家下一次输入，避免失败重试重复发奖励。
+            StoryEventDirector.Begin(storyEvent, state);
             if (currentTarget != null)
             {
                 SuppressPromptFor(currentTarget);
@@ -102,6 +101,15 @@ namespace StudentGrowth
 
         private void EndStoryEvent()
         {
+            // 2026-11-25：剧情对话的选项同样可以带「结束后动作」（打开商店 / 执行交互点原定活动）。
+            // 原来这里不取，标记会一直留在 DialogueRunner 上，漏到下一段 NPC 对话结束时才生效。
+            // 必须在放开输入闸门前取走。剧情事件没有交互点，所以「执行原定活动」在这里无处执行，只清掉标记。
+            bool openShop = dialogueRunner != null && dialogueRunner.ConsumePendingOpenShop();
+            if (dialogueRunner != null)
+            {
+                dialogueRunner.ConsumePendingFallbackActivity();
+            }
+
             if (dialogueGateHeld)
             {
                 dialogueGateHeld = false;
@@ -110,6 +118,15 @@ namespace StudentGrowth
 
             // 选项可能改了属性和标记：HUD 要跟上，接下来的事件（选择之后的反应）也应尽快接上。
             RefreshStoryHud();
+            if (openShop)
+            {
+                OpenShopAfterDialogue(null);
+                ClearPromptSuppression();
+                SetState(MapInteractionFlowState.Idle);
+                ApplyVisuals();
+                return;
+            }
+
             nextStoryEventCheck = Time.unscaledTime + 0.2f;
             ClearPromptSuppression();
             if (currentTarget != null && promptView != null)

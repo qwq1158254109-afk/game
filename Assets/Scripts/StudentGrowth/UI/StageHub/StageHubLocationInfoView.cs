@@ -32,6 +32,8 @@ namespace StudentGrowth
             string description = entry != null && !string.IsNullOrEmpty(entry.description)
                 ? entry.description
                 : "该地点暂无额外说明。";
+            bool school = entry?.locationId == "location_school";
+            if (school) description = "从校门入校，沿石砖路进教学楼。";
             bool canEnter = CanEnter(status);
             bool showCurrentLocation = canEnter && isCurrentLocation;
             bool canConfirm = canEnter && (!showCurrentLocation || allowRepeatEntry);
@@ -40,7 +42,7 @@ namespace StudentGrowth
             SetText(descriptionText, description);
             SetAvailabilityReason(canEnter ? string.Empty : CompactReason(reason));
             SetText(statusBadgeText, BuildBadgeText(status, showCurrentLocation));
-            SetText(confirmButtonText, BuildConfirmButtonText(canEnter, showCurrentLocation, allowRepeatEntry));
+            SetText(confirmButtonText, school && canConfirm ? "前往校门" : BuildConfirmButtonText(canEnter, showCurrentLocation, allowRepeatEntry));
 
             if (statusBadgeText != null)
             {

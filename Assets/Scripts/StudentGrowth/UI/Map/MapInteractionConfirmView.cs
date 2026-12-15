@@ -24,6 +24,7 @@ namespace StudentGrowth
         private UnityAction cancelAction;
         private Button battleButton;
         private Button strategyButton;
+        private Image headerPlate;
         private float basePanelHeight,baseBodyHeight;
         private float fitBasePanelHeight, fitBaseBodyHeight;
 
@@ -45,7 +46,7 @@ namespace StudentGrowth
             {
                 basePanelHeight=(panelRoot.transform as RectTransform).sizeDelta.y;
                 baseBodyHeight=bodyText==null?140:bodyText.rectTransform.sizeDelta.y;
-                strategyButton=CreateButton("DeskStrategyBattle",panelRoot.transform as RectTransform,"策略练习",out var icon);
+                strategyButton=CreateButton("DeskStrategyBattle",panelRoot.transform as RectTransform,"策略练习",out _);
                 SetRect(strategyButton.transform as RectTransform,new Vector2(28,66),new Vector2(260,36),Vector2.zero);
             }
             if(strategyButton==null)return;
@@ -62,7 +63,7 @@ namespace StudentGrowth
         {
             if(battleButton==null && action!=null)
             {
-                battleButton=CreateButton("DeskBattle",panelRoot.transform as RectTransform,"习题挑战",out var icon);
+                battleButton=CreateButton("DeskBattle",panelRoot.transform as RectTransform,"习题挑战",out _);
                 SetRect(battleButton.transform as RectTransform,new Vector2(28,24),new Vector2(260,36),Vector2.zero);
             }
             if(battleButton==null)return;
@@ -311,19 +312,37 @@ namespace StudentGrowth
         public void ApplyStyle()
         {
             UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
+            if (panelStyle != null)
+            {
+                panelStyle.applyOnAwake = false;
+                panelStyle.enabled = false;
+            }
+
             Image background = panelRoot == null ? null : panelRoot.GetComponent<Image>();
             if (background != null)
             {
-                // 原型确认框：纸面 + 墨边 + 金内框。
-                PrototypeUiKit.ApplyPaper(background);
-                background.raycastTarget = true;
+                CampusJournalUi.ApplyWindow(background, CampusJournalUi.Paper);
+                if (headerPlate == null && titleText != null && titleText.transform.parent == background.transform
+                    && titleText.rectTransform.anchorMin.y == 1f)
+                {
+                    headerPlate = CampusJournalUi.Surface(background.rectTransform, "HeaderPlate", 0f, 0f, 0f, 0f,
+                        CampusJournalUi.Wood);
+                    RectTransform header = headerPlate.rectTransform;
+                    header.anchorMin = new Vector2(0f, 1f);
+                    header.anchorMax = Vector2.one;
+                    header.offsetMin = new Vector2(4f, titleText.rectTransform.anchoredPosition.y - titleText.rectTransform.rect.height - 4f);
+                    header.offsetMax = new Vector2(-4f, -4f);
+                    header.SetAsFirstSibling();
+                }
             }
 
-            ApplyConfirmText(titleText, resolved, 24, PrototypeUiKit.Ink, true);
-            ApplyConfirmText(bodyText, resolved, 16, PrototypeUiKit.Deep, false);
-            ApplyButton(confirmButton, confirmButtonIcon, resolved.confirmIcon);
-            ApplyButton(cancelButton, cancelButtonIcon, resolved.cancelIcon);
-            ApplyIcon(actionIcon, resolved.confirmIcon, resolved.success);
+            ApplyConfirmText(titleText, 24, true);
+            ApplyConfirmText(bodyText, 16, false);
+            ApplyButton(confirmButton, true);
+            ApplyButton(cancelButton, false);
+            ApplyIcon(confirmButtonIcon, resolved.confirmIcon, CampusJournalUi.Ink);
+            ApplyIcon(cancelButtonIcon, resolved.cancelIcon, CampusJournalUi.Ink);
+            ApplyIcon(actionIcon, resolved.confirmIcon, CampusJournalUi.Accent);
         }
 
         private void ResolveReferences()
@@ -344,54 +363,26 @@ namespace StudentGrowth
             }
         }
 
-        private void ApplyButton(Button button, Image icon, Sprite iconSprite)
+        private static void ApplyButton(Button button, bool wooden)
         {
             if (button == null)
             {
                 return;
             }
 
-            UIThemeConfig resolved = GameUiStyle.ResolveTheme(theme);
-            Image background = button.targetGraphic as Image;
-            PixelButton pixelButton = button.GetComponent<PixelButton>();
-            if (pixelButton != null)
-            {
-                pixelButton.theme = theme;
-                pixelButton.applyOnAwake = false;
-                pixelButton.solidBackground = true;
-                pixelButton.solidNormal = PrototypeUiKit.Wood;
-                pixelButton.solidHover = PrototypeUiKit.Tan;
-                pixelButton.solidDisabled = PrototypeUiKit.WoodDark;
-                pixelButton.background = background;
-                pixelButton.labelText = button.GetComponentInChildren<Text>(true);
-                pixelButton.ApplyStyle();
-                ApplyConfirmText(pixelButton.labelText, resolved, 16, PrototypeUiKit.Paper, true);
-            }
-            else
-            {
-                GameUiStyle.ApplyButton(button, background, theme);
-                GameUiStyle.ApplyPixelText(button.GetComponentInChildren<Text>(true), theme, GameUiTextStyle.ButtonText, true);
-            }
-
-            if (background != null)
-            {
-                PrototypeUiKit.AddOutline(background.rectTransform, PrototypeUiKit.Ink, 1f);
-            }
-
-            ApplyIcon(icon, iconSprite, PrototypeUiKit.Paper);
+            CampusJournalUi.ApplyButton(button, wooden);
+            ApplyConfirmText(button.GetComponentInChildren<Text>(true), 16, true);
         }
 
-        private static void ApplyConfirmText(Text label, UIThemeConfig theme, int fontSize, Color color, bool bold)
+        private static void ApplyConfirmText(Text label, int fontSize, bool bold)
         {
             if (label == null)
             {
                 return;
             }
 
-            label.font = theme.ResolveFont();
-            label.fontSize = fontSize;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-            label.color = color;
+            CampusJournalUi.ApplyLabel(label, fontSize, CampusJournalUi.Ink);
         }
 
         private static void BindButtonAction(Button button, ref UnityAction previousAction, UnityAction nextAction)
@@ -450,9 +441,7 @@ namespace StudentGrowth
             GameObject buttonObject = new GameObject(name, typeof(RectTransform));
             RectTransform rect = buttonObject.transform as RectTransform;
             rect.SetParent(parent, false);
-            Image image = buttonObject.AddComponent<Image>();
-            Button button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = image;
+            Button button = CampusJournalUi.Button(rect);
 
             icon = CreateIcon("Icon", rect);
             RectTransform iconRect = icon.transform as RectTransform;
@@ -468,11 +457,7 @@ namespace StudentGrowth
             text.rectTransform.offsetMin = new Vector2(36f, 0f);
             text.rectTransform.offsetMax = new Vector2(-10f, 0f);
 
-            PixelButton pixelButton = buttonObject.AddComponent<PixelButton>();
-            pixelButton.background = image;
-            pixelButton.labelText = text;
-            pixelButton.theme = theme;
-            pixelButton.ApplyStyle();
+            ApplyConfirmText(text, 16, true);
             return button;
         }
 

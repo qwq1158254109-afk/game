@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e27ba3df4fce1e4eafe9b961ada3753, type: 3}
+  m_Name: ev_j1_same_numbers_blank_line_home
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.StoryEventData
+  eventId: ev_j1_same_numbers_blank_line_home
+  note: "新路线另一升学线：新课表旁可给没做完的事情留一格。此前已看过旧共用开场的档不补播。"
+  dialogue: {fileID: 11400000, guid: 391e18deeee44699b815fc9fbddc8e05, type: 2}
+  stageIds:
+  - stage_j1_bad
+  minStageActionsUsed: 0
+  afterActivityId: 
+  requiredLocationId:
+  conditions:
+  - subject: 2
+    statKey: 0
+    comparison: 2
+    value: 0
+    npcId:
+    flagKey: "primary_story_two_numbers_v1"
+  - subject: 2
+    statKey: 0
+    comparison: 3
+    value: 0
+    npcId:
+    flagKey: "seen:ev_j1_same_numbers_blank_line"
+  triggerRewards: []
+  priority: 60

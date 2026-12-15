@@ -59,7 +59,8 @@ namespace StudentGrowth
 
         private void Start()
         {
-            // 新游戏开场：黑屏、躺床、妈妈叫起床，播完再交还地图控制。
+            // A named first-week game opens in the real school. The classic chapter retains its own intro.
+            if (CampusSchoolArrival.TryBegin(this)) return;
             if (OpeningCutsceneController.TryBegin(this))
             {
                 return;
@@ -118,6 +119,7 @@ namespace StudentGrowth
         public void RefreshHud()
         {
             ResolveRuntimeServices();
+            if (TryGetComponent<CampusWeekMapProps>(out var campusProps)) campusProps.Refresh(sessionState);
             EnsureTaskBoardUi();
             bool explorationPresentation = IsExplorationMap();
             UIThemeConfig resolvedTheme = ResolveHudTheme();
@@ -200,6 +202,7 @@ namespace StudentGrowth
             }
 
             Button button = hudView.prototypeHud.taskButton;
+            taskBoardView.SetOpener(button);
             button.onClick.RemoveListener(taskBoardView.Toggle);
             button.onClick.AddListener(taskBoardView.Toggle);
         }
@@ -228,7 +231,9 @@ namespace StudentGrowth
                 ? null
                 : sessionState.stageState.currentStage;
             locationToastShown = true;
-            locationToastView.Show(displayName, stage, "地图探索");
+            locationToastView.Show(displayName, stage, "地图探索",
+                CampusEncounterRoute.Pilot(sessionState) && (!sessionState.HasStoryFlag(CampusWeekV2.QuizSettled)
+                    || CampusEncounterRoute.Showcased(sessionState)) ? "春季学期 · 校园首周" : null);
         }
 
         public void RebindPlayer(RpgPlayerController controller)
@@ -627,6 +632,24 @@ namespace StudentGrowth
                     : gameBootstrapper.GetFirstStage(stageController.stageSequence);
                 if (firstStage != null)
                 {
+                    // Pending means a real new game from the title, never a restored session.
+                    if (OpeningCutsceneState.Pending && PrimarySameNumbers.IsFirstChapter(firstStage))
+                    {
+                        if (OpeningCutsceneState.CampusName != null)
+                        {
+                            if (gameObject.scene.path == CampusYardLink.School &&
+                                CampusWeekIdentity.BeginAtSchool(sessionState, OpeningCutsceneState.CampusName))
+                            {
+                                CampusEncounterRoute.AfterNewName(sessionState);
+                            }
+                        }
+                        else
+                        {
+                            sessionState.SetStoryFlag(PrimarySameNumbers.Version);
+                            sessionState.SetStoryFlag(PrimarySameNumbers.DemoPacing);
+                        }
+                    }
+
                     stageController.StartStage(firstStage);
                 }
             }
@@ -693,6 +716,11 @@ namespace StudentGrowth
                 return;
             }
 
+            CampusSchoolWalk.Install(this);
+            CampusYardLink.Install(this);
+            CampusWeekBookShelf.Install(sessionState, gameObject);
+            CampusWeekLibraryFoldout.Install(sessionState, gameObject);
+            CampusWeekSocial.InstallSeat(sessionState, gameObject);
             interactionTargets = FindObjectsByType<MapInteractionTarget>(FindObjectsInactive.Exclude);
             BindAvailableActivities(interactionTargets);
         }
@@ -714,7 +742,7 @@ namespace StudentGrowth
 
             if (functionMenuView != null)
             {
-                functionMenuView.Configure(sessionState, sceneTransitionController, hudView);
+                functionMenuView.Configure(sessionState, sceneTransitionController, hudView, taskBoardView);
             }
 
             if (shopView != null)
@@ -732,6 +760,7 @@ namespace StudentGrowth
             {
                 playerController.facingInteractor = facingInteractor;
                 playerController.promptView = promptView;
+                playerController.YardFloor = GetComponent<ICampusYardFloor>();
                 MapInteractionFlowController flowController = FindSceneObject<MapInteractionFlowController>();
                 if (flowController != null)
                 {

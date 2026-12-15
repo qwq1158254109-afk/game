@@ -192,7 +192,14 @@ namespace StudentGrowth
                 return;
             }
 
-            if (button.GetComponent<PixelButton>() == null)
+            if (CampusJournalUi.Owns(button))
+            {
+                if (!CampusJournalUi.HasThemedButton(button))
+                {
+                    summary.AddIssue(scope + " journal button missing theme: " + GetHierarchyPath(button.transform));
+                }
+            }
+            else if (button.GetComponent<PixelButton>() == null)
             {
                 summary.AddIssue(scope + " button missing PixelButton: " + GetHierarchyPath(button.transform));
             }
@@ -206,7 +213,14 @@ namespace StudentGrowth
             }
 
             summary.panelCandidateCount++;
-            if (image.GetComponent<PixelPanel>() == null)
+            if (CampusJournalUi.Owns(image))
+            {
+                if (!CampusJournalUi.HasThemedSurface(image))
+                {
+                    summary.AddIssue(scope + " journal panel missing theme: " + GetHierarchyPath(image.transform));
+                }
+            }
+            else if (image.GetComponent<PixelPanel>() == null)
             {
                 summary.AddIssue(scope + " panel-like image missing PixelPanel: " + GetHierarchyPath(image.transform));
             }

@@ -1,57 +1,85 @@
-using UnityEngine;
-
 namespace StudentGrowth
 {
-    /// <summary>音效入口（业务代码只碰这里，不直接读 Assets/Resources 路径）。</summary>
+    /// <summary>音效入口。日常交互的轻木音、纸张和脚步由 Tools/make_campus_sfx.py 生成。</summary>
     public static class Sfx
     {
+        // 音效变体不能改变抽卡、剧情等依赖 UnityEngine.Random 的随机序列。
+        private static readonly System.Random Variation = new System.Random();
+
         public static void Play(string clipPath, float volume = 1f, float pitch = 1f)
         {
-            SfxPlayer.PlayInternal(clipPath, volume, pitch);
+            // 标题已有自己的按钮音，不能再叠一次全局按钮音。
+            var cue = clipPath != null && clipPath.StartsWith("UI/TitleDesk/", System.StringComparison.Ordinal)
+                ? SfxCue.Choice : SfxCue.Direct;
+            SfxPlayer.PlayInternal(clipPath, volume, pitch, cue);
         }
 
-        /// <summary>从一组同名变体里随机挑一个播（脚步、翻书这类避免机械重复）。</summary>
         public static void PlayVaried(string[] clipPaths, float volume = 1f, float pitchJitter = 0.06f)
         {
-            if (clipPaths == null || clipPaths.Length == 0)
-            {
-                return;
-            }
-
-            string pick = clipPaths[Random.Range(0, clipPaths.Length)];
-            Play(pick, volume, 1f + Random.Range(-pitchJitter, pitchJitter));
+            if (clipPaths == null || clipPaths.Length == 0) return;
+            Play(clipPaths[Variation.Next(clipPaths.Length)], volume, VariedPitch(pitchJitter));
         }
 
-        // ── 常用音效的固定路径（素材在 Resources/Audio/SFX/ 下）──────────────
+        private static float VariedPitch(float jitter) => 1f + ((float)Variation.NextDouble() * 2f - 1f) * jitter;
+
         public static class Ui
         {
-            private static readonly string[] Clicks =
-            {
-                "UI/ui_click_1", "UI/ui_click_2", "UI/ui_click_3", "UI/ui_click_4"
-            };
+            private static bool secondTap;
 
-            public static void Click() => PlayVaried(Clicks, 0.55f, 0.04f);
-            public static void Confirm() => Play("UI/ui_confirm_1", 0.7f);
-            public static void Back() => Play("UI/ui_back", 0.6f);
-            public static void Error() => Play("UI/ui_error_1", 0.7f);
-            public static void Open() => Play("UI/ui_open", 0.55f);
-            public static void Close() => Play("UI/ui_close", 0.55f);
+            public static void Click()
+            {
+                secondTap = !secondTap;
+                SfxPlayer.PlayInternal(secondTap ? "Campus/tap_0" : "Campus/tap_1", .88f, VariedPitch(.018f), SfxCue.Tap);
+            }
+
+            public static void Confirm() => SfxPlayer.PlayInternal("UI/TitleDesk/title_confirm", .94f, 1f, SfxCue.Choice);
+            public static void Back() => SfxPlayer.PlayInternal("UI/TitleDesk/title_back", .96f, 1f, SfxCue.Choice);
+            public static void Error() => SfxPlayer.PlayInternal("Campus/hold", .95f, 1f, SfxCue.Result);
+            public static void Open() => SfxPlayer.PlayInternal("UI/TitleDesk/title_paper", 1f, 1f, SfxCue.Panel);
+            public static void Close() => SfxPlayer.PlayInternal("Campus/shut_book", .92f, 1f, SfxCue.Panel);
         }
 
         public static class World
         {
-            private static readonly string[] Footsteps =
-            {
-                "World/footstep00", "World/footstep01", "World/footstep02", "World/footstep03",
-                "World/footstep04", "World/footstep05", "World/footstep06", "World/footstep07",
-                "World/footstep08", "World/footstep09"
-            };
+            private static bool secondStep, secondPage;
 
-            public static void Step(bool running) => PlayVaried(Footsteps, running ? 0.42f : 0.3f, 0.08f);
-            public static void DoorOpen() => Play("World/doorOpen_1", 0.8f);
-            public static void DoorClose() => Play("World/doorClose_2", 0.75f);
-            public static void PageFlip() => PlayVaried(new[] { "World/bookFlip1", "World/bookFlip2", "World/bookFlip3" }, 0.6f);
-            public static void Coin() => PlayVaried(new[] { "World/handleCoins", "World/handleCoins2" }, 0.7f);
+            // PlayerManager 会把主角移至 DontDestroyOnLoad；材质应取当前地图而非玩家所在场景。
+            public static void Step(bool running)
+            {
+                string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                secondStep = !secondStep;
+                string clip;
+                switch (scene)
+                {
+                    case "HomeLivingRoomScene":
+                    case "HomeStudyRoomScene":
+                    case "HomeBedroomScene":
+                    case "LibraryMapScene":
+                    case "ClubRoomMapScene":
+                        clip = secondStep ? "Campus/step_wood_0" : "Campus/step_wood_1";
+                        break;
+                    case "ParkMapScene":
+                    case "SchoolFrontGateRoom":
+                    case "SchoolYardRoom":
+                    case "SchoolFieldRoom":
+                        clip = secondStep ? "Campus/step_yard_0" : "Campus/step_yard_1";
+                        break;
+                    default:
+                        clip = secondStep ? "Campus/step_tile_0" : "Campus/step_tile_1";
+                        break;
+                }
+                Play(clip, running ? .89f : .69f, VariedPitch(.037f) * (running ? 1.08f : 1f));
+            }
+
+            public static void DoorOpen() => Play("Campus/latch", .94f);
+            public static void DoorClose() => Play("Campus/shut_door", .91f);
+            public static void PageFlip()
+            {
+                secondPage = !secondPage;
+                SfxPlayer.PlayInternal(secondPage ? "Campus/paper_0" : "Campus/paper_1", .89f, VariedPitch(.03f), SfxCue.Page);
+            }
+
+            public static void Coin() => SfxPlayer.PlayInternal("Campus/change", .98f, 1f, SfxCue.Result);
         }
 
         /// <summary>

@@ -14,9 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
   dialogueId: dialogue_library_buy
   speakerName: 图书管理员
-  portrait: {fileID: 21300000, guid: 6a14497307011ec42957abe871157b7d, type: 3}
+  portrait: {fileID: 21300000, guid: 2047c20b87344e7ba207184e09c8b4d5, type: 3}
   lines:
-  - text: 「这本参考书是旧版，你先拿去用。别在上面写答案。」
+  - text: 管理员从书架上抽出一本旧参考书：「原来的主人把同一类题折了角。翻一翻，看得出他是怎么整理的。」
+    speakerOverride:
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: 小满把书收进书包，记下了这个办法。卡牌《专题总结》已加入牌组。
     speakerOverride: 
     portraitOverride: {fileID: 0}
     options: []

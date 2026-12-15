@@ -6,7 +6,12 @@ namespace StudentGrowth
 {
     public sealed class SaveLoadService : ISaveLoadService
     {
-        private readonly ISaveSlotRepository repository;
+        private ISaveSlotRepository repository;
+        internal void UseRepository(ISaveSlotRepository value)
+        {
+            if(IsBusy || CommitUncertain) throw new InvalidOperationException("SAVE_BUSY");
+            repository=value ?? throw new ArgumentNullException(nameof(value));
+        }
         private readonly SaveGameCodec codec;
         private readonly Func<SaveGameRecord> capture;
         private readonly Func<byte[]> captureThumbnail;
@@ -14,6 +19,7 @@ namespace StudentGrowth
         public bool CommitUncertain { get; private set; }
         public GameSessionLifetime Lifetime { get; set; }
         public Func<string> SaveBlockReason { get; set; }
+        internal Func<SaveGameRecord,bool> RecordAllowed { get; set; }
         public SaveSlotSummary Latest(out string notice)
         {
             SaveSlotSummary latest=null; notice=null; bool duplicate=false;
@@ -60,7 +66,9 @@ namespace StudentGrowth
             try
             {
                 string runtimeId=Lifetime?.RuntimeSessionId;
-                var record = snapshot ?? capture(); string json = codec.Encode(record);
+                var record = snapshot ?? capture();
+                if (RecordAllowed!=null && !RecordAllowed(record)) throw new InvalidOperationException("SAVE_WRONG_MODE");
+                string json = codec.Encode(record);
                 codec.Decode(json); // Reject unresolved content before replacing any slot.
                 byte[] thumbnail = null; try { thumbnail = captureThumbnail?.Invoke(); } catch { }
                 if(repository is SaveSlotRepository disk && Lifetime!=null)
@@ -82,6 +90,7 @@ namespace StudentGrowth
             try {
                 if(check && repository.ReadSummary(slot).Revision!=revision) throw new InvalidOperationException("SAVE_TARGET_CHANGED");
                 var loaded=codec.Decode(repository.ReadRecord(slot));
+                if (RecordAllowed!=null && !RecordAllowed(loaded.Record)) throw new InvalidOperationException("SAVE_WRONG_MODE");
                 if(check && repository.ReadSummary(slot).Revision!=revision) throw new InvalidOperationException("SAVE_TARGET_CHANGED");
                 result = new LoadOperationResult(loaded);
             }

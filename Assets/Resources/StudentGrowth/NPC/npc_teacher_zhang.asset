@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e1bc3be380af1f4a82b1b5b49d9bc8e, type: 3}
+  m_Name: npc_teacher_zhang
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.NpcData
+  npcId: npc_teacher_zhang
+  displayName: 张老师
+  portrait: {fileID: 0}
+  description: 在教室靠右的讲桌答疑，会让学生把自己的想法讲完。

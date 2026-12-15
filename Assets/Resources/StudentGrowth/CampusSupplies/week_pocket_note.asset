@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ae2a002705f5b0882f9dc937431dc95, type: 3}
+  m_Name: week_pocket_note
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.CampusSupplyData
+  itemId: week_pocket_note
+  displayName: '自写提示条'
+  itemType: 0
+  description: '要等到第二天。早晨读正面，压力 −4；也可留到放学，在背面记下一步，自信 +2。二选一，不占行动，用完收好。'
+  price: 0
+  icon: {fileID: 0}
+  imagePath: 
+  effects: []
+  triggerTiming: 5
+  consumedOnUse: 1
+  canUseInBattle: 0
+  canUseInStageScreen: 0

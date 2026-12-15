@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df4f93f6c89b94a8702bcd33f7d0c0, type: 3}
+  m_Name: story_j1_same_numbers_blank_line
+  m_EditorClassIdentifier: StudentGrowth.Runtime::StudentGrowth.DialogueData
+  dialogueId: story_j1_same_numbers_blank_line
+  speakerName: ""
+  portrait: {fileID: 0}
+  lines:
+  - text: "课间擦黑板时，最下面还有一行算式没擦干净。你只看懂了它前半截。"
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "你翻开新本子，在页边写「想问的事」，下面留了一行。"
+    speakerOverride: ""
+    portraitOverride: {fileID: 0}
+    options: []
+  - text: "要把没看懂的那一步先记下来吗？"
+    speakerOverride: "小满"
+    portraitOverride: {fileID: 0}
+    options:
+    - text: "先抄下没懂的那一步"
+      rewards:
+      - battleTiming: 4
+        rewardType: 14
+        targetStat: 0
+        value: 0
+        card: {fileID: 0}
+        item: {fileID: 0}
+        activity: {fileID: 0}
+        stage: {fileID: 0}
+        npcId:
+        flagKey: "junior_same_numbers_question_noted"
+        description: ""
+      nextDialogueId:
+      chooseItemAsGift: 0
+      openShop: 0
+      useFallbackActivity: 0
+      requirements: []
+    - text: "先留着，照常过一天"
+      rewards: []
+      nextDialogueId:
+      chooseItemAsGift: 0
+      openShop: 0
+      useFallbackActivity: 0
+      requirements: []

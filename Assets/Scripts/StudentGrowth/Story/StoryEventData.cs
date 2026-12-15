@@ -33,6 +33,12 @@ namespace StudentGrowth
         [Tooltip("本阶段至少已经用掉多少次行动才触发。0 = 一进阶段就可以触发。")]
         public int minStageActionsUsed;
 
+        [Tooltip("成功完成此 ID 的活动后才触发。留空 = 不要求特定活动。")]
+        public string afterActivityId;
+
+        [Tooltip("只在这个地图触发。留空 = 不限制地图。")]
+        public string requiredLocationId;
+
         [Tooltip("触发条件，全部满足才触发。可以判属性、三科均值、好感度、剧情标记。")]
         public List<EventConditionData> conditions = new List<EventConditionData>();
 

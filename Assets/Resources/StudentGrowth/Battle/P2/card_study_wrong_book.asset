@@ -38,7 +38,8 @@ MonoBehaviour:
     value: 10
     tag: 
     durationTurns: 1
-  tags: []
+  tags:
+  - quiz_review
   exhaustAfterUse: 0
   isUpgradeable: 0
   upgradedVersion: {fileID: 0}

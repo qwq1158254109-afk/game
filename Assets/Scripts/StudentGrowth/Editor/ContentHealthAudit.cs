@@ -93,11 +93,17 @@ namespace StudentGrowth.Editor
             RunFromMenu();
         }
 
+        // 保留旧基线报告；通过 Unity 批处理显式运行此方法更新当前统计。
+        public static void RunCurrentContentBatch()
+        {
+            RunAudit("Docs/ContentHealthReport-Current.md");
+        }
+
         // ------------------------------------------------------------------
         // 主流程
         // ------------------------------------------------------------------
 
-        public static AuditSummary RunAudit()
+        public static AuditSummary RunAudit(string reportPath = ReportPath)
         {
             var ctx = new AuditContext();
             ctx.CollectAll();
@@ -112,7 +118,7 @@ namespace StudentGrowth.Editor
             summary.ExtraFindings = CheckExtraFindings(ctx);
             summary.GeneratedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
-            WriteReport(summary);
+            WriteReport(summary, reportPath);
             return summary;
         }
 
@@ -325,7 +331,9 @@ namespace StudentGrowth.Editor
                 var doorEdges = new Dictionary<string, List<string>>();
                 // 引用了活动资产的场景。用于把「场景归不到地点」这类盲区显式暴露出来。
                 var wiredScenePaths = new HashSet<string>();
-                string[] sceneFiles = Directory.GetFiles(MapSceneRoot, "*.unity", SearchOption.AllDirectories);
+                string[] sceneFiles = EditorBuildSettings.scenes
+                    .Where(scene => scene.enabled && scene.path.StartsWith(MapSceneRoot + "/", StringComparison.Ordinal))
+                    .Select(scene => scene.path).Distinct().ToArray();
                 foreach (string sceneFile in sceneFiles)
                 {
                     string normalized = sceneFile.Replace('\\', '/');
@@ -377,7 +385,7 @@ namespace StudentGrowth.Editor
                 //     否则会静默伪装成"未接线"，把内容缺口和工具盲区混为一谈。
                 ReportUnresolvedActivityScenes(wiredScenePaths);
 
-                DataSourceNotes.Add("场景接线索引：扫描地图场景 " + scannedScenes + " 个"
+                DataSourceNotes.Add("场景接线索引：扫描构建配置中启用的地图场景 " + scannedScenes + " 个"
                     + (skippedScenes > 0 ? "（另跳过 Backups/_Recovery 下的 " + skippedScenes + " 个）" : "")
                     + "，找到 " + ActivityScenes.Count + " 个活动资产被 MapInteractionTarget 引用（合计 " + wired + " 处引用）");
             }
@@ -738,25 +746,26 @@ namespace StudentGrowth.Editor
             private void CollectRuntimeContent()
             {
                 GameBootstrapperData boot = Resources.Load<GameBootstrapperData>(GameBootstrapper.DefaultResourcePath);
-                bool hasBoot = boot != null;
+                var runtimeSource = new GameObject("Content audit bootstrap", typeof(GameBootstrapper))
+                    { hideFlags = HideFlags.HideAndDontSave };
+                try
+                {
+                    var bootstrapper = runtimeSource.GetComponent<GameBootstrapper>();
+                    bootstrapper.bootstrapperData = boot;
+                    Stages = bootstrapper.GetStageSequence();
+                    Locations = bootstrapper.GetLocations();
+                    Endings = bootstrapper.GetEndingOptions();
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(runtimeSource);
+                }
 
-                DataSourceNotes.Add(hasBoot
-                    ? "GameBootstrapperData 资产：**已找到** → 实际运行使用资产数据"
-                    : "GameBootstrapperData 资产：**未找到**（" + GameBootstrapper.DefaultResourcePath + "）→ 实际运行走 MvpSampleDataFactory 代码兜底");
-
-                Stages = (hasBoot && boot.stages != null && boot.stages.Count > 0)
-                    ? boot.stages.Where(s => s != null).ToList()
-                    : MvpSampleDataFactory.CreateThreeStageSequence();
-
-                Locations = (hasBoot && boot.locations != null && boot.locations.Count > 0)
-                    ? boot.locations.Where(l => l != null).ToList()
-                    : MvpSampleDataFactory.CreateDefaultLocations();
-
-                Endings = (hasBoot && boot.endings != null && boot.endings.Count > 0)
-                    ? boot.endings.Where(e => e != null).ToList()
-                    : MvpSampleDataFactory.CreateDefaultEndings();
-
+                DataSourceNotes.Add("运行时选择器：按 GameBootstrapper 的同一套规则解析阶段、地点和结局；"
+                    + "首阶段 " + (Stages.Count > 0 ? Stages[0].stageId : "无") + "。");
                 DataSourceNotes.Add("运行时内容：阶段 " + Stages.Count + " / 地点 " + Locations.Count + " / 结局 " + Endings.Count);
+                DataSourceNotes.Add("本表统计的是配置与静态接线；上界不代表逐章实机通过，"
+                    + "动态挂载活动、剧情前置、具体时段、行动预算须单独核对。");
 
                 foreach (StageData stage in Stages)
                 {
@@ -1687,16 +1696,16 @@ namespace StudentGrowth.Editor
         // 报告输出
         // ------------------------------------------------------------------
 
-        private static void WriteReport(AuditSummary summary)
+        private static void WriteReport(AuditSummary summary, string reportPath)
         {
-            string directory = Path.GetDirectoryName(ReportPath);
+            string directory = Path.GetDirectoryName(reportPath);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(ReportPath, summary.BuildMarkdown());
-            Debug.Log("[内容体检] 报告已导出：" + ReportPath);
+            File.WriteAllText(reportPath, summary.BuildMarkdown());
+            Debug.Log("[内容体检] 报告已导出：" + reportPath);
         }
 
         // ------------------------------------------------------------------

@@ -6,8 +6,7 @@ using UnityEngine.UI;
 namespace StudentGrowth
 {
     /// <summary>
-    /// 全局 toast（640×480 原型「通用组件」）：右下角、最多叠 3 条、2 秒后淡出。
-    /// 木底 + 墨边 + 金色标记，用于「获得物品」这类轻量反馈，不挡鼠标。
+    /// 地图获得物品与通用提示。提示在任务便签下堆叠，并穿透指针。
     ///
     /// 使用：<see cref="ShowItem"/> / <see cref="Show"/>。首次调用时自建
     /// ScreenSpaceOverlay Canvas（排序 500），并 DontDestroyOnLoad 跨场景保留。
@@ -16,23 +15,21 @@ namespace StudentGrowth
     public sealed class GameToastView : MonoBehaviour
     {
         private const float LayerRight = 24f;
-        private const float LayerBottom = 108f;
-        // 2026-11-05：16px 字配 40 高单行条、左右各 12 内边距、12 标记 + 12 间距；
-        // 长文案在 312 宽文字区内换行，条高按两行上限增长，不横向裁切。
-        private const float RowHeight = 40f;
-        private const float RowGap = 6f;
+        private const float LayerTop = 286f;
+        private const float RowHeight = 52f;
+        private const float RowGap = 8f;
         private const float RowMaxWidth = 360f;
-        private const float RowMinWidth = 140f;
+        private const float RowMinWidth = 238f;
         private const float PaddingHorizontal = 12f;
         private const float PaddingVertical = 10f;
-        private const float MarkSize = 12f;
+        private const float MarkSize = 36f;
         private const float MarkGap = 12f;
         private const float TextLeft = PaddingHorizontal + MarkSize + MarkGap;
         private const float MaxTextWidth = RowMaxWidth - TextLeft - PaddingHorizontal;
         private const float MaxTextHeight = 44f;
         private const int FontSize = 16;
         private const int MaxRows = 3;
-        private const float VisibleSeconds = 2f;
+        private const float VisibleSeconds = 3.2f;
         private const float FadeSeconds = 0.2f;
 
         private static GameToastView instance;
@@ -53,7 +50,7 @@ namespace StudentGrowth
 
         public static void ShowItem(ItemData item)
         {
-            if (item == null)
+            if (!Application.isPlaying || item == null)
             {
                 return;
             }
@@ -61,7 +58,8 @@ namespace StudentGrowth
             string name = !string.IsNullOrEmpty(item.displayName)
                 ? item.displayName
                 : !string.IsNullOrEmpty(item.itemId) ? item.itemId : "道具";
-            Show("获得 " + name, false);
+            var defaults = GameUiStyle.ResolveTheme(null);
+            Ensure().AddRow(name, false, "获得道具", CampusJournalUi.ItemIcon(item, defaults.inventoryIcon));
         }
 
         public static void Show(string message, bool warn = false)
@@ -108,10 +106,9 @@ namespace StudentGrowth
             layer.pivot = new Vector2(0.5f, 0.5f);
         }
 
-        private void AddRow(string message, bool warn)
+        private void AddRow(string message, bool warn, string heading = null, Sprite icon = null)
         {
-            ToastRow row = CreateRow(message, warn);
-            // 最新一条排在最下面（贴近底部），旧的往上推。
+            ToastRow row = CreateRow(message, warn, heading, icon);
             rows.Insert(0, row);
             while (rows.Count > MaxRows)
             {
@@ -132,38 +129,53 @@ namespace StudentGrowth
             row.routine = StartCoroutine(Expire(row));
         }
 
-        private ToastRow CreateRow(string message, bool warn)
+        private ToastRow CreateRow(string message, bool warn, string heading, Sprite icon)
         {
             RectTransform root = PrototypeUiKit.NewRect(layer, "Toast");
-            root.anchorMin = root.anchorMax = new Vector2(1f, 0f);
-            root.pivot = new Vector2(1f, 0f);
+            root.anchorMin = root.anchorMax = root.pivot = Vector2.one;
             root.sizeDelta = new Vector2(RowMinWidth, RowHeight);
 
-            Image background = PrototypeUiKit.Fill(root, PrototypeUiKit.Wood, false);
-            PrototypeUiKit.ApplyWood(background);
+            Image background = PrototypeUiKit.Fill(root, CampusJournalUi.Cream, false);
+            CampusJournalUi.ApplyWindow(background, CampusJournalUi.Cream, false);
 
-            Image mark = PrototypeUiKit.Solid(root, "Mark",
+            Image mark = CampusJournalUi.Surface(root, "Mark",
                 PaddingHorizontal, (RowHeight - MarkSize) * 0.5f, MarkSize, MarkSize,
-                warn ? PrototypeUiKit.Red : PrototypeUiKit.Gold);
+                warn ? CampusJournalUi.Wood : CampusJournalUi.Sage);
+            if (icon != null)
+            {
+                Image art = PrototypeUiKit.Solid(mark.rectTransform, "ItemIcon", 4f, 4f, 28f, 28f, Color.white);
+                art.sprite = icon;
+                art.preserveAspect = true;
+            }
+            else
+            {
+                CampusJournalUi.Label(mark.rectTransform, "MarkText", 0f, 0f, MarkSize, MarkSize,
+                    warn ? "!" : "+", 18, CampusJournalUi.Ink, TextAnchor.MiddleCenter);
+            }
 
-            Text label = PrototypeUiKit.Label(root, "Text", TextLeft, PaddingVertical,
+            bool hasHeading = !string.IsNullOrEmpty(heading);
+            float textTop = hasHeading ? 29f : PaddingVertical;
+            if (hasHeading)
+            {
+                CampusJournalUi.Label(root, "Heading", TextLeft, 9f, MaxTextWidth, 18f,
+                    heading, 12, CampusJournalUi.Accent, TextAnchor.MiddleLeft);
+            }
+
+            Text label = CampusJournalUi.Label(root, "Text", TextLeft, textTop,
                 MaxTextWidth, RowHeight - PaddingVertical * 2f,
-                message, FontSize, PrototypeUiKit.Paper, TextAnchor.MiddleLeft);
+                message, FontSize, CampusJournalUi.Ink, TextAnchor.MiddleLeft);
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
 
-            // 短文案按单行宽度收窄；长文案占满上限后在 312 宽文字区内换行。
             float singleLineWidth = Mathf.Min(label.preferredWidth, MaxTextWidth);
             float width = Mathf.Clamp(singleLineWidth + TextLeft + PaddingHorizontal, RowMinWidth, RowMaxWidth);
             float labelWidth = width - TextLeft - PaddingHorizontal;
             label.rectTransform.sizeDelta = new Vector2(labelWidth, RowHeight - PaddingVertical * 2f);
 
-            // 最多按两行增高；单行保持 40 高，两行约 61 高。
-            // 向上取整多给 1px，避免 preferredHeight 的 0.x 小数被 Truncate 丢掉整行。
             float textHeight = Mathf.Min(label.preferredHeight, MaxTextHeight);
-            float height = Mathf.Max(RowHeight, Mathf.Ceil(textHeight + PaddingVertical * 2f));
+            float height = Mathf.Max(RowHeight, Mathf.Ceil(textTop + textHeight + PaddingVertical));
             root.sizeDelta = new Vector2(width, height);
-            label.rectTransform.sizeDelta = new Vector2(labelWidth, height - PaddingVertical * 2f);
+            label.rectTransform.sizeDelta = new Vector2(labelWidth, height - textTop - PaddingVertical);
             mark.rectTransform.anchoredPosition = new Vector2(
                 PaddingHorizontal, -(height - MarkSize) * 0.5f);
 
@@ -177,8 +189,7 @@ namespace StudentGrowth
 
         private void LayoutRows()
         {
-            // 最新一条贴底，旧条按各自实际高度依次向上堆叠。
-            float y = LayerBottom;
+            float y = -LayerTop;
             for (int i = 0; i < rows.Count; i++)
             {
                 ToastRow row = rows[i];
@@ -188,7 +199,7 @@ namespace StudentGrowth
                 }
 
                 row.root.anchoredPosition = new Vector2(-LayerRight, y);
-                y += row.root.sizeDelta.y + RowGap;
+                y -= row.root.sizeDelta.y + RowGap;
             }
         }
 

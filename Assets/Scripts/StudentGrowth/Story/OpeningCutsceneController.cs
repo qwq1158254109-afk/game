@@ -91,6 +91,13 @@ namespace StudentGrowth
             }
 
             OpeningCutsceneState.Consume();
+            // Campus Week starts on the map. Talking to Mom at the table is the first story beat,
+            // not an unavoidable replay of the classic wake-up cinematic.
+            if (CampusWeekIdentity.IsChild(sceneController.sessionState))
+            {
+                return false;
+            }
+
             GameObject host = new GameObject("[OpeningCutscene]");
             OpeningCutsceneController controller = host.AddComponent<OpeningCutsceneController>();
             controller.map = sceneController;
@@ -364,7 +371,7 @@ namespace StudentGrowth
 
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.referenceResolution = new Vector2(PrototypeUiKit.CanvasWidth, PrototypeUiKit.CanvasHeight);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
@@ -375,40 +382,6 @@ namespace StudentGrowth
             dialogueView.panelRoot = null;
             dialogueView.theme = map.hudTheme;
             dialogueView.BuildDefaultLayout(canvasObject.transform as RectTransform);
-
-            if (dialogueView.speakerText != null)
-            {
-                dialogueView.speakerText.rectTransform.anchoredPosition = new Vector2(56f, -24f);
-                dialogueView.speakerText.rectTransform.sizeDelta = new Vector2(1000f, 44f);
-                SetDialogueFontSize(dialogueView.speakerText, 34);
-            }
-
-            if (dialogueView.bodyText != null)
-            {
-                dialogueView.bodyText.rectTransform.anchoredPosition = new Vector2(56f, -84f);
-                dialogueView.bodyText.rectTransform.sizeDelta = new Vector2(1088f, 190f);
-                SetDialogueFontSize(dialogueView.bodyText, 40);
-            }
-        }
-
-        /// <summary>
-        /// 主题里的正文只有 24px，开场这段是全屏演出、没有别的 UI 抢注意力，放大一档更好读。
-        /// 字号通过 PixelText 覆盖，不动全局主题。
-        /// </summary>
-        private static void SetDialogueFontSize(Text text, int size)
-        {
-            if (text == null)
-            {
-                return;
-            }
-
-            PixelText pixel = text.GetComponent<PixelText>();
-            if (pixel != null)
-            {
-                pixel.FontSizeOverride = size;
-            }
-
-            text.fontSize = size;
         }
 
         private void BuildBlanket()
@@ -803,6 +776,23 @@ namespace StudentGrowth
             bool primaryChapter = map.sessionState?.stageState?.currentStage?.stageId == MvpSampleDataFactory.PrimaryPaintingStageId;
             if (primaryChapter)
             {
+                if (PrimarySameNumbers.IsActive(map.sessionState))
+                {
+                    DialogueData opening = Resources.Load<DialogueData>(PrimarySameNumbers.OpeningDialogue);
+                    if (opening?.lines != null && opening.lines.Count > 0)
+                    {
+                        Destroy(data);
+                        return Instantiate(opening); // Cleanup owns only the transient dialogue instance.
+                    }
+
+                    data.lines = new List<DialogueLine>
+                    {
+                        new DialogueLine { text = "明明都是六和四。", speakerOverride = "小满" },
+                        new DialogueLine { text = "可以去学校问张老师，也可以到书房自己再试一次。" }
+                    };
+                    return data;
+                }
+
                 data.lines = new List<DialogueLine>
                 {
                     new DialogueLine { text = "小满，起来吃早饭啦。窗外那只猫还蹲在墙头呢。", speakerOverride = "妈妈" },

@@ -328,6 +328,89 @@ namespace StudentGrowth.Tests
             return null;
         }
 
+        private static GameSessionState CampusState(int cash)
+        {
+            var state = new GameSessionState();
+            state.SetStoryFlag(CampusWeekV2.Version);
+            state.SetStoryFlag(CampusWeekV2.Prologue);
+            state.timeActionState.currentDay = 1;
+            state.timeActionState.currentPeriod = TimePeriod.Afternoon;
+            state.playerState.maxEnergy = 100;
+            state.playerState.energy = 50;
+            state.playerState.money = cash;
+            return state;
+        }
+
+        [Test]
+        public void Ticket_PreviewSwitchPayAndReopen_ShowsRealStockAndBalance()
+        {
+            var state = CampusState(20);
+            view.Configure(state, null);
+            view.Show();
+            var pay = FindButton("Checkout");
+            Assert.IsFalse(pay.interactable);
+            Assert.IsFalse(FindButton("TabCard").gameObject.activeSelf);
+            var shelf = view.stockListRoot.GetComponentsInChildren<Image>(true)
+                .Where(image => image.name == "ItemIcon").Select(image => image.sprite).ToArray();
+            Assert.AreEqual(3, shelf.Length);
+            Assert.IsTrue(shelf.All(image => image != null));
+            Assert.AreEqual(3, shelf.Distinct().Count());
+            FindButton("ShopItem_0").onClick.Invoke();
+            FindButton("ShopItem_1").onClick.Invoke();
+            Assert.AreEqual(20, state.playerState.money);
+            Assert.AreEqual(50, state.playerState.energy);
+            StringAssert.Contains("¥15", FindText("ReceiptBalance").text);
+            Assert.IsTrue(pay.interactable);
+            pay.onClick.Invoke();
+            pay.onClick.Invoke(); // 已解除待支付状态，重复触发不能再次结算。
+            Assert.IsFalse(pay.interactable);
+            Assert.AreEqual("¥15", view.moneyText.text);
+            Assert.AreEqual(15, state.playerState.money);
+            Assert.AreEqual(1, InventoryModel.CountOf(state, CampusWeekEconomy.Load(CampusWeekEconomy.Bookmark)));
+            StringAssert.Contains("支付 ¥5", view.feedbackText.text);
+            view.Hide();
+            var bag = InventoryPanelView.Ensure();
+            try
+            {
+                bag.Open(state);
+                Assert.IsTrue(bag.IsOpen);
+                var icon = bag.GetComponentsInChildren<Image>().Single(image => image.name == "DetailIcon");
+                Assert.AreEqual(shelf[1], icon.sprite, "同一件商品在货架和背包里必须使用同一张图");
+                StringAssert.Contains("× 1", bag.GetComponentsInChildren<Text>().Single(label => label.name == "Quantity").text);
+                var drop = bag.GetComponentsInChildren<Button>().Single(button => button.name == "Drop");
+                drop.onClick.Invoke();
+                Assert.AreEqual(1, state.itemInventory.ownedItems.Count);
+                drop.onClick.Invoke();
+                Assert.AreEqual(0, state.itemInventory.ownedItems.Count);
+                Assert.IsTrue(bag.GetComponentsInChildren<Text>().Single(label => label.name == "Empty").isActiveAndEnabled);
+            }
+            finally
+            {
+                bag.GetComponentInChildren<CampusJournalModal>(true).SwitchTo(null);
+                Object.DestroyImmediate(bag.gameObject);
+            }
+        }
+
+        [Test]
+        public void Counter_InsufficientFundsCanReadTheLabelButCannotPay()
+        {
+            var state = CampusState(2);
+            view.Configure(state, null, true);
+            view.Show();
+            var item = FindButton("ShopItem_0");
+            Assert.IsTrue(item.interactable);
+            item.onClick.Invoke();
+            var pay = FindButton("Checkout");
+            Assert.IsFalse(pay.interactable);
+            StringAssert.Contains("余额不足", view.feedbackText.text);
+            pay.onClick.Invoke();
+            Assert.AreEqual(2, state.playerState.money);
+            Assert.IsFalse(CampusWeekEconomy.OwnsWorkbook(state));
+            var ticket = (RectTransform)view.panelRoot.transform.Find("Receipt");
+            Assert.Less(Right(view.stockListRoot), Left(ticket));
+            Assert.Less(Right(ticket), RectOf(view).sizeDelta.x);
+        }
+
         [Test]
         public void InitialMoneyIsShownAndFirstPageHasAffordableItem()
         {
