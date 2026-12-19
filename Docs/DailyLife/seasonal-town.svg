@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1400" viewBox="0 0 1600 1400" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc">
-<title id="title">青春卡牌 · 放学回家的三条路与河湾长廊的四季</title><desc id="desc">小城规划示意。南岸小学到家经南巷、老街或河堤，穿巷小路连通三条路。北岸有体育中心、图书馆、初中和高中。下图展示同一处河湾长廊在不同季节的变化。所有路线时间均为设计示例。</desc>
+<title id="title">青春卡牌 · 放学回家的三条路与河湾长廊的四季</title><desc id="desc">小城规划示意。南岸小学到家经南巷、老街或河堤，穿巷小路连通三条路。北岸有体育中心、图书馆、初中、文化广场和高中。下图展示同一处河湾长廊在不同季节的变化。所有路线时间均为设计示例。</desc>
 <rect x="0" y="0" width="1600" height="1400" rx="0" fill="#FAF6E9" stroke="none" stroke-width="1"/>
 <text x="55" y="51" font-size="22" font-weight="700" text-anchor="start" fill="#147770" letter-spacing="2">青春卡牌   /   四季小城</text>
 <text x="52" y="112" font-size="48" font-weight="700" text-anchor="start" fill="#203F43" >放学后，走哪条路回家？</text>
@@ -223,6 +223,22 @@
 <circle cx="628" cy="287" r="5" fill="#496860" stroke="none" stroke-width="1"/>
 <text x="870" y="270" font-size="22" font-weight="600" text-anchor="middle" fill="#203F43" >初中</text>
 <circle cx="870" cy="287" r="5" fill="#496860" stroke="none" stroke-width="1"/>
+<g id="north-bank-culture-square" transform="translate(1044 236)">
+<path d="M-45 -20H45L66 4H-66Z" fill="#D3C19D" stroke="#AE9E7E" stroke-width="1.5"/>
+<path d="M-53 -10H53M-60 -3H60M-13 -20L-19 4M13 -20L19 4M-35 -20L-49 4M35 -20L49 4" fill="none" stroke="#F8E8CD" stroke-width="1.6"/>
+<rect x="-34" y="-48" width="68" height="30" fill="#FFE2A5" stroke="#825B45" stroke-width="2"/>
+<path d="M-33 -47H-13Q-15 -33 -26 -30L-19 -18H-33ZM33 -47H13Q15 -33 26 -30L19 -18H33Z" fill="#C75B41" stroke="#864B38" stroke-width="1.4"/>
+<path d="M-33 -46Q-15 -32 0 -44Q15 -32 33 -46L33 -50H-33Z" fill="#A84032"/>
+<path d="M-39 -47V-52Q0 -77 39 -52V-47Z" fill="#5B8580" stroke="#365954" stroke-width="2.3"/>
+<path d="M-30 -52Q0 -68 30 -52" fill="none" stroke="#C7D9BE" stroke-width="2"/>
+<path d="M-35 -21H35V-16H-35ZM-38 -16H38V-11H-38ZM-41 -11H41V-6H-41Z" fill="#E8D8B9" stroke="#876D56" stroke-width="1.5"/>
+<path d="M-50 -14V-45M50 -14V-45" stroke="#416160" stroke-width="3"/>
+<path d="M-54 -14H-46M46 -14H54" stroke="#416160" stroke-width="4"/>
+<circle cx="-50" cy="-47" r="5.7" fill="#FFE6A1" stroke="#49665C" stroke-width="2"/>
+<circle cx="50" cy="-47" r="5.7" fill="#FFE6A1" stroke="#49665C" stroke-width="2"/>
+</g>
+<text x="1044" y="270" font-size="22" font-weight="600" text-anchor="middle" fill="#203F43" >文化广场</text>
+<circle cx="1044" cy="287" r="5" fill="#496860" stroke="none" stroke-width="1"/>
 <text x="1218" y="270" font-size="22" font-weight="600" text-anchor="middle" fill="#203F43" >高中</text>
 <circle cx="1218" cy="287" r="5" fill="#496860" stroke="none" stroke-width="1"/>
 <text x="1425" y="270" font-size="22" font-weight="600" text-anchor="middle" fill="#203F43" >车站</text>
