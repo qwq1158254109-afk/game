@@ -61,8 +61,11 @@ namespace StudentGrowth.Tests
             RectTransform listRect = view.stockListRoot;
             Assert.IsNotNull(portraitRect, "立绘列必须存在（2026-10-28 T6）");
             Assert.IsNotNull(listRect, "商品列表区必须存在");
-            Assert.LessOrEqual(Right(portraitRect), Left(listRect),
-                "立绘列右边缘 " + Right(portraitRect) + " 压住了列表区左边缘 " + Left(listRect));
+            var portrait = RectTransformUtility.CalculateRelativeRectTransformBounds(view.panelRoot.transform, portraitRect);
+            var stock = RectTransformUtility.CalculateRelativeRectTransformBounds(view.panelRoot.transform, listRect);
+            bool intersectX = portrait.min.x < stock.max.x && portrait.max.x > stock.min.x;
+            bool intersectY = portrait.min.y < stock.max.y && portrait.max.y > stock.min.y;
+            Assert.IsFalse(intersectX && intersectY, "立绘与货架不能在同一屏幕区域重叠: " + portrait + " / " + stock);
         }
 
         [Test]

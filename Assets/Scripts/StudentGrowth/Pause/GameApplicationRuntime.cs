@@ -243,7 +243,7 @@ namespace StudentGrowth
             source = new UnityGameSaveSource(codec);
             SaveService = new SaveLoadService(repository,codec,source.Capture,source.CaptureThumbnail);
             SaveService.Lifetime=Lifetime;
-            SaveService.RecordAllowed=r=>r!=null && ((r.storyFlags?.Contains(CampusWeekIdentity.ActiveFlag) ?? false)==UsesCampusSlots);
+            SaveService.RecordAllowed=r=>r!=null && (CampusWeekIdentity.UsesNamedArchive(r.storyFlags)==UsesCampusSlots);
             SaveService.SaveBlockReason=()=>UnityGameSaveSource.CurrentSession()?.BattleFlow.BlocksSave==true?"SAVE_BATTLE_FLOW_BUSY":null;
             thumbnails = new SaveThumbnailService(repository);
             Backend = new UnityGameFlowBackend(source,this);
@@ -302,7 +302,8 @@ namespace StudentGrowth
         {
             if (CampusSchoolArrival.TrySkip()) return;
             if (settingsMenu.IsOpen && Coordinator.State != PauseMenuState.Settings) { settingsMenu.Close(); return; }
-            if (Coordinator.State == PauseMenuState.Gameplay && CampusJournalModal.TryCloseActive()) return;
+            if (Coordinator.State == PauseMenuState.Gameplay &&
+                (CampusJournalModal.TryCloseActive() || SummerWorldMap.TryClose())) return;
             if (Coordinator.State == PauseMenuState.Gameplay && SceneManager.GetActiveScene().path==CampusYardLink.Yard &&
                 PlayerManager.Instance.CurrentPlayer?.YardFloor?.StowNotice()==true) return;
             if (Coordinator.State == PauseMenuState.Gameplay) Coordinator.OpenPause(); else Coordinator.Back();
@@ -466,11 +467,11 @@ namespace StudentGrowth
             if(UsesCampusSlots)
             {
                 string name=nextCampusName; nextCampusName=null;
-                OpeningCutsceneState.RequestCampusWeek(name);
+                OpeningCutsceneState.RequestSummer(name);
             }
             else OpeningCutsceneState.Request();
             // Continue/load selects the stored scene in RestoreAsync, never this new-game branch.
-            var startScene = UsesCampusSlots ? CampusYardLink.School : newGameScenePath;
+            var startScene = UsesCampusSlots ? SummerHomeOpening.ScenePath : newGameScenePath;
             CommandResult result=null; yield return Backend.StartNewAsync(startScene,r=>result=r);
             if(result?.Success!=true)
             {

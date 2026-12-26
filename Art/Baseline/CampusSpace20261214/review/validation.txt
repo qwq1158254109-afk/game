@@ -1,0 +1,21 @@
+SchoolCorridor	layers	5	6	reversible=YES
+SchoolField	layers	4	5	reversible=YES
+ClubRoom	layers	4	5	reversible=YES
+StudentChair_R01_C03	1019	488	->	480
+StudentChair_R01_C01	431	488	->	480
+StudentChair_R01_C02	725	488	->	480
+StudentChair_R02_C02	725	670	->	662
+StudentChair_R02_C01	431	670	->	662
+StudentChair_R02_C03	1019	670	->	662
+StudentChair_R03_C02	725	853	->	845
+StudentChair_R03_C03	1019	853	->	845
+StudentChair_R03_C01	431	853	->	845
+DONE
+Geometry compared by name (Aseprite may reverse slice enumeration). Live JSON preserves original order.
+Aseprite export round-trip PASS, props=34 spawns=1
+1428 pixels changed in the two plate bounds only, native plate x=142..177 y=116..132; text y=119..129; shadow ends at y=134.
+SchoolCorridor: native 5890 changed (1.498%), unchanged alpha, exact 2x nearest, SHA256 eb640986f8cb3a4afe5d8cdb5ec7bd215ec31710dd5509ea14c7d6a3a4b443a0
+SchoolField: native 827 changed (0.210%), unchanged alpha, exact 2x nearest, SHA256 9bbb5577ed391d1f6866e45ddc1d530a6ff1e8256aa63356073767ac754500ae
+ClubRoom: native 696 changed (0.177%), unchanged alpha, exact 2x nearest, SHA256 8d51a2a862d48b4934a42fa8ba8eaedc5c5ee95461171e93ebc0a2be793e59f7
+Assets/Scenes/StudentGrowth/Maps/SchoolMapScene.unity: changed lines 2494,3665,5328,6488,6586,6782,7521,7944,8415
+Assets/Scripts/CampusYard/RainSpace.cs: changed lines 108

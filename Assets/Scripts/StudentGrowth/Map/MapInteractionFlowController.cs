@@ -193,6 +193,14 @@ namespace StudentGrowth
 
             currentTarget = target;
             if (ShowCampusChildPrompt(target)) return;
+            if (target != null && SummerHomeOpening.IsActive(ResolveSessionState()))
+            {
+                SetState(MapInteractionFlowState.Nearby);
+                if (Time.unscaledTime >= promptHoldUntil && promptView != null)
+                    promptView.ShowSummerTarget(target, SummerRoute.Prompt(target));
+                ApplyVisuals();
+                return;
+            }
             if (target == null)
             {
                 SetState(debugVisible ? MapInteractionFlowState.Debug : MapInteractionFlowState.Idle);
@@ -303,6 +311,13 @@ namespace StudentGrowth
             }
 
             if (TryCampusChildInteraction(target)) return true;
+            if (SummerHomeOpening.IsActive(ResolveSessionState()))
+            {
+                if (target.GetComponent<RoomDoor>() != null) ExecuteTarget(target);
+                else if (!CampusFieldPractice.TryInteract(target))
+                    SummerRoute.Interact(FindAnyObjectByType<FullscreenMapSceneController>(), target);
+                return true;
+            }
 
             if (!skipDialogue && CampusFieldPractice.TryInteract(target)) return true;
             if (!skipDialogue && TryOpenLibraryFoldout(target)) return true;
@@ -437,10 +452,6 @@ namespace StudentGrowth
             ApplyVisuals();
         }
 
-        /// <summary>
-        /// 事件活动如果有 2 个以上满足条件的选项，先弹选项面板让玩家选。
-        /// 返回 true 表示已经接管这次交互（面板已打开）。
-        /// </summary>
         private bool TryBeginEventChoice(MapInteractionTarget target)
         {
             ActivityData activity = ResolveActivity(target);
@@ -1020,6 +1031,7 @@ namespace StudentGrowth
                 return;
             }
 
+            bool paperDesk = gameObject.scene.name == "HomeStudyRoomScene" && SummerHomeOpening.IsActive(ResolveSessionState());
             for (int i = 0; i < stateVisuals.Length; i++)
             {
                 MapInteractionStateVisual visual = stateVisuals[i];
@@ -1030,7 +1042,10 @@ namespace StudentGrowth
 
                 MapInteractionTarget target = visual.target;
                 bool isCurrent = target != null && target == currentTarget;
-                visual.Apply(isCurrent, debugVisible, IsCompleted(target), CurrentState == MapInteractionFlowState.Locked && isCurrent);
+                // This desk already has a live E bubble. Do not also tint its furniture or
+                // pop a second yellow marker. Preserve the resolver, hit box and debug layer.
+                bool hasDeskKey = paperDesk && isCurrent && target.interactionId == "activity_home_desk_plan";
+                visual.Apply(isCurrent && !hasDeskKey, debugVisible, IsCompleted(target), CurrentState == MapInteractionFlowState.Locked && isCurrent);
             }
         }
 

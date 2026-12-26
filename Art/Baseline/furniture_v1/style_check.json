@@ -1,0 +1,688 @@
+{
+ "palette": [
+  "#1C0F1B",
+  "#342216",
+  "#39353E",
+  "#3A1738",
+  "#4A148C",
+  "#4F8061",
+  "#5A3455",
+  "#6D3E24",
+  "#855378",
+  "#9A6235",
+  "#9E8CA4",
+  "#A0453E",
+  "#B33843",
+  "#C8A47E",
+  "#D37FA0",
+  "#D7D1DE",
+  "#E2B24C",
+  "#F0D9A5",
+  "#F9B1C3",
+  "#FAE0E1",
+  "#FFE5B8",
+  "#FFFEFF"
+ ],
+ "materials": {
+  "纸": [
+   "#FFE5B8",
+   "#C8A47E",
+   "#9A6235"
+  ],
+  "木": [
+   "#9A6235",
+   "#6D3E24",
+   "#342216"
+  ],
+  "墨": [
+   "#6D3E24",
+   "#342216",
+   "#342216"
+  ],
+  "金属": [
+   "#FFE5B8",
+   "#E2B24C",
+   "#9A6235"
+  ],
+  "织物": [
+   "#C8A47E",
+   "#4F8061",
+   "#342216"
+  ],
+  "玻璃": [
+   "#FFE5B8",
+   "#F0D9A5",
+   "#C8A47E"
+  ]
+ },
+ "maxColors": 8,
+ "results": [
+  {
+   "file": "bookshelf_narrow.png",
+   "size": [
+    40,
+    120
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#6D3E24",
+    "#9A6235",
+    "#C8A47E",
+    "#FFE5B8"
+   ],
+   "colorCount": 6,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "纸",
+     "木"
+    ],
+    [
+     "纸",
+     "墨"
+    ],
+    [
+     "木",
+     "玻璃"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#C8A47E",
+     "#FFE5B8"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235",
+     "#FFE5B8"
+    ],
+    "织物": [
+     "#342216",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E",
+     "#FFE5B8"
+    ]
+   },
+   "edge_L": {
+    "top": 27.2,
+    "bottom": 12.5,
+    "left": 27.8,
+    "right": 17.4
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 45.0,
+    "TR": 45.1,
+    "BL": 49.0,
+    "BR": 50.1
+   },
+   "brightest_quad": "BR",
+   "pass": true
+  },
+  {
+   "file": "bookshelf_tall.png",
+   "size": [
+    64,
+    144
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#6D3E24",
+    "#9A6235",
+    "#C8A47E",
+    "#FFE5B8"
+   ],
+   "colorCount": 6,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "纸",
+     "木"
+    ],
+    [
+     "纸",
+     "墨"
+    ],
+    [
+     "木",
+     "玻璃"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#C8A47E",
+     "#FFE5B8"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235",
+     "#FFE5B8"
+    ],
+    "织物": [
+     "#342216",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E",
+     "#FFE5B8"
+    ]
+   },
+   "edge_L": {
+    "top": 27.6,
+    "bottom": 12.3,
+    "left": 27.8,
+    "right": 17.4
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 52.6,
+    "TR": 49.0,
+    "BL": 50.6,
+    "BR": 47.1
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "coffee_table_rect.png",
+   "size": [
+    88,
+    40
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#6D3E24",
+    "#9A6235",
+    "#E2B24C",
+    "#FFE5B8"
+   ],
+   "colorCount": 6,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "木",
+     "金属"
+    ],
+    [
+     "墨",
+     "金属"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#FFE5B8"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235",
+     "#E2B24C",
+     "#FFE5B8"
+    ],
+    "织物": [
+     "#342216"
+    ],
+    "玻璃": [
+     "#FFE5B8"
+    ]
+   },
+   "edge_L": {
+    "top": 32.7,
+    "bottom": 18.6,
+    "left": 25.9,
+    "right": 19.9
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 42.4,
+    "TR": 42.3,
+    "BL": 34.6,
+    "BR": 33.8
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "coffee_table_side.png",
+   "size": [
+    72,
+    40
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#6D3E24",
+    "#9A6235",
+    "#E2B24C"
+   ],
+   "colorCount": 5,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "木",
+     "金属"
+    ],
+    [
+     "墨",
+     "金属"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235",
+     "#E2B24C"
+    ],
+    "织物": [
+     "#342216"
+    ]
+   },
+   "edge_L": {
+    "top": 32.7,
+    "bottom": 17.6,
+    "left": 27.1,
+    "right": 20.5
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 41.5,
+    "TR": 41.4,
+    "BL": 35.3,
+    "BR": 33.7
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "rug_large.png",
+   "size": [
+    192,
+    128
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#4F8061",
+    "#C8A47E"
+   ],
+   "colorCount": 4,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "纸",
+     "织物"
+    ],
+    [
+     "木",
+     "织物"
+    ],
+    [
+     "墨",
+     "织物"
+    ],
+    [
+     "金属",
+     "织物"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#C8A47E"
+    ],
+    "木": [
+     "#342216"
+    ],
+    "墨": [
+     "#342216"
+    ],
+    "织物": [
+     "#342216",
+     "#4F8061",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E"
+    ]
+   },
+   "edge_L": {
+    "top": 48.2,
+    "bottom": 12.4,
+    "left": 48.0,
+    "right": 12.6
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 50.6,
+    "TR": 50.2,
+    "BL": 49.9,
+    "BR": 49.5
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "rug_small.png",
+   "size": [
+    160,
+    112
+   ],
+   "colors": [
+    "#342216",
+    "#9A6235",
+    "#C8A47E",
+    "#FFE5B8"
+   ],
+   "colorCount": 4,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#342216"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "纸"
+    ],
+    [
+     "纸",
+     "木"
+    ],
+    [
+     "纸",
+     "墨"
+    ],
+    [
+     "纸",
+     "金属"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#C8A47E",
+     "#FFE5B8"
+    ],
+    "木": [
+     "#342216",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216"
+    ],
+    "金属": [
+     "#9A6235",
+     "#FFE5B8"
+    ],
+    "织物": [
+     "#342216",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E",
+     "#FFE5B8"
+    ]
+   },
+   "edge_L": {
+    "top": 65.9,
+    "bottom": 36.4,
+    "left": 65.7,
+    "right": 36.5
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 70.2,
+    "TR": 69.1,
+    "BL": 68.5,
+    "BR": 67.3
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "sofa_2seat.png",
+   "size": [
+    128,
+    56
+   ],
+   "colors": [
+    "#1C0F1B",
+    "#342216",
+    "#4F8061",
+    "#6D3E24",
+    "#9A6235",
+    "#C8A47E"
+   ],
+   "colorCount": 6,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#1C0F1B"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "木",
+     "织物"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#C8A47E"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235"
+    ],
+    "织物": [
+     "#342216",
+     "#4F8061",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E"
+    ]
+   },
+   "edge_L": {
+    "top": 41.2,
+    "bottom": 16.6,
+    "left": 40.5,
+    "right": 23.5
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 51.0,
+    "TR": 50.7,
+    "BL": 50.7,
+    "BR": 50.6
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  },
+  {
+   "file": "sofa_3seat.png",
+   "size": [
+    192,
+    56
+   ],
+   "colors": [
+    "#342216",
+    "#6D3E24",
+    "#9A6235",
+    "#C8A47E",
+    "#FFE5B8"
+   ],
+   "colorCount": 5,
+   "size_mod8": true,
+   "alpha_binary": true,
+   "palette_only": true,
+   "colors_le_8": true,
+   "off_palette": [],
+   "outline_closed": true,
+   "edge_colors": [
+    "#342216"
+   ],
+   "material_tones": true,
+   "material_families": [
+    [
+     "纸",
+     "木"
+    ],
+    [
+     "纸",
+     "墨"
+    ],
+    [
+     "木",
+     "玻璃"
+    ]
+   ],
+   "material_tone_count": {
+    "纸": [
+     "#9A6235",
+     "#C8A47E",
+     "#FFE5B8"
+    ],
+    "木": [
+     "#342216",
+     "#6D3E24",
+     "#9A6235"
+    ],
+    "墨": [
+     "#342216",
+     "#6D3E24"
+    ],
+    "金属": [
+     "#9A6235",
+     "#FFE5B8"
+    ],
+    "织物": [
+     "#342216",
+     "#C8A47E"
+    ],
+    "玻璃": [
+     "#C8A47E",
+     "#FFE5B8"
+    ]
+   },
+   "edge_L": {
+    "top": 58.6,
+    "bottom": 29.0,
+    "left": 57.6,
+    "right": 43.0
+   },
+   "light_dir": true,
+   "quad_L": {
+    "TL": 70.9,
+    "TR": 70.5,
+    "BL": 67.4,
+    "BR": 67.4
+   },
+   "brightest_quad": "TL",
+   "pass": true
+  }
+ ]
+}

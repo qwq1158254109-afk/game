@@ -35,7 +35,7 @@ namespace StudentGrowth
             MenuUi.Place(titleCard, 150, 225, 620, 215);
             titleGroup = titleCard.gameObject.AddComponent<CanvasGroup>();
             Block(titleCard, "SeasonRule", 0, 24, 32, 2, CoverGold);
-            CoverLabel(titleCard, font, "春季学期 · 校园首周", 46, 6, 500, 37, 21, CoverGold);
+            CoverLabel(titleCard, font, "盛夏 · 故事的开始", 46, 6, 500, 37, 21, CoverGold);
             CoverLabel(titleCard, font, "青春卡牌", 0, 52, 620, 123, 105, CoverPaper).fontStyle = FontStyle.Bold;
             CoverLabel(titleCard, font, "把日常过成手里的牌。", 2, 176, 600, 33, 24, CoverPaper);
 

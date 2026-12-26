@@ -83,7 +83,9 @@ namespace StudentGrowth
             // 落地朝向：一律朝向房间内部（背离刚进来的那扇门）。
             // 不设的话玩家会保留进门时的朝向（通常是朝着门），而 RoomDoor 的
             // 「已在区内→朝门走就触发」判定就会在落地瞬间把玩家又送回去。
-            FaceRoomInterior(survivor);
+            if (survivor && SchoolFieldLayout.ArrivesInward(destination, spawnId))
+                survivor.SetFacingDirection(Vector2.down);
+            else FaceRoomInterior(survivor);
 
             yield return fade.FadeOut(0.25f);  // FadeOut = 恢复透明
             if (doorSound) Sfx.World.DoorClose();             // 到房间后关门音

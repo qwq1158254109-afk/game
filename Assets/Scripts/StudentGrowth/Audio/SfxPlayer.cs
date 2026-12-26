@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace StudentGrowth
 {
-    internal enum SfxCue { Direct, Tap, Page, Panel, Choice, Result }
+    internal enum SfxCue { Direct, Focus, Tap, Page, Panel, Choice, Result }
 
     /// <summary>
     /// 全局音效池：素材放在 Resources/Audio/SFX/&lt;组&gt;/ 下，用 <see cref="Sfx.Play"/> 按相对路径播放。

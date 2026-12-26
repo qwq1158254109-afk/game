@@ -33,7 +33,8 @@ namespace StudentGrowth
                 ? entry.description
                 : "该地点暂无额外说明。";
             bool school = entry?.locationId == "location_school";
-            if (school) description = "从校门入校，沿石砖路进教学楼。";
+            if (school && entry.sceneName != CampusFrontGate.SceneName)
+                description = "从校门入校，沿石砖路进教学楼。";
             bool canEnter = CanEnter(status);
             bool showCurrentLocation = canEnter && isCurrentLocation;
             bool canConfirm = canEnter && (!showCurrentLocation || allowRepeatEntry);

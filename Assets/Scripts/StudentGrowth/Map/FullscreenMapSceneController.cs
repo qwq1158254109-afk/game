@@ -59,7 +59,7 @@ namespace StudentGrowth
 
         private void Start()
         {
-            // A named first-week game opens in the real school. The classic chapter retains its own intro.
+            // Only restored first-week or classic routes use the old opening controllers.
             if (CampusSchoolArrival.TryBegin(this)) return;
             if (OpeningCutsceneController.TryBegin(this))
             {
@@ -89,7 +89,7 @@ namespace StudentGrowth
             CollectInteractionTargets();
             WireInteractionSystem();
             MovePlayerToSpawn(defaultSpawnPointId);
-            if(GetComponent<BattleMapBridge>()==null)gameObject.AddComponent<BattleMapBridge>().Configure(this);
+            if(!SummerHomeOpening.IsActive(sessionState) && GetComponent<BattleMapBridge>()==null)gameObject.AddComponent<BattleMapBridge>().Configure(this);
             RefreshHud();
         }
 
@@ -119,7 +119,8 @@ namespace StudentGrowth
         public void RefreshHud()
         {
             ResolveRuntimeServices();
-            if (TryGetComponent<CampusWeekMapProps>(out var campusProps)) campusProps.Refresh(sessionState);
+            if (SummerHomeOpening.IsActive(sessionState)) SummerWorld.Refresh(this, sessionState);
+            else if (TryGetComponent<CampusWeekMapProps>(out var campusProps)) campusProps.Refresh(sessionState);
             EnsureTaskBoardUi();
             bool explorationPresentation = IsExplorationMap();
             UIThemeConfig resolvedTheme = ResolveHudTheme();
@@ -134,6 +135,8 @@ namespace StudentGrowth
                 hudView.SetLocationName(displayName);
                 hudView.Refresh();
             }
+
+            hudView?.prototypeHud?.ConfigureWorldMap(SummerHomeOpening.IsActive(sessionState) ? OpenWorldMap : null);
 
             if (timeActionHudView != null)
             {
@@ -231,6 +234,14 @@ namespace StudentGrowth
                 ? null
                 : sessionState.stageState.currentStage;
             locationToastShown = true;
+            if (SummerHomeOpening.IsActive(sessionState))
+            {
+                // The date and place stay in the upper left. Do not cover the shop sign
+                // and the desk with a duplicate banner every time a doorway is crossed.
+                if (hudView == null || hudView.prototypeHud == null)
+                    locationToastView.Show(displayName, null, "自由探索", SummerStory.TimeLabel(sessionState));
+                return;
+            }
             locationToastView.Show(displayName, stage, "地图探索",
                 CampusEncounterRoute.Pilot(sessionState) && (!sessionState.HasStoryFlag(CampusWeekV2.QuizSettled)
                     || CampusEncounterRoute.Showcased(sessionState)) ? "春季学期 · 校园首周" : null);
@@ -253,10 +264,17 @@ namespace StudentGrowth
             RefreshHud();
         }
 
+        private void OpenWorldMap() => SummerWorldMap.Open(this);
+
         public void ReturnToStageMap()
         {
             if (AudioSettingsController.DisplayTransitionBlocked || PauseMenuRuntime.BlocksGameplayNavigation) return;
             ResolveRuntimeServices();
+            if (SummerHomeOpening.IsActive(sessionState))
+            {
+                SummerRoute.ReturnFrom(this);
+                return;
+            }
             if (locationSceneRouter != null)
             {
                 LocationSceneRouteResult result = locationSceneRouter.ReturnToStageMap();
@@ -596,6 +614,11 @@ namespace StudentGrowth
             }
 
             sessionState = sharedState;
+            if (gameObject.scene.path == SummerHomeOpening.ScenePath &&
+                GameBootstrapper.RestoringSession == null && OpeningCutsceneState.Pending &&
+                SummerHomeOpening.TryBegin(sessionState, OpeningCutsceneState.SummerName))
+                OpeningCutsceneState.Clear();
+
             stageController.challengeController = challengeController;
             StageData currentStage = sessionState.stageState.currentStage;
             if (stageController.stageSequence == null || stageController.stageSequence.Count == 0
@@ -622,7 +645,7 @@ namespace StudentGrowth
                     : gameBootstrapper.GetLocations());
             }
 
-            if (sessionState.stageState.currentStage == null
+            if (!SummerHomeOpening.IsActive(sessionState) && sessionState.stageState.currentStage == null
                 && sessionState.stageState.remainingTime <= 0
                 && stageController.stageSequence != null
                 && stageController.stageSequence.Count > 0)
@@ -671,6 +694,7 @@ namespace StudentGrowth
         private GameSessionState ResolveSharedSessionState()
         {
             if (GameBootstrapper.RestoringSession != null) return GameBootstrapper.RestoringSession;
+            if (SummerHomeOpening.IsActive(GameBootstrapper.SharedSession)) return GameBootstrapper.SharedSession;
             if (stageController != null && HasRuntimeSession(stageController.sessionState))
             {
                 return stageController.sessionState;
@@ -703,7 +727,7 @@ namespace StudentGrowth
         private static bool HasRuntimeSession(GameSessionState state)
         {
             return state != null
-                && (state.stageState.currentStage != null
+                && (SummerHomeOpening.IsActive(state) || state.stageState.currentStage != null
                     || state.stageState.remainingTime > 0
                     || state.deckState.masterDeck.Count > 0
                     || state.locationState.visitedLocationIds.Count > 0);
@@ -713,6 +737,23 @@ namespace StudentGrowth
         {
             if (!autoCollectTargets)
             {
+                return;
+            }
+
+            if (SummerHomeOpening.IsActive(sessionState))
+            {
+                SummerWorld.Install(this, sessionState);
+                SummerRoute.PrepareStudy(this);
+                CampusSchoolWalk.Install(this);
+                GrowthOrdinary.Install(this);
+                GrowthFarewell.Install(this);
+                GrowthJunior.Install(this);
+                GrowthSchoolAfternoon.Install(this);
+                GrowthMeetWeek.Install(this);
+                GrowthWeekTable.Install(this);
+                AutumnDailyMap.Install(this);
+                interactionTargets = FindObjectsByType<MapInteractionTarget>(FindObjectsInactive.Exclude);
+                SummerRoute.Bind(this);
                 return;
             }
 

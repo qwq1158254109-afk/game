@@ -44,6 +44,12 @@ namespace StudentGrowth
             ChallengeData challenge,ActivityData activity,bool stageAlreadyCleared,IReadOnlyList<StageData> stageSequence)
         {
             var copy=BattleCheckpoint.Copy(source);
+            if(GrowthRelayBattle.Match(challenge))
+            {
+                if(activity!=null || !GrowthRelayBattle.TrySettle(copy,result,out string receipt))
+                    throw new InvalidOperationException("当前运动会记录不接受这笔交棒。");
+                return new BattleSettlementPlan(source,copy,new List<string>{receipt},copy.summerChallenge.relayReceived,MathExamGrade.None);
+            }
             // Set all final values together; SetStat would clamp against an intermediate cap.
             foreach(var f in typeof(PlayerState).GetFields(BindingFlags.Public|BindingFlags.Instance))
                 if(Enum.TryParse(f.Name,true,out PlayerStatKey key))f.SetValue(copy.playerState,result.Final.LegacyStats[key]);

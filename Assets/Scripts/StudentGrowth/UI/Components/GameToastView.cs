@@ -6,13 +6,13 @@ using UnityEngine.UI;
 namespace StudentGrowth
 {
     /// <summary>
-    /// 地图获得物品与通用提示。提示在任务便签下堆叠，并穿透指针。
+    /// 获得物品在右下方排队；通用提示仍在便签下显示。两者均不拦截输入。
     ///
     /// 使用：<see cref="ShowItem"/> / <see cref="Show"/>。首次调用时自建
     /// ScreenSpaceOverlay Canvas（排序 500），并 DontDestroyOnLoad 跨场景保留。
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class GameToastView : MonoBehaviour
+    public sealed partial class GameToastView : MonoBehaviour
     {
         private const float LayerRight = 24f;
         private const float LayerTop = 286f;
@@ -40,7 +40,7 @@ namespace StudentGrowth
         public static GameToastView Instance => instance;
 
         /// <summary>当前存活条数（探针/测试用）。</summary>
-        public int ActiveToastCount => rows.Count;
+        public int ActiveToastCount => rows.Count + VisibleGainCount;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetInstance()
@@ -48,7 +48,7 @@ namespace StudentGrowth
             instance = null;
         }
 
-        public static void ShowItem(ItemData item)
+        public static void ShowItem(ItemData item, GameSessionState owner = null)
         {
             if (!Application.isPlaying || item == null)
             {
@@ -59,7 +59,9 @@ namespace StudentGrowth
                 ? item.displayName
                 : !string.IsNullOrEmpty(item.itemId) ? item.itemId : "道具";
             var defaults = GameUiStyle.ResolveTheme(null);
-            Ensure().AddRow(name, false, "获得道具", CampusJournalUi.ItemIcon(item, defaults.inventoryIcon));
+            Sprite fallback = DeskCollectionUi.SupplyIcon(item.itemId) ?? defaults.inventoryIcon;
+            Ensure().Enqueue(owner ?? GameBootstrapper.SharedSession, string.IsNullOrEmpty(item.itemId) ? item.name : item.itemId,
+                name, CampusJournalUi.ItemIcon(item, fallback), 1, false);
         }
 
         public static void Show(string message, bool warn = false)
@@ -70,6 +72,25 @@ namespace StudentGrowth
             }
 
             Ensure().AddRow(message, warn);
+        }
+
+        private ToastRow practiceCue;
+        // One changing field-side cue; never evict or clear unrelated inventory/quest feedback.
+        internal static void PracticeCue(string line){
+            if(!Application.isPlaying || string.IsNullOrEmpty(line))return;
+            var view=Ensure();var old=view.practiceCue;
+            if(old!=null&&view.rows.Remove(old)){
+                if(old.routine!=null)view.StopCoroutine(old.routine);
+                if(old.root){old.root.gameObject.SetActive(false);Object.Destroy(old.root.gameObject);}
+            }
+            view.AddRow(line,false);view.practiceCue=view.rows[0];
+        }
+
+        internal static void ShowStoryArrival(string message, FullscreenMapSceneController origin)
+        {
+            if (!Application.isPlaying || string.IsNullOrEmpty(message) || !origin ||
+                origin.sessionState == null || GameBootstrapper.RestoringSession != null) return;
+            Ensure().AddRow(message, false, arrivalOrigin: origin);
         }
 
         private static GameToastView Ensure()
@@ -106,9 +127,16 @@ namespace StudentGrowth
             layer.pivot = new Vector2(0.5f, 0.5f);
         }
 
-        private void AddRow(string message, bool warn, string heading = null, Sprite icon = null)
+        private void AddRow(string message, bool warn, string heading = null, Sprite icon = null,
+            FullscreenMapSceneController arrivalOrigin = null)
         {
             ToastRow row = CreateRow(message, warn, heading, icon);
+            if (arrivalOrigin)
+            {
+                row.arrivalOrigin = arrivalOrigin;
+                row.arrivalOwner = arrivalOrigin.sessionState;
+                row.arrivalRun = GameApplicationRuntime.CurrentRuntimeSessionId;
+            }
             rows.Insert(0, row);
             while (rows.Count > MaxRows)
             {
@@ -127,6 +155,34 @@ namespace StudentGrowth
 
             LayoutRows();
             row.routine = StartCoroutine(Expire(row));
+        }
+
+        private void UpdateStoryArrivalRows()
+        {
+            if (rows.Count == 0) return;
+            bool eventOpen = MapEventChoiceView.Instance && MapEventChoiceView.Instance.IsOpen;
+            bool relayout = false;
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                var row = rows[i];
+                if (row.arrivalOwner == null) continue; // General warnings and item notices keep their original behavior.
+                if (!row.arrivalOrigin || !row.arrivalOrigin.gameObject.scene.isLoaded ||
+                    GameBootstrapper.RestoringSession != null || !ReferenceEquals(row.arrivalOwner, GameBootstrapper.SharedSession) ||
+                    row.arrivalRun != GameApplicationRuntime.CurrentRuntimeSessionId)
+                {
+                    rows.RemoveAt(i);
+                    if (row.routine != null) StopCoroutine(row.routine);
+                    if (row.root)
+                    {
+                        row.root.gameObject.SetActive(false);
+                        Destroy(row.root.gameObject);
+                    }
+                    relayout = true;
+                }
+                else if (row.root && row.root.gameObject.activeSelf == eventOpen)
+                    row.root.gameObject.SetActive(!eventOpen);
+            }
+            if (relayout) LayoutRows();
         }
 
         private ToastRow CreateRow(string message, bool warn, string heading, Sprite icon)
@@ -233,6 +289,9 @@ namespace StudentGrowth
             public RectTransform root;
             public CanvasGroup group;
             public Coroutine routine;
+            internal FullscreenMapSceneController arrivalOrigin;
+            internal GameSessionState arrivalOwner;
+            internal string arrivalRun;
         }
     }
 }

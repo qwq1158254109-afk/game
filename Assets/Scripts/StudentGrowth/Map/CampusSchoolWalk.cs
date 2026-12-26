@@ -6,7 +6,7 @@ namespace StudentGrowth
 {
     /// <summary>
     /// These are rooms inside the school, not new stage-map destinations. In particular,
-    /// looking around the club room never visits location_club or unlocks its activities.
+    /// a physical visit to a club or library doesn't create a separate world-map visit.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CampusSchoolWalk : MonoBehaviour
@@ -17,8 +17,10 @@ namespace StudentGrowth
         private const string LowerLanding = "corridor_from_upper";
         public const string Field = "SchoolFieldRoom";
         public const string Club = "ClubRoomMapScene";
-        private const string Classroom = "SchoolMapScene";
-        private const string SchoolId = "location_school";
+        public const string Library = "LibraryMapScene";
+        public const string Classroom = "SchoolMapScene";
+        internal const string SchoolId = "location_school";
+        internal const string LibraryArrival = "library_from_gate";
         private static readonly object Passage = new object();
         internal static bool InTransit { get; private set; }
         private FullscreenMapSceneController owner;
@@ -30,10 +32,16 @@ namespace StudentGrowth
 
         private static bool SchoolVisit(GameSessionState state) =>
             state?.locationState?.currentLocationId == SchoolId &&
-            state.HasStoryFlag(CampusWeekIdentity.SchoolStart) && CampusWeekV2.IsActive(state);
+            (SummerHomeOpening.IsActive(state) ||
+             state.HasStoryFlag(CampusWeekIdentity.SchoolStart) && CampusWeekV2.IsActive(state));
+
+        internal static bool IsSchoolRoom(string scene) =>
+            scene == Classroom || scene == Corridor || scene == Upper ||
+            scene == Field || scene == Club || scene == Library || scene == CampusFrontGate.SceneName;
 
         internal static bool IsAnnex(GameSessionState state, string scene) =>
-            SchoolVisit(state) && (scene == Corridor || scene == Upper || scene == Field || scene == Club || scene == CampusFrontGate.SceneName);
+            SchoolVisit(state) && scene != Classroom && IsSchoolRoom(scene) &&
+            (scene != Library || SummerHomeOpening.IsActive(state));
 
         internal static string WayToClass(string scene) => scene == CampusFrontGate.SceneName ? "向上进教学楼，再走左门"
             : scene == Corridor ? "左门回教室"
@@ -42,15 +50,24 @@ namespace StudentGrowth
 
         internal static void Install(FullscreenMapSceneController map)
         {
-            if (map.gameObject.scene.name == CampusFrontGate.SceneName)
+            var scene = map.gameObject.scene;
+            bool summer = SummerHomeOpening.IsActive(map.sessionState) && IsSchoolRoom(scene.name);
+            if (map.GetComponentInChildren<CampusSchoolWalk>(true) != null) return;
+            if (summer)
             {
-                CampusFrontGate.Install(map, SchoolVisit(map.sessionState) && Application.CanStreamedLevelBeLoaded(Corridor));
+                // These rooms can be visited over summer, not taken for the spring week.
+                // Skip its lessons/dialogue/unlocks; install only the real campus doors below.
+                map.mapId = SchoolId;
+                foreach (var target in FindObjectsByType<MapInteractionTarget>())
+                    if (target.gameObject.scene == scene) target.enabled = false;
+            }
+            if (scene.name == CampusFrontGate.SceneName)
+            {
+                CampusFrontGate.Install(map, (summer || SchoolVisit(map.sessionState)) &&
+                    Application.CanStreamedLevelBeLoaded(Corridor));
                 return;
             }
-            if (!SchoolVisit(map.sessionState) || map.GetComponentInChildren<CampusSchoolWalk>(true) != null)
-                return;
-
-            var scene = map.gameObject.scene;
+            if (!summer && (scene.name == Library || !SchoolVisit(map.sessionState))) return;
             switch (scene.name)
             {
                 case Classroom:
@@ -74,7 +91,7 @@ namespace StudentGrowth
                 case Corridor:
                     if (Application.CanStreamedLevelBeLoaded(Upper))
                     {
-                        map.displayName = "教学楼 · 一楼";
+                        map.displayName = summer ? "一楼" : "教学楼 · 一楼";
                         Spawn(map, LowerLanding, new Vector2(0, 1.95f));
                         Stair(map, Upper);
                     }
@@ -99,18 +116,33 @@ namespace StudentGrowth
                             "club_from_corridor", "社团活动室", "进社团活动室看看");
                     if (Application.CanStreamedLevelBeLoaded(Field))
                         Link(map, "corridor_to_field", new Vector2(10, 1), Field,
-                            "field_from_corridor", "操场", "去操场");
+                            SchoolFieldLayout.ArrivalId, "操场", "去操场");
                     break;
                 case Field:
-                    Link(map, "field_to_corridor", new Vector2(0, 4), Corridor,
+                    Link(map, "field_to_corridor", SchoolFieldLayout.ReturnDoor, Corridor,
                         "corridor_from_field", "走廊", "上楼回走廊");
                     CampusFieldPractice.Install(map);
+                    if (!AutumnDayLife.Active(map.sessionState) && GrowthMeetWeek.UseOriginalTrack(map.sessionState)) GrowthRelay.InstallField(map);
+                    break;
+                case Library:
+                    foreach (var portal in FindObjectsByType<MapExitPortal>())
+                    {
+                        if (portal.gameObject.scene != scene ||
+                            !portal.TryGetComponent(out MapInteractionTarget old) || old.interactionId != "library_exit") continue;
+                        old.enabled = false;
+                        map.mapId = SchoolId;
+                        map.displayName = "图书馆";
+                        Spawn(map, LibraryArrival, new Vector2(0f, -4.15f));
+                        Link(map, "library_to_gate", portal.transform.position, CampusFrontGate.SceneName,
+                            CampusFrontGate.FromLibrary, "校门", "回校门", 1.4f);
+                        break;
+                    }
                     break;
                 case Club:
                     // A visit through the school is distinct from the real club location.
                     // Keep furniture, walls and collision; suppress only the stage actions.
                     map.mapId = SchoolId;
-                    map.displayName = "社团活动室 · 参观";
+                    map.displayName = summer ? "社团" : "社团活动室 · 参观";
                     foreach (var target in FindObjectsByType<MapInteractionTarget>())
                         if (target.gameObject.scene == scene) target.enabled = false;
                     Spawn(map, "club_from_corridor", new Vector2(-5.5f, -2.25f));
@@ -164,7 +196,7 @@ namespace StudentGrowth
             FadeController.Instance.StartCoroutine(Crossing(route, true));
         }
 
-        private static void Spawn(FullscreenMapSceneController map, string id, Vector2 position)
+        internal static void Spawn(FullscreenMapSceneController map, string id, Vector2 position)
         {
             var spawn = new GameObject("Spawn_" + id).AddComponent<PlayerSpawnPoint>();
             spawn.transform.SetParent(map.transform, false);
@@ -172,7 +204,7 @@ namespace StudentGrowth
             spawn.transform.position = position;
         }
 
-        private static void Link(FullscreenMapSceneController map, string id, Vector2 position,
+        internal static void Link(FullscreenMapSceneController map, string id, Vector2 position,
             string sceneName, string spawn, string destination, string prompt, float range = 1.35f)
         {
             var obj = new GameObject(id);
@@ -202,10 +234,13 @@ namespace StudentGrowth
             if (InTransit || !CampusYardLink.Ready(owner) || !SchoolVisit(owner.sessionState) ||
                 !GetComponent<MapInteractionTarget>().CanSelect(owner.player.position, owner.playerController.FacingDirection) ||
                 !Application.CanStreamedLevelBeLoaded(door.targetSceneName)) return;
-            FadeController.Instance.StartCoroutine(Crossing(transition));
+            var session=owner.sessionState;
+            string from=owner.gameObject.scene.name, to=door.targetSceneName, spawn=door.targetSpawnPointId;
+            FadeController.Instance.StartCoroutine(Crossing(transition, arrived: GrowthJunior.Active(session) ?
+                (System.Action)(()=>GrowthJunior.CampusArrival(session,from,to,spawn)) : null));
         }
 
-        private static IEnumerator Crossing(IEnumerator transition, bool stairs = false)
+        private static IEnumerator Crossing(IEnumerator transition, bool stairs = false, System.Action arrived = null)
         {
             InTransit = true;
             var player = PlayerManager.Instance;
@@ -222,6 +257,7 @@ namespace StudentGrowth
                 InTransit = false;
                 GameplayInputGate.Release(Passage, true);
             }
+            arrived?.Invoke();
         }
     }
 }

@@ -1,0 +1,50 @@
+{
+ "batch": 1,
+ "date": "2026-11-09",
+ "panels": [
+  {
+   "no": 1,
+   "name": "主角 down 4 帧",
+   "assets": [
+    "Art/Baseline/player_down_v2/pink_player_down_{0..3}.png"
+   ],
+   "selfFail": 2
+  },
+  {
+   "no": 2,
+   "name": "家具接触阴影",
+   "assets": [
+    "Art/Baseline/furniture_v1/preview_in_room_living_contact.png",
+    "Art/Baseline/furniture_v1/contact_shadow_before_after.png"
+   ],
+   "selfFail": 1
+  },
+  {
+   "no": 3,
+   "name": "style sheet 六格",
+   "assets": [
+    "Art/Baseline/style_sheet_v1/style_sheet_v1.png"
+   ],
+   "selfFail": 3
+  },
+  {
+   "no": 4,
+   "name": "PPU 核对结论",
+   "assets": [],
+   "selfFail": 0
+  }
+ ],
+ "notes": [
+  "① 主角 down 4 帧：机检 12 项中 9 项 PASS、3 项 FAIL（M2 身高、M9 步进、M10 双线；后两项原帧同样 FAIL）。",
+  "② 接触阴影：参数已可执行、8 件家具预览已出、阴影色 2 档全在板内；实现层建议运行时（烘焙会让走路时阴影跟脚跑）。",
+  "③ style sheet：3 立住 / 3 不过（布料、草簇、手），与上一轮结论一致，新口径把「手」从勉强改判 FAIL。",
+  "④ PPU：换算成立（32÷16 = 64÷32 = 2.0）；换图必须同时改 PPU 与 pivot.y，否则陷地 2 px。",
+  "规则 B：pixel_style_gate 的 max_step 已改名 max_adjacent_deltaL（与 skill 的 --max-step 不是同一项）；",
+  "        失败模式库新增 F11「高对比把物体劈开」，注明机检抓不到、必须由人眼拦。"
+ ],
+ "scanFail": {
+  "M2": "身高 59 < 61",
+  "M9": "原帧固有",
+  "M10": "原帧固有"
+ }
+}

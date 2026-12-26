@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "MapObjectSpec-v1.schema.json",
+  "title": "MapLayoutSpec v1",
+  "description": "可扩展物件配置结构：一份地图 = 一个 layout；未来新增地图/Zone 只加数据，不改 Builder 分支。字段只增不删，枚举只追加末尾。",
+  "type": "object",
+  "required": ["specVersion", "mapId", "zones"],
+  "properties": {
+    "specVersion": { "type": "integer", "minimum": 1 },
+    "mapId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "unit": { "type": "string", "const": "u", "description": "1 u = 1 Unity world unit；摆放计算禁止使用裸像素" },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "placement": { "type": "number", "const": 0.25, "description": "落位网格 0.25 u = 16 px @64PPU" },
+        "size": { "type": "number", "const": 0.125, "description": "尺寸网格 0.125 u = 8 px @64PPU" }
+      },
+      "required": ["placement", "size"]
+    },
+    "defaults": {
+      "type": "object",
+      "description": "全地图默认参数；单地图/单物件可用 overrides 覆盖",
+      "properties": {
+        "rangeFormula": { "type": "string" },
+        "requireFacing": { "type": "boolean" },
+        "timeCost": { "type": "number" },
+        "maxUsesPerStage": { "type": "integer" },
+        "sortBands": {
+          "type": "object",
+          "description": "语义排序带 → sortingOrder 数值（不新增 Unity Sorting Layer）",
+          "additionalProperties": { "type": "integer" }
+        },
+        "density": {
+          "type": "object",
+          "properties": {
+            "interactivePerZone": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "interactivePer100u2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "decorCoverage": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          }
+        },
+        "corridorMinWidth": { "type": "number", "const": 2.5 },
+        "emptyPadMin": { "type": "number", "const": 3.0 },
+        "overrides": {
+          "type": "object",
+          "description": "例外参数，键为 interactionType 或 objectId",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "range": { "type": "number" },
+              "priority": { "type": "integer" },
+              "requireFacing": { "type": "boolean" },
+              "timeCost": { "type": "number" },
+              "maxUsesPerStage": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/MapZoneSpec" }
+    },
+    "bindings": {
+      "type": "array",
+      "description": "复用已有 LocationSceneBinding 字段；未来新增 Scene 只在此登记",
+      "items": { "$ref": "#/$defs/MapBindingSpec" }
+    }
+  },
+  "$defs": {
+    "MapZoneSpec": {
+      "type": "object",
+      "required": ["zoneId", "walkSize", "objects"],
+      "properties": {
+        "zoneId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "sceneName": { "type": "string", "description": "可选；多个 Zone 可共用一个 Scene" },
+        "cameraOrtho": { "type": "number" },
+        "walkSize": { "$ref": "#/$defs/Vector2" },
+        "corridor": { "$ref": "#/$defs/Rect", "description": "主通道，宽度 >= 2.5 u" },
+        "emptyPad": { "$ref": "#/$defs/Rect", "description": "至少 3x3 u 空场" },
+        "wallBand": { "type": "number", "const": 1.5 },
+        "spawnPoints": { "type": "array", "items": { "type": "string" } },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/MapObjectSpec" } }
+      }
+    },
+    "MapObjectSpec": {
+      "type": "object",
+      "required": ["id", "class", "footprint", "sort", "size", "anchor"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*[.][a-z0-9_]+([.][0-9]+)?$", "description": "<zoneId>.<name>[.<n>]；全局 ID = <mapId> + / + objectId，稳定不可变" },
+        "class": { "type": "string", "enum": ["Functional", "Stateful", "Decorative", "Structural", "Portal", "Spawn"] },
+        "footprint": { "type": "string", "enum": ["Ground", "Flat", "Wall", "Overhead", "Portal", "None"] },
+        "sort": { "type": "string", "enum": ["Background", "Decoration", "Flat", "FurnitureBase", "Props", "Character", "AbovePlayer", "UI"] },
+        "size": { "$ref": "#/$defs/Vector2", "description": "世界单位，0.125 u 倍数" },
+        "anchor": { "$ref": "#/$defs/Vector2", "description": "0.25 u 网格" },
+        "anchorMode": { "type": "string", "enum": ["BottomCenter", "Center", "TopLeftPx"], "default": "BottomCenter" },
+        "sourceSpace": { "type": "string", "enum": ["WorldUnit", "Tile", "PixelTopLeft"], "default": "WorldUnit", "description": "兼容 Tilemap 派/整图派/家四房三套坐标来源" },
+        "pixelOrigin": { "type": "object", "description": "仅 sourceSpace=PixelTopLeft 必填", "properties": { "canvasPx": { "$ref": "#/$defs/Vector2" }, "ppu": { "type": "integer" } } },
+        "gridAligned": { "type": "boolean", "description": "false 表示沿用现状非网格坐标，待迁移；校验器只出差异清单不批量挪动" },
+        "asset": { "type": "string", "description": "素材逻辑名，不含路径与扩展名" },
+        "ppu": { "type": "integer", "enum": [16, 32, 64], "description": "per-asset 导入密度，不是全局常量；摆放不读它" },
+        "px": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "= size * ppu，必须为整数且 8 的倍数" },
+        "scale": { "type": "number", "const": 1, "description": "禁止非 1；存量 1.15/1.2 重画时消掉" },
+        "source": { "type": "string", "enum": ["SceneExisting", "SpriteFromPropsDir", "Prefab", "NewAsset", "Sample"] },
+        "status": { "type": "string", "enum": ["Keep", "Replace", "New", "Sample"] },
+        "collide": { "type": "boolean", "description": "footprint=Flat 时必须为 false" },
+        "blockingSize": { "$ref": "#/$defs/Vector2" },
+        "triggerSize": { "$ref": "#/$defs/Vector2", "description": "<= 5.2x3.2 u" },
+        "contentRef": { "type": "string", "description": "activity:<id> / dialogue:<id> / npc:<id> / shop:<id> / challenge:<id> / scene:<name>；用 ID 不用 GUID" },
+        "interactionType": { "type": "string", "enum": ["LocationAction", "Dialogue", "Shop", "MiniGame", "CardBattle", "Boss", "ReturnToMainUi", "EnterLocationScene"], "description": "对齐现有枚举；新增值只追加末尾" },
+        "range": { "type": "number", "minimum": 0 },
+        "priority": { "type": "integer" },
+        "requireFacing": { "type": "boolean" },
+        "timeCost": { "type": "number" },
+        "maxUsesPerStage": { "type": "integer", "description": "-1 = 不限次" },
+        "unlockKey": { "type": "string", "description": "预留：flag:/stat:/npc:/activity:/day:/stage_" },
+        "appearConditions": { "type": "array", "items": { "type": "string" } },
+        "group": { "type": "string", "description": "decorGroup：组内 <=0.5 u、组间 >=1.5 u" },
+        "densityWeight": { "type": "number" },
+        "targetScene": { "type": "string" },
+        "targetSpawnPointId": { "type": "string" },
+        "spawnPointId": { "type": "string" },
+        "isDefaultSpawn": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "MapBindingSpec": {
+      "type": "object",
+      "required": ["locationId", "sceneName"],
+      "properties": {
+        "locationId": { "type": "string" },
+        "sceneName": { "type": "string" },
+        "defaultSpawnPointId": { "type": "string" },
+        "returnSpawnPointId": { "type": "string" }
+      }
+    },
+    "Vector2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "Rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x, y, w, h]，x/y 为左下角" }
+  }
+}

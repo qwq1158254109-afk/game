@@ -144,7 +144,7 @@ namespace StudentGrowth
 
         private void Update()
         {
-            if (IsKeyPressed(KeyCode.Escape, "escapeKey"))
+            if (IsKeyPressed(KeyCode.Escape, "escapeKey") && !MapEventChoiceView.OwnsEscapeThisFrame && !AutumnDailyMap.OwnEscape)
             {
                 PauseMenuRuntime.Instance.TogglePause();
             }

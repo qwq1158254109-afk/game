@@ -1,0 +1,563 @@
+[
+ {
+  "name": "home_ref_armchair",
+  "size": [
+   92,
+   88
+  ],
+  "colors": 5,
+  "chroma": 16.87,
+  "Lspan": 33.15,
+  "run1": 0.1352
+ },
+ {
+  "name": "home_ref_bed",
+  "size": [
+   196,
+   275
+  ],
+  "colors": 23828,
+  "chroma": 32.65,
+  "Lspan": 73.04,
+  "run1": 0.9192
+ },
+ {
+  "name": "home_ref_bench",
+  "size": [
+   132,
+   60
+  ],
+  "colors": 6,
+  "chroma": 17.32,
+  "Lspan": 53.75,
+  "run1": 0.2145
+ },
+ {
+  "name": "home_ref_books_stack",
+  "size": [
+   44,
+   32
+  ],
+  "colors": 8,
+  "chroma": 29.97,
+  "Lspan": 59.01,
+  "run1": 0.0061
+ },
+ {
+  "name": "home_ref_chair",
+  "size": [
+   120,
+   138
+  ],
+  "colors": 8504,
+  "chroma": 34.93,
+  "Lspan": 60.46,
+  "run1": 0.9223
+ },
+ {
+  "name": "home_ref_chair_plain",
+  "size": [
+   48,
+   92
+  ],
+  "colors": 5,
+  "chroma": 31.06,
+  "Lspan": 38.64,
+  "run1": 0.1796
+ },
+ {
+  "name": "home_ref_coat_rack",
+  "size": [
+   87,
+   108
+  ],
+  "colors": 4876,
+  "chroma": 33.84,
+  "Lspan": 51.47,
+  "run1": 0.9926
+ },
+ {
+  "name": "home_ref_coffee_table",
+  "size": [
+   183,
+   100
+  ],
+  "colors": 9508,
+  "chroma": 33.35,
+  "Lspan": 46.46,
+  "run1": 0.9494
+ },
+ {
+  "name": "home_ref_computer_desk",
+  "size": [
+   220,
+   284
+  ],
+  "colors": 32594,
+  "chroma": 33.46,
+  "Lspan": 81.01,
+  "run1": 0.9371
+ },
+ {
+  "name": "home_ref_door_inwall",
+  "size": [
+   160,
+   160
+  ],
+  "colors": 7873,
+  "chroma": 31.08,
+  "Lspan": 75.35,
+  "run1": 0.9307
+ },
+ {
+  "name": "home_ref_door_inwall_open_01",
+  "size": [
+   160,
+   160
+  ],
+  "colors": 7430,
+  "chroma": 27.64,
+  "Lspan": 62.44,
+  "run1": 0.8428
+ },
+ {
+  "name": "home_ref_door_inwall_open_02",
+  "size": [
+   160,
+   160
+  ],
+  "colors": 6539,
+  "chroma": 23.32,
+  "Lspan": 47.16,
+  "run1": 0.6916
+ },
+ {
+  "name": "home_ref_door_inwall_open_03",
+  "size": [
+   160,
+   160
+  ],
+  "colors": 5587,
+  "chroma": 18.66,
+  "Lspan": 41.28,
+  "run1": 0.5302
+ },
+ {
+  "name": "home_ref_dresser",
+  "size": [
+   124,
+   132
+  ],
+  "colors": 6,
+  "chroma": 32.29,
+  "Lspan": 19.44,
+  "run1": 0.069
+ },
+ {
+  "name": "home_ref_exit_door",
+  "size": [
+   150,
+   125
+  ],
+  "colors": 6799,
+  "chroma": 31.83,
+  "Lspan": 67.96,
+  "run1": 0.9482
+ },
+ {
+  "name": "home_ref_exit_door_open_01",
+  "size": [
+   150,
+   125
+  ],
+  "colors": 6371,
+  "chroma": 28.88,
+  "Lspan": 74.17,
+  "run1": 0.8485
+ },
+ {
+  "name": "home_ref_exit_door_open_02",
+  "size": [
+   150,
+   125
+  ],
+  "colors": 5669,
+  "chroma": 25.2,
+  "Lspan": 60.21,
+  "run1": 0.7178
+ },
+ {
+  "name": "home_ref_exit_door_open_03",
+  "size": [
+   150,
+   125
+  ],
+  "colors": 4909,
+  "chroma": 21.21,
+  "Lspan": 59.86,
+  "run1": 0.5766
+ },
+ {
+  "name": "home_ref_family_npc_black_hair",
+  "size": [
+   32,
+   32
+  ],
+  "colors": 15,
+  "chroma": 14.02,
+  "Lspan": 90.48,
+  "run1": 0.3457
+ },
+ {
+  "name": "home_ref_family_npc_lucy",
+  "size": [
+   32,
+   32
+  ],
+  "colors": 18,
+  "chroma": 20.54,
+  "Lspan": 60.28,
+  "run1": 0.0
+ },
+ {
+  "name": "home_ref_floor_lamp",
+  "size": [
+   35,
+   51
+  ],
+  "colors": 1031,
+  "chroma": 35.84,
+  "Lspan": 82.79,
+  "run1": 0.9747
+ },
+ {
+  "name": "home_ref_fridge",
+  "size": [
+   89,
+   192
+  ],
+  "colors": 9702,
+  "chroma": 14.74,
+  "Lspan": 56.09,
+  "run1": 0.8833
+ },
+ {
+  "name": "home_ref_green_cushion",
+  "size": [
+   99,
+   81
+  ],
+  "colors": 4271,
+  "chroma": 31.41,
+  "Lspan": 43.04,
+  "run1": 0.939
+ },
+ {
+  "name": "home_ref_green_rug",
+  "size": [
+   251,
+   121
+  ],
+  "colors": 20813,
+  "chroma": 30.4,
+  "Lspan": 47.97,
+  "run1": 0.9792
+ },
+ {
+  "name": "home_ref_kitchen_drawer",
+  "size": [
+   91,
+   161
+  ],
+  "colors": 9935,
+  "chroma": 29.2,
+  "Lspan": 50.2,
+  "run1": 0.9683
+ },
+ {
+  "name": "home_ref_kitchen_island",
+  "size": [
+   217,
+   147
+  ],
+  "colors": 13315,
+  "chroma": 33.87,
+  "Lspan": 45.54,
+  "run1": 0.8831
+ },
+ {
+  "name": "home_ref_large_rug",
+  "size": [
+   334,
+   181
+  ],
+  "colors": 30324,
+  "chroma": 29.17,
+  "Lspan": 44.18,
+  "run1": 0.9898
+ },
+ {
+  "name": "home_ref_left_bookshelf",
+  "size": [
+   193,
+   149
+  ],
+  "colors": 18160,
+  "chroma": 33.06,
+  "Lspan": 74.03,
+  "run1": 0.9792
+ },
+ {
+  "name": "home_ref_low_cabinet",
+  "size": [
+   182,
+   130
+  ],
+  "colors": 13674,
+  "chroma": 32.67,
+  "Lspan": 51.68,
+  "run1": 0.9712
+ },
+ {
+  "name": "home_ref_nightstand",
+  "size": [
+   94,
+   143
+  ],
+  "colors": 7889,
+  "chroma": 38.5,
+  "Lspan": 84.11,
+  "run1": 0.9624
+ },
+ {
+  "name": "home_ref_picture",
+  "size": [
+   72,
+   54
+  ],
+  "colors": 10,
+  "chroma": 21.16,
+  "Lspan": 45.03,
+  "run1": 0.1862
+ },
+ {
+  "name": "home_ref_round_rug",
+  "size": [
+   135,
+   90
+  ],
+  "colors": 5636,
+  "chroma": 52.38,
+  "Lspan": 28.95,
+  "run1": 0.9906
+ },
+ {
+  "name": "home_ref_rug_small",
+  "size": [
+   112,
+   76
+  ],
+  "colors": 6,
+  "chroma": 20.05,
+  "Lspan": 20.96,
+  "run1": 0.0197
+ },
+ {
+  "name": "home_ref_shoe_cabinet",
+  "size": [
+   85,
+   129
+  ],
+  "colors": 7960,
+  "chroma": 30.05,
+  "Lspan": 61.31,
+  "run1": 0.9867
+ },
+ {
+  "name": "home_ref_shoe_rack",
+  "size": [
+   77,
+   143
+  ],
+  "colors": 8795,
+  "chroma": 25.02,
+  "Lspan": 61.83,
+  "run1": 0.9921
+ },
+ {
+  "name": "home_ref_sink",
+  "size": [
+   190,
+   166
+  ],
+  "colors": 16035,
+  "chroma": 28.27,
+  "Lspan": 58.68,
+  "run1": 0.9383
+ },
+ {
+  "name": "home_ref_small_cabinet",
+  "size": [
+   80,
+   134
+  ],
+  "colors": 7312,
+  "chroma": 31.11,
+  "Lspan": 84.1,
+  "run1": 0.9674
+ },
+ {
+  "name": "home_ref_small_plant",
+  "size": [
+   56,
+   65
+  ],
+  "colors": 2418,
+  "chroma": 35.15,
+  "Lspan": 53.34,
+  "run1": 0.9976
+ },
+ {
+  "name": "home_ref_sofa",
+  "size": [
+   232,
+   150
+  ],
+  "colors": 15631,
+  "chroma": 33.24,
+  "Lspan": 59.28,
+  "run1": 0.8654
+ },
+ {
+  "name": "home_ref_sofa_side_table",
+  "size": [
+   52,
+   102
+  ],
+  "colors": 3900,
+  "chroma": 36.03,
+  "Lspan": 91.16,
+  "run1": 0.9894
+ },
+ {
+  "name": "home_ref_stool",
+  "size": [
+   36,
+   52
+  ],
+  "colors": 5,
+  "chroma": 27.86,
+  "Lspan": 48.83,
+  "run1": 0.2164
+ },
+ {
+  "name": "home_ref_stove",
+  "size": [
+   118,
+   192
+  ],
+  "colors": 8622,
+  "chroma": 11.18,
+  "Lspan": 40.35,
+  "run1": 0.903
+ },
+ {
+  "name": "home_ref_table_lamp",
+  "size": [
+   36,
+   64
+  ],
+  "colors": 6,
+  "chroma": 27.03,
+  "Lspan": 33.82,
+  "run1": 0.1851
+ },
+ {
+  "name": "home_ref_table_shelf",
+  "size": [
+   159,
+   98
+  ],
+  "colors": 9491,
+  "chroma": 33.19,
+  "Lspan": 47.66,
+  "run1": 0.8956
+ },
+ {
+  "name": "home_ref_tall_bookshelf",
+  "size": [
+   119,
+   244
+  ],
+  "colors": 21051,
+  "chroma": 29.14,
+  "Lspan": 52.03,
+  "run1": 0.9832
+ },
+ {
+  "name": "home_ref_tall_plant",
+  "size": [
+   48,
+   129
+  ],
+  "colors": 3726,
+  "chroma": 25.46,
+  "Lspan": 55.41,
+  "run1": 0.9932
+ },
+ {
+  "name": "home_ref_tea_set",
+  "size": [
+   56,
+   40
+  ],
+  "colors": 6,
+  "chroma": 22.34,
+  "Lspan": 43.17,
+  "run1": 0.0761
+ },
+ {
+  "name": "home_ref_wall_clock",
+  "size": [
+   54,
+   54
+  ],
+  "colors": 4,
+  "chroma": 17.69,
+  "Lspan": 51.59,
+  "run1": 0.0363
+ },
+ {
+  "name": "home_ref_wall_shelf",
+  "size": [
+   201,
+   107
+  ],
+  "colors": 10063,
+  "chroma": 27.45,
+  "Lspan": 70.89,
+  "run1": 0.9765
+ },
+ {
+  "name": "home_ref_wardrobe",
+  "size": [
+   238,
+   279
+  ],
+  "colors": 23372,
+  "chroma": 36.4,
+  "Lspan": 42.78,
+  "run1": 0.9282
+ },
+ {
+  "name": "home_ref_yellow_cushion",
+  "size": [
+   84,
+   72
+  ],
+  "colors": 3853,
+  "chroma": 51.78,
+  "Lspan": 44.1,
+  "run1": 0.9742
+ }
+]

@@ -887,6 +887,8 @@ namespace StudentGrowth.Editor
             MapInteractionStateVisual stateVisual = root.AddComponent<MapInteractionStateVisual>();
             stateVisual.target = target;
             stateVisual.tintRenderers = new[] { renderer };
+            // The marker already signals interaction; keep the elder's own colours.
+            stateVisual.nearbyColor = stateVisual.idleColor;
             stateVisual.nearbyIndicator = CreateMarker("NearbyMarker", root.transform, assets.markerSprite, new Vector3(0f, 1.15f, 0f), new Color(1f, 0.92f, 0.35f, 0.95f), 2500, 0.5f);
             stateVisual.debugRange = CreateMarker("DebugRange", root.transform, assets.markerSprite, Vector3.zero, new Color(0.9f, 0.25f, 0.18f, 0.25f), 2490, target.interactionRange);
             stateVisual.nearbyIndicator.SetActive(false);

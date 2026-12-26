@@ -1,0 +1,1120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="170" result="Passed" total="170" passed="170" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.9900497">
+  <test-suite type="TestSuite" id="1000" name="ML-project" fullname="ML-project" runstate="Runnable" testcasecount="526" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.990050" total="170" passed="170" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1609" name="StudentGrowth.EditMode.Tests.dll" fullname="E:/大创项目/Library/ScriptAssemblies/StudentGrowth.EditMode.Tests.dll" runstate="Runnable" testcasecount="447" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.981961" total="170" passed="170" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="27064" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1610" name="StudentGrowth" fullname="StudentGrowth" runstate="Runnable" testcasecount="447" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.979471" total="170" passed="170" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1611" name="Tests" fullname="StudentGrowth.Tests" runstate="Runnable" testcasecount="447" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.976895" total="170" passed="170" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1109" name="BattleEngineTests" fullname="StudentGrowth.Tests.BattleEngineTests" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" testcasecount="35" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.099178" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1121" name="CapacityStopsOpeningDrawBeforeTakingOrShufflingCards" fullname="StudentGrowth.Tests.BattleEngineTests.CapacityStopsOpeningDrawBeforeTakingOrShufflingCards" methodname="CapacityStopsOpeningDrawBeforeTakingOrShufflingCards" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1985304280" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.026073" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1120" name="ChallengeRulesControlCapacityAndOverflow" fullname="StudentGrowth.Tests.BattleEngineTests.ChallengeRulesControlCapacityAndOverflow" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.009012" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1116" name="ChallengeRulesControlCapacityAndOverflow(Legacy,Legacy,12,120)" fullname="StudentGrowth.Tests.BattleEngineTests.ChallengeRulesControlCapacityAndOverflow(Legacy,Legacy,12,120)" methodname="ChallengeRulesControlCapacityAndOverflow" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="917264699" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.004703" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1117" name="ChallengeRulesControlCapacityAndOverflow(Legacy,Unified,12,120)" fullname="StudentGrowth.Tests.BattleEngineTests.ChallengeRulesControlCapacityAndOverflow(Legacy,Unified,12,120)" methodname="ChallengeRulesControlCapacityAndOverflow" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="791803601" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001233" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1118" name="ChallengeRulesControlCapacityAndOverflow(Unified,Legacy,10,100)" fullname="StudentGrowth.Tests.BattleEngineTests.ChallengeRulesControlCapacityAndOverflow(Unified,Legacy,10,100)" methodname="ChallengeRulesControlCapacityAndOverflow" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1191815345" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000691" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1119" name="ChallengeRulesControlCapacityAndOverflow(Unified,Unified,10,100)" fullname="StudentGrowth.Tests.BattleEngineTests.ChallengeRulesControlCapacityAndOverflow(Unified,Unified,10,100)" methodname="ChallengeRulesControlCapacityAndOverflow" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1923273514" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000664" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1136" name="DeathOutranksProgressAndStopsLaterEffects" fullname="StudentGrowth.Tests.BattleEngineTests.DeathOutranksProgressAndStopsLaterEffects" methodname="DeathOutranksProgressAndStopsLaterEffects" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1845809711" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002279" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1141" name="DifferentAssetsCannotShareDefinitionIdButRepeatedSameAssetIsValid" fullname="StudentGrowth.Tests.BattleEngineTests.DifferentAssetsCannotShareDefinitionIdButRepeatedSameAssetIsValid" methodname="DifferentAssetsCannotShareDefinitionIdButRepeatedSameAssetIsValid" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1816795648" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001452" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1112" name="DuplicateInstancesHaveIndependentCostsAndDefinitionsStayFrozen" fullname="StudentGrowth.Tests.BattleEngineTests.DuplicateInstancesHaveIndependentCostsAndDefinitionsStayFrozen" methodname="DuplicateInstancesHaveIndependentCostsAndDefinitionsStayFrozen" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="822563674" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003889" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1128" name="EtherealWinsOverRetainAndRetainedCostResets" fullname="StudentGrowth.Tests.BattleEngineTests.EtherealWinsOverRetainAndRetainedCostResets" methodname="EtherealWinsOverRetainAndRetainedCostResets" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1216887042" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003010" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1139" name="ExecutionExceptionFaultsAfterCostAndReturnsResolvingCard" fullname="StudentGrowth.Tests.BattleEngineTests.ExecutionExceptionFaultsAfterCostAndReturnsResolvingCard" methodname="ExecutionExceptionFaultsAfterCostAndReturnsResolvingCard" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="742506133" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002624" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1140" name="InvalidContentReportsFieldsBeforeEngineStarts" fullname="StudentGrowth.Tests.BattleEngineTests.InvalidContentReportsFieldsBeforeEngineStarts" methodname="InvalidContentReportsFieldsBeforeEngineStarts" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1086592229" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001886" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1110" name="InvalidRequestsAreZeroMutation" fullname="StudentGrowth.Tests.BattleEngineTests.InvalidRequestsAreZeroMutation" methodname="InvalidRequestsAreZeroMutation" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1380820126" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001272" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1111" name="InvalidTargetDoesNotSpendOrAdvanceRandom" fullname="StudentGrowth.Tests.BattleEngineTests.InvalidTargetDoesNotSpendOrAdvanceRandom" methodname="InvalidTargetDoesNotSpendOrAdvanceRandom" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="391555159" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000844" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1135" name="LastTurnAllowsCardVictoryButEndTurnSkipsEnemy" fullname="StudentGrowth.Tests.BattleEngineTests.LastTurnAllowsCardVictoryButEndTurnSkipsEnemy" methodname="LastTurnAllowsCardVictoryButEndTurnSkipsEnemy" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1020699098" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001087" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1133" name="LegacyDefaultDamageAndCopiedIntentArePreserved" fullname="StudentGrowth.Tests.BattleEngineTests.LegacyDefaultDamageAndCopiedIntentArePreserved" methodname="LegacyDefaultDamageAndCopiedIntentArePreserved" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1159347104" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003273" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1131" name="LegacyEnergyAndAssociatedCapsStayIsolatedAndOrdered" fullname="StudentGrowth.Tests.BattleEngineTests.LegacyEnergyAndAssociatedCapsStayIsolatedAndOrdered" methodname="LegacyEnergyAndAssociatedCapsStayIsolatedAndOrdered" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="2127959232" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001776" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1147" name="LegacyEntryCannotAccidentallyInterpretNewRulesOrSchema" fullname="StudentGrowth.Tests.BattleEngineTests.LegacyEntryCannotAccidentallyInterpretNewRulesOrSchema" methodname="LegacyEntryCannotAccidentallyInterpretNewRulesOrSchema" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="516185569" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001749" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1129" name="LegacyScalarsAreNotAppliedTwiceAndRestBlockIsExplicit" fullname="StudentGrowth.Tests.BattleEngineTests.LegacyScalarsAreNotAppliedTwiceAndRestBlockIsExplicit" methodname="LegacyScalarsAreNotAppliedTwiceAndRestBlockIsExplicit" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1736794190" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000953" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1142" name="LoopIntentsNeedEntriesAndByTurnNeedsFallback" fullname="StudentGrowth.Tests.BattleEngineTests.LoopIntentsNeedEntriesAndByTurnNeedsFallback" methodname="LoopIntentsNeedEntriesAndByTurnNeedsFallback" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="2051860690" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001132" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1146" name="LoopIntentsSelectOrderedActionsWithoutRandomUse" fullname="StudentGrowth.Tests.BattleEngineTests.LoopIntentsSelectOrderedActionsWithoutRandomUse" methodname="LoopIntentsSelectOrderedActionsWithoutRandomUse" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="601824625" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001430" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1127" name="MixedSchemasUseFrozenChallengeRules" fullname="StudentGrowth.Tests.BattleEngineTests.MixedSchemasUseFrozenChallengeRules" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003274" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1125" name="MixedSchemasUseFrozenChallengeRules(Legacy,12,120)" fullname="StudentGrowth.Tests.BattleEngineTests.MixedSchemasUseFrozenChallengeRules(Legacy,12,120)" methodname="MixedSchemasUseFrozenChallengeRules" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1273425742" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001811" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1126" name="MixedSchemasUseFrozenChallengeRules(Unified,10,100)" fullname="StudentGrowth.Tests.BattleEngineTests.MixedSchemasUseFrozenChallengeRules(Unified,10,100)" methodname="MixedSchemasUseFrozenChallengeRules" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1208979773" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001098" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1134" name="MultiHitDamageUsesRemainingBlockPerHit" fullname="StudentGrowth.Tests.BattleEngineTests.MultiHitDamageUsesRemainingBlockPerHit" methodname="MultiHitDamageUsesRemainingBlockPerHit" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="396854940" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000903" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1144" name="OpeningItemsUseTheirTimingAndRecordIsolatedSource" fullname="StudentGrowth.Tests.BattleEngineTests.OpeningItemsUseTheirTimingAndRecordIsolatedSource" methodname="OpeningItemsUseTheirTimingAndRecordIsolatedSource" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1928763329" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002270" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1124" name="OpeningVictoryRespectsChallengeOrder" fullname="StudentGrowth.Tests.BattleEngineTests.OpeningVictoryRespectsChallengeOrder" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002069" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1122" name="OpeningVictoryRespectsChallengeOrder(Legacy,0)" fullname="StudentGrowth.Tests.BattleEngineTests.OpeningVictoryRespectsChallengeOrder(Legacy,0)" methodname="OpeningVictoryRespectsChallengeOrder" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="648261857" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001024" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1123" name="OpeningVictoryRespectsChallengeOrder(Unified,5)" fullname="StudentGrowth.Tests.BattleEngineTests.OpeningVictoryRespectsChallengeOrder(Unified,5)" methodname="OpeningVictoryRespectsChallengeOrder" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="751726301" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000692" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1145" name="PreviewAndExecutionReportSameActualCapacityAndClamping" fullname="StudentGrowth.Tests.BattleEngineTests.PreviewAndExecutionReportSameActualCapacityAndClamping" methodname="PreviewAndExecutionReportSameActualCapacityAndClamping" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="298977947" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001290" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1138" name="PreviewsDoNotChangeReplayOrRandomPosition" fullname="StudentGrowth.Tests.BattleEngineTests.PreviewsDoNotChangeReplayOrRandomPosition" methodname="PreviewsDoNotChangeReplayOrRandomPosition" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1672473491" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002537" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1137" name="ProgressReachedMidCardStillExecutesRemainingEffects" fullname="StudentGrowth.Tests.BattleEngineTests.ProgressReachedMidCardStillExecutesRemainingEffects" methodname="ProgressReachedMidCardStillExecutesRemainingEffects" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1555193448" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001489" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1113" name="RepeatedPlayAndEndTurnCannotExecuteTwice" fullname="StudentGrowth.Tests.BattleEngineTests.RepeatedPlayAndEndTurnCannotExecuteTwice" methodname="RepeatedPlayAndEndTurnCannotExecuteTwice" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="109365409" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001152" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1115" name="ReshuffleExcludesResolvingAndExhaust" fullname="StudentGrowth.Tests.BattleEngineTests.ReshuffleExcludesResolvingAndExhaust" methodname="ReshuffleExcludesResolvingAndExhaust" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1485199339" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001372" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1114" name="ResolvingCardNeverDrawsItself" fullname="StudentGrowth.Tests.BattleEngineTests.ResolvingCardNeverDrawsItself" methodname="ResolvingCardNeverDrawsItself" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1495193938" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000884" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1143" name="ResultAndSnapshotCannotMutateEngine" fullname="StudentGrowth.Tests.BattleEngineTests.ResultAndSnapshotCannotMutateEngine" methodname="ResultAndSnapshotCannotMutateEngine" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="2100344193" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003061" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1130" name="UnifiedSelfDoesNotGainImplicitBlock" fullname="StudentGrowth.Tests.BattleEngineTests.UnifiedSelfDoesNotGainImplicitBlock" methodname="UnifiedSelfDoesNotGainImplicitBlock" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="2125588706" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000999" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1132" name="UnifiedWaitDoesNotUseLegacyDefaultDamage" fullname="StudentGrowth.Tests.BattleEngineTests.UnifiedWaitDoesNotUseLegacyDefaultDamage" methodname="UnifiedWaitDoesNotUseLegacyDefaultDamage" classname="StudentGrowth.Tests.BattleEngineTests" runstate="Runnable" seed="1300901333" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000739" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1148" name="BattleP1Tests" fullname="StudentGrowth.Tests.BattleP1Tests" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.024372" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1157" name="FaultedRewardCannotBeReplayed" fullname="StudentGrowth.Tests.BattleP1Tests.FaultedRewardCannotBeReplayed" methodname="FaultedRewardCannotBeReplayed" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1464067643" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.005258" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1156" name="FinalTurnFailsWithoutEnemyAttack" fullname="StudentGrowth.Tests.BattleP1Tests.FinalTurnFailsWithoutEnemyAttack" methodname="FinalTurnFailsWithoutEnemyAttack" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1607944883" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000822" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1153" name="IllegalPlayAndInvalidStartDoNotSpendOrMoveCards" fullname="StudentGrowth.Tests.BattleP1Tests.IllegalPlayAndInvalidStartDoNotSpendOrMoveCards" methodname="IllegalPlayAndInvalidStartDoNotSpendOrMoveCards" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1928573923" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001522" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1152" name="IntentSnapshotUsesCurrentTurnAndAllLegacyEffects" fullname="StudentGrowth.Tests.BattleP1Tests.IntentSnapshotUsesCurrentTurnAndAllLegacyEffects" methodname="IntentSnapshotUsesCurrentTurnAndAllLegacyEffects" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1694145375" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001893" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1155" name="LegacyDrawHasNoTenCardCapAndProgressCanOverflow" fullname="StudentGrowth.Tests.BattleP1Tests.LegacyDrawHasNoTenCardCapAndProgressCanOverflow" methodname="LegacyDrawHasNoTenCardCapAndProgressCanOverflow" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="532607366" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001558" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1150" name="NormalChallengeDoesNotCompleteCurrentStage" fullname="StudentGrowth.Tests.BattleP1Tests.NormalChallengeDoesNotCompleteCurrentStage" methodname="NormalChallengeDoesNotCompleteCurrentStage" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1276326537" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003994" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1158" name="OldBattleRecordCannotSettleNewAttempt" fullname="StudentGrowth.Tests.BattleP1Tests.OldBattleRecordCannotSettleNewAttempt" methodname="OldBattleRecordCannotSettleNewAttempt" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="910487668" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000739" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1151" name="OpeningPassiveCompletesWithoutPlayerInput" fullname="StudentGrowth.Tests.BattleP1Tests.OpeningPassiveCompletesWithoutPlayerInput" methodname="OpeningPassiveCompletesWithoutPlayerInput" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1936295385" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001221" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1160" name="PartiallyAppliedResultCannotBeSaved" fullname="StudentGrowth.Tests.BattleP1Tests.PartiallyAppliedResultCannotBeSaved" methodname="PartiallyAppliedResultCannotBeSaved" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1232601971" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001710" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1149" name="RepeatedResultAndStageCallsAwardChallengeAndStageOnce" fullname="StudentGrowth.Tests.BattleP1Tests.RepeatedResultAndStageCallsAwardChallengeAndStageOnce" methodname="RepeatedResultAndStageCallsAwardChallengeAndStageOnce" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1372690591" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001451" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1161" name="SeparateResultViewsShareOneReturnRequest" fullname="StudentGrowth.Tests.BattleP1Tests.SeparateResultViewsShareOneReturnRequest" methodname="SeparateResultViewsShareOneReturnRequest" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="2083939512" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000606" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1159" name="StaleControllerCannotSpendOrEndNewBattle" fullname="StudentGrowth.Tests.BattleP1Tests.StaleControllerCannotSpendOrEndNewBattle" methodname="StaleControllerCannotSpendOrEndNewBattle" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="1332090081" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001115" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1154" name="UnsupportedNewEffectsAreBlockedWithFieldLocation" fullname="StudentGrowth.Tests.BattleP1Tests.UnsupportedNewEffectsAreBlockedWithFieldLocation" methodname="UnsupportedNewEffectsAreBlockedWithFieldLocation" classname="StudentGrowth.Tests.BattleP1Tests" runstate="Runnable" seed="426490269" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000561" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1162" name="BattleP3Tests" fullname="StudentGrowth.Tests.BattleP3Tests" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.090138" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1178" name="CheckpointRestoresDictionariesListsTimeAndSamePlayer" fullname="StudentGrowth.Tests.BattleP3Tests.CheckpointRestoresDictionariesListsTimeAndSamePlayer" methodname="CheckpointRestoresDictionariesListsTimeAndSamePlayer" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="142393273" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003697" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1192" name="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome" fullname="StudentGrowth.Tests.BattleP3Tests.ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.030421" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1189" name="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(False,20,5)" fullname="StudentGrowth.Tests.BattleP3Tests.ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(False,20,5)" methodname="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1808284804" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.016089" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1190" name="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(False,98,2)" fullname="StudentGrowth.Tests.BattleP3Tests.ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(False,98,2)" methodname="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="669863438" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.007146" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1191" name="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(True,20,0)" fullname="StudentGrowth.Tests.BattleP3Tests.ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome(True,20,0)" methodname="ClassroomQuizAdvancesAndReceiptShowsTheAppliedOutcome" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1210623966" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.006629" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1163" name="CombinedCapAndEnergyAreCommittedWithoutIntermediateClamp" fullname="StudentGrowth.Tests.BattleP3Tests.CombinedCapAndEnergyAreCommittedWithoutIntermediateClamp" methodname="CombinedCapAndEnergyAreCommittedWithoutIntermediateClamp" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="2004801484" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001435" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1165" name="ExternalMutationRejectsWholeCommit" fullname="StudentGrowth.Tests.BattleP3Tests.ExternalMutationRejectsWholeCommit" methodname="ExternalMutationRejectsWholeCommit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1820527864" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001134" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1169" name="FinalBossLossCanRetryAndWinWithoutLosingCompletionKey" fullname="StudentGrowth.Tests.BattleP3Tests.FinalBossLossCanRetryAndWinWithoutLosingCompletionKey" methodname="FinalBossLossCanRetryAndWinWithoutLosingCompletionKey" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="474155338" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001877" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1177" name="FixedRewardTimingIsExplicit" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.010651" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1170" name="FixedRewardTimingIsExplicit(Participation,True,5)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Participation,True,5)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1581832474" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002058" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1171" name="FixedRewardTimingIsExplicit(Participation,False,5)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Participation,False,5)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1840646068" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1172" name="FixedRewardTimingIsExplicit(Victory,False,0)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Victory,False,0)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="798145734" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001158" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1173" name="FixedRewardTimingIsExplicit(Victory,True,5)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Victory,True,5)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="526307779" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001237" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1174" name="FixedRewardTimingIsExplicit(Failure,True,0)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Failure,True,0)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1357718525" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001486" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1175" name="FixedRewardTimingIsExplicit(Failure,False,5)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Failure,False,5)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1079322134" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001314" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1176" name="FixedRewardTimingIsExplicit(Stage,True,0)" fullname="StudentGrowth.Tests.BattleP3Tests.FixedRewardTimingIsExplicit(Stage,True,0)" methodname="FixedRewardTimingIsExplicit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="507901602" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1193" name="LastPracticeReturnsToMapWhenTheSameStoryBlocksDirectChallenge" fullname="StudentGrowth.Tests.BattleP3Tests.LastPracticeReturnsToMapWhenTheSameStoryBlocksDirectChallenge" methodname="LastPracticeReturnsToMapWhenTheSameStoryBlocksDirectChallenge" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="478452562" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.011364" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1186" name="LegacyCompletionCannotAwardAnEngineOwnedBattle" fullname="StudentGrowth.Tests.BattleP3Tests.LegacyCompletionCannotAwardAnEngineOwnedBattle" methodname="LegacyCompletionCannotAwardAnEngineOwnedBattle" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1816762750" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001430" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1185" name="LoanDeckIsUsedWithoutChangingPermanentOwnershipAndInvalidLoanCostsNothing" fullname="StudentGrowth.Tests.BattleP3Tests.LoanDeckIsUsedWithoutChangingPermanentOwnershipAndInvalidLoanCostsNothing" methodname="LoanDeckIsUsedWithoutChangingPermanentOwnershipAndInvalidLoanCostsNothing" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="124226369" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003644" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1194" name="MixedParticipationAndVictoryRewardsAreAppliedPerEntry" fullname="StudentGrowth.Tests.BattleP3Tests.MixedParticipationAndVictoryRewardsAreAppliedPerEntry" methodname="MixedParticipationAndVictoryRewardsAreAppliedPerEntry" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="2093866045" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002068" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1187" name="NotificationFailureDoesNotRollbackOrRepeatAwards" fullname="StudentGrowth.Tests.BattleP3Tests.NotificationFailureDoesNotRollbackOrRepeatAwards" methodname="NotificationFailureDoesNotRollbackOrRepeatAwards" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1481798772" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003267" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Battle committed; notification failed: System.Exception: notification probe
+  at StudentGrowth.Tests.BattleP3Tests+<>c.<NotificationFailureDoesNotRollbackOrRepeatAwards>b__26_0 (StudentGrowth.BattleResultRecord _) [0x00000] in E:\大创项目\Assets\Tests\EditMode\BattleP3Tests.cs:151 
+  at StudentGrowth.BattleResultConsumer.CompleteEngine (StudentGrowth.BattleResultRecord record, StudentGrowth.EngineBattleResult result, StudentGrowth.BattleCheckpoint baseline, StudentGrowth.ActivityData activity) [0x00231] in E:\大创项目\Assets\Scripts\StudentGrowth\Battle\BattleResultConsumer.cs:74 
+]]></output>
+            </test-case>
+            <test-case id="1184" name="OldSessionCannotCommit" fullname="StudentGrowth.Tests.BattleP3Tests.OldSessionCannotCommit" methodname="OldSessionCannotCommit" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="563260422" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001700" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1168" name="OrdinaryOutcomeNeverAdvancesStage" fullname="StudentGrowth.Tests.BattleP3Tests.OrdinaryOutcomeNeverAdvancesStage" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003482" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1166" name="OrdinaryOutcomeNeverAdvancesStage(True)" fullname="StudentGrowth.Tests.BattleP3Tests.OrdinaryOutcomeNeverAdvancesStage(True)" methodname="OrdinaryOutcomeNeverAdvancesStage" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="1335466624" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002066" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1167" name="OrdinaryOutcomeNeverAdvancesStage(False)" fullname="StudentGrowth.Tests.BattleP3Tests.OrdinaryOutcomeNeverAdvancesStage(False)" methodname="OrdinaryOutcomeNeverAdvancesStage" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="975434767" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001046" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1164" name="PartialCommitRollsBackThenRetriesFrozenRewardPlanExactlyOnce" fullname="StudentGrowth.Tests.BattleP3Tests.PartialCommitRollsBackThenRetriesFrozenRewardPlanExactlyOnce" methodname="PartialCommitRollsBackThenRetriesFrozenRewardPlanExactlyOnce" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="756590860" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001842" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1188" name="StageTransitionAndEntryRewardsRollbackTogetherAndStayFrozen" fullname="StudentGrowth.Tests.BattleP3Tests.StageTransitionAndEntryRewardsRollbackTogetherAndStayFrozen" methodname="StageTransitionAndEntryRewardsRollbackTogetherAndStayFrozen" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="618767649" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002414" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1183" name="StartupFailureRestoresCostAndPendingEvents" fullname="StudentGrowth.Tests.BattleP3Tests.StartupFailureRestoresCostAndPendingEvents" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.006185" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1180" name="StartupFailureRestoresCostAndPendingEvents(&quot;Prepared&quot;)" fullname="StudentGrowth.Tests.BattleP3Tests.StartupFailureRestoresCostAndPendingEvents(&quot;Prepared&quot;)" methodname="StartupFailureRestoresCostAndPendingEvents" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="855704631" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002328" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1181" name="StartupFailureRestoresCostAndPendingEvents(&quot;CostConsumed&quot;)" fullname="StudentGrowth.Tests.BattleP3Tests.StartupFailureRestoresCostAndPendingEvents(&quot;CostConsumed&quot;)" methodname="StartupFailureRestoresCostAndPendingEvents" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="164931911" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001642" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1182" name="StartupFailureRestoresCostAndPendingEvents(&quot;ViewReady&quot;)" fullname="StudentGrowth.Tests.BattleP3Tests.StartupFailureRestoresCostAndPendingEvents(&quot;ViewReady&quot;)" methodname="StartupFailureRestoresCostAndPendingEvents" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="788861728" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001672" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1179" name="TimeNotificationsAreDiscardedAndNextActionIsClean" fullname="StudentGrowth.Tests.BattleP3Tests.TimeNotificationsAreDiscardedAndNextActionIsClean" methodname="TimeNotificationsAreDiscardedAndNextActionIsClean" classname="StudentGrowth.Tests.BattleP3Tests" runstate="Runnable" seed="294917385" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000800" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1195" name="BattleP4Tests" fullname="StudentGrowth.Tests.BattleP4Tests" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.043029" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1203" name="EachProgressEffectGetsFocusAndSequentialStatusChangesArePreviewed" fullname="StudentGrowth.Tests.BattleP4Tests.EachProgressEffectGetsFocusAndSequentialStatusChangesArePreviewed" methodname="EachProgressEffectGetsFocusAndSequentialStatusChangesArePreviewed" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="620298739" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.005708" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1200" name="ExpiredStrongDebuffDoesNotPolluteLaterWeakerApplication" fullname="StudentGrowth.Tests.BattleP4Tests.ExpiredStrongDebuffDoesNotPolluteLaterWeakerApplication" methodname="ExpiredStrongDebuffDoesNotPolluteLaterWeakerApplication" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="266191747" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002120" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1210" name="FinalTurnSkipsEnemyAndClearsBattleStatuses" fullname="StudentGrowth.Tests.BattleP4Tests.FinalTurnSkipsEnemyAndClearsBattleStatuses" methodname="FinalTurnSkipsEnemyAndClearsBattleStatuses" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="2046442726" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001192" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1198" name="FocusStacksToFrozenChallengeCap" fullname="StudentGrowth.Tests.BattleP4Tests.FocusStacksToFrozenChallengeCap" methodname="FocusStacksToFrozenChallengeCap" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1170768083" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000996" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1206" name="IntentPreviewsSequentialDamageAfterBlockAndStatusWithoutSelectingAgain" fullname="StudentGrowth.Tests.BattleP4Tests.IntentPreviewsSequentialDamageAfterBlockAndStatusWithoutSelectingAgain" methodname="IntentPreviewsSequentialDamageAfterBlockAndStatusWithoutSelectingAgain" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="651681268" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002362" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1217" name="InvalidDebuffConfigurationBlockedBeforeBattle" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidDebuffConfigurationBlockedBeforeBattle" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003148" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1213" name="InvalidDebuffConfigurationBlockedBeforeBattle(-1,1)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidDebuffConfigurationBlockedBeforeBattle(-1,1)" methodname="InvalidDebuffConfigurationBlockedBeforeBattle" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1395533726" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000885" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1214" name="InvalidDebuffConfigurationBlockedBeforeBattle(10001,1)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidDebuffConfigurationBlockedBeforeBattle(10001,1)" methodname="InvalidDebuffConfigurationBlockedBeforeBattle" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1973187160" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000577" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1215" name="InvalidDebuffConfigurationBlockedBeforeBattle(5000,0)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidDebuffConfigurationBlockedBeforeBattle(5000,0)" methodname="InvalidDebuffConfigurationBlockedBeforeBattle" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1370940945" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000584" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1216" name="InvalidDebuffConfigurationBlockedBeforeBattle(5000,100)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidDebuffConfigurationBlockedBeforeBattle(5000,100)" methodname="InvalidDebuffConfigurationBlockedBeforeBattle" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="452455136" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000549" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1220" name="InvalidFocusCapBlocked" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidFocusCapBlocked" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002065" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1218" name="InvalidFocusCapBlocked(0)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidFocusCapBlocked(0)" methodname="InvalidFocusCapBlocked" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1580210292" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000822" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1219" name="InvalidFocusCapBlocked(10001)" fullname="StudentGrowth.Tests.BattleP4Tests.InvalidFocusCapBlocked(10001)" methodname="InvalidFocusCapBlocked" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="467596746" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000926" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1212" name="LegacyIntentCopyPreservesExplicitDuration" fullname="StudentGrowth.Tests.BattleP4Tests.LegacyIntentCopyPreservesExplicitDuration" methodname="LegacyIntentCopyPreservesExplicitDuration" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1613495794" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001481" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1202" name="NonStudyProgressAndSignedLegacyLossKeepTheirSemantics" fullname="StudentGrowth.Tests.BattleP4Tests.NonStudyProgressAndSignedLegacyLossKeepTheirSemantics" methodname="NonStudyProgressAndSignedLegacyLossKeepTheirSemantics" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1873998781" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001638" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1211" name="OpeningTimedStatusCountsCurrentPlayerTurn" fullname="StudentGrowth.Tests.BattleP4Tests.OpeningTimedStatusCountsCurrentPlayerTurn" methodname="OpeningTimedStatusCountsCurrentPlayerTurn" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1712531882" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000991" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1205" name="RepeatedPreviewsNeverAdvanceRandomOrChangeStatusAndIntent" fullname="StudentGrowth.Tests.BattleP4Tests.RepeatedPreviewsNeverAdvanceRandomOrChangeStatusAndIntent" methodname="RepeatedPreviewsNeverAdvanceRandomOrChangeStatusAndIntent" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1568486568" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002181" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1209" name="StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules" fullname="StudentGrowth.Tests.BattleP4Tests.StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003149" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1207" name="StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules(Legacy)" fullname="StudentGrowth.Tests.BattleP4Tests.StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules(Legacy)" methodname="StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1837554935" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001821" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1208" name="StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules(Unified)" fullname="StudentGrowth.Tests.BattleP4Tests.StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules(Unified)" methodname="StatusCardsWorkWithBothChallengeVersionsWithoutChangingRules" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="31472757" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000927" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1223" name="StrategyAssetsCompileAndBindAllSixArtworks" fullname="StudentGrowth.Tests.BattleP4Tests.StrategyAssetsCompileAndBindAllSixArtworks" methodname="StrategyAssetsCompileAndBindAllSixArtworks" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1075367896" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002646" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1199" name="StrongerIntensityAndLaterExpiryStackIndependently" fullname="StudentGrowth.Tests.BattleP4Tests.StrongerIntensityAndLaterExpiryStackIndependently" methodname="StrongerIntensityAndLaterExpiryStackIndependently" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="888492798" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002591" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1196" name="T35_EnemyOneTurnStatusCoversNextActionThenExpires" fullname="StudentGrowth.Tests.BattleP4Tests.T35_EnemyOneTurnStatusCoversNextActionThenExpires" methodname="T35_EnemyOneTurnStatusCoversNextActionThenExpires" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1201067595" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001141" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1197" name="T36_FocusThenMultiplierThenFloorMatchesExampleC" fullname="StudentGrowth.Tests.BattleP4Tests.T36_FocusThenMultiplierThenFloorMatchesExampleC" methodname="T36_FocusThenMultiplierThenFloorMatchesExampleC" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1625030701" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001139" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1204" name="UnaffordableCardStillShowsDynamicPreviewButCannotMutate" fullname="StudentGrowth.Tests.BattleP4Tests.UnaffordableCardStillShowsDynamicPreviewButCannotMutate" methodname="UnaffordableCardStillShowsDynamicPreviewButCannotMutate" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1715234515" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001135" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1221" name="UnsupportedHookEffectRemainsBlocked" fullname="StudentGrowth.Tests.BattleP4Tests.UnsupportedHookEffectRemainsBlocked" methodname="UnsupportedHookEffectRemainsBlocked" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1194124673" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000722" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1201" name="WeakDefenseOnlyModifiesCardBlockAndKeepsSeparateDuration" fullname="StudentGrowth.Tests.BattleP4Tests.WeakDefenseOnlyModifiesCardBlockAndKeepsSeparateDuration" methodname="WeakDefenseOnlyModifiesCardBlockAndKeepsSeparateDuration" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1643368512" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001722" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1222" name="WideArithmeticAndZeroMultiplierAreExact" fullname="StudentGrowth.Tests.BattleP4Tests.WideArithmeticAndZeroMultiplierAreExact" methodname="WideArithmeticAndZeroMultiplierAreExact" classname="StudentGrowth.Tests.BattleP4Tests" runstate="Runnable" seed="1184502207" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001605" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1242" name="CardEffectResolverTests" fullname="StudentGrowth.Tests.CardEffectResolverTests" classname="StudentGrowth.Tests.CardEffectResolverTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002515" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1245" name="DrawCardsEffectUsesDeckController" fullname="StudentGrowth.Tests.CardEffectResolverTests.DrawCardsEffectUsesDeckController" methodname="DrawCardsEffectUsesDeckController" classname="StudentGrowth.Tests.CardEffectResolverTests" runstate="Runnable" seed="851523387" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001128" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1244" name="RestCardCanRestoreEnergyAndReducePressure" fullname="StudentGrowth.Tests.CardEffectResolverTests.RestCardCanRestoreEnergyAndReducePressure" methodname="RestCardCanRestoreEnergyAndReducePressure" classname="StudentGrowth.Tests.CardEffectResolverTests" runstate="Runnable" seed="318835099" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000472" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1243" name="StudyCardAddsChallengeProgress" fullname="StudentGrowth.Tests.CardEffectResolverTests.StudyCardAddsChallengeProgress" methodname="StudyCardAddsChallengeProgress" classname="StudentGrowth.Tests.CardEffectResolverTests" runstate="Runnable" seed="1256243273" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000402" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1246" name="ChallengeControllerTests" fullname="StudentGrowth.Tests.ChallengeControllerTests" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.004693" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1250" name="BossChallengeAppliesClearRewardsOnSuccess" fullname="StudentGrowth.Tests.ChallengeControllerTests.BossChallengeAppliesClearRewardsOnSuccess" methodname="BossChallengeAppliesClearRewardsOnSuccess" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" seed="1161656297" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001248" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1251" name="BossChallengeAppliesFailureRewardsOnFailure" fullname="StudentGrowth.Tests.ChallengeControllerTests.BossChallengeAppliesFailureRewardsOnFailure" methodname="BossChallengeAppliesFailureRewardsOnFailure" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" seed="660550067" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000646" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1249" name="MaxTurnsEndsChallengeAsFailureWhenTargetNotReached" fullname="StudentGrowth.Tests.ChallengeControllerTests.MaxTurnsEndsChallengeAsFailureWhenTargetNotReached" methodname="MaxTurnsEndsChallengeAsFailureWhenTargetNotReached" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" seed="1794767160" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000455" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1247" name="PlayingProgressCardAddsChallengeProgress" fullname="StudentGrowth.Tests.ChallengeControllerTests.PlayingProgressCardAddsChallengeProgress" methodname="PlayingProgressCardAddsChallengeProgress" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" seed="342401836" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000830" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1248" name="ReachingTargetProgressCompletesChallengeSuccessfully" fullname="StudentGrowth.Tests.ChallengeControllerTests.ReachingTargetProgressCompletesChallengeSuccessfully" methodname="ReachingTargetProgressCompletesChallengeSuccessfully" classname="StudentGrowth.Tests.ChallengeControllerTests" runstate="Runnable" seed="694021650" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000767" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1257" name="DeckControllerTests" fullname="StudentGrowth.Tests.DeckControllerTests" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.004388" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1259" name="DrawCardsMovesCardsFromDrawPileToHand" fullname="StudentGrowth.Tests.DeckControllerTests.DrawCardsMovesCardsFromDrawPileToHand" methodname="DrawCardsMovesCardsFromDrawPileToHand" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" seed="1655013696" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000708" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1258" name="InitializeBattleDeckKeepsMasterDeck" fullname="StudentGrowth.Tests.DeckControllerTests.InitializeBattleDeckKeepsMasterDeck" methodname="InitializeBattleDeckKeepsMasterDeck" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" seed="1852742294" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000803" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1261" name="PlayExhaustCardMovesItToExhaustPile" fullname="StudentGrowth.Tests.DeckControllerTests.PlayExhaustCardMovesItToExhaustPile" methodname="PlayExhaustCardMovesItToExhaustPile" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" seed="2093069861" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000528" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1262" name="PlayNonExhaustCardMovesItToDiscardPile" fullname="StudentGrowth.Tests.DeckControllerTests.PlayNonExhaustCardMovesItToDiscardPile" methodname="PlayNonExhaustCardMovesItToDiscardPile" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" seed="688231406" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000890" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1260" name="ReshuffleDiscardIntoDrawPileMovesDiscardedCards" fullname="StudentGrowth.Tests.DeckControllerTests.ReshuffleDiscardIntoDrawPileMovesDiscardedCards" methodname="ReshuffleDiscardIntoDrawPileMovesDiscardedCards" classname="StudentGrowth.Tests.DeckControllerTests" runstate="Runnable" seed="729403451" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000684" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1341" name="LocationActionExecutorTests" fullname="StudentGrowth.Tests.LocationActionExecutorTests" classname="StudentGrowth.Tests.LocationActionExecutorTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.009316" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1342" name="LocationActionExecutor_LegacyAndMapSource_ProduceSameResult" fullname="StudentGrowth.Tests.LocationActionExecutorTests.LocationActionExecutor_LegacyAndMapSource_ProduceSameResult" methodname="LocationActionExecutor_LegacyAndMapSource_ProduceSameResult" classname="StudentGrowth.Tests.LocationActionExecutorTests" runstate="Runnable" seed="324364346" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.006156" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1343" name="LocationActionExecutor_MapInteraction_ConsumesTimeOnce" fullname="StudentGrowth.Tests.LocationActionExecutorTests.LocationActionExecutor_MapInteraction_ConsumesTimeOnce" methodname="LocationActionExecutor_MapInteraction_ConsumesTimeOnce" classname="StudentGrowth.Tests.LocationActionExecutorTests" runstate="Runnable" seed="936958710" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001124" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1344" name="MapInteractionController_ReturnToMainUi_DoesNotResetSession" fullname="StudentGrowth.Tests.LocationActionExecutorTests.MapInteractionController_ReturnToMainUi_DoesNotResetSession" methodname="MapInteractionController_ReturnToMainUi_DoesNotResetSession" classname="StudentGrowth.Tests.LocationActionExecutorTests" runstate="Runnable" seed="142307501" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.001328" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1397" name="MapTaskJournalTests" fullname="StudentGrowth.Tests.MapTaskJournalTests" classname="StudentGrowth.Tests.MapTaskJournalTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.063017" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1400" name="JournalControlsPassTheThemeAudit" fullname="StudentGrowth.Tests.MapTaskJournalTests.JournalControlsPassTheThemeAudit" methodname="JournalControlsPassTheThemeAudit" classname="StudentGrowth.Tests.MapTaskJournalTests" runstate="Runnable" seed="868974777" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.025127" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1399" name="JournalDoesNotOpenWhenAnotherViewOwnsInput" fullname="StudentGrowth.Tests.MapTaskJournalTests.JournalDoesNotOpenWhenAnotherViewOwnsInput" methodname="JournalDoesNotOpenWhenAnotherViewOwnsInput" classname="StudentGrowth.Tests.MapTaskJournalTests" runstate="Runnable" seed="1697231618" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.005254" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1398" name="OpeningJournalOwnsInputUntilReturnToMap" fullname="StudentGrowth.Tests.MapTaskJournalTests.OpeningJournalOwnsInputUntilReturnToMap" methodname="OpeningJournalOwnsInputUntilReturnToMap" classname="StudentGrowth.Tests.MapTaskJournalTests" runstate="Runnable" seed="219658703" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.008070" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1401" name="TaskCardAndJournalUseTheSamePhaseAndChallengeProgress" fullname="StudentGrowth.Tests.MapTaskJournalTests.TaskCardAndJournalUseTheSamePhaseAndChallengeProgress" methodname="TaskCardAndJournalUseTheSamePhaseAndChallengeProgress" classname="StudentGrowth.Tests.MapTaskJournalTests" runstate="Runnable" seed="1772151533" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.023630" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1415" name="PauseSaveTests" fullname="StudentGrowth.Tests.PauseSaveTests" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.379779" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1428" name="AchievementOfflineIsDiagnosticAndDoesNotBlockRestoredGame" fullname="StudentGrowth.Tests.PauseSaveTests.AchievementOfflineIsDiagnosticAndDoesNotBlockRestoredGame" methodname="AchievementOfflineIsDiagnosticAndDoesNotBlockRestoredGame" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1875519260" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.075109" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1429" name="AchievementSyncOnlyIssuesMissingAwardsAndIsIdempotent" fullname="StudentGrowth.Tests.PauseSaveTests.AchievementSyncOnlyIssuesMissingAwardsAndIsIdempotent" methodname="AchievementSyncOnlyIssuesMissingAwardsAndIsIdempotent" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1051164704" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.000811" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1422" name="AuthoredAssetsWithDuplicateBusinessIdsRestoreExactDefinition" fullname="StudentGrowth.Tests.PauseSaveTests.AuthoredAssetsWithDuplicateBusinessIdsRestoreExactDefinition" methodname="AuthoredAssetsWithDuplicateBusinessIdsRestoreExactDefinition" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="523935806" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.003359" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1417" name="AutomaticSlotCannotBeManuallyOverwritten" fullname="StudentGrowth.Tests.PauseSaveTests.AutomaticSlotCannotBeManuallyOverwritten" methodname="AutomaticSlotCannotBeManuallyOverwritten" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="2342458" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.047819" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1426" name="CorruptOrMissingThumbnailReturnsCachedPlaceholder" fullname="StudentGrowth.Tests.PauseSaveTests.CorruptOrMissingThumbnailReturnsCachedPlaceholder" methodname="CorruptOrMissingThumbnailReturnsCachedPlaceholder" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="784080165" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.002301" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1423" name="FailedLoadNeverCallsGameFlowAndSuccessfulLoadDoes" fullname="StudentGrowth.Tests.PauseSaveTests.FailedLoadNeverCallsGameFlowAndSuccessfulLoadDoes" methodname="FailedLoadNeverCallsGameFlowAndSuccessfulLoadDoes" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1628921853" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:08Z" duration="0.041713" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1424" name="InterruptedGenerationDoesNotReplaceVisibleSave" fullname="StudentGrowth.Tests.PauseSaveTests.InterruptedGenerationDoesNotReplaceVisibleSave" methodname="InterruptedGenerationDoesNotReplaceVisibleSave" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1483018276" result="Passed" start-time="2026-12-05 08:25:08Z" end-time="2026-12-05 08:25:09Z" duration="0.034510" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1431" name="InvalidSlotIdsCannotEscapeSaveRoot" fullname="StudentGrowth.Tests.PauseSaveTests.InvalidSlotIdsCannotEscapeSaveRoot" methodname="InvalidSlotIdsCannotEscapeSaveRoot" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="156367980" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000564" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1427" name="LanguageChangesRefreshTextWithoutReadingOrReplacingThumbnails" fullname="StudentGrowth.Tests.PauseSaveTests.LanguageChangesRefreshTextWithoutReadingOrReplacingThumbnails" methodname="LanguageChangesRefreshTextWithoutReadingOrReplacingThumbnails" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1119541537" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.048650" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1421" name="MalformedOrFutureSaveIsRejectedBeforeFlow" fullname="StudentGrowth.Tests.PauseSaveTests.MalformedOrFutureSaveIsRejectedBeforeFlow" methodname="MalformedOrFutureSaveIsRejectedBeforeFlow" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1164174442" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000671" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1418" name="SaveAndOverwriteRequireConfirmationAndCancelDoesNotWrite" fullname="StudentGrowth.Tests.PauseSaveTests.SaveAndOverwriteRequireConfirmationAndCancelDoesNotWrite" methodname="SaveAndOverwriteRequireConfirmationAndCancelDoesNotWrite" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="137315550" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.037974" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1419" name="SnapshotRoundtripRestoresTimeStatsLocationAndPosition" fullname="StudentGrowth.Tests.PauseSaveTests.SnapshotRoundtripRestoresTimeStatsLocationAndPosition" methodname="SnapshotRoundtripRestoresTimeStatsLocationAndPosition" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1868460699" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.033160" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1420" name="StableContentIdsPreserveDuplicateCardsAndRejectMissingDefinitions" fullname="StudentGrowth.Tests.PauseSaveTests.StableContentIdsPreserveDuplicateCardsAndRejectMissingDefinitions" methodname="StableContentIdsPreserveDuplicateCardsAndRejectMissingDefinitions" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="980403910" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.002597" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1416" name="TenSlotSummariesValidateCommittedRecords" fullname="StudentGrowth.Tests.PauseSaveTests.TenSlotSummariesValidateCommittedRecords" methodname="TenSlotSummariesValidateCommittedRecords" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="1083470327" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.043803" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1425" name="ThumbnailCacheUsesOneTextureAndReleasesAtSessionEnd" fullname="StudentGrowth.Tests.PauseSaveTests.ThumbnailCacheUsesOneTextureAndReleasesAtSessionEnd" methodname="ThumbnailCacheUsesOneTextureAndReleasesAtSessionEnd" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="904336366" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.002171" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1430" name="TitleContextDisablesSaveAndSettingsReturnsToCorrectParent" fullname="StudentGrowth.Tests.PauseSaveTests.TitleContextDisablesSaveAndSettingsReturnsToCorrectParent" methodname="TitleContextDisablesSaveAndSettingsReturnsToCorrectParent" classname="StudentGrowth.Tests.PauseSaveTests" runstate="Runnable" seed="40223516" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.001423" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1440" name="RewardResolverTests" fullname="StudentGrowth.Tests.RewardResolverTests" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.002768" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1443" name="AddCardAddsToMasterDeck" fullname="StudentGrowth.Tests.RewardResolverTests.AddCardAddsToMasterDeck" methodname="AddCardAddsToMasterDeck" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" seed="1795405225" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.001263" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1444" name="AddItemAddsToInventory" fullname="StudentGrowth.Tests.RewardResolverTests.AddItemAddsToInventory" methodname="AddItemAddsToInventory" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" seed="2146697456" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000600" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1441" name="AddPlayerStatIncreasesTargetStat" fullname="StudentGrowth.Tests.RewardResolverTests.AddPlayerStatIncreasesTargetStat" methodname="AddPlayerStatIncreasesTargetStat" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" seed="1791685561" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000088" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1445" name="AddStageTimeIncreasesRemainingTime" fullname="StudentGrowth.Tests.RewardResolverTests.AddStageTimeIncreasesRemainingTime" methodname="AddStageTimeIncreasesRemainingTime" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" seed="834553615" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000078" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1442" name="ReducePressureLowersPressure" fullname="StudentGrowth.Tests.RewardResolverTests.ReducePressureLowersPressure" methodname="ReducePressureLowersPressure" classname="StudentGrowth.Tests.RewardResolverTests" runstate="Runnable" seed="1466916797" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000074" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1524" name="StageControllerTests" fullname="StudentGrowth.Tests.StageControllerTests" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.015787" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1528" name="BossVictoryIncrementsDefeatedBossCount" fullname="StudentGrowth.Tests.StageControllerTests.BossVictoryIncrementsDefeatedBossCount" methodname="BossVictoryIncrementsDefeatedBossCount" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="1191288977" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.001002" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1526" name="CompleteActivityAppliesRewardsAndReducesRemainingTime" fullname="StudentGrowth.Tests.StageControllerTests.CompleteActivityAppliesRewardsAndReducesRemainingTime" methodname="CompleteActivityAppliesRewardsAndReducesRemainingTime" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="1291889149" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000962" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1529" name="FinalStageBossCompletionReachesEnding" fullname="StudentGrowth.Tests.StageControllerTests.FinalStageBossCompletionReachesEnding" methodname="FinalStageBossCompletionReachesEnding" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="13044196" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000485" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1530" name="MoveToNextStageUsesConfiguredNextStageId" fullname="StudentGrowth.Tests.StageControllerTests.MoveToNextStageUsesConfiguredNextStageId" methodname="MoveToNextStageUsesConfiguredNextStageId" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="708450147" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.006169" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1527" name="RemainingTimeAtZeroShouldStartBoss" fullname="StudentGrowth.Tests.StageControllerTests.RemainingTimeAtZeroShouldStartBoss" methodname="RemainingTimeAtZeroShouldStartBoss" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="956494574" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000825" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1531" name="SampleDataCanAdvanceFromStageOneToFinalEnding" fullname="StudentGrowth.Tests.StageControllerTests.SampleDataCanAdvanceFromStageOneToFinalEnding" methodname="SampleDataCanAdvanceFromStageOneToFinalEnding" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="1239497662" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.004933" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1525" name="StartStageSetsRemainingTimeToTimeLimit" fullname="StudentGrowth.Tests.StageControllerTests.StartStageSetsRemainingTimeToTimeLimit" methodname="StartStageSetsRemainingTimeToTimeLimit" classname="StudentGrowth.Tests.StageControllerTests" runstate="Runnable" seed="1668945350" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000294" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1553" name="StoryPrimaryChapterTests" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.227282" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1559" name="ContentAssetsAreBuiltAndWellFormed" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.ContentAssetsAreBuiltAndWellFormed" methodname="ContentAssetsAreBuiltAndWellFormed" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="303987274" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.009523" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1555" name="EventFiresOnlyOnceAndRunsTriggerRewards" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.EventFiresOnlyOnceAndRunsTriggerRewards" methodname="EventFiresOnlyOnceAndRunsTriggerRewards" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="1016659493" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.007332" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1554" name="EventRespectsStageFilterAndActionCount" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.EventRespectsStageFilterAndActionCount" methodname="EventRespectsStageFilterAndActionCount" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="2022834534" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.007135" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1556" name="HigherPriorityEventWinsAndEventsWithoutDialogueAreSkipped" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.HigherPriorityEventWinsAndEventsWithoutDialogueAreSkipped" methodname="HigherPriorityEventWinsAndEventsWithoutDialogueAreSkipped" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="97108748" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.024969" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1560" name="IncidentWaitsForTwoActionsThenOffersTwoRoutes" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.IncidentWaitsForTwoActionsThenOffersTwoRoutes" methodname="IncidentWaitsForTwoActionsThenOffersTwoRoutes" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="1220489730" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.014245" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1566" name="LegacyThreeStageChainSeesNoStoryContent" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.LegacyThreeStageChainSeesNoStoryContent" methodname="LegacyThreeStageChainSeesNoStoryContent" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="1357710691" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.024326" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1565" name="NewGameUsesPrimaryStoryAndLegacySavesKeepTheirStages" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.NewGameUsesPrimaryStoryAndLegacySavesKeepTheirStages" methodname="NewGameUsesPrimaryStoryAndLegacySavesKeepTheirStages" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="298159079" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.057242" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1557" name="NoEventsAfterTheRunHasEnded" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.NoEventsAfterTheRunHasEnded" methodname="NoEventsAfterTheRunHasEnded" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="1630472743" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.008844" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1562" name="PromiseRouteMissedBecomesBanned" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.PromiseRouteMissedBecomesBanned" methodname="PromiseRouteMissedBecomesBanned" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="300286918" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.011380" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1561" name="PromiseRouteRunsThroughToPermit" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.PromiseRouteRunsThroughToPermit" methodname="PromiseRouteRunsThroughToPermit" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="2062974551" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.014177" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1563" name="SecretRouteGetsCaughtThenReconcilesAndCanPaintOpenly" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.SecretRouteGetsCaughtThenReconcilesAndCanPaintOpenly" methodname="SecretRouteGetsCaughtThenReconcilesAndCanPaintOpenly" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="397430602" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.016172" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1564" name="SecretRouteIsUntouchedByPrimaryExamSettlement" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.SecretRouteIsUntouchedByPrimaryExamSettlement" methodname="SecretRouteIsUntouchedByPrimaryExamSettlement" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="218705821" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.016980" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1558" name="StoryTextFillsCurrentNumbers" fullname="StudentGrowth.Tests.StoryPrimaryChapterTests.StoryTextFillsCurrentNumbers" methodname="StoryTextFillsCurrentNumbers" classname="StudentGrowth.Tests.StoryPrimaryChapterTests" runstate="Runnable" seed="1462856579" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.011774" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1594" name="TimeActionControllerTests" fullname="StudentGrowth.Tests.TimeActionControllerTests" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.006609" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1601" name="BusStopSleep_AppliesMoodPenalty" fullname="StudentGrowth.Tests.TimeActionControllerTests.BusStopSleep_AppliesMoodPenalty" methodname="BusStopSleep_AppliesMoodPenalty" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="437209747" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.001265" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1598" name="ConsumeAction_IsAtomicWhenDailyActionsAreInsufficient" fullname="StudentGrowth.Tests.TimeActionControllerTests.ConsumeAction_IsAtomicWhenDailyActionsAreInsufficient" methodname="ConsumeAction_IsAtomicWhenDailyActionsAreInsufficient" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="1216319839" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000519" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1596" name="ConsumeAction_WalksMorningAfternoonEvening" fullname="StudentGrowth.Tests.TimeActionControllerTests.ConsumeAction_WalksMorningAfternoonEvening" methodname="ConsumeAction_WalksMorningAfternoonEvening" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="1182004461" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000491" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1602" name="DaysForStage_ConvertsBudgetToDays" fullname="StudentGrowth.Tests.TimeActionControllerTests.DaysForStage_ConvertsBudgetToDays" methodname="DaysForStage_ConvertsBudgetToDays" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="1980930932" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000369" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1597" name="FourthActionInSameDay_IsRejected" fullname="StudentGrowth.Tests.TimeActionControllerTests.FourthActionInSameDay_IsRejected" methodname="FourthActionInSameDay_IsRejected" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="728889577" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000377" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1599" name="HomeSleep_AdvancesOnePeriodAndDiscardsUnusedCurrentPoints" fullname="StudentGrowth.Tests.TimeActionControllerTests.HomeSleep_AdvancesOnePeriodAndDiscardsUnusedCurrentPoints" methodname="HomeSleep_AdvancesOnePeriodAndDiscardsUnusedCurrentPoints" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="1715716545" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000417" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1595" name="NewSession_StartsOnDayOneMorningWithThreeDailyActions" fullname="StudentGrowth.Tests.TimeActionControllerTests.NewSession_StartsOnDayOneMorningWithThreeDailyActions" methodname="NewSession_StartsOnDayOneMorningWithThreeDailyActions" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="982569323" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000345" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1600" name="NightSleep_StartsNextDay" fullname="StudentGrowth.Tests.TimeActionControllerTests.NightSleep_StartsNextDay" methodname="NightSleep_StartsNextDay" classname="StudentGrowth.Tests.TimeActionControllerTests" runstate="Runnable" seed="268393159" result="Passed" start-time="2026-12-05 08:25:09Z" end-time="2026-12-05 08:25:09Z" duration="0.000599" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/cyl/AppData/LocalLow/DefaultCompany/ML-project\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

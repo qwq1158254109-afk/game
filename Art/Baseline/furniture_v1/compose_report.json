@@ -1,0 +1,152 @@
+{
+ "room": "Assets/Art/Pixel/Generated/HomeRooms/room_living.png",
+ "roomSize": [
+  1991,
+  1184
+ ],
+ "items": [
+  {
+   "name": "rug_large",
+   "xy": [
+    700,
+    640
+   ],
+   "size": [
+    192,
+    128
+   ],
+   "worldUnits": [
+    3.0,
+    2.0
+   ]
+  },
+  {
+   "name": "rug_small",
+   "xy": [
+    1180,
+    618
+   ],
+   "size": [
+    160,
+    112
+   ],
+   "worldUnits": [
+    2.5,
+    1.75
+   ]
+  },
+  {
+   "name": "coffee_table_rect",
+   "xy": [
+    752,
+    700
+   ],
+   "size": [
+    88,
+    40
+   ],
+   "worldUnits": [
+    1.38,
+    0.62
+   ]
+  },
+  {
+   "name": "coffee_table_side",
+   "xy": [
+    1224,
+    668
+   ],
+   "size": [
+    72,
+    40
+   ],
+   "worldUnits": [
+    1.12,
+    0.62
+   ]
+  },
+  {
+   "name": "bookshelf_narrow",
+   "xy": [
+    1700,
+    470
+   ],
+   "size": [
+    40,
+    120
+   ],
+   "worldUnits": [
+    0.62,
+    1.88
+   ]
+  },
+  {
+   "name": "bookshelf_tall",
+   "xy": [
+    1650,
+    250
+   ],
+   "size": [
+    64,
+    144
+   ],
+   "worldUnits": [
+    1.0,
+    2.25
+   ]
+  },
+  {
+   "name": "sofa_2seat",
+   "xy": [
+    190,
+    720
+   ],
+   "size": [
+    128,
+    56
+   ],
+   "worldUnits": [
+    2.0,
+    0.88
+   ]
+  },
+  {
+   "name": "sofa_3seat",
+   "xy": [
+    780,
+    190
+   ],
+   "size": [
+    192,
+    56
+   ],
+   "worldUnits": [
+    3.0,
+    0.88
+   ]
+  }
+ ],
+ "pasteMatch": "1.0 (0 mismatched px)",
+ "outputs": [
+  "Art/Baseline/furniture_v1/preview_in_room_living.png",
+  "Art/Baseline/furniture_v1/preview_in_room_living_2x.png",
+  "Art/Baseline/furniture_v1/preview_in_room_living_contact.png",
+  "Art/Baseline/furniture_v1/contact_shadow_before_after.png"
+ ],
+ "contactShadow": {
+  "bar_h": 2,
+  "inset_ratio": 0.12,
+  "ramp": [
+   "#342216",
+   "#6D3E24"
+  ],
+  "shadowColors": [
+   "#342216",
+   "#6D3E24"
+  ],
+  "outputs": [
+   "Art/Baseline/furniture_v1/preview_in_room_living_contact.png",
+   "Art/Baseline/furniture_v1/contact_shadow_before_after.png"
+  ]
+ }
+}

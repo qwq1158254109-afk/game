@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "description": "PreToolUse 命令执行守卫策略。每个类别可独立配置 action(allow/ask/deny)、enabled、verbs/patterns/toolNames。最终动作取所有命中类别中优先级最高者：deny > ask > allow。",
+  "defaultAction": "allow",
+  "defaultActionNote": "未命中任何类别的命令按 defaultAction 处理；改为 ask 即切换为严格模式（所有未知命令都需确认）。",
+  "onErrorAction": "ask",
+  "onErrorNote": "策略缺失/损坏、输入无法解析、钩子自身异常时一律按 ask 兜底，避免静默绕过检查。",
+  "logging": {
+    "enabled": false,
+    "path": "Tools/CommandGuard/command-guard.log",
+    "note": "改为 true 可记录时间、工具、命令、命中类别与动作，便于回溯与调整规则。"
+  },
+  "categories": [
+    {
+      "id": "catastrophic",
+      "label": "灾难性命令",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：作用范围是磁盘、根目录、家目录或整盘写入的命令，例如 rm -rf /、rm -rf ~、dd of=/dev/*、mkfs、format C:、fork bomb。",
+      "impact": "一旦执行几乎不可恢复，可能清空系统盘或整个工作区；默认仍需确认，把 action 改为 deny 可设为硬边界。",
+      "verbs": [],
+      "patterns": [
+        "\\brm\\s+-[a-z]*[rf][a-z]*\\s+(/|~)(\\s|$)",
+        "\\brm\\s+-[a-z]*[rf][a-z]*\\s+\\*(\\s|$)",
+        "\\bdd\\s+if=[^\\n]*\\bof=/dev/",
+        "\\bmkfs(\\.[a-z0-9]+)?\\b",
+        "\\bformat\\s+[a-z]:",
+        ":\\(\\)\\s*\\{"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "destructive_delete",
+      "label": "删除/清空文件与目录",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：会移除或清空文件、目录、Git 工作区内容的命令或文件删除工具，包括 rm/rmdir/del/Remove-Item/Clear-Content、git clean/git rm、robocopy /MIR、rsync --delete、shutil.rmtree/os.remove。",
+      "impact": "目标文件被永久删除；未提交改动可能无法恢复，递归或通配符参数可能波及整个仓库甚至工作区外路径。",
+      "verbs": ["^rm$", "^rmdir$", "^del$", "^erase$", "^unlink$", "^shred$", "^truncate$", "^remove-item$", "^ri$", "^clear-content$", "^clear-recyclebin$"],
+      "patterns": [
+        "\\bgit\\s+(clean|rm)\\b",
+        "\\bshutil\\.rmtree\\b",
+        "\\bos\\.(remove|unlink|rmdir)\\b",
+        "\\brm\\s+-[a-z]*[rf]",
+        "\\brmdir\\s+/s\\b",
+        "\\bdel\\s+/[fqrs]",
+        "\\bfind\\b[^\\n]*-delete\\b",
+        "\\brobocopy\\b[^\\n]*/mir\\b",
+        "\\brsync\\b[^\\n]*--delete\\b",
+        "\\bremove-item\\b[^\\n]*-recurse"
+      ],
+      "toolNames": ["^(delete_file|DeleteFile|delete|Delete|remove_file|RemoveFile)$"],
+      "toolNamesNote": "只拦截文件删除类工具；delete_frame / delete_layer 等美术编辑工具属于常规操作，不在拦截范围内。"
+    },
+    {
+      "id": "git_history_rewrite",
+      "label": "Git 历史/工作区改写",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：强推、丢弃本地改动、改写提交、删除分支或 stash 等不可逆 Git 操作。",
+      "impact": "本地或远端提交可能被覆盖/丢失，协作者分支失效；本项目 AGENTS.md 明确禁止强推 main 与修改 git 配置。",
+      "verbs": [],
+      "patterns": [
+        "\\bgit\\s+push\\b[^\\n]*(--force|-f\\b|--force-with-lease|--force-if-includes)",
+        "\\bgit\\s+reset\\s+--hard\\b",
+        "\\bgit\\s+rebase\\b[^\\n]*(-i\\b|--interactive|--onto\\b)",
+        "\\bgit\\s+commit\\b[^\\n]*--amend",
+        "\\bgit\\s+checkout\\s+--",
+        "\\bgit\\s+restore\\b",
+        "\\bgit\\s+branch\\s+-D\\b",
+        "\\bgit\\s+stash\\s+(drop|clear)\\b",
+        "\\bgit\\s+(filter-branch|filter-repo|update-ref)\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "system_config",
+      "label": "系统/环境/仓库配置修改",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：修改 Git 配置、注册表、shell 配置、执行策略、计划任务、权限位，或写入 .git/.codebuddy/.vscode 等受保护路径。",
+      "impact": "影响范围超出当前项目，可能改变全局账号/工具行为或破坏仓库元数据，且部分改动不可自动回滚。",
+      "verbs": ["^sudo$", "^doas$", "^setx$", "^reg$", "^regedit$", "^chmod$", "^chown$", "^icacls$", "^takeown$", "^netsh$", "^sysctl$", "^bcdedit$", "^schtasks$", "^crontab$", "^set-executionpolicy$", "^set-itemproperty$", "^new-itemproperty$", "^attrib$"],
+      "patterns": [
+        "\\bgit\\s+config\\b",
+        "\\breg\\s+(add|delete|import|copy|restore)\\b",
+        "\\bnpm\\s+config\\s+set\\b",
+        "\\bpip\\s+config\\s+set\\b",
+        "\\b(dotnet|nuget)\\s+config\\b",
+        "\\b(set-executionpolicy|set-itemproperty|new-itemproperty)\\b",
+        "\\b(netsh|bcdedit|schtasks|crontab|sudo|chmod|chown|icacls|takeown|setx|sysctl|doas)\\b",
+        ">>?\\s*[^\\n]*\\.(bashrc|zshrc|profile|gitconfig|npmrc|yarnrc|envrc)\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "process_disk",
+      "label": "进程/服务/磁盘操作",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：结束进程或服务、关机重启、磁盘格式化与裸设备写入（taskkill/kill/Stop-Process/sc delete/dd/format/diskpart/shutdown）。",
+      "impact": "可能终止 Unity Editor 或其他进程导致未保存数据丢失；磁盘级命令不可逆。",
+      "verbs": ["^taskkill$", "^kill$", "^pkill$", "^killall$", "^stop-process$", "^stop-service$", "^format$", "^diskpart$", "^dd$", "^shutdown$", "^reboot$", "^remove-service$"],
+      "patterns": [
+        "\\bsc\\s+(delete|config)\\b",
+        "\\btaskkill\\b",
+        "\\bstop-process\\b",
+        "\\bstop-service\\b",
+        "\\bremove-service\\b",
+        "\\bkill\\s+-9\\b",
+        "\\bdd\\s+if=",
+        "\\bformat\\s+[a-z]:",
+        "\\bdiskpart\\b",
+        "\\bshutdown\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "arbitrary_code",
+      "label": "任意代码执行/下载即执行",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：命令文本中嵌套可执行代码，无法静态判断副作用，如 python -c / node -e / bash -c / PowerShell -Command / Invoke-Expression / curl 管道到 sh。",
+      "impact": "可执行任意逻辑（删除、上传、改配置），从命令表面看不出真实影响，属于供应链高风险。",
+      "verbs": ["^eval$", "^iex$", "^invoke-expression$", "^invoke-command$"],
+      "patterns": [
+        "\\bpython3?\\s+(-c\\b|--command\\b|-e\\b)",
+        "\\bnode\\s+(-e\\b|--eval\\b)",
+        "\\bpowershell\\b[^\\n]*\\s-(c\\b|command\\b|encodedcommand\\b)",
+        "\\b(bash|sh|zsh)\\s+-c\\b",
+        "\\binvoke-expression\\b",
+        "\\binvoke-command\\b",
+        "\\biex\\b",
+        "\\beval\\b",
+        "(curl|wget|iwr|invoke-webrequest|invoke-restmethod)[^\\n]*\\|\\s*(ba)?sh\\b",
+        "(curl|wget|iwr|invoke-webrequest)[^\\n]*\\|\\s*(python3?|node|powershell)\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "remote_publish",
+      "label": "远端写入/发布",
+      "group": "danger",
+      "action": "ask",
+      "enabled": true,
+      "description": "分类标准：向共享仓库或外部系统写入，如 git push、npm publish、docker push、scp、curl -X POST、gh release create。",
+      "impact": "影响远端仓库、发布产物或外部服务，可能无法撤回，也会波及其他协作者。",
+      "verbs": ["^scp$", "^sftp$"],
+      "patterns": [
+        "\\bgit\\s+push\\b",
+        "\\bnpm\\s+publish\\b",
+        "\\btwine\\s+upload\\b",
+        "\\bdocker\\s+push\\b",
+        "\\bscp\\b",
+        "\\bsftp\\b",
+        "\\bcurl\\b[^\\n]*-X\\s*(POST|PUT|DELETE|PATCH)\\b",
+        "\\bgh\\s+(release\\s+create|pr\\s+(merge|close)|repo\\s+delete)\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "file_overwrite",
+      "label": "移动/复制/覆盖文件",
+      "group": "review",
+      "action": "allow",
+      "enabled": true,
+      "description": "分类标准：移动、重命名、强制复制等可能覆盖已有文件的操作。默认放行以保持工作流顺畅；若要收紧，把 action 改为 ask。",
+      "impact": "可能覆盖同名文件；一般可通过 Git 恢复，风险低于删除。",
+      "verbs": ["^mv$", "^move-item$", "^ren$", "^rename-item$", "^cp$", "^copy-item$", "^xcopy$"],
+      "patterns": ["\\bcp\\s+-[a-z]*f", "\\bcopy-item\\b[^\\n]*-force", "\\bxcopy\\b[^\\n]*/y\\b"],
+      "toolNames": ["^(move_file|MoveFile|move|Move|rename|Rename)$"]
+    },
+    {
+      "id": "basic_read",
+      "label": "基本命令：只读查询",
+      "group": "basic",
+      "action": "allow",
+      "enabled": true,
+      "description": "分类标准：只读取信息、不改变文件/配置/远端状态的命令，如 ls/dir/cat/Get-Content/rg/grep、git status/log/diff/show、--version。",
+      "impact": "无副作用；即使读到敏感内容也不会修改系统状态。",
+      "verbs": ["^(ls|dir|pwd|cd|cat|type|head|tail|less|more|echo|printf|write-output|which|where|whereis|file|stat|wc|du|df|date|env|printenv|tree|find|findstr|rg|grep|select-string|get-childitem|get-location|get-content|get-command|get-help|hostname|whoami|uname|ps|sort|uniq|cut|awk)$"],
+      "patterns": [
+        "\\bgit\\s+(status|log|diff|show|branch|remote|tag|ls-files|blame|rev-parse|describe|shortlog|whatchanged)\\b",
+        "\\bgit\\s+stash\\s+list\\b",
+        "\\bgit\\s+--version\\b",
+        "\\bpython3?\\s+--version\\b",
+        "\\bnode\\s+-v\\b",
+        "\\bnpm\\s+-v\\b",
+        "\\bdotnet\\s+--(version|info)\\b"
+      ],
+      "toolNames": []
+    },
+    {
+      "id": "basic_test",
+      "label": "基本命令：测试/构建/静态检查",
+      "group": "basic",
+      "action": "allow",
+      "enabled": true,
+      "description": "分类标准：单元测试、构建、lint 与静态检查，如 pytest/npm test/dotnet test/eslint/mypy/python -m pytest。",
+      "impact": "最多生成构建产物或缓存文件，不改变源码、配置或远端状态。",
+      "verbs": ["^(pytest|jest|vitest|eslint|ruff|flake8|mypy|pyright|black|prettier|tsc|typos)$"],
+      "patterns": [
+        "\\bpython3?\\s+-m\\s+(pytest|unittest|compileall|py_compile)\\b",
+        "\\bnpm\\s+(test|run\\s+(test|lint|build|check))\\b",
+        "\\b(yarn|pnpm)\\s+(test|lint|build)\\b",
+        "\\bdotnet\\s+(test|build)\\b",
+        "\\bmvn\\s+(test|verify)\\b",
+        "\\bgradle\\s+(test|build)\\b",
+        "\\bgo\\s+test\\b",
+        "\\bcargo\\s+(test|check)\\b",
+        "\\bgit\\s+diff\\s+--check\\b"
+      ],
+      "toolNames": []
+    }
+  ]
+}

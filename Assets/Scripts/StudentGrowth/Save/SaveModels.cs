@@ -34,6 +34,9 @@ namespace StudentGrowth
         public string SavedAtUtc { get; set; }
         public string CampusPlayerName { get; set; }
         public bool CampusWeekCompleted { get; set; }
+        public bool IsSummerOpening { get; set; }
+        public int OrdinaryAutumnDay {get;set;}
+        public int OrdinaryAutumnMinute {get;set;}
         public string LocationId { get; set; }
         public string ScenePath { get; set; }
         public TimePeriod Period { get; set; }
@@ -74,6 +77,10 @@ namespace StudentGrowth
         public List<NpcRelationshipEntry> npcRelationships = new List<NpcRelationshipEntry>();
         // 2026-11-16（剧情 P1）：剧情标记整表与被剧情指定的结局。旧档缺字段 = 空表 / null。
         public List<string> storyFlags = new List<string>();
+        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public SummerStoryState summerStory;
+        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public SummerChallengeState summerChallenge;
         public string forcedEndingId;
     }
     public sealed class LoadedGameState

@@ -42,6 +42,7 @@ namespace StudentGrowth
                 r.message="吃掉小点心：精力 +"+(s.playerState.energy-energy);
             } else {
                 s.itemInventory.AddItem(item);
+                GameToastView.ShowItem(item, s);
                 r.message=item.displayName+"已放进背包。"+item.description;
             }
             r.moneyAfter=s.playerState.money; r.success=true;

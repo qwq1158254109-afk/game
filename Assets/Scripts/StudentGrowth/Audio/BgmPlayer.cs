@@ -1,194 +1,122 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace StudentGrowth
 {
-    /// <summary>
-    /// 背景音乐播放器：双声道交叉淡入淡出，音量跟随「设置 → BGM」。
-    /// 场景切换时按 SceneTracks 表自动换曲；表里没有的场景保持当前曲目不中断。
-    /// BGM 文件放 Resources/Audio/BGM/&lt;名&gt;。
-    /// </summary>
     [DisallowMultipleComponent]
     public sealed class BgmPlayer : MonoBehaviour
     {
         private const string Root = "Audio/BGM/";
-        private const float DefaultFade = 0.9f;
-
-        /// <summary>场景名 → BGM 资源名。素材补进来后在这里登记即可。</summary>
-        private static readonly Dictionary<string, string> SceneTracks = new Dictionary<string, string>
-        {
-            // { "MainMenu", "title" },
-            // { "HomeLivingRoomScene", "home_day" },
-            // { "SchoolMapScene", "school" },
-        };
-
+        private const float DefaultFade = .9f;
         private static BgmPlayer instance;
 
-        private AudioSource sourceA;
-        private AudioSource sourceB;
-        private AudioSource active;
-        private string currentPath;
-        private Coroutine fadeRoutine;
+        private sealed class Voice
+        {
+            public AudioSource Source;
+            public AudioChannelSource Channel;
+        }
+
+        private Voice a, b, active;
+        private Coroutine transition;
+        private string requested;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
         {
-            if (instance != null)
-            {
-                return;
-            }
-
-            GameObject host = new GameObject("[Audio] BgmPlayer");
+            if (instance != null) return;
+            var host = new GameObject("[Audio] BgmPlayer");
             DontDestroyOnLoad(host);
             instance = host.AddComponent<BgmPlayer>();
-            instance.Build();
-            SceneManager.sceneLoaded += instance.HandleSceneLoaded;
+            instance.a = instance.MakeVoice("BgmA");
+            instance.b = instance.MakeVoice("BgmB");
+            // The game-flow object can be constructed after the first sceneLoaded notification.
+            SceneManager.sceneLoaded += instance.FirstScene;
         }
 
-        private void Build()
+        private void FirstScene(Scene scene, LoadSceneMode mode)
         {
-            sourceA = CreateVoice("BgmA");
-            sourceB = CreateVoice("BgmB");
-            active = sourceA;
+            if (mode == LoadSceneMode.Additive) return;
+            SceneManager.sceneLoaded -= FirstScene;
+            if (scene.name == "MainMenuScene") Play("menu");
+            else if (scene.path.Contains("/Maps/")) Play("map");
         }
 
-        private AudioSource CreateVoice(string name)
+        private void OnDestroy()
         {
-            GameObject voice = new GameObject(name);
-            voice.transform.SetParent(transform, false);
-            AudioSource source = voice.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.loop = true;
-            source.spatialBlend = 0f;
-            AudioChannelSource channel = voice.AddComponent<AudioChannelSource>();
-            channel.Configure(source, GameAudioChannel.Music, 1f);
-            return source;
+            SceneManager.sceneLoaded -= FirstScene;
+            if (instance == this) instance = null;
         }
 
-        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        private Voice MakeVoice(string name)
         {
-            if (SceneTracks.TryGetValue(scene.name, out string track))
-            {
-                Play(track);
-            }
+            var host = new GameObject(name);
+            host.transform.SetParent(transform, false);
+            var src = host.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.loop = true;
+            src.spatialBlend = 0f;
+            var ch = host.AddComponent<AudioChannelSource>();
+            ch.Configure(src, GameAudioChannel.Music, 1f);
+            ch.SetEnvelope(0f);
+            return new Voice { Source = src, Channel = ch };
         }
 
         public static void Play(string clipPath, float fade = DefaultFade)
         {
-            if (instance == null || string.IsNullOrEmpty(clipPath))
-            {
-                return;
-            }
-
-            if (instance.currentPath == clipPath && instance.active != null && instance.active.isPlaying)
-            {
-                return;
-            }
-
-            AudioClip clip = Resources.Load<AudioClip>(Root + clipPath);
+            var i = instance;
+            if (i == null || string.IsNullOrEmpty(clipPath) || i.requested == clipPath) return;
+            var clip = Resources.Load<AudioClip>(Root + clipPath);
             if (clip == null)
             {
+                // There is no battle score yet: never leak exploration music into combat.
+                if (clipPath == "battle") Stop(fade);
                 return;
             }
-
-            instance.currentPath = clipPath;
-            instance.CrossFade(clip, fade);
+            if (i.transition != null) i.StopCoroutine(i.transition);
+            var dest = i.a.Source.clip == clip && i.a.Source.isPlaying ? i.a
+                : i.b.Source.clip == clip && i.b.Source.isPlaying ? i.b
+                : i.active == i.a ? i.b : i.a;
+            if (dest.Source.clip != clip || !dest.Source.isPlaying)
+            {
+                dest.Source.Stop();
+                dest.Channel.SetEnvelope(0f);
+                dest.Source.clip = clip;
+                dest.Source.Play();
+            }
+            i.active = dest; i.requested = clipPath;
+            i.transition = i.StartCoroutine(i.Fade(dest, fade));
         }
 
         public static void Stop(float fade = DefaultFade)
         {
-            if (instance == null)
-            {
-                return;
-            }
-
-            instance.currentPath = null;
-            instance.FadeOut(fade);
+            var i = instance;
+            if (i == null || i.requested == null) return;
+            if (i.transition != null) i.StopCoroutine(i.transition);
+            i.requested = null;
+            i.transition = i.StartCoroutine(i.Fade(null, fade));
         }
 
-        private void CrossFade(AudioClip clip, float fade)
+        private IEnumerator Fade(Voice target, float duration)
         {
-            if (fadeRoutine != null)
+            float startA = a.Channel.Envelope, startB = b.Channel.Envelope;
+            duration = Mathf.Max(.01f, duration);
+            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
             {
-                StopCoroutine(fadeRoutine);
-            }
-
-            fadeRoutine = StartCoroutine(CrossFadeRoutine(clip, Mathf.Max(0.01f, fade)));
-        }
-
-        private IEnumerator CrossFadeRoutine(AudioClip clip, float duration)
-        {
-            AudioSource from = active;
-            AudioSource to = active == sourceA ? sourceB : sourceA;
-            to.clip = clip;
-            to.volume = 0f;
-            to.Play();
-            active = to;
-
-            float fromStart = from != null ? from.volume : 0f;
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
-            {
-                float k = t / duration;
-                if (to != null)
-                {
-                    to.volume = k;
-                }
-
-                if (from != null)
-                {
-                    from.volume = fromStart * (1f - k);
-                }
-
+                float k = Mathf.SmoothStep(0f, 1f, t / duration);
+                a.Channel.SetEnvelope(Mathf.Lerp(startA, target == a ? 1f : 0f, k));
+                b.Channel.SetEnvelope(Mathf.Lerp(startB, target == b ? 1f : 0f, k));
                 yield return null;
             }
-
-            if (to != null)
-            {
-                to.volume = 1f;
-            }
-
-            if (from != null)
-            {
-                from.Stop();
-                from.volume = 0f;
-            }
-
-            fadeRoutine = null;
+            Finish(a, target == a); Finish(b, target == b);
+            transition = null;
         }
 
-        private void FadeOut(float duration)
+        private static void Finish(Voice v, bool keep)
         {
-            if (fadeRoutine != null)
-            {
-                StopCoroutine(fadeRoutine);
-            }
-
-            fadeRoutine = StartCoroutine(FadeOutRoutine(Mathf.Max(0.01f, duration)));
-        }
-
-        private IEnumerator FadeOutRoutine(float duration)
-        {
-            AudioSource from = active;
-            float start = from != null ? from.volume : 0f;
-            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
-            {
-                if (from != null)
-                {
-                    from.volume = start * (1f - t / duration);
-                }
-
-                yield return null;
-            }
-
-            if (from != null)
-            {
-                from.Stop();
-                from.volume = 0f;
-            }
-
-            fadeRoutine = null;
+            v.Channel.SetEnvelope(keep ? 1f : 0f);
+            if (!keep) v.Source.Stop();
         }
     }
 }
+

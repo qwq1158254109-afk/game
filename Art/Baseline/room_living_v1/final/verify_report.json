@@ -1,0 +1,259 @@
+{
+ "shell_mode": "RGB",
+ "color_count": 7,
+ "colors": [
+  "#342216",
+  "#6D3E24",
+  "#9A6235",
+  "#C8A47E",
+  "#E2B24C",
+  "#F0D9A5",
+  "#FFE5B8"
+ ],
+ "colors_outside_allowed": [],
+ "rule_color_count": {
+  "allowed": [
+   "#342216",
+   "#4F8061",
+   "#6D3E24",
+   "#9A6235",
+   "#C8A47E",
+   "#E2B24C",
+   "#F0D9A5",
+   "#FFE5B8"
+  ],
+  "limit": 8,
+  "pass": true
+ },
+ "alpha": [
+  [
+   "room_shell_996.png",
+   "no-alpha-channel"
+  ],
+  [
+   "room_with_char.png",
+   "no-alpha-channel"
+  ]
+ ],
+ "rule_no_translucent": {
+  "pass": true
+ },
+ "floor_seam_rows": {
+  "count": 54,
+  "first": 80,
+  "last": 504,
+  "broken": []
+ },
+ "wall_seam_lines": {
+  "8": {
+   "ink_px": 676,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  },
+  "79": {
+   "ink_px": 676,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  },
+  "80": {
+   "ink_px": 676,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  },
+  "512": {
+   "ink_px": 676,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  },
+  "582": {
+   "ink_px": 0,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  },
+  "583": {
+   "ink_px": 0,
+   "span": 676,
+   "gaps_after_door_mask": 0
+  }
+ },
+ "doors": [
+  {
+   "name": "north",
+   "box": [
+    265,
+    0,
+    344,
+    79
+   ],
+   "size": [
+    80,
+    80
+   ],
+   "edge_ink": {
+    "top": 80,
+    "bottom": 80,
+    "left": 80,
+    "right": 80
+   },
+   "inside_floor": [
+    false,
+    true
+   ]
+  },
+  {
+   "name": "south",
+   "box": [
+    457,
+    512,
+    536,
+    591
+   ],
+   "size": [
+    80,
+    80
+   ],
+   "edge_ink": {
+    "top": 80,
+    "bottom": 80,
+    "left": 80,
+    "right": 80
+   },
+   "inside_floor": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "west",
+   "box": [
+    0,
+    256,
+    79,
+    335
+   ],
+   "size": [
+    80,
+    80
+   ],
+   "edge_ink": {
+    "top": 80,
+    "bottom": 80,
+    "left": 80,
+    "right": 80
+   },
+   "inside_floor": [
+    true,
+    false
+   ]
+  },
+  {
+   "name": "east",
+   "box": [
+    916,
+    256,
+    995,
+    335
+   ],
+   "size": [
+    80,
+    80
+   ],
+   "edge_ink": {
+    "top": 80,
+    "bottom": 80,
+    "left": 80,
+    "right": 80
+   },
+   "inside_floor": [
+    true,
+    true
+   ]
+  }
+ ],
+ "rule_door_80": {
+  "pass": true
+ },
+ "floor_joint_x": {
+  "count": 53,
+  "min": 80,
+  "max": 912,
+  "off_grid_count": 0,
+  "off_grid_sample": []
+ },
+ "rule_floor_grid_8": {
+  "horizontal_seams_on_grid": true,
+  "broken_seams": 0,
+  "vertical_joints_off_grid": 0,
+  "pass": true
+ },
+ "player": {
+  "bbox": [
+   451,
+   320,
+   488,
+   380
+  ],
+  "height_px": 61,
+  "width_px": 38,
+  "src_height_px": 61,
+  "src_width_px": 38,
+  "exact_match_px": 1409,
+  "mask_px": 1409,
+  "match_ratio": 1.0,
+  "colors_in_crop": 13,
+  "colors_in_src": 10
+ },
+ "rule_same_scale": {
+  "player_h": 61,
+  "plank_h": 8,
+  "ratio": 7.625,
+  "at_2x": {
+   "player_h": 122,
+   "plank_h": 16
+  },
+  "world_h_ppu32": 1.9062,
+  "world_plank_ppu32": 0.25,
+  "pass": true
+ },
+ "craft": {
+  "speckle_all": 0.0,
+  "speckle_floor": 0.0,
+  "paper_band_colors": [
+   "#C8A47E"
+  ],
+  "pink_purple_px": 0,
+  "door_mullion": {
+   "h_rows": [
+    [
+     0,
+     31
+    ],
+    [
+     15,
+     31
+    ],
+    [
+     30,
+     31
+    ]
+   ],
+   "v_cols": [
+    [
+     0,
+     31
+    ],
+    [
+     15,
+     31
+    ],
+    [
+     30,
+     31
+    ]
+   ]
+  },
+  "rule_speckle_le_15": true,
+  "rule_paper_1color": true,
+  "rule_no_pink": true
+ }
+}

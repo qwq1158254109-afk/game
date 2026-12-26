@@ -12,17 +12,17 @@ namespace StudentGrowth
     public sealed class InventoryPanelView : MonoBehaviour
     {
         // ── 尺寸（画布参考 1280×720）─────────────────────────────
-        private const float PanelWidth = 1120f;
-        private const float PanelHeight = 620f;
+        private const float PanelWidth = 1220f;
+        private const float PanelHeight = 680f;
         private const float Padding = 28f;
 
-        private const int ItemColumns = 4;
+        private const int ItemColumns = 5;
         private const int ItemRows = 3;
         private const int ItemPageSize = ItemColumns * ItemRows;
-        private const float SlotSize = 112f;
-        private const float SlotGap = 12f;
+        private const float SlotSize = 114f;
+        private const float SlotGap = 9f;
 
-        private const float SlotIconSize = 64f;
+        private const float SlotIconSize = 82f;
 
         private const int CardColumns = 4;
         private const int CardRows = 2;
@@ -33,11 +33,11 @@ namespace StudentGrowth
         private const float CardGapX = 12f;
         private const float CardGapY = 10f;
 
-        private const float BodyTop = 154f;
+        private const float BodyTop = 203f;
         private const float GridWidth = ItemColumns * SlotSize + (ItemColumns - 1) * SlotGap;
-        private const float DetailLeft = 556f;
+        private const float DetailLeft = 666f;
         private const float DetailWidth = PanelWidth - DetailLeft - Padding;
-        private const float FooterTop = 552f;
+        private const float FooterTop = 593f;
         private const float DropConfirmSeconds = 2.5f;
 
         private const string TabItemLabel = "道具";
@@ -59,12 +59,19 @@ namespace StudentGrowth
         private GameObject root;
         private CampusJournalModal modal;
         private FullscreenMapSceneController sourceMap;
+        private bool summerBag;
+        private RectTransform lining;
+        private CanvasGroup bagFade;
+        private Coroutine reveal;
         private RectTransform gridRoot;
         private readonly List<Button> cells = new List<Button>();
         private readonly List<Image> cellIcons = new List<Image>();
         private readonly List<Text> cellCaptions = new List<Text>();
         private readonly List<Text> itemNames = new List<Text>();
         private readonly List<InventoryEntry> visibleItems = new List<InventoryEntry>();
+        private readonly List<SummerPossessions.Entry> keepsakes = new List<SummerPossessions.Entry>();
+        private string selectedKeepsake;
+        private int ItemViewCount => visibleItems.Count+keepsakes.Count;
         private readonly Button[] filters = new Button[3];
         private RectTransform filterRow;
         private Text collectionCount;
@@ -84,7 +91,11 @@ namespace StudentGrowth
         private Text pageLabel;
         private Text detailName;
         private Text detailMeta;
+        private RectTransform detailTypeBadge;
+        private Text detailType;
         private Text detailInfo;
+        private RectTransform drinkPreviewSlip;
+        private Text drinkPreview;
         private Text feedback;
         private Text emptyHint;
         private Text footerHint;
@@ -136,6 +147,11 @@ namespace StudentGrowth
 
         public void OpenTab(GameSessionState state, bool cards, Button opener)
         {
+            if (cards && SummerHomeOpening.IsActive(state))
+            {
+                SummerChallenge.TryDeck(state, opener, null);
+                return;
+            }
             OpenPage(state, cards, opener, null);
         }
 
@@ -147,6 +163,7 @@ namespace StudentGrowth
             }
 
             session = state;
+            ApplySatchel(SummerHomeOpening.IsActive(state));
             replaceStudyId = null;
             selectionCallback = pick;
             var map = FindAnyObjectByType<FullscreenMapSceneController>();
@@ -162,6 +179,12 @@ namespace StudentGrowth
             ClearFeedback();
             RebuildGrid();
             Refresh();
+            // Only the page fades; the modal keeps its fitted scale and is interactive immediately.
+            if (summerBag && Application.isPlaying)
+            {
+                bagFade.alpha = .52f;
+                reveal = UiAnimationHelper.FadeTo(this, bagFade, 1f, .12f);
+            }
         }
 
         /// <summary>
@@ -180,6 +203,12 @@ namespace StudentGrowth
 
         private void OnClosed()
         {
+            if (reveal != null)
+            {
+                StopCoroutine(reveal);
+                reveal = null;
+                bagFade.alpha = 1f;
+            }
             ClearDropArm();
             Action<ItemData> pending = selectionCallback;
             selectionCallback = null;
@@ -242,6 +271,7 @@ namespace StudentGrowth
             modal = CampusJournalModal.Build(rootRect, "Window", new Vector2(PanelWidth, PanelHeight), true);
             modal.Closed += OnClosed;
             modal.Sheet.GetComponent<Image>().color = DeskCollectionUi.Paper;
+            MakeSatchel(modal.Sheet);
             BuildHeader(modal.Sheet);
             BuildBody(modal.Sheet);
             BuildFooter(modal.Sheet);
@@ -249,76 +279,145 @@ namespace StudentGrowth
             InventoryModel.Changed += Refresh;
         }
 
+        private void MakeSatchel(RectTransform panel)
+        {
+            bagFade=UiAnimationHelper.EnsureCanvasGroup(panel.gameObject);
+            CollectionSkin.Skin(panel.GetComponent<Image>(),"wood",0,true);
+            CollectionSkin.HideEdges(panel);
+            lining=CollectionSkin.Art(panel,"SchoolSatchel",13,102,641,549,"cloth",9,true).rectTransform;
+            var mat=CollectionSkin.Art(lining,"DenimPocket",7,93,629,373,"fabric",0,true).rectTransform;
+            PrototypeUiKit.AddOutline(mat,DeskCollectionUi.Leather,3);
+        }
+
+        private void ApplySatchel(bool summer)
+        {
+            summerBag=summer;
+            selectedKeepsake=null;
+            tabItemButton.GetComponentInChildren<Text>(true).text="随身袋";
+            tabCardButton.GetComponentInChildren<Text>(true).text="集卡册";
+        }
+
         private void BuildHeader(RectTransform panel)
         {
-            var top = DeskCollectionUi.Header(panel, "Header", PanelWidth);
-            var symbol = CreateImage("BagInsignia", top);
-            Place(symbol.rectTransform, TopLeft, TopLeft, new Vector2(27, -15), new Vector2(40, 40));
-            symbol.sprite = theme.inventoryIcon;
-            symbol.enabled = symbol.sprite != null;
-            symbol.preserveAspect = true;
-            symbol.raycastTarget = false;
-            inventoryTitle = DeskCollectionUi.Label(top, "Title", 77, 9, 135, 52, "背包", 27,
-                DeskCollectionUi.Ivory, TextAnchor.MiddleLeft, true);
-            tabItemButton = CampusJournalUi.Button(top, "TabItem", 212, 14, 112, 42, TabItemLabel, () => SetTab(0));
-            tabCardButton = CampusJournalUi.Button(top, "TabCard", 333, 14, 112, 42, TabCardLabel, () => SetTab(1));
-            collectionCount = DeskCollectionUi.Label(top, "CollectionCount", 510, 15, 427, 40, "", 17,
-                DeskCollectionUi.Paper, TextAnchor.MiddleRight);
-            Button close = CampusJournalUi.Button(top, "Close", PanelWidth - 142, 14, 112, 42, "返回地图", Close);
-            DeskCollectionUi.Tone(close);
-            closeCaption = close.GetComponentInChildren<Text>(true);
+            var top = CollectionSkin.Art(panel,"Header",13,10,PanelWidth-26,84,"cloth",9,true).rectTransform;
+            CollectionSkin.Art(top,"BagInsignia",25,10,75,61,"bag");
+            inventoryTitle=DeskCollectionUi.Label(top,"Title",118,11,184,61,"我的书包",30,DeskCollectionUi.Ivory);
+            PrototypeUiKit.Solid(top,"TitleRule",303,21,2,43,DeskCollectionUi.Honey);
+            tabItemButton=CampusJournalUi.Button(top,"TabItem",325,15,154,52,"随身袋",()=>SetTab(0));
+            tabCardButton=CampusJournalUi.Button(top,"TabCard",493,15,154,52,"集卡册",()=>SetTab(1));
+            collectionCount=DeskCollectionUi.Label(top,"CollectionCount",663,18,334,46,"",15,DeskCollectionUi.Paper,TextAnchor.MiddleRight);
+            var close = CampusJournalUi.Button(top, "Close", 1024, 15, 145, 52, "返回", Close);
+            CollectionSkin.Key(close);
+            StyleButtonLabel(tabItemButton, 22);
+            StyleButtonLabel(tabCardButton, 22);
+            closeCaption = StyleButtonLabel(close, 22);
+            Place(closeCaption.rectTransform, TopLeft, TopLeft, new Vector2(37f, 0f), new Vector2(98f, 52f));
+            DeskCollectionUi.Label((RectTransform)close.transform, "BackArrow", 13, 0, 30, 52, "←", 26,
+                DeskCollectionUi.Rust, TextAnchor.MiddleCenter);
+        }
+
+        private static Text StyleButtonLabel(Button button, int size)
+        {
+            Text label = button.GetComponentInChildren<Text>(true);
+            CampusJournalUi.ApplyLabel(label, size, CollectionSkin.Ink);
+            return label;
+        }
+
+        private static void AddFilterIcon(Button button, Sprite sprite)
+        {
+            Text label = StyleButtonLabel(button, 19);
+            if (sprite == null)
+                return;
+
+            var rect = (RectTransform)button.transform;
+            Place(label.rectTransform, TopLeft, TopLeft, new Vector2(44f, 0f),
+                new Vector2(rect.sizeDelta.x - 53f, rect.sizeDelta.y));
+            Image icon = CreateImage("CategoryIcon", rect);
+            Place(icon.rectTransform, TopLeft, TopLeft, new Vector2(12f, -9f), new Vector2(30f, 31f));
+            icon.sprite = sprite;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
         }
 
         private void BuildBody(RectTransform panel)
         {
             // 左页始终是可选物品，右页始终解释“选中了什么、在哪使用、用了会怎样”。
-            filterRow = PrototypeUiKit.Place(panel, "Filters", Padding, 98, GridWidth, 40);
-            filters[0] = CampusJournalUi.Button(filterRow, "FilterAll", 0, 0, 82, 38, "全部", () => SetFilter(0));
-            filters[1] = CampusJournalUi.Button(filterRow, "FilterConsumable", 92, 0, 102, 38, "消耗品", () => SetFilter(1));
-            filters[2] = CampusJournalUi.Button(filterRow, "FilterPassive", 204, 0, 110, 38, "被动道具", () => SetFilter(2));
-            sectionName = DeskCollectionUi.Label(panel, "SectionName", Padding, 98, GridWidth, 38, "", 16,
+            filterRow = PrototypeUiKit.Place(panel, "Filters", Padding+9, 124, GridWidth, 54);
+            filters[0] = CampusJournalUi.Button(filterRow, "FilterAll", 0, 0, 142, 49, "全部", () => SetFilter(0));
+            filters[1] = CampusJournalUi.Button(filterRow, "FilterConsumable", 156, 0, 153, 49, "消耗品", () => SetFilter(1));
+            filters[2] = CampusJournalUi.Button(filterRow, "FilterPassive", 323, 0, 171, 49, "被动道具", () => SetFilter(2));
+            // Category marks are only art on the buttons. They never create or grant an inventory entry.
+            AddFilterIcon(filters[0], CollectionSkin.SpriteOf("bag") ?? theme.inventoryIcon);
+            AddFilterIcon(filters[1], DeskCollectionUi.SupplyIcon(CampusWeekEconomy.Snack) ?? theme.inventoryIcon);
+            AddFilterIcon(filters[2], DeskCollectionUi.SupplyIcon(CampusWeekEconomy.Workbook) ?? theme.cardsIcon);
+            sectionName = DeskCollectionUi.Label(panel, "SectionName", Padding+477, 124, GridWidth-481, 49, "", 16,
                 DeskCollectionUi.Muted, TextAnchor.MiddleRight);
-            var pocket = PrototypeUiKit.Solid(panel, "Collection", 20, 146, GridWidth + 16, 376, DeskCollectionUi.Toast);
-            PrototypeUiKit.AddInsetFrame(pocket.rectTransform, DeskCollectionUi.Rule, DeskCollectionUi.Ivory, 1f, 2f);
+            var pocket=CollectionSkin.Art(panel,"Collection",Padding-7,BodyTop-8,GridWidth+14,3*SlotSize+2*SlotGap+16,"fabric",0,true);
+            PrototypeUiKit.AddInsetFrame(pocket.rectTransform,DeskCollectionUi.Honey,DeskCollectionUi.Leather,1,3);
+
             gridRoot = PrototypeUiKit.Place(panel, "Grid", Padding, BodyTop, GridWidth, 360);
             emptyHint = DeskCollectionUi.Label(panel, "Empty", Padding, 275, GridWidth, 112, "", 19,
                 DeskCollectionUi.Muted, TextAnchor.MiddleCenter);
-            RectTransform detail = DeskCollectionUi.Slip(panel, "Detail", DetailLeft, 98, DetailWidth, 490);
-            RectTransform iconBox = PrototypeUiKit.Solid(detail, "DetailIconBox", 24, 24, 108, 108,
+            RectTransform detail = DeskCollectionUi.Slip(panel, "Detail", DetailLeft, 104, DetailWidth, 547);
+            CollectionSkin.BindPage(detail,DetailWidth,547);
+            RectTransform iconBox = PrototypeUiKit.Solid(detail, "DetailIconBox", 52, 29, 133, 137,
                 DeskCollectionUi.Paper).rectTransform;
-            PrototypeUiKit.AddInsetFrame(iconBox, DeskCollectionUi.Ivory, DeskCollectionUi.Rule, 4f, 1f);
+            iconBox.GetComponent<Image>().color=Color.clear;
             detailIcon = CreateImage("DetailIcon", iconBox);
-            Place(detailIcon.rectTransform, Center, Center, Vector2.zero, new Vector2(96, 96));
+            Place(detailIcon.rectTransform, Center, Center, Vector2.zero, new Vector2(127, 127));
             detailIcon.preserveAspect = true;
             detailIcon.raycastTarget = false;
 
-            quantity = DeskCollectionUi.Label(detail, "Quantity", 152, 17, DetailWidth - 192, 27, "", 15,
+            quantity = DeskCollectionUi.Label(detail, "Quantity", 208, 28, DetailWidth - 232, 25, "", 15,
                 DeskCollectionUi.Rust, TextAnchor.MiddleLeft, true);
-            detailName = DeskCollectionUi.Label(detail, "Name", 152, 43, DetailWidth - 178, 40, "",
-                25, DeskCollectionUi.Ink, TextAnchor.MiddleLeft, true);
-            detailMeta = DeskCollectionUi.Label(detail, "Meta", 152, 86, DetailWidth - 178, 49, "",
-                16, DeskCollectionUi.Muted, TextAnchor.UpperLeft);
-            PrototypeUiKit.Solid(detail, "Divider", 24, 149, DetailWidth - 48, 2, DeskCollectionUi.Toast);
-            detailInfo = DeskCollectionUi.Label(detail, "Info", 24, 167, DetailWidth - 48, 110, "",
+            detailName = DeskCollectionUi.Label(detail, "Name", 208, 54, DetailWidth - 227, 50, "",
+                30, CollectionSkin.Navy, TextAnchor.MiddleLeft);
+            detailName.resizeTextForBestFit = true;
+            detailName.resizeTextMinSize = 18;
+            detailName.resizeTextMaxSize = 30;
+            detailTypeBadge = PrototypeUiKit.Solid(detail, "ItemTypeBadge", 208, 107, 108, 29,
+                DeskCollectionUi.Paper).rectTransform;
+            PrototypeUiKit.AddOutline(detailTypeBadge, DeskCollectionUi.Rule, 1f);
+            detailType = DeskCollectionUi.Label(detailTypeBadge, "ItemType", 0, 0, 108, 29, "",
+                15, DeskCollectionUi.Ink, TextAnchor.MiddleCenter);
+            detailMeta = DeskCollectionUi.Label(detail, "Meta", 208, 139, DetailWidth - 227, 28, "",
+                15, DeskCollectionUi.Muted, TextAnchor.UpperLeft);
+            PrototypeUiKit.Solid(detail, "Divider", 39, 174, DetailWidth - 56, 2, DeskCollectionUi.Toast);
+            detailInfo = DeskCollectionUi.Label(detail, "Info", 52, 185, DetailWidth - 76, 107, "",
                 18, DeskCollectionUi.Ink, TextAnchor.UpperLeft);
             detailInfo.lineSpacing = 1.15f;
 
-            energyCard = PrototypeUiKit.Solid(detail, "Energy", 24, 281, DetailWidth - 48, 61,
+            // Only the live drinking preview gets a plain, opaque paper insert over the ruling.
+            var slip = PrototypeUiKit.Solid(detail, "DrinkPreviewSlip", 44, 185, DetailWidth - 67, 80, DeskCollectionUi.Ivory);
+            slip.raycastTarget = false;
+            drinkPreviewSlip = slip.rectTransform;
+            PrototypeUiKit.Solid(drinkPreviewSlip, "InkRule", 0, 0, 2, 80, DeskCollectionUi.Rule).raycastTarget = false;
+            drinkPreview = DeskCollectionUi.Label(drinkPreviewSlip, "DrinkPreview", 14, 2, DetailWidth - 95, 76, "",
+                24, CollectionSkin.Navy);
+            drinkPreview.lineSpacing = 1.1f;
+            drinkPreviewSlip.gameObject.SetActive(false);
+
+            energyCard = PrototypeUiKit.Solid(detail, "Energy", 50, 301, DetailWidth - 74, 60,
                 DeskCollectionUi.Paper).rectTransform;
-            DeskCollectionUi.Label(energyCard, "Label", 14, 4, 180, 29, "当前精力", 16, DeskCollectionUi.Ink);
-            energyText = DeskCollectionUi.Label(energyCard, "Value", DetailWidth - 214, 4, 150, 29,
-                "", 17, DeskCollectionUi.Ink, TextAnchor.MiddleRight, true);
-            energyFill = CampusJournalUi.ProgressBar(energyCard, "Progress", 14, 37, DetailWidth - 76, 13, DeskCollectionUi.Honey);
-            detailGuide = DeskCollectionUi.Label(detail, "Guide", 24, 281, DetailWidth - 48, 61, "", 16, DeskCollectionUi.Rust);
-            feedback = DeskCollectionUi.Label(detail, "Feedback", 24, 348, DetailWidth - 48, 60, "", 16, DeskCollectionUi.Rust);
-            PrototypeUiKit.Solid(detail, "ActionRule", 24, 411, DetailWidth - 48, 1, DeskCollectionUi.Rule);
-            useButton = CampusJournalUi.Button(detail, "Use", 24, 426, 184, 44, "使用道具", OnUse);
-            DeskCollectionUi.Tone(useButton, true);
-            dropButton = CampusJournalUi.Button(detail, "Drop", 220, 426, 100, 44, "丢弃", OnDrop);
-            dropLabel = dropButton.GetComponentInChildren<Text>(true);
-            statusButton = CampusJournalUi.Button(detail, "OpenStatus", DetailWidth - 162, 426, 138, 44,
+            DeskCollectionUi.Label(energyCard, "Label", 7, 3, 180, 29, "精力", 20, CollectionSkin.Navy);
+            energyText = DeskCollectionUi.Label(energyCard, "Value", DetailWidth - 229, 3, 150, 29,
+                "", 20, CollectionSkin.Navy, TextAnchor.MiddleRight);
+            energyFill = CampusJournalUi.ProgressBar(energyCard, "Progress", 7, 34, DetailWidth - 90, 22, DeskCollectionUi.Honey);
+            energyCard.GetComponent<Image>().color=new Color(1f,1f,1f,0f);
+            energyFill.GetComponent<Image>().color=new Color32(55,139,204,255);
+            var meter=(RectTransform)energyFill.parent;
+            for(int tick=1;tick<12;tick++)PrototypeUiKit.Solid(meter,"Tick"+tick,meter.sizeDelta.x*tick/12,2,1,meter.sizeDelta.y-4,new Color32(62,73,86,208));
+            detailGuide = DeskCollectionUi.Label(detail, "Guide", 50, 301, DetailWidth - 74, 60, "", 16, DeskCollectionUi.Rust);
+            feedback = DeskCollectionUi.Label(detail, "Feedback", 52, 366, DetailWidth - 76, 57, "", 16, DeskCollectionUi.Rust);
+            PrototypeUiKit.Solid(detail, "ActionRule", 45, 434, DetailWidth - 65, 1, DeskCollectionUi.Rule);
+            useButton = CampusJournalUi.Button(detail, "Use", 52, 448, (DetailWidth - 98) / 2, 63, "使用", OnUse);
+            dropButton = CampusJournalUi.Button(detail, "Drop", 67 + (DetailWidth - 98) / 2, 448,
+                (DetailWidth - 98) / 2, 63, "丢弃", OnDrop);
+            StyleButtonLabel(useButton, 22);
+            dropLabel = StyleButtonLabel(dropButton, 22);
+            statusButton = CampusJournalUi.Button(panel, "OpenStatus", DetailLeft+DetailWidth-146, 650, 144, 26,
                 "查看角色状态", OpenStatus);
-            DeskCollectionUi.Tone(statusButton);
+            CollectionSkin.Key(statusButton);CollectionSkin.Key(useButton,true);CollectionSkin.Key(dropButton);
         }
 
         private void OpenStatus()
@@ -390,18 +489,20 @@ namespace StudentGrowth
                 new Vector2(col * (SlotSize + SlotGap), -row * (SlotSize + SlotGap)), () => SelectCell(index));
 
             Image icon = CreateImage("Icon", button.transform);
-            Place(icon.rectTransform, Center, Center, new Vector2(0f, 5f), new Vector2(SlotIconSize, SlotIconSize));
+            Place(icon.rectTransform, Center, Center, new Vector2(0f, 1f), new Vector2(SlotIconSize, SlotIconSize));
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.enabled = false;
             cellIcons.Add(icon);
 
-            var count = DeskCollectionUi.Label((RectTransform)button.transform, "Count", 4, 2, SlotSize - 11,
-                22, "", 14, DeskCollectionUi.Rust, TextAnchor.MiddleRight, true);
+            var count = DeskCollectionUi.Label((RectTransform)button.transform, "Count", 3, SlotSize-30, SlotSize - 12,
+                24, "", 18, DeskCollectionUi.Ivory, TextAnchor.MiddleRight, true);
+            var countShade=count.gameObject.AddComponent<UnityEngine.UI.Shadow>();countShade.effectColor=CollectionSkin.Ink;countShade.effectDistance=new Vector2(1,-1);
             cellCaptions.Add(count);
             Text name = CampusJournalUi.Label((RectTransform)button.transform, "ItemName", 6f, 83f, SlotSize - 12f, 23f,
                 string.Empty, 14, CampusJournalUi.Ink, TextAnchor.MiddleCenter);
             name.verticalOverflow = VerticalWrapMode.Truncate;
+            name.gameObject.SetActive(false); // The item name and action remain on the facing page, not stamped onto the art.
             itemNames.Add(name);
         }
 
@@ -437,7 +538,7 @@ namespace StudentGrowth
             Place(rect, TopLeft, TopLeft, pos, size);
 
             Button button = CampusJournalUi.Button(rect);
-            PrototypeUiKit.Solid(rect, "Selected", 4, 4, 5, size.y - 8, DeskCollectionUi.Rust).gameObject.SetActive(false);
+            var selected=PrototypeUiKit.Place(rect,"Selected",0,0,size.x,size.y);selected.gameObject.SetActive(false);
             rect.gameObject.AddComponent<CanvasGroup>();
             button.onClick.AddListener(onClick);
             cells.Add(button);
@@ -448,6 +549,11 @@ namespace StudentGrowth
 
         private void SetTab(int next)
         {
+            if (next == 1 && selectionCallback == null && SummerHomeOpening.IsActive(session))
+            {
+                modal.SwitchTo(opener => SummerChallenge.TryDeck(session, opener, null));
+                return;
+            }
             if (tab == next)
             {
                 return;
@@ -497,7 +603,7 @@ namespace StudentGrowth
         {
             if (tab == 0)
             {
-                return Mathf.Max(1, (visibleItems.Count + ItemPageSize - 1) / ItemPageSize);
+                return Mathf.Max(1, (ItemViewCount + ItemPageSize - 1) / ItemPageSize);
             }
 
             return Mathf.Max(1, (Deck().Count + CardPageSize - 1) / CardPageSize);
@@ -524,7 +630,7 @@ namespace StudentGrowth
             }
 
             int global = page * ItemPageSize + index;
-            if (global < 0 || global >= visibleItems.Count)
+            if (global < 0 || global >= ItemViewCount)
             {
                 return;
             }
@@ -539,7 +645,8 @@ namespace StudentGrowth
                 return;
             }
 
-            selectedItem = visibleItems[global].item;
+            if(global<visibleItems.Count){selectedKeepsake=null;selectedItem=visibleItems[global].item;}
+            else{selectedItem=null;selectedKeepsake=keepsakes[global-visibleItems.Count].Key;}
             ClearDropArm();
             ClearFeedback();
             Sfx.Ui.Click();
@@ -640,7 +747,7 @@ namespace StudentGrowth
             {
                 dropLabel.text = dropArmedItem != null ? "确认丢弃" : "丢弃";
                 dropLabel.color = dropArmedItem != null ? CampusJournalUi.Theme.danger : DeskCollectionUi.Muted;
-                DeskCollectionUi.Tone(dropButton, false, dropArmedItem != null);
+                CollectionSkin.Key(dropButton, dropArmedItem != null);
             }
         }
 
@@ -698,12 +805,13 @@ namespace StudentGrowth
                 tab == 0 ? FooterHintItem : CampusWeekDeck.IsActive(session)
                     ? "◆ 已装备    ·    选择换出卡，再选换入卡" : FooterHintCard;
             int total = 0;
-            foreach (var entry in visibleItems) total += entry.count;
-            inventoryTitle.text = selectionCallback == null ? "背包" : "挑选物品";
-            closeCaption.text = selectionCallback == null ? "返回地图" : "取消";
-            collectionCount.text = tab == 0 ? "当前分类    " + visibleItems.Count + " 种  /  " + total + " 件"
+            foreach (var entry in visibleItems) total += entry.count;foreach(var entry in keepsakes)total+=entry.Count;
+            inventoryTitle.text = selectionCallback == null ? "我的书包" : "挑选物品";
+            closeCaption.text = selectionCallback == null ? "返回" : "取消";
+            collectionCount.text = tab == 0 ? "当前分类    " + ItemViewCount + " 种  /  " + total + " 件"
                 : "我的收藏    " + Deck().Count + " 张";
-            sectionName.text = tab == 1 ? "卡牌收藏" : "随身物品";
+            sectionName.text = tab == 1 ? "卡牌收藏" : "";
+            sectionName.color=emptyHint.color=pageLabel.color=footerHint.color=DeskCollectionUi.Ivory;
             tabCardButton.gameObject.SetActive(selectionCallback == null);
             statusButton.gameObject.SetActive(sourceMap != null && sourceMap.functionMenuView != null && selectionCallback == null);
 
@@ -715,9 +823,12 @@ namespace StudentGrowth
         {
             int start = page * ItemPageSize;
             int visibleIndex = visibleItems.FindIndex(entry => entry.item == selectedItem);
-            if (selectedItem == null || visibleIndex < start || visibleIndex >= start + ItemPageSize)
+            int kept=keepsakes.FindIndex(k=>k.Key==selectedKeepsake);
+            if(kept>=0)visibleIndex=visibleItems.Count+kept;
+            if (visibleIndex < start || visibleIndex >= start + ItemPageSize)
             {
                 selectedItem = start < visibleItems.Count ? visibleItems[start].item : null;
+                selectedKeepsake=start>=visibleItems.Count && start<ItemViewCount?keepsakes[start-visibleItems.Count].Key:null;
             }
 
             for (int i = 0; i < cells.Count; i++)
@@ -735,25 +846,32 @@ namespace StudentGrowth
                 cellCaptions[i].text = hasItem ? "×" + entry.count : string.Empty;
                 itemNames[i].text = hasItem ? DisplayName(item) : string.Empty;
 
+                if(!hasItem && global<ItemViewCount)
+                {
+                    var token=keepsakes[global-visibleItems.Count];cellIcons[i].sprite=token.Icon;cellIcons[i].color=Color.white;cellIcons[i].enabled=token.Icon!=null;
+                    cellCaptions[i].text="×"+token.Count;itemNames[i].text=token.Label;cells[i].interactable=true;
+                    PaintCell(cells[i],token.Key==selectedKeepsake,true);continue;
+                }
                 cells[i].interactable = hasItem;
                 PaintCell(cells[i], hasItem && item == selectedItem, hasItem);
             }
 
-            bool empty = visibleItems.Count == 0;
-            emptyHint.gameObject.SetActive(empty);
-            gridRoot.gameObject.SetActive(!empty);
-            emptyHint.text = itemFilter == 0 ? "背包是空的。\n收下或买来的物品会放在这里。" : "这个分类暂时没有物品。\n可以切回「全部」看看。";
+            // Keep all fifteen pockets legible even when the bag or a filter is empty.
+            // Empty-state copy belongs on the facing detail page, not across the slots.
+            emptyHint.gameObject.SetActive(false);
+            gridRoot.gameObject.SetActive(true);
 
             useButton.gameObject.SetActive(selectionCallback == null);
             dropButton.gameObject.SetActive(selectionCallback == null);
             RefreshItemUseButton();
             dropButton.interactable = selectedItem != null;
+            if(selectedKeepsake!=null){useButton.interactable=false;dropButton.interactable=false;}
             if (dropArmedItem != null && dropArmedItem != selectedItem) ClearDropArm();
         }
 
         private void RefreshItemUseButton()
         {
-            string label = "使用道具";
+            string label = "使用";
             bool interactable = CanUseOnMap(selectedItem);
             if (selectedItem != null && CampusWeekEconomy.IsWeek(session))
             {
@@ -835,6 +953,7 @@ namespace StudentGrowth
             }
 
             itemFilter = filter;
+            if (summerBag) Sfx.Ui.Click();
             page = 0;
             selectedItem = null;
             ClearDropArm();
@@ -844,7 +963,7 @@ namespace StudentGrowth
 
         private void BuildVisibleItems()
         {
-            visibleItems.Clear();
+            visibleItems.Clear();keepsakes.Clear();
             foreach (InventoryEntry entry in InventoryModel.Entries(session))
             {
                 if (itemFilter == 0 || (itemFilter == 1 && entry.item.itemType == ItemType.Consumable)
@@ -853,26 +972,34 @@ namespace StudentGrowth
                     visibleItems.Add(entry);
                 }
             }
+            if(summerBag && itemFilter==0 && selectionCallback==null)
+                foreach(var e in SummerPossessions.Held(session))
+                    if(e.Count>0&&!visibleItems.Exists(v=>v.item!=null && v.item.itemId==e.Key))keepsakes.Add(e);
         }
 
-        private static void PaintCell(Button cell, bool chosen, bool occupied)
+        private void TintPocket(Button button, bool selected)
         {
-            DeskCollectionUi.Tone(cell, chosen);
-            cell.transform.Find("Selected").gameObject.SetActive(chosen);
-            var colors = cell.colors;
-            colors.disabledColor = DeskCollectionUi.Paper;
-            cell.colors = colors;
-            cell.GetComponent<CanvasGroup>().alpha = occupied ? 1f : .37f;
+            CollectionSkin.Key(button,selected);
         }
+
+        private void PaintCell(Button cell,bool chosen,bool occupied)
+        {
+            CollectionSkin.Key(cell,chosen,tab==0?(chosen?"pocketHot":"pocket"):(chosen?"cardHot":"cardFrame"));
+            cell.colors=NeutralEmptyColors(cell.colors);
+            cell.transform.Find("Selected").gameObject.SetActive(chosen);
+            cell.GetComponent<CanvasGroup>().alpha=1f;
+        }
+
+        private static ColorBlock NeutralEmptyColors(ColorBlock c){c.disabledColor=Color.white;return c;}
 
         private void RefreshTabVisual()
         {
-            DeskCollectionUi.Tone(tabItemButton, tab == 0);
-            DeskCollectionUi.Tone(tabCardButton, tab == 1);
+            TintPocket(tabItemButton, tab == 0);
+            TintPocket(tabCardButton, tab == 1);
             filterRow.gameObject.SetActive(tab == 0);
             for (int i = 0; i < filters.Length; i++)
             {
-                DeskCollectionUi.Tone(filters[i], itemFilter == i);
+                TintPocket(filters[i], itemFilter == i);
             }
         }
 
@@ -883,7 +1010,7 @@ namespace StudentGrowth
             energyCard.gameObject.SetActive(showEnergy);
             if (showEnergy)
             {
-                energyText.text = player.energy + " / " + player.maxEnergy;
+                energyText.text = player.energy + "/" + player.maxEnergy;
                 CampusJournalUi.SetProgress(energyFill, player.energy, player.maxEnergy);
             }
             detailGuide.gameObject.SetActive(!showEnergy);
@@ -891,13 +1018,18 @@ namespace StudentGrowth
                 tab == 1 && CampusWeekDeck.IsActive(session) ?
                     (CampusWeekDeck.CanEdit(session) ? "先选一张已装备的卡，再选要换入的学习或通用卡。" : "当前只能查看套牌。")
                     : string.Empty;
+            detailType.text = string.Empty;
+            Place(detailMeta.rectTransform, TopLeft, TopLeft, new Vector2(208f, -(tab == 0 ? 139f : 113f)),
+                new Vector2(DetailWidth - 227f, tab == 0 ? 28f : 45f));
             if (tab == 0)
             {
                 bool has = selectedItem != null;
                 quantity.text = has ? "持有  × " + InventoryModel.CountOf(session, selectedItem) : "";
-                detailName.text = has ? DisplayName(selectedItem) : "暂无道具";
+                detailName.text = has ? DisplayName(selectedItem) : itemFilter == 0 ? "暂无道具" : "这个分类是空的";
+                detailType.text = has ? TypeName(selectedItem.itemType) : string.Empty;
                 detailMeta.text = has ? BuildItemMeta(selectedItem) : string.Empty;
-                detailInfo.text = has ? BuildItemDetail(selectedItem) : "获得的道具会出现在这里。";
+                detailInfo.text = has ? BuildItemDetail(selectedItem) : itemFilter == 0
+                    ? "获得的道具会出现在这里。" : "可以切回「全部」查看已获得的物品。";
                 detailIcon.sprite = ResolveItemIcon(selectedItem, out bool fallback);
                 detailIcon.color = fallback ? TintFor(selectedItem) : Color.white;
             }
@@ -916,6 +1048,20 @@ namespace StudentGrowth
                 detailIcon.color = Color.white;
             }
 
+            if(tab==0 && selectedKeepsake!=null)
+            {
+                int k=keepsakes.FindIndex(t=>t.Key==selectedKeepsake);
+                if(k>=0){var t=keepsakes[k];quantity.text="持有  × "+t.Count;detailName.text=t.Label;
+                    detailType.text="随身物件";detailInfo.text=t.Description;detailIcon.sprite=t.Icon;detailIcon.color=Color.white;}
+            }
+            string preview = null;
+            bool showDrinkPreview = tab == 0 && selectedKeepsake == null && selectionCallback == null
+                && TryBuildDrinkPreview(selectedItem, player, out preview);
+            drinkPreview.text = preview ?? string.Empty;
+            drinkPreviewSlip.gameObject.SetActive(showDrinkPreview);
+            detailInfo.gameObject.SetActive(!showDrinkPreview);
+            detailTypeBadge.gameObject.SetActive(tab == 0 && !string.IsNullOrEmpty(detailType.text));
+            CollectionSkin.Key(useButton,true);CollectionSkin.Key(dropButton,dropArmedItem!=null);
             detailIcon.enabled = detailIcon.sprite != null;
         }
 
@@ -940,7 +1086,31 @@ namespace StudentGrowth
                 string source = item.itemId == CampusWeekEconomy.Workbook ? "图书馆" : "小卖部";
                 return source + " · ¥" + item.price;
             }
-            return TypeName(item.itemType) + " · " + item.price + " 金";
+            return item.price > 0 ? "价值  " + item.price + " 金" : string.Empty;
+        }
+
+        private static bool TryBuildDrinkPreview(ItemData item, PlayerState player, out string preview)
+        {
+            preview = null;
+            if (item == null || item.itemId != "item_energy_drink" || player == null
+                || item.triggerTiming != ItemTriggerTiming.OnUse || item.effects == null) return false;
+
+            // Read the consume action's effect data; opening the bag never applies it.
+            int after = player.energy;
+            bool restores = false;
+            foreach (var effect in item.effects)
+            {
+                if (effect == null || effect.effectType != CardEffectType.GainEnergy) continue;
+                after = Mathf.Clamp(after + effect.value, ValueClampUtility.StatMin, player.maxEnergy);
+                restores = true;
+            }
+            if (!restores) return false;
+
+            string delta = player.energy == player.maxEnergy ? "精力已满" : "本次恢复 " + (after - player.energy);
+            bool consumes = item.consumedOnUse || item.itemType == ItemType.Consumable;
+            preview = $"饮用后：精力 {player.energy} → {after} / {player.maxEnergy}\n{delta}" +
+                (consumes ? "；饮用会消耗 1 罐。" : "。");
+            return true;
         }
 
         private string BuildItemDetail(ItemData item)
@@ -1032,7 +1202,7 @@ namespace StudentGrowth
                 case ItemType.Consumable:
                     return "消耗品";
                 case ItemType.Passive:
-                    return "被动";
+                    return "被动道具";
                 case ItemType.StageOnly:
                     return "阶段限定";
                 default:

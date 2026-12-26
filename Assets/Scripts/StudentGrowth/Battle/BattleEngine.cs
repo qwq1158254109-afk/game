@@ -45,6 +45,12 @@ namespace StudentGrowth
             try
             {
                 Shuffle();
+                if(definition.Id==GrowthRelayBattle.Id)
+                {
+                    var draw=piles[BattlePile.Draw];
+                    var first=draw.Where(id=>GrowthRelayBattle.PriorityDraw(definitions[id].Id)).ToArray();
+                    draw.RemoveAll(id=>first.Contains(id));draw.InsertRange(0,first);
+                }
                 if(definition.Rules==BattleRulesVersion.Unified)Draw(definition.DrawCount,"initial");
                 Apply(definition.OpeningEffects,"opening");
                 if(!CheckTerminal()&&definition.Rules==BattleRulesVersion.Legacy)Draw(definition.DrawCount,"initial");
@@ -105,7 +111,30 @@ namespace StudentGrowth
                     && ActiveIntensity(BattleStatusKind.Distraction,10000)<10000
                     && !events.Any(e=>e.Kind==ClassroomQuizTactics.EventKind)
                     ? ClassroomQuizTactics.Response(card) : ClassroomQuizTactics.Answer.None;
-                Apply(card.Effects,id,card);
+                if(definition.Id==GrowthRelayBattle.Id)
+                {
+                    bool ready=GrowthRelayBattle.HasPrepared(definition,events);
+                    if(card.Id==GrowthRelayBattle.Signal)
+                    {
+                        int amount=ready?GrowthRelayBattle.ReadySignal:GrowthRelayBattle.UnreadySignal;
+                        Apply(new[]{new BattleEffect(BattleEffectKind.Progress,amount)},id,card);
+                        events.Add(new BattleEvent(GrowthRelayBattle.Tactic,id,"signal",0,amount,
+                            ready?"时机正好，队友把棒送进了掌心。":"口令太早，队友的手还没有伸到位。"));
+                    }
+                    else if(card.Id==GrowthRelayBattle.Landmark && GrowthRelayBattle.Rushed(events))
+                    {
+                        Apply(new[]{new BattleEffect(BattleEffectKind.Progress,GrowthRelayBattle.RecoverAmount)},id,card);
+                        events.Add(new BattleEvent(GrowthRelayBattle.Tactic,id,"recover",0,GrowthRelayBattle.RecoverAmount,
+                            "你用认路时记特征的办法，瞄准交棒线，赶在最后一步接住了。"));
+                    }
+                    else
+                    {
+                        Apply(card.Effects,id,card);
+                        if(GrowthRelayBattle.MakesReady(card.Id))events.Add(new BattleEvent(GrowthRelayBattle.Tactic,id,"ready",ready?1:0,1,
+                            card.Id==GrowthRelayBattle.Landmark?"凭记路时认特征的办法，你找准了交接的那道线。":"你跟着脚步对上节奏，队友准备好了。"));
+                    }
+                }
+                else Apply(card.Effects,id,card);
                 if(turn==2 && id==clippedInstanceId)usedClip=true;
                 ResolveQuizApproach(approach,id);
                 MoveCard(id,card.Exhaust?BattlePile.Exhaust:BattlePile.Discard,"PlayResolved");

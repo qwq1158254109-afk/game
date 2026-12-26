@@ -123,7 +123,7 @@ namespace StudentGrowth
 
         private static bool MeetsEventConditions(StoryEventData storyEvent, GameSessionState state)
         {
-            if (CampusWeekV2.IsActive(state)) return false; // Week scenes are dated interactions, not legacy counter triggers.
+            if (CampusWeekV2.IsActive(state) || SummerHomeOpening.IsActive(state)) return false; // Named routes own their story events.
             if (storyEvent == null || state == null || state.endingReached || string.IsNullOrEmpty(storyEvent.eventId)
                 || storyEvent.dialogue?.lines == null || storyEvent.dialogue.lines.Count == 0
                 || state.HasStoryFlag(SeenFlag(storyEvent.eventId)))

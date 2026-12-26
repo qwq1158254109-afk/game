@@ -1,0 +1,94 @@
+{
+ "size": [
+  996,
+  592
+ ],
+ "ppu": 32,
+ "worldUnits": [
+  31.125,
+  18.5
+ ],
+ "frameThickness": 80,
+ "bands": {
+  "trim": 9,
+  "paper": 38,
+  "dado": 33
+ },
+ "floor": [
+  80,
+  80,
+  915,
+  511
+ ],
+ "floorSize": [
+  836,
+  432
+ ],
+ "doors": [
+  {
+   "name": "north",
+   "rot": 0,
+   "box": [
+    265,
+    0,
+    344,
+    79
+   ]
+  },
+  {
+   "name": "south",
+   "rot": 180,
+   "box": [
+    457,
+    512,
+    536,
+    591
+   ]
+  },
+  {
+   "name": "west",
+   "rot": 270,
+   "box": [
+    0,
+    256,
+    79,
+    335
+   ]
+  },
+  {
+   "name": "east",
+   "rot": 90,
+   "box": [
+    916,
+    256,
+    995,
+    335
+   ]
+  }
+ ],
+ "plank": {
+  "planks": 54,
+  "tone": [
+   "L",
+   "D",
+   "L",
+   "L",
+   "D",
+   "L",
+   "D",
+   "L"
+  ],
+  "jointOffsets": [
+   0,
+   32,
+   16,
+   48
+  ],
+  "jointSpacing": 64
+ },
+ "player": {
+  "footY": 380,
+  "x": 438,
+  "height": 61
+ }
+}

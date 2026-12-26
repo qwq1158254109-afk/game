@@ -21,10 +21,10 @@ namespace StudentGrowth
         private const int GoldRadius = 7;
         private const int WorldTop = 1800;
 
-        // Field art and the atlas are both authored in 768x512 native space
-        // and exported at 2x, 64 PPU. Only the foot of each post is solid.
-        private static Vector3 Grid(float u, float v) => new Vector3((u - 384f) / 32f, (256f - v) / 32f, 0);
-        private static readonly Vector3 Rack = Grid(673.5f, 83.5f);
+        // The court surface has moved, but the props, arcs and timing are unchanged.
+        private static Vector3 Court(float u, float v) => SchoolFieldLayout.Court(u, v);
+        private static Vector3 NativeDelta(float u, float v) => new Vector3(u / 32f, -v / 32f, 0);
+        private static readonly Vector3 Rack = SchoolFieldLayout.Storage(673.5f, 83.5f);
         private readonly List<Sprite> regions = new List<Sprite>(16);
         private readonly Sprite[] digits = new Sprite[10];
         private readonly SpriteRenderer[] counters = new SpriteRenderer[4];
@@ -52,6 +52,7 @@ namespace StudentGrowth
         {
             if (!owner || owner.gameObject.scene.name != CampusSchoolWalk.Field ||
                 owner.TryGetComponent<CampusFieldPractice>(out _)) return;
+            GrowthRelayFieldCue.Install(owner); // Independent race-day presentation; no new interaction.
             var atlas = Resources.Load<Texture2D>(Atlas);
             // A missing optional sprite must never break the return staircase.
             if (!atlas || atlas.width != 384 || atlas.height != 288)
@@ -75,22 +76,22 @@ namespace StudentGrowth
                 return sprite;
             }
 
-            // Post, board and rim are part of the background. An identical transparent
-            // foreground cutout masks the student only when walking behind the support.
-            void Post(string label, int tileX, int u, int left)
+            // The existing foreground cutout is now the whole stand-alone post.
+            // Keep each rim at its court anchor without stretching the old sprite.
+            void Post(string label, int tileX, int u, int left, int rimU)
             {
-                var post = Draw(label, Tile(label, tileX, 0, 80, 116), Grid(left + 40, 251), 1180);
+                var post = Draw(label, Tile(label, tileX, 0, 80, 116), Court(rimU, 236) + NativeDelta(left + 40 - rimU, 251 - 236), 1180);
                 var baseBox = post.gameObject.AddComponent<BoxCollider2D>();
-                baseBox.offset = (Vector2)(Grid(u + .5f, 300) - post.transform.position);
+                baseBox.offset = NativeDelta(u + .5f - left - 40, 300 - 251);
                 baseBox.size = new Vector2(25f / 32f, 9f / 32f);
             }
-            Post("FieldWestPost", 0, 129, 113);
-            Post("FieldEastPost", 80, 638, 575);
+            Post("FieldWestPost", 0, 129, 113, 181);
+            Post("FieldEastPost", 80, 638, 575, 586);
             for (int n = 0; n < digits.Length; ++n) digits[n] = Tile("FieldDigit" + n, n * 10, 116, 9, 15);
-            counters[0] = Draw("FieldWestTens", digits[0], Grid(203.5f, 88.5f), 0);
-            counters[1] = Draw("FieldWestUnits", digits[0], Grid(216.5f, 88.5f), 0);
-            counters[2] = Draw("FieldEastTens", digits[0], Grid(239.5f, 88.5f), 0);
-            counters[3] = Draw("FieldEastUnits", digits[0], Grid(252.5f, 88.5f), 0);
+            counters[0] = Draw("FieldWestTens", digits[0], SchoolFieldLayout.Stand(203.5f, 88.5f), 0);
+            counters[1] = Draw("FieldWestUnits", digits[0], SchoolFieldLayout.Stand(216.5f, 88.5f), 0);
+            counters[2] = Draw("FieldEastTens", digits[0], SchoolFieldLayout.Stand(239.5f, 88.5f), 0);
+            counters[3] = Draw("FieldEastUnits", digits[0], SchoolFieldLayout.Stand(252.5f, 88.5f), 0);
             ball = Draw("FieldBall", Tile("Basketball", 160, 0, 15, 15), Rack, 0);
             shadow = Draw("FieldShadow", Tile("Contact", 160, 17, 15, 5), Rack, -10);
             shadow.color = new Color(1f, 1f, 1f, .50f);
@@ -98,12 +99,12 @@ namespace StudentGrowth
             needle = Draw("FieldNeedle", Tile("Needle", 68, 132, 7, 11), Rack, WorldTop + 3);
             shadow.enabled = timing.enabled = needle.enabled = false;
 
-            desk = Spot(Desk, "器材室", 587, 126, 1.43f);
-            stand = Spot(Stand, "看台计分牌", 228, 126, 1.43f);
+            desk = Spot(Desk, "器材室", SchoolFieldLayout.StorageDoor, 1.43f);
+            stand = Spot(Stand, "看台计分牌", SchoolFieldLayout.Stand(228, 151), 1.43f);
             // The capsule's sole is ~37.5 grid pixels below its root. Focus the
             // free-throw circles at foot level, rather than the backboards overhead.
-            west = Spot(West, "西侧罚球线", 260, 258, 1.52f);
-            east = Spot(East, "东侧罚球线", 507, 258, 1.52f);
+            west = Spot(West, "西侧罚球线", Court(260, 296) + Vector3.up * 1.18f, 1.52f);
+            east = Spot(East, "东侧罚球线", Court(507, 296) + Vector3.up * 1.18f, 1.52f);
             stand.promptText = "按 E：查看两边的投篮记录";
             RefreshPrompts();
         }
@@ -118,11 +119,11 @@ namespace StudentGrowth
             return r;
         }
 
-        private MapInteractionTarget Spot(string id, string label, int u, int v, float range)
+        private MapInteractionTarget Spot(string id, string label, Vector3 position, float range)
         {
             var target = new GameObject(id).AddComponent<MapInteractionTarget>();
             target.transform.SetParent(transform, false);
-            target.transform.position = Grid(u, v);
+            target.transform.position = position;
             target.interactionId = id;
             target.displayName = label;
             target.unlimitedUses = true;
@@ -180,7 +181,7 @@ namespace StudentGrowth
                 flight = 0;
                 release = ball.transform.position;
                 onTarget = Mathf.Abs(cursor) <= GoldRadius;
-                rim = Grid(target == west ? 181 : 586, 236);
+                rim = Court(target == west ? 181 : 586, 236);
                 if (!onTarget) rim.x += (target == west ? 1 : -1) * .32f;
                 target.promptText = "出手了！";
                 timing.enabled = needle.enabled = false;
@@ -242,7 +243,7 @@ namespace StudentGrowth
                 float t = flight / ArcSeconds;
                 var at = Vector3.Lerp(release, rim, t);
                 ball.transform.position = at + Vector3.up * (4f * t * (1f - t) * 1.6f);
-                shadow.transform.position = new Vector3(at.x, Mathf.Lerp(release.y - 1f, -1.4f, t));
+                shadow.transform.position = new Vector3(at.x, Mathf.Lerp(release.y - 1f, rim.y - 2.0f, t));
                 return;
             }
             if (previous < ArcSeconds) ResolveShot();
@@ -251,9 +252,9 @@ namespace StudentGrowth
             float p = Mathf.Clamp01((flight - ArcSeconds) / BounceSeconds);
             Vector3 hand = Hand();
             var floor = Vector3.Lerp(rim, hand, p);
-            floor.y = Mathf.Lerp(-1.4f, hand.y - 1f, p);
+            floor.y = Mathf.Lerp(rim.y - 2.0f, hand.y - 1f, p);
             shadow.transform.position = floor;
-            float lift = p < .46f ? (rim.y + 1.4f) * (1f - p / .46f) :
+            float lift = p < .46f ? 2.0f * (1f - p / .46f) :
                 Mathf.Sin((p - .46f) / .54f * 2.15f) * 1.2f;
             ball.transform.position = floor + Vector3.up * lift;
             if (p < 1f) return;

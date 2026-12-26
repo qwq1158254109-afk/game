@@ -750,8 +750,8 @@ namespace StudentGrowth.Tests
                 {
                     yield return Walk(Key.D,9.45f);yield return Door("corridor_to_field",field,"field_from_corridor");
                     yield return Walk(Key.S,-1f);yield return Picture("03-field");
-                    if(edges)yield return SouthEdge("03a-field-rail",P.movementMin.y,-6.84375f);
-                    yield return Walk(Key.W,3.35f);yield return Door("field_to_corridor",hall,"corridor_from_field");
+                    if(edges)yield return SouthEdge("03a-field-rail",P.movementMin.y,-17.081f);
+                    yield return Walk(Key.W,SchoolFieldLayout.ReturnDoor.y-.65f);yield return Door("field_to_corridor",hall,"corridor_from_field");
                     yield return Walk(Key.A,6f);
                 }
                 else yield return Walk(Key.D,6f);

@@ -608,7 +608,7 @@ namespace StudentGrowth
                 image.preserveAspect = true;
             }
 
-            CampusJournalUi.Label(record, "StudentName", 14f, 195f, 168f, 28f, "小满", 22,
+            CampusJournalUi.Label(record, "StudentName", 14f, 195f, 168f, 28f, CampusWeekIdentity.NameOf(sessionState), 22,
                 CampusJournalUi.Ink, TextAnchor.MiddleLeft);
             if (taskBoard != null)
             {
@@ -770,6 +770,14 @@ namespace StudentGrowth
 
         private void RefreshProgressCard(PlayerState player)
         {
+            if (SummerHomeOpening.IsActive(sessionState))
+            {
+                progressLabelText.text = "盛夏 · 随身记事";
+                progressValueText.text = SummerStory.TimeLabel(sessionState);
+                progressNoteText.text = "手账里有今天的新发现";
+                if (progressBarObject != null) progressBarObject.SetActive(false);
+                return;
+            }
             EndingData ending = ResolveProgressEnding();
             if (ending != null && ending.minimumSubjectAverage > 0)
             {
@@ -874,6 +882,8 @@ namespace StudentGrowth
                 return string.Empty;
             }
 
+            if (SummerHomeOpening.IsActive(sessionState))
+                return SummerRoute.Chapter(sessionState) + " · " + SummerStory.Hint(sessionState);
             string day = "第 " + sessionState.timeActionState.currentDay + " 天";
             string period = TimeActionRules.GetPeriodDisplayName(sessionState.timeActionState.currentPeriod);
             string location = StatusLocationName(sessionState.locationState == null

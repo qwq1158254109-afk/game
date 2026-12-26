@@ -65,6 +65,7 @@ namespace StudentGrowth
 
         private void OnEnable()
         {
+            Canvas.willRenderCanvases += PositionSummerPrompt;
             if (applyStyleOnAwake)
             {
                 ApplyStyle();
@@ -76,6 +77,7 @@ namespace StudentGrowth
         /// </summary>
         private void OnDisable()
         {
+            Canvas.willRenderCanvases -= PositionSummerPrompt;
             CancelActiveMotions();
             // 下次启用时重新开始，避免带着上次的显示状态跳过入场动画。
             hasState = false;
@@ -173,6 +175,12 @@ namespace StudentGrowth
         /// </summary>
         public void Hide()
         {
+            if(summerBubble)
+            {
+                CancelActiveMotions(); if(canvasGroup)canvasGroup.alpha=0f;
+                RestoreSummerPrompt(); EnsureVisibleRoot(false); hasState=visibleState=false; lastMessage=null;
+                return;
+            }
             if (byDesk)
             {
                 // A local key hint should disappear with its target, never fly to the footer.
@@ -199,6 +207,114 @@ namespace StudentGrowth
             }
 
             if (!TryShowDeskHint(target)) ShowMessage(BuildPromptForTarget(target));
+        }
+
+        private bool summerBubble;
+        private RectTransform summerKey;
+        private MapInteractionTarget summerKeyTarget;
+        private string summerKeyMessage;
+        private Font originalPromptFont;
+        private bool originalPromptBestFit;
+        private float summerBubbleWidth,summerBubbleHeight;
+
+        // Only called by the summer branch after the existing facing/range resolver
+        // selected a real target. This changes neither world positions nor input.
+        internal void ShowSummerTarget(MapInteractionTarget target,string message)
+        {
+            if(GameplayInputGate.IsBlocked || SceneTransitionManager.HasActiveTransition || SummerWorldMap.IsOpen)
+            { Hide();return; }
+            if(!target || !target.isActiveAndEnabled || string.IsNullOrWhiteSpace(message))
+            { ShowDefault();return; }
+            int skip=message.StartsWith("按 E", System.StringComparison.Ordinal)?3:
+                message.StartsWith("E ", System.StringComparison.Ordinal)?1:0;
+            if(skip==0){ShowMessage(message);return;}
+            var rect=ResolvePanelRect();
+            var camera=Camera.main;
+            if(!rect || !camera || !promptText || !panel || !panel.background || !(rect.parent is RectTransform))
+            { ShowMessage(message);return; }
+            var vp=camera.WorldToViewportPoint(target.transform.position);
+            if(vp.z<=0||vp.x<0||vp.x>1||vp.y<0||vp.y>1){Hide();return;}
+            if(!summerBubble||summerKeyTarget!=target||summerKeyMessage!=message||!hasState)
+            {
+                RestoreFooter(); CancelActiveMotions(); EnsureVisibleRoot(true);
+                if(!summerBubble){originalPromptFont=promptText.font;originalPromptBestFit=promptText.resizeTextForBestFit;}
+                summerBubble=true;summerKeyTarget=target;summerKeyMessage=message;
+                hasState=visibleState=true;lastMessage=message;
+                if(canvasGroup){canvasGroup.alpha=1;canvasGroup.interactable=false;canvasGroup.blocksRaycasts=false;}
+                SummerHudPrint.Press(panel.background.rectTransform,"paper").raycastTarget=false;
+                var border=panel.background.GetComponent<Outline>();if(border)border.enabled=false;
+                var accent=panel.background.transform.Find("GoldAccent");if(accent)accent.gameObject.SetActive(false);
+                if(!summerKey)
+                {
+                    summerKey=SummerHudPrint.Plate(rect,"SummerKeycap",5,5,25,25,"blue");
+                    var keyLabel=CampusJournalUi.Label(summerKey,"Key",0,0,25,25,"E",17,SummerHudPrint.Pale,TextAnchor.MiddleCenter);
+                    SummerHudPrint.Type(keyLabel,17,SummerHudPrint.Pale,TextAnchor.MiddleCenter);
+                }
+                summerKey.gameObject.SetActive(true);
+                var action=message.Substring(skip).TrimStart(' ','·',':','：','，');
+                if(string.IsNullOrWhiteSpace(action))action=target.displayName;
+                promptText.text=action;
+                SummerHudPrint.Type(promptText,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+                promptText.resizeTextForBestFit=false;promptText.lineSpacing=1f;
+                summerBubbleWidth=Mathf.Clamp(Mathf.Ceil(promptText.preferredWidth)+48,85,280);
+                promptText.rectTransform.anchorMin=Vector2.zero;promptText.rectTransform.anchorMax=Vector2.one;
+                promptText.rectTransform.offsetMin=new Vector2(34,3);promptText.rectTransform.offsetMax=new Vector2(-6,-3);
+                rect.sizeDelta=new Vector2(summerBubbleWidth,35);
+                summerBubbleHeight=Mathf.Max(35,Mathf.Ceil(promptText.preferredHeight)+10);
+                rect.sizeDelta=new Vector2(summerBubbleWidth,summerBubbleHeight);
+                summerKey.anchoredPosition=new Vector2(5,-Mathf.Round((summerBubbleHeight-25)/2));
+            }
+            PositionSummerPrompt();
+        }
+
+        // Reproject after camera/aspect changes (including render-to-texture
+        // viewports) and express the final rectangle as a normalized anchor.
+        // This cannot retain stale absolute pixels from a different viewport.
+        private void PositionSummerPrompt()
+        {
+            if(!summerBubble||!summerKeyTarget)return;
+            var rect=ResolvePanelRect();var camera=Camera.main;
+            if(!rect||!camera||!(rect.parent is RectTransform canvasSpace))return;
+            var size=canvasSpace.rect.size;
+            if(size.x<=summerBubbleWidth+24||size.y<=summerBubbleHeight+24)return;
+            var vp=camera.WorldToViewportPoint(summerKeyTarget.transform.position);
+            var view=camera.rect;
+            float targetX=(view.x+view.width*vp.x)*size.x,targetY=(view.y+view.height*vp.y)*size.y;
+            float x=targetX+18f;if(x+summerBubbleWidth>size.x-12f)x=targetX-summerBubbleWidth-18f;
+            x=Mathf.Clamp(x,12f,size.x-summerBubbleWidth-12f);
+            float y=Mathf.Clamp(targetY-7f,12f,size.y-summerBubbleHeight-12f);
+            if (y+summerBubbleHeight>size.y-121 && (x<190||x+summerBubbleWidth>size.x-284))
+                y=size.y-123-summerBubbleHeight;
+            if (y<115 && (x<214||x+summerBubbleWidth>size.x-249))y=115;
+            y=Mathf.Clamp(y,12f,size.y-summerBubbleHeight-12f);
+            var pin=new Vector2(Mathf.Round(x)/size.x,Mathf.Round(y)/size.y);
+            if(rect.anchorMin==pin&&rect.anchorMax==pin&&rect.pivot==Vector2.zero&&rect.anchoredPosition==Vector2.zero)return;
+            rect.anchorMin=rect.anchorMax=pin;rect.pivot=Vector2.zero;rect.anchoredPosition=Vector2.zero;
+        }
+
+        private void RestoreSummerPrompt()
+        {
+            if(!summerBubble)return;
+            summerBubble=false;summerKeyTarget=null;summerKeyMessage=null;
+            if(summerKey)summerKey.gameObject.SetActive(false);
+            if(panel&&panel.background)
+            {
+                var b=panel.background.GetComponent<Outline>();if(b)b.enabled=true;
+                var accent=panel.background.transform.Find("GoldAccent");if(accent)accent.gameObject.SetActive(true);
+            }
+            ApplyStyle();
+            if(promptText)
+            {
+                promptText.horizontalOverflow=HorizontalWrapMode.Wrap;
+                promptText.resizeTextForBestFit=originalPromptBestFit;
+                if(originalPromptFont)promptText.font=originalPromptFont;
+            }
+            originalPromptFont=null;
+        }
+        private void LateUpdate()
+        {
+            if(summerBubble && (GameplayInputGate.IsBlocked||SceneTransitionManager.HasActiveTransition||SummerWorldMap.IsOpen))
+                Hide();
         }
 
         // Move the ordinary prompt only when the real interaction resolver chose one of
@@ -271,6 +387,7 @@ namespace StudentGrowth
 
         public void ShowMessage(string message)
         {
+            if(summerBubble){RestoreSummerPrompt();hasState=false;}
             RestoreFooter();
             bool visible = !string.IsNullOrEmpty(message);
 

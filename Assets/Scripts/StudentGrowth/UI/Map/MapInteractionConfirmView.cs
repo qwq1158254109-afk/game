@@ -138,7 +138,7 @@ namespace StudentGrowth
             }
         }
 
-        private static bool Pressed(KeyCode legacyKey, string inputSystemKey)
+        internal static bool Pressed(KeyCode legacyKey, string inputSystemKey)
         {
             if (!legacyInputBlocked)
             {

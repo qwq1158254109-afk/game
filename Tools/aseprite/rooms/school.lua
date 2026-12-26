@@ -10,10 +10,10 @@
 --   左墙脚线从 (-10.28, 3.3) 斜到 (-11.77, -7.23)，右墙脚线从 (9.88, 3.3) 斜到 (11.36, -7.23)；
 --   出口门在北墙 x 7.6..9.5。
 --
--- 主角运行时的碰撞体是 0.586 x 1.367（从脚底往上），所以任何要走人的通道都得留 1.6 以上：
+-- 主角胶囊 0.4688 x 1.0938，运行时按 1.25 倍放大至 0.586 x 1.36725（从脚底往上），所以任何要走人的通道都得留 1.6 以上：
 --   讲台 / 讲桌底边 2.0 ↔ 第一排课桌碰撞顶 0.05      → 1.95
---   相邻两排之间（上一排椅子底 ↔ 下一排课桌碰撞顶） → 1.80
--- 课桌 1:1 是 2.25 x 2.03，碰撞只挡下面 42%（0.85）；椅子塞在课桌下面，底边只比课桌低 0.2。
+--   相邻两排之间（上一排椅子底 ↔ 下一排课桌碰撞顶） → 1.93
+-- 课桌 1:1 是 2.25 x 2.03，碰撞只挡下面 42%（0.85）；椅子塞在课桌下面，相对旧布局收进 8px，底边只比课桌低 4～5px。
 -- 通道比主角高出的那一截就是「不用对准也能走进去」的余量：1.6 的通道实测偏 0.4 就会被桌角卡住。
 local spec = {
   canvas = { 1536, 1024 },
@@ -59,23 +59,23 @@ local spec = {
     { "TeacherDeskPlant",  "School_PlantSmall",      3.8,  3.25, "none", "on=TeacherDesk" },
     -- ── 课桌椅 3 排 x 3 列（列中心 -4.6 / 0 / 4.6；排底边 -0.8 / -3.65 / -6.5）──
     { "StudentDesk_R01_C01",  "School_StudentDesk",  -4.6, -0.80, "foot" },
-    { "StudentChair_R01_C01", "School_StudentChair", -4.6, -1.00, "foot" },
+    { "StudentChair_R01_C01", "School_StudentChair", -4.6, -0.875, "foot" },
     { "StudentDesk_R01_C02",  "School_StudentDesk",   0.0, -0.80, "foot" },
-    { "StudentChair_R01_C02", "School_StudentChair",  0.0, -1.00, "foot" },
+    { "StudentChair_R01_C02", "School_StudentChair",  0.0, -0.875, "foot" },
     { "StudentDesk_R01_C03",  "School_StudentDesk",   4.6, -0.80, "foot" },
-    { "StudentChair_R01_C03", "School_StudentChair",  4.6, -1.00, "foot" },
+    { "StudentChair_R01_C03", "School_StudentChair",  4.6, -0.875, "foot" },
     { "StudentDesk_R02_C01",  "School_StudentDesk",  -4.6, -3.65, "foot" },
-    { "StudentChair_R02_C01", "School_StudentChair", -4.6, -3.85, "foot" },
+    { "StudentChair_R02_C01", "School_StudentChair", -4.6, -3.71875, "foot" },
     { "StudentDesk_R02_C02",  "School_StudentDesk",   0.0, -3.65, "foot" },
-    { "StudentChair_R02_C02", "School_StudentChair",  0.0, -3.85, "foot" },
+    { "StudentChair_R02_C02", "School_StudentChair",  0.0, -3.71875, "foot" },
     { "StudentDesk_R02_C03",  "School_StudentDesk",   4.6, -3.65, "foot" },
-    { "StudentChair_R02_C03", "School_StudentChair",  4.6, -3.85, "foot" },
+    { "StudentChair_R02_C03", "School_StudentChair",  4.6, -3.71875, "foot" },
     { "StudentDesk_R03_C01",  "School_StudentDesk",  -4.6, -6.50, "foot" },
-    { "StudentChair_R03_C01", "School_StudentChair", -4.6, -6.70, "foot" },
+    { "StudentChair_R03_C01", "School_StudentChair", -4.6, -6.578125, "foot" },
     { "StudentDesk_R03_C02",  "School_StudentDesk",   0.0, -6.50, "foot" },
-    { "StudentChair_R03_C02", "School_StudentChair",  0.0, -6.70, "foot" },
+    { "StudentChair_R03_C02", "School_StudentChair",  0.0, -6.578125, "foot" },
     { "StudentDesk_R03_C03",  "School_StudentDesk",   4.6, -6.50, "foot" },
-    { "StudentChair_R03_C03", "School_StudentChair",  4.6, -6.70, "foot" },
+    { "StudentChair_R03_C03", "School_StudentChair",  4.6, -6.578125, "foot" },
     -- ── 西墙：边柜 + 西南角一丛绿植 ──
     { "LeftSideCabinet",     "School_SideCabinet",  -9.9, -2.60, "foot" },
     { "BottomLeftPlant",     "School_PlantLarge",  -10.5, -4.90, "foot" },

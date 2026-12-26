@@ -113,7 +113,7 @@ namespace StudentGrowth.Tests
             yield return Interact("corridor_to_field");
             yield return Until(()=>SceneManager.GetActiveScene().name==CampusSchoolWalk.Field &&
                 Map()?.playerController==campusPlayer && !GameplayInputGate.IsBlocked,"east exit leads to playground");
-            CheckArrival(new Vector2(0,2),Vector2.down,"field_to_corridor");
+            CheckArrival(SchoolFieldLayout.EntranceSpawn,Vector2.down,"field_to_corridor");
             yield return Interact("field_to_corridor");
             yield return Until(()=>SceneManager.GetActiveScene().name==CampusSchoolWalk.Corridor &&
                 Map()?.playerController==campusPlayer && !GameplayInputGate.IsBlocked,"field returns to east exit");

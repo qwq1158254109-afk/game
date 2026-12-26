@@ -71,10 +71,22 @@ namespace StudentGrowth
             StartCoroutine(TransitionRoutine(sceneName, spawnPointId, timeCostMinutes));
         }
 
-        private IEnumerator TransitionRoutine(string sceneName, string spawnPointId, int timeCostMinutes)
+        // The old campaign deliberately redirects direct travel through the stage hub.
+        // Only SummerRoute can resolve a pair of neighbours in the active summer session.
+        internal void VisitSummer(GameSessionState state,string destination,bool checkpoint)=>TryVisitSummer(state,destination,checkpoint);
+        internal bool TryVisitSummer(GameSessionState state,string destination,bool checkpoint, AutumnDayTravel travel=null)
+        {
+            if (HasActiveTransition || PauseMenuRuntime.BlocksGameplayNavigation || AudioSettingsController.DisplayTransitionBlocked
+                || !ReferenceEquals(state, UnityGameSaveSource.CurrentSession()) || !SummerHomeOpening.IsActive(state)
+                || !SummerRoute.Resolve(destination, out var scene, out var spawn, state.summerStory.outdoorEntry) || !Application.CanStreamedLevelBeLoaded(scene)) return false;
+            StartCoroutine(TransitionRoutine(scene, spawn, 0, state, checkpoint, destination,travel));return true;
+        }
+
+        private IEnumerator TransitionRoutine(string sceneName, string spawnPointId, int timeCostMinutes,
+            GameSessionState summer = null, bool checkpoint = false, string destination = null, AutumnDayTravel travel=null)
         {
             string requestedSceneName = ResolveSceneName(sceneName);
-            string resolvedSceneName = ResolveAllowedSceneName(requestedSceneName);
+            string resolvedSceneName = summer != null ? requestedSceneName : ResolveAllowedSceneName(requestedSceneName);
             if (resolvedSceneName != requestedSceneName)
             {
                 Debug.LogWarning(
@@ -84,13 +96,15 @@ namespace StudentGrowth
 
             if (!Application.CanStreamedLevelBeLoaded(resolvedSceneName))
             {
+                travel?.Finish(false);
                 Debug.LogWarning($"SceneTransitionManager could not load scene '{sceneName}' (resolved '{resolvedSceneName}'). Add it to Build Settings or fix the SceneDoor target.");
                 InteractionPromptUI.Show("目标场景未加入 Build Settings：" + resolvedSceneName, this);
                 yield break;
             }
 
             IsTransitioning = true;
-            CaptureSharedSessionState();
+            if (summer != null) GameBootstrapper.SetSharedSession(summer);
+            else CaptureSharedSessionState();
 
             PlayerManager playerManager = PlayerManager.Instance;
             RpgPlayerController player = playerManager.CaptureCurrentPlayer();
@@ -98,18 +112,29 @@ namespace StudentGrowth
             InteractionPromptUI.HideAll();
 
             FadeController fadeController = FadeController.Instance;
-            fadeController.SetPlaceName(ResolveDisplayName(resolvedSceneName));
+            bool hillside = summer != null && SummerRoute.Hillside(destination);
+            fadeController.SetPlaceName(summer != null && resolvedSceneName == "ParkMapScene"
+                ? SummerRoute.OnArrival(spawnPointId, hillside) : ResolveDisplayName(resolvedSceneName));
             yield return fadeController.FadeIn(fadeDuration);
 
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(resolvedSceneName, LoadSceneMode.Single);
             if (loadOperation == null)
             {
+                travel?.Finish(false);
                 Debug.LogWarning($"SceneTransitionManager failed to start loading scene '{resolvedSceneName}'.");
                 yield return fadeController.FadeOut(fadeDuration);
                 fadeController.SetPlaceName(string.Empty);
                 playerManager.SetInputLocked(false);
                 IsTransitioning = false;
                 yield break;
+            }
+
+            // Loading is asynchronous. Set the district before Awake builds the new
+            // colliders, not while the player could still interact or save on the old map.
+            if (summer != null)
+            {
+                summer.summerStory.outdoor = hillside;
+                if (hillside) summer.summerStory.outdoorEntry = destination;
             }
 
             // 墨场停留：先等 0.3s，再等加载完成（加载更慢时黑场一直保持）。
@@ -126,12 +151,17 @@ namespace StudentGrowth
                 player = playerManager.ResolvePlayerAfterSceneLoad();
                 MovePlayerToSpawn(player, spawnPointId);
                 RebindMapSceneControllers(player);
+                if (summer != null && player != null)
+                    SummerRoute.Land(FindAnyObjectByType<FullscreenMapSceneController>(), player, destination);
             }
 
             yield return fadeController.FadeOut(fadeDuration);
             fadeController.SetPlaceName(string.Empty);
             playerManager.SetInputLocked(false);
             IsTransitioning = false;
+            travel?.Finish(true);
+            if (summer != null && checkpoint && ReferenceEquals(summer, UnityGameSaveSource.CurrentSession()))
+                SummerRoute.Checkpoint(summer);
         }
 
         private static void CaptureSharedSessionState()
@@ -259,6 +289,7 @@ namespace StudentGrowth
                 case "HomeKitchenScene": return "家里 · 厨房";
                 case "HomeStudyRoomScene": return "家里 · 书房";
                 case "SchoolMapScene": return "学校";
+                case CampusFrontGate.SceneName: return "学校 · 校门";
                 case "ShopMapScene": return "商店";
                 case "LibraryMapScene": return "图书馆";
                 case "ParkMapScene": return "公园";

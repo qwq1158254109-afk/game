@@ -32,8 +32,15 @@ namespace StudentGrowth
         public float interactionRange = 0.75f;
         public int priority;
 
+        // Temporary world-space reach for one action shared by a landmark and a person.
+        internal Vector2? AlternateCenter { get; set; }
+
         public bool CanSelect(Vector2 playerPosition, Vector2 facingDirection)
+            => TrySelectionDistance(playerPosition, facingDirection, out _);
+
+        internal bool TrySelectionDistance(Vector2 playerPosition, Vector2 facingDirection, out float distanceSquared)
         {
+            distanceSquared = float.MaxValue;
             if (!isActiveAndEnabled)
             {
                 return false;
@@ -45,7 +52,17 @@ namespace StudentGrowth
             }
 
             Vector2 targetPosition = transform.position;
-            if ((targetPosition - playerPosition).sqrMagnitude > interactionRange * interactionRange)
+            distanceSquared = (targetPosition - playerPosition).sqrMagnitude;
+            if (AlternateCenter is Vector2 other)
+            {
+                float otherDistance = (other - playerPosition).sqrMagnitude;
+                if (otherDistance < distanceSquared)
+                {
+                    targetPosition = other;
+                    distanceSquared = otherDistance;
+                }
+            }
+            if (distanceSquared > interactionRange * interactionRange)
             {
                 return false;
             }

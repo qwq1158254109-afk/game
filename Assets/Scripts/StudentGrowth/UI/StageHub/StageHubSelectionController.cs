@@ -43,6 +43,36 @@ namespace StudentGrowth
         private float nextRefreshTime;
         private bool initialized;
         private bool ownsGate;
+        private StageMapLocationEntry[] travelEntries;
+        private SummerTravelAtlas travelAtlas;
+        private System.Action<string> travel;
+        private GameObject previousFocus;
+        internal bool IsTravelOverlay => travelEntries != null;
+        internal bool CanUseKeyboard => initialized && (IsTravelOverlay ?
+            !GameplayInputGate.IsHeldByOthers(this) : !GameplayInputGate.IsBlocked);
+
+        internal void OpenTravel(GameSessionState liveState, StageMapLocationEntry[] entries, System.Action<string> onTravel)
+        {
+            sessionState = liveState;
+            travelEntries = entries;
+            travel = onTravel;
+            allowRepeatEnterCurrentLocation = false;
+            refreshInterval = 0f; // no live state changes under this modal
+            previousFocus = EventSystem.current?.currentSelectedGameObject;
+            AcquireGate();
+            Initialize();
+        }
+
+        internal void CloseTravel(bool consumeFrame)
+        {
+            if (!IsTravelOverlay || !initialized) return;
+            initialized = false;
+            ReleaseGate(consumeFrame);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(previousFocus && previousFocus.activeInHierarchy ? previousFocus : null);
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
 
         private void OnEnable()
         {
@@ -52,6 +82,7 @@ namespace StudentGrowth
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (IsTravelOverlay) ReleaseGate();
         }
 
         private void OnDestroy()
@@ -82,7 +113,7 @@ namespace StudentGrowth
             GameplayInputGate.Acquire(this);
         }
 
-        private void ReleaseGate()
+        private void ReleaseGate(bool consumeFrame = true)
         {
             if (!ownsGate)
             {
@@ -91,7 +122,7 @@ namespace StudentGrowth
 
             ownsGate = false;
             // consumeCurrentFrame：确认的那一帧不要被当成移动输入带进新场景。
-            GameplayInputGate.Release(this, true);
+            GameplayInputGate.Release(this, consumeFrame);
         }
 
         private void Start()
@@ -112,13 +143,18 @@ namespace StudentGrowth
 
         public void Initialize()
         {
-            ResolveRuntimeReferences();
+            if (initialized) return;
+            if (!IsTravelOverlay) ResolveRuntimeReferences();
             StageHubPixelSkin.Apply(transform);
             // 左下旧状态框、左上旧时间卡（亮黄太阳+深色底）都换成纸卡体系。
             HideLegacyLayers();
-            BuildStageTimeCard();
-            CollectPortals();
-            hubController?.RefreshPortals();
+            if (IsTravelOverlay) PrepareTravelSurface();
+            else
+            {
+                BuildStageTimeCard();
+                CollectPortals();
+                hubController?.RefreshPortals();
+            }
             BindNodes();
             ConfigureNavigation();
             WireConfirmButton();
@@ -126,6 +162,18 @@ namespace StudentGrowth
             initialized = true;
             SelectDefaultNode();
             RefreshStatusAndAvailability();
+        }
+
+        private void PrepareTravelSurface()
+        {
+            foreach (string layer in new[] { "Layer_00_Background", "Layer_01_MapRoutes", "Layer_02_LocationNodes",
+                "Layer_03_SelectionFX", "Layer_06_RightLocationInfo", "Layer_07_RightResidentsEvents",
+                "Layer_08_BottomControlHint", "Layer_09_OverlayFrame" })
+                HideLayer(layer);
+            GetComponent<Canvas>().sortingOrder = 180;
+            travelAtlas = new SummerTravelAtlas(this);
+            nodes = travelAtlas.BuildNodes(nodes, travelEntries);
+            locationInfoView = travelAtlas.BuildDetails();
         }
 
         private void HideLegacyLayers()
@@ -188,6 +236,12 @@ namespace StudentGrowth
             }
 
             SetText(stageTimeBadge, PeriodBadge(time.currentPeriod));
+            if (IsTravelOverlay)
+            {
+                SetText(stageTimeDate, SummerStory.TimeLabel(sessionState));
+                SetText(stageTimeActions, "看地图不耗时间");
+                return;
+            }
             if (TaskBoardService.SchoolStart(sessionState))
             {
                 SetText(stageTimeDate, CampusWeekV2.TermWeekday(sessionState) + " · " + CampusWeekV2.PhaseName(sessionState));
@@ -259,6 +313,12 @@ namespace StudentGrowth
                 return;
             }
 
+            if (IsTravelOverlay)
+            {
+                SelectAdjacentTravelNode(direction);
+                return;
+            }
+
             int currentIndex = FindNodeIndex(selectedNode);
             if (currentIndex < 0)
             {
@@ -274,9 +334,30 @@ namespace StudentGrowth
             SelectNode(nodes[nextIndex]);
         }
 
+        private void SelectAdjacentTravelNode(Vector2Int direction)
+        {
+            if (direction == Vector2Int.zero) return;
+            if (!selectedNode) { SelectDefaultNode(); return; }
+            StageHubLocationNodeView choice = null;
+            float best = float.PositiveInfinity;
+            Vector2 here = selectedNode.transform.position, forward = direction;
+            foreach (var node in nodes)
+            {
+                if (!node || node == selectedNode || !node.gameObject.activeInHierarchy) continue;
+                Vector2 delta = (Vector2)node.transform.position - here;
+                float projected = Vector2.Dot(delta, forward);
+                if (projected <= 1f) continue;
+                float score = projected + 2f * Mathf.Abs(delta.x * forward.y - delta.y * forward.x);
+                if (score >= best) continue;
+                best = score;
+                choice = node;
+            }
+            if (choice) SelectNode(choice);
+        }
+
         public void ConfirmSelected()
         {
-            if (selectedNode == null)
+            if (selectedNode == null || (IsTravelOverlay && !CanUseKeyboard))
             {
                 return;
             }
@@ -286,6 +367,12 @@ namespace StudentGrowth
                 locationInfoView?.SetResultMessage(IsSelectedCurrentLocation()
                     ? "你已经在这个地点。"
                     : GetSelectedReason());
+                return;
+            }
+
+            if (IsTravelOverlay)
+            {
+                travel?.Invoke(selectedNode.locationId);
                 return;
             }
 
@@ -339,6 +426,11 @@ namespace StudentGrowth
 
         public void Back()
         {
+            if (IsTravelOverlay)
+            {
+                CloseTravel(true);
+                return;
+            }
             ResolveRuntimeReferences();
             // 先起守护（协程会在 StartCoroutine 里同步跑到第一个 yield，Acquire 当场生效），
             // 再触发路由——顺序反了的话，同步切场景会让协程来不及登记。
@@ -421,16 +513,15 @@ namespace StudentGrowth
             for (int i = 0; i < nodes.Length; i++)
             {
                 StageHubLocationNodeView node = nodes[i];
-                if (node == null)
+                if (node == null || IsTravelOverlay && !node.gameObject.activeSelf)
                 {
                     continue;
                 }
 
                 portalsById.TryGetValue(node.locationId, out MapLocationPortal portal);
                 StageMapLocationEntry entry = FindEntry(node.locationId);
-                StageMapLocationStatus status = portal == null
-                    ? StageMapLocationStatus.Disabled
-                    : portal.CurrentStatus;
+                StageMapLocationStatus status = IsTravelOverlay ? entry.defaultStatus :
+                    portal == null ? StageMapLocationStatus.Disabled : portal.CurrentStatus;
                 node.Bind(this, portal, entry, status);
             }
         }
@@ -442,6 +533,12 @@ namespace StudentGrowth
                 Button button = nodes[i] == null ? null : nodes[i].hitArea;
                 if (button == null)
                 {
+                    continue;
+                }
+
+                if (IsTravelOverlay)
+                {
+                    button.navigation = new Navigation { mode = Navigation.Mode.None };
                     continue;
                 }
 
@@ -481,7 +578,7 @@ namespace StudentGrowth
                     continue;
                 }
 
-                fallback ??= node;
+                if (!IsTravelOverlay || node.gameObject.activeSelf) fallback ??= node;
             }
 
             // 光标默认落在角色当前所在地点；找不到（例如尚未进入过任何地点）再退回
@@ -489,7 +586,7 @@ namespace StudentGrowth
             for (int i = 0; i < nodes.Length; i++)
             {
                 StageHubLocationNodeView node = nodes[i];
-                if (node != null && IsCurrentLocation(node.locationId))
+                if (node != null && (!IsTravelOverlay || node.gameObject.activeSelf) && IsCurrentLocation(node.locationId))
                 {
                     SelectNode(node);
                     return;
@@ -499,7 +596,7 @@ namespace StudentGrowth
             for (int i = 0; i < nodes.Length; i++)
             {
                 StageHubLocationNodeView node = nodes[i];
-                if (node != null && node.CanConfirm)
+                if (node != null && (!IsTravelOverlay || node.gameObject.activeSelf) && node.CanConfirm)
                 {
                     SelectNode(node);
                     return;
@@ -511,8 +608,11 @@ namespace StudentGrowth
 
         private void RefreshStatusAndAvailability()
         {
-            ResolveRuntimeReferences();
-            hubController?.RefreshPortals();
+            if (!IsTravelOverlay)
+            {
+                ResolveRuntimeReferences();
+                hubController?.RefreshPortals();
+            }
 
             for (int i = 0; i < nodes.Length; i++)
             {
@@ -523,9 +623,9 @@ namespace StudentGrowth
                 }
 
                 StageMapLocationEntry entry = FindEntry(node.locationId);
-                StageMapLocationStatus status = node.Portal == null
-                    ? StageMapLocationStatus.Disabled
-                    : node.Portal.CurrentStatus;
+                if (IsTravelOverlay && entry == null) continue;
+                StageMapLocationStatus status = IsTravelOverlay ? entry.defaultStatus :
+                    node.Portal == null ? StageMapLocationStatus.Disabled : node.Portal.CurrentStatus;
                 node.SetStatus(entry, status);
             }
 
@@ -565,6 +665,12 @@ namespace StudentGrowth
                 reason,
                 IsSelectedCurrentLocation(),
                 allowRepeatEnterCurrentLocation);
+            if (travelAtlas != null && locationInfoView.statusBadgeText)
+            {
+                locationInfoView.statusBadgeText.color = selectedNode.CanConfirm ? PrototypeUiKit.Ink : PrototypeUiKit.Red;
+                if (CanConfirmSelectedNode() && selectedNode.locationId != CampusSchoolWalk.SchoolId)
+                    SetText(locationInfoView.confirmButtonText, "前往");
+            }
         }
 
         private bool CanConfirmSelectedNode()
@@ -589,10 +695,12 @@ namespace StudentGrowth
                     node.SetSelected(node == selectedNode);
                 }
             }
+            travelAtlas?.UpdateRoute(sessionState?.locationState?.currentLocationId, selectedNode, CanConfirmSelectedNode());
         }
 
         private StageMapLocationEntry FindEntry(string locationId)
         {
+            if (IsTravelOverlay) return System.Array.Find(travelEntries, e => e.locationId == locationId);
             if (hubController == null || hubController.stageMapData == null || hubController.stageMapData.locations == null)
             {
                 return null;

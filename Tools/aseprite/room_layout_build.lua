@@ -278,6 +278,10 @@ do
   end
 end
 
+-- Home only: one authored, pixel-snapped shadow pass. School / backdrop art is untouched.
+if spec.homeFinish then
+  dofile(root .. "/Tools/aseprite/home_contacts.lua")(spec, shadeImg, PROPS, px, py, load)
+end
 end -- if not BACKDROP
 
 -- ───────────────────────── 组装 sprite ─────────────────────────
@@ -317,10 +321,11 @@ end
 local SIDE_LABEL = { west = "West", east = "East", north = "North", south = "South" }
 for _, d in ipairs(doors) do
   local img
+  local sideAsset = spec.sideDoorAsset or "home_ref_door_sidewall.png"
   if d.side == "west" then
-    img = load(PROPS .. "home_ref_door_sidewall.png")
+    img = load(PROPS .. sideAsset)
   elseif d.side == "east" then
-    img = flippedH(load(PROPS .. "home_ref_door_sidewall.png"))
+    img = flippedH(load(PROPS .. sideAsset))
   else
     img = load(PROPS .. "home_ref_door_inwall.png")
   end

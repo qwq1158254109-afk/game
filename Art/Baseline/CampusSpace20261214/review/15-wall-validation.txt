@@ -1,0 +1,5 @@
+Comparison to pre-sign-move revision: 3814 native pixels changed, zero changes outside 6 verified boxes.
+Allowed bounds and changed pixel counts per rectangle (clock boxes overlap): [((142, 116, 179, 134), 714), ((559, 115, 592, 137), 696), ((199, 84, 214, 115), 510), ((613, 54, 624, 85), 382), ((478, 49, 511, 81), 889), ((500, 58, 533, 90), 889)]
+Classroom x199..214 y84..115; club x613..624 y54..85 (with shadow), both wall-mounted. Clock center (515,73), whole silhouette moved +22,+9; 9px from timber, 8px from right frame.
+Exit direction sign, bulletin board, pennants: identical. Alpha unchanged; verified all 1,572,864 Unity export pixels match native nearest 2x.
+SchoolCorridor: post HUD refinement SHA256 80ec7d5708ffb3d2e1701389d7165c8649b45f9f69a5e4353c43ebc276c19e9e

@@ -20,6 +20,7 @@ namespace StudentGrowth
             GameFlowDiagnostics.Trace("Enter "+path);
             if(IsBusy || AudioSettingsController.DisplayTransitionBlocked) { completed(new CommandResult(false,"FLOW_NOT_READY")); yield break; }
             bool menu=path==GameApplicationRuntime.MainMenuPath;
+            bool summerNew=loaded==null && path==SummerHomeOpening.ScenePath && OpeningCutsceneState.SummerName!=null;
             if(string.IsNullOrEmpty(path) || SceneUtility.GetBuildIndexByScenePath(path)<0) { if(menu) app?.Recovery.Show("主菜单资源不可用。"); completed(new CommandResult(false,"FLOW_SCENE_UNAVAILABLE")); yield break; }
             if(app!=null && (app.SaveService.IsBusy || app.SaveService.CommitUncertain)) { completed(new CommandResult(false,"SAVE_COMMIT_UNCERTAIN")); yield break; }
             IsBusy=true; int token=++operationId; bool success=false;
@@ -71,6 +72,7 @@ namespace StudentGrowth
                     var player=PlayerManager.Instance.ResolvePlayerAfterSceneLoad();
                     var session=loaded?.Session ?? UnityGameSaveSource.CurrentSession();
                     if(SceneManager.GetActiveScene().path!=path || session==null || player==null || (map==null && hub==null)) continue;
+                    if(summerNew && !SummerHomeOpening.IsActive(session)) {failure="SUMMER_OPENING_NOT_INITIALIZED";break;}
                     if(map!=null && (map.timeActionController==null || map.activityController==null || map.facingInteractor==null || map.hudView==null || map.interactionController==null)) continue;
                     if(app!=null && !app.Lifetime.IsActive) app.BindSession(session);
                     if(loaded==null && map!=null) session.locationState.currentLocationId=map.mapId;
@@ -108,7 +110,7 @@ namespace StudentGrowth
                         player.TeleportTo(HomeLanding.Resolve(map,player,new Vector2(loaded.Record.playerX,loaded.Record.playerY)));
                         player.SetFacingDirection(new Vector2(loaded.Record.facingX,loaded.Record.facingY));
                     }
-                    if(map!=null) { map.sessionState=session; map.RebindPlayer(player); map.RefreshHud(); }
+                    if(map!=null) { map.sessionState=session; map.RebindPlayer(player); if(summerNew) SummerHomeOpening.PlaceAtBed(map,player); map.RefreshHud(); }
                     if(hub!=null) { hub.sessionState=session; hub.RefreshPortals(); }
                     source.PlayedSeconds=loaded?.Record.playedSeconds ?? 0;
                     if(loaded!=null && app!=null) app.Lifetime.Saved(app.Lifetime.RuntimeSessionId,source.Capture());

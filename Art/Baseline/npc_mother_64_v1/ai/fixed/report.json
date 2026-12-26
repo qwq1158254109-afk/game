@@ -1,0 +1,86 @@
+[
+  {
+    "name": "s64_a",
+    "source": [
+      1920,
+      1920
+    ],
+    "src_colors": 31300,
+    "status": "FIXED",
+    "detected": [
+      240,
+      240
+    ],
+    "step": [
+      8.001,
+      7.999
+    ],
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "fixed_colors": 1612,
+    "output": "Art\\Baseline\\npc_mother_64_v1\\ai\\fixed\\s64_a_fixed.png"
+  },
+  {
+    "name": "s64_b",
+    "source": [
+      1920,
+      1920
+    ],
+    "src_colors": 17682,
+    "status": "FIXED",
+    "detected": [
+      90,
+      96
+    ],
+    "step": [
+      21.258,
+      20.047
+    ],
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "fixed_colors": 453,
+    "output": "Art\\Baseline\\npc_mother_64_v1\\ai\\fixed\\s64_b_fixed.png"
+  },
+  {
+    "name": "s64_c",
+    "source": [
+      1920,
+      1920
+    ],
+    "src_colors": 38442,
+    "status": "FIXED",
+    "detected": [
+      240,
+      240
+    ],
+    "step": [
+      8.002,
+      8.0
+    ],
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "fixed_colors": 2752,
+    "output": "Art\\Baseline\\npc_mother_64_v1\\ai\\fixed\\s64_c_fixed.png"
+  },
+  {
+    "name": "s64_d",
+    "source": [
+      1920,
+      1920
+    ],
+    "src_colors": 37295,
+    "status": "FIXED",
+    "detected": [
+      240,
+      240
+    ],
+    "step": [
+      8.001,
+      8.0
+    ],
+    "consensus": "arbitrated",
+    "confidence": "medium",
+    "fixed_colors": 2935,
+    "output": "Art\\Baseline\\npc_mother_64_v1\\ai\\fixed\\s64_d_fixed.png"
+  }
+]

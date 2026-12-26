@@ -1,0 +1,153 @@
+{
+ "sheet": "Art/Baseline/style_sheet_v1/style_sheet_v1.png",
+ "canvas": [
+  96,
+  64
+ ],
+ "cell": [
+  32,
+  32
+ ],
+ "cells": [
+  {
+   "key": "sphere",
+   "name": "球（球体三档）",
+   "origin": [
+    0,
+    0
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#FFE5B8",
+    "#C8A47E",
+    "#9A6235",
+    "#1C0F1B"
+   ],
+   "outline": "1px #1C0F1B",
+   "dither": "不用（用三档色阶过渡）",
+   "light": "左上"
+  },
+  {
+   "key": "crate",
+   "name": "木箱（硬质方体+透视）",
+   "origin": [
+    32,
+    0
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#FFE5B8",
+    "#6D3E24",
+    "#342216",
+    "#E2B24C",
+    "#1C0F1B"
+   ],
+   "outline": "1px #1C0F1B",
+   "dither": "不用",
+   "light": "左上（顶面最亮、右侧面最暗）"
+  },
+  {
+   "key": "cloth",
+   "name": "布料褶皱（软体转折）",
+   "origin": [
+    64,
+    0
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#FFE5B8",
+    "#C8A47E",
+    "#9A6235"
+   ],
+   "outline": "1px #1C0F1B",
+   "dither": "不用（用竖向 1px 明暗交替表现褶皱）",
+   "light": "左上"
+  },
+  {
+   "key": "grass",
+   "name": "草簇（细密有机形）",
+   "origin": [
+    0,
+    32
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#4F8061",
+    "#342216"
+   ],
+   "outline": "无（草叶仅 2px 宽，加描边会吞掉形体）",
+   "dither": "不用",
+   "light": "上"
+  },
+  {
+   "key": "floor",
+   "name": "地板（大面积平面+接缝）",
+   "origin": [
+    32,
+    32
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#9A6235",
+    "#6D3E24"
+   ],
+   "outline": "接缝 #6D3E24 · 1px",
+   "dither": "不用（横平竖直，不允许随机木纹点）",
+   "light": "整体均匀"
+  },
+  {
+   "key": "hand",
+   "name": "手（最难的小型有机形）",
+   "origin": [
+    64,
+    32
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "colors": [
+    "#FAE0E1",
+    "#F9B1C3",
+    "#D37FA0",
+    "#1C0F1B"
+   ],
+   "outline": "1px #1C0F1B",
+   "dither": "不用",
+   "light": "左上"
+  }
+ ],
+ "outputs": [
+  "Art/Baseline/style_sheet_v1/style_sheet_v1_montage_1x.png",
+  "Art/Baseline/style_sheet_v1/style_sheet_v1_montage_8x.png",
+  "Art/Baseline/style_sheet_v1/style_sheet_v1_in_room.png"
+ ],
+ "in_room": {
+  "paste_xy": [
+   620,
+   760
+  ],
+  "crop_box": [
+   530,
+   670,
+   806,
+   914
+  ],
+  "zoom": 2
+ }
+}

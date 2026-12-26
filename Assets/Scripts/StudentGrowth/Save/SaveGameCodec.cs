@@ -18,10 +18,13 @@ namespace StudentGrowth
         {
             if (state == null) throw new InvalidOperationException("SAVE_NO_SESSION");
             var stage = state.stageState;
+            bool summer = SummerHomeOpening.IsActive(state);
             var record = new SaveGameRecord {
                 runId = state.runId, tutorialSeen = state.tutorialSeen, capsulePityUsed = state.capsulePityUsed, scenePath = scene, hasPlayerPosition = position.HasValue, playerX = position?.x ?? 0, playerY = position?.y ?? 0,
                 facingX = facing.x, facingY = facing.y, playedSeconds = seconds,
                 player = Copy(state.playerState), time = Copy(state.timeActionState), location = Copy(state.locationState),
+                summerStory = summer ? Copy(state.summerStory) : null,
+                summerChallenge = summer ? Copy(state.summerChallenge) : null,
                 currentStageId = stage.currentStage == null ? null : RequiredId(stage.currentStage),
                 remainingTime = stage.remainingTime, bossUnlocked = stage.bossUnlocked, bossDefeated = stage.bossDefeated,
                 clearedStageCount = stage.clearedStageCount, defeatedBossCount = stage.defeatedBossCount,
@@ -57,6 +60,12 @@ namespace StudentGrowth
                 clearedStageIds = r.clearedStageIds, defeatedBossIds = r.defeatedBossIds,
                 unlockedActivityIds = r.unlockedActivityIds, unlockedLocationIds = r.unlockedLocationIds,
                 storyFlags = r.storyFlags.Distinct().ToList(), forcedEndingId = r.forcedEndingId };
+            if (SummerHomeOpening.IsActive(state))
+            {
+                // A pre-expansion opening may only have Read/PassedBy. Never infer a flight, a meeting or a learned card.
+                if (r.summerStory != null) state.summerStory = Copy(r.summerStory);
+                if (r.summerChallenge != null) state.summerChallenge = Copy(r.summerChallenge);
+            }
             state.stageState = new StageState { currentStage = content.Resolve<StageData>(r.currentStageId), remainingTime = r.remainingTime,
                 bossUnlocked = r.bossUnlocked, bossDefeated = r.bossDefeated, clearedStageCount = r.clearedStageCount, defeatedBossCount = r.defeatedBossCount };
             state.deckState.masterDeck = r.cardIds.Select(id => content.Resolve<CardData>(id)).ToList();
@@ -101,6 +110,19 @@ namespace StudentGrowth
                 if (list == null || list.Count > 10000 || list.Any(id => string.IsNullOrWhiteSpace(id) || id.Length > 200)) throw new InvalidOperationException("SAVE_INVALID_IDS");
             // 旧档没有 storyFlags 字段时是默认空表；显式写成 null 的按空表处理，不算坏档。
             if (r.storyFlags == null) r.storyFlags = new List<string>();
+            if (r.storyFlags.Contains(SummerHomeOpening.Version))
+            {
+                var t = r.summerStory;
+                var c = r.summerChallenge;
+                if (r.storyFlags.Contains(CampusWeekIdentity.ActiveFlag)
+                    || (t == null) != (c == null)
+                    || (t != null && (t.day < 1 || t.day > 8 || t.flights == null || t.flights.Count > 10000
+                        || t.flights.Exists(f => f == null)
+                        || string.IsNullOrEmpty(t.pendingChallenge) != string.IsNullOrEmpty(t.pendingId)
+                        || c.equipped == null || c.equipped.Count > 6 || c.learned == null || c.learned.Count > 256
+                        || c.learned.Exists(m => m == null) || !ValidTable(c.map) || !ValidTable(c.strips) || !ValidTable(c.rain))))
+                    throw new InvalidOperationException("SAVE_INVALID_SUMMER_STATE");
+            }
             if (r.storyFlags.Count > 1000 || r.storyFlags.Any(f => string.IsNullOrWhiteSpace(f) || f.Length > 200)
                 || (r.forcedEndingId != null && r.forcedEndingId.Length > 200))
                 throw new InvalidOperationException("SAVE_INVALID_DATA");
@@ -109,6 +131,9 @@ namespace StudentGrowth
                     || e.value < NpcRelationshipState.MinValue || e.value > NpcRelationshipState.MaxValue))
                 throw new InvalidOperationException("SAVE_INVALID_DATA");
         }
+        private static bool ValidTable(SummerChallengeTable table) => table != null
+            && table.round >= 0 && table.round <= 2 && table.focus >= 0 && table.focus <= 3
+            && table.hand != null && table.hand.Count <= 6 && table.used != null && table.used.Count <= 6;
         private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     }
 }

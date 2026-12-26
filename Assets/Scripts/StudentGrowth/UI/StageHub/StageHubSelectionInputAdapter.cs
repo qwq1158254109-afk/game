@@ -12,12 +12,7 @@ namespace StudentGrowth
 
         private void Update()
         {
-            if (GameplayInputGate.IsBlocked)
-            {
-                return;
-            }
-
-            if (controller == null)
+            if (controller == null || !controller.CanUseKeyboard)
             {
                 return;
             }
@@ -44,7 +39,8 @@ namespace StudentGrowth
                 controller.ConfirmSelected();
             }
 
-            if (Pressed(KeyCode.Escape, "escapeKey"))
+            // In the overlay Esc is owned by GameApplicationRuntime, before pause.
+            if (!controller.IsTravelOverlay && Pressed(KeyCode.Escape, "escapeKey"))
             {
                 controller.Back();
             }

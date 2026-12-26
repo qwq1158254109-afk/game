@@ -16,6 +16,14 @@ namespace StudentGrowth
         public AudioSource TargetSource => targetSource;
         public GameAudioChannel Channel => channel;
         public float BaseVolume => baseVolume;
+        // The fade is independent of saved master/channel gain and never mutates user settings.
+        public float Envelope { get; private set; } = 1f;
+
+        public void SetEnvelope(float value)
+        {
+            Envelope = Mathf.Clamp01(value);
+            ApplyVolume();
+        }
 
         private void Awake()
         {
@@ -63,7 +71,7 @@ namespace StudentGrowth
             }
 
             float channelVolume = settingsProvider == null ? 1f : settingsProvider.GetVolume(channel);
-            targetSource.volume = baseVolume * Mathf.Clamp01(channelVolume);
+            targetSource.volume = baseVolume * Envelope * Mathf.Clamp01(channelVolume);
         }
 
         private void HandleVolumeChanged(GameAudioChannel changedChannel, float value)

@@ -15,16 +15,18 @@ namespace StudentGrowth
             if (slot.IsEmpty) return name + "\n" + Pick("空槽","Empty");
             if (!slot.IsValid) return name + "\n" + Pick("存档损坏","Damaged save");
             var duration = TimeSpan.FromSeconds(Math.Min(slot.PlayedSeconds,TimeSpan.MaxValue.TotalSeconds - 1));
-            string extra="";
+            string extra="";int displayDay=slot.Day;
             if(slot is SaveSlotSummary detail) {
                 if (!string.IsNullOrEmpty(detail.CampusPlayerName)) name += " · " + detail.CampusPlayerName;
+                if (detail.OrdinaryAutumnDay>0){displayDay=detail.OrdinaryAutumnDay;name+=" · "+Pick("六年级秋","Sixth grade · Autumn");}
+                else if (detail.IsSummerOpening) name += " · " + Pick("盛夏", "Summer");
                 string location=detail.LocationId;
                 switch(location) { case "location_home": location="家"; break; case "location_school": location="学校"; break; case "location_shop": location="商店"; break; case "location_park": location="公园"; break; }
                 extra=detail.CampusWeekCompleted ? "\n"+Pick("首周完成 · 可回看周记","Week complete · journal available") :
-                    " · "+TimeActionRules.GetPeriodDisplayName(detail.Period)+" · "+(string.IsNullOrEmpty(location) ? "未知地点" : location);
+                    " · "+(detail.OrdinaryAutumnDay>0?GrowthSchoolAfternoon.Clock(detail.OrdinaryAutumnMinute):TimeActionRules.GetPeriodDisplayName(detail.Period))+" · "+(string.IsNullOrEmpty(location) ? "未知地点" : location);
                 extra+="\n"+(DateTimeOffset.TryParse(detail.SavedAtUtc,out var date) ? date.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "保存时间未知");
             }
-            return name + " · " + Pick("第 ","Day ") + slot.Day + Pick(" 天","") + extra;
+            return name + " · " + Pick("第 ","Day ") + displayDay + Pick(" 天","") + extra;
         }
         public string Notice(string code)
         {

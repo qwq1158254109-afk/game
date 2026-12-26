@@ -1,0 +1,2164 @@
+{
+ "rooms": [
+  {
+   "room": "客厅",
+   "line": 332,
+   "items": [
+    {
+     "name": "shoe_rack",
+     "x": -1.7,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 371
+    },
+    {
+     "name": "coat_rack",
+     "x": 4.7,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 372
+    },
+    {
+     "name": "floor_lamp",
+     "x": 3.05,
+     "y": 4.45,
+     "collide": true,
+     "scale": 1.0,
+     "line": 374
+    },
+    {
+     "name": "table_shelf",
+     "x": 8.4,
+     "y": 5.2,
+     "collide": true,
+     "scale": 1.0,
+     "line": 376
+    },
+    {
+     "name": "small_cabinet",
+     "x": -12.405,
+     "y": 3.2,
+     "collide": true,
+     "scale": 1.0,
+     "line": 378
+    },
+    {
+     "name": "small_cabinet",
+     "x": 12.405,
+     "y": 3.2,
+     "collide": true,
+     "scale": 1.0,
+     "line": 379
+    },
+    {
+     "name": "small_plant",
+     "x": -12.505,
+     "y": -6.0,
+     "collide": false,
+     "scale": 1.0,
+     "line": 383
+    },
+    {
+     "name": "tall_plant",
+     "x": 12.505,
+     "y": -6.0,
+     "collide": true,
+     "scale": 1.0,
+     "line": 384
+    }
+   ]
+  },
+  {
+   "room": "卧室",
+   "line": 424,
+   "items": [
+    {
+     "name": "small_cabinet",
+     "x": -1.4,
+     "y": 4.52,
+     "collide": true,
+     "scale": 1.0,
+     "line": 449
+    },
+    {
+     "name": "floor_lamp",
+     "x": -7.6,
+     "y": 4.6,
+     "collide": true,
+     "scale": 1.0,
+     "line": 451
+    },
+    {
+     "name": "small_cabinet",
+     "x": -7.0,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 454
+    },
+    {
+     "name": "low_cabinet",
+     "x": 6.5,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 455
+    },
+    {
+     "name": "small_plant",
+     "x": -12.505,
+     "y": -6.0,
+     "collide": false,
+     "scale": 1.0,
+     "line": 457
+    },
+    {
+     "name": "tall_plant",
+     "x": 12.505,
+     "y": -6.0,
+     "collide": true,
+     "scale": 1.0,
+     "line": 458
+    }
+   ]
+  },
+  {
+   "room": "书房",
+   "line": 489,
+   "items": [
+    {
+     "name": "tall_bookshelf",
+     "x": 6.4,
+     "y": 2.94,
+     "collide": true,
+     "scale": 1.0,
+     "line": 511
+    },
+    {
+     "name": "chair",
+     "x": -9.8,
+     "y": -4.2,
+     "collide": true,
+     "scale": 1.0,
+     "line": 513
+    },
+    {
+     "name": "floor_lamp",
+     "x": -11.3,
+     "y": -4.5,
+     "collide": true,
+     "scale": 1.0,
+     "line": 514
+    },
+    {
+     "name": "small_cabinet",
+     "x": -6.2,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 515
+    },
+    {
+     "name": "small_cabinet",
+     "x": 12.405,
+     "y": -3.6,
+     "collide": true,
+     "scale": 1.0,
+     "line": 518
+    },
+    {
+     "name": "small_plant",
+     "x": 12.2,
+     "y": -6.0,
+     "collide": false,
+     "scale": 1.0,
+     "line": 519
+    }
+   ]
+  },
+  {
+   "room": "厨房",
+   "line": 550,
+   "items": [
+    {
+     "name": "kitchen_island",
+     "x": -0.5,
+     "y": 1.6,
+     "collide": true,
+     "scale": 1.15,
+     "line": 568
+    },
+    {
+     "name": "green_rug",
+     "x": 7.5,
+     "y": -3.5,
+     "collide": false,
+     "scale": 1.2,
+     "line": 570
+    },
+    {
+     "name": "coffee_table",
+     "x": 7.5,
+     "y": -3.5,
+     "collide": true,
+     "scale": 1.0,
+     "line": 571
+    },
+    {
+     "name": "floor_lamp",
+     "x": 10.1,
+     "y": -2.6,
+     "collide": true,
+     "scale": 1.0,
+     "line": 573
+    },
+    {
+     "name": "small_cabinet",
+     "x": -8.0,
+     "y": -6.25,
+     "collide": true,
+     "scale": 1.0,
+     "line": 575
+    },
+    {
+     "name": "small_plant",
+     "x": -12.505,
+     "y": -6.0,
+     "collide": false,
+     "scale": 1.0,
+     "line": 576
+    },
+    {
+     "name": "tall_plant",
+     "x": 12.505,
+     "y": 4.7,
+     "collide": true,
+     "scale": 1.0,
+     "line": 577
+    }
+   ]
+  }
+ ],
+ "unique": {
+  "shoe_rack": {
+   "name": "shoe_rack",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_shoe_rack.png",
+   "exists": true,
+   "size": [
+    77,
+    143
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    76,
+    142
+   ],
+   "opaqueFill": 0.878,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 8795,
+   "inPalette": 1,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.2031,
+   "worldH": 2.2344,
+   "pxAt32": [
+    38.5,
+    71.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ]
+  },
+  "coat_rack": {
+   "name": "coat_rack",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_coat_rack.png",
+   "exists": true,
+   "size": [
+    87,
+    108
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    86,
+    106
+   ],
+   "opaqueFill": 0.576,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 4876,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.3594,
+   "worldH": 1.6875,
+   "pxAt32": [
+    43.5,
+    54.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ]
+  },
+  "floor_lamp": {
+   "name": "floor_lamp",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_floor_lamp.png",
+   "exists": true,
+   "size": [
+    35,
+    51
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    35,
+    51
+   ],
+   "opaqueFill": 0.62,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 1031,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.5469,
+   "worldH": 0.7969,
+   "pxAt32": [
+    17.5,
+    25.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ]
+  },
+  "table_shelf": {
+   "name": "table_shelf",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_table_shelf.png",
+   "exists": true,
+   "size": [
+    159,
+    98
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    158,
+    98
+   ],
+   "opaqueFill": 0.884,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 9491,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.4844,
+   "worldH": 1.5312,
+   "pxAt32": [
+    79.5,
+    49.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ]
+  },
+  "small_cabinet": {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ]
+  },
+  "small_plant": {
+   "name": "small_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_plant.png",
+   "exists": true,
+   "size": [
+    56,
+    65
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    54,
+    64
+   ],
+   "opaqueFill": 0.719,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 2418,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.875,
+   "worldH": 1.0156,
+   "pxAt32": [
+    28.0,
+    32.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ]
+  },
+  "tall_plant": {
+   "name": "tall_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_plant.png",
+   "exists": true,
+   "size": [
+    48,
+    129
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    47,
+    127
+   ],
+   "opaqueFill": 0.666,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 3726,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.75,
+   "worldH": 2.0156,
+   "pxAt32": [
+    24.0,
+    64.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ]
+  },
+  "low_cabinet": {
+   "name": "low_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_low_cabinet.png",
+   "exists": true,
+   "size": [
+    182,
+    130
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    182,
+    129
+   ],
+   "opaqueFill": 0.802,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 13674,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.8438,
+   "worldH": 2.0312,
+   "pxAt32": [
+    91.0,
+    65.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ]
+  },
+  "tall_bookshelf": {
+   "name": "tall_bookshelf",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_bookshelf.png",
+   "exists": true,
+   "size": [
+    119,
+    244
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    118,
+    242
+   ],
+   "opaqueFill": 0.903,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 21051,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.8594,
+   "worldH": 3.8125,
+   "pxAt32": [
+    59.5,
+    122.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ]
+  },
+  "chair": {
+   "name": "chair",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_chair.png",
+   "exists": true,
+   "size": [
+    120,
+    138
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    120,
+    138
+   ],
+   "opaqueFill": 0.684,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 8504,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.875,
+   "worldH": 2.1562,
+   "pxAt32": [
+    60.0,
+    69.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ]
+  },
+  "kitchen_island": {
+   "name": "kitchen_island",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_kitchen_island.png",
+   "exists": true,
+   "size": [
+    217,
+    147
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    216,
+    146
+   ],
+   "opaqueFill": 0.866,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 13315,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 3.3906,
+   "worldH": 2.2969,
+   "pxAt32": [
+    108.5,
+    73.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ]
+  },
+  "green_rug": {
+   "name": "green_rug",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_green_rug.png",
+   "exists": true,
+   "size": [
+    251,
+    121
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    250,
+    121
+   ],
+   "opaqueFill": 0.954,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 20813,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 3.9219,
+   "worldH": 1.8906,
+   "pxAt32": [
+    125.5,
+    60.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ]
+  },
+  "coffee_table": {
+   "name": "coffee_table",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_coffee_table.png",
+   "exists": true,
+   "size": [
+    183,
+    100
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    182,
+    100
+   ],
+   "opaqueFill": 0.817,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 9508,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.8594,
+   "worldH": 1.5625,
+   "pxAt32": [
+    91.5,
+    50.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ]
+  }
+ },
+ "rows": [
+  {
+   "name": "shoe_rack",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_shoe_rack.png",
+   "exists": true,
+   "size": [
+    77,
+    143
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    76,
+    142
+   ],
+   "opaqueFill": 0.878,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 8795,
+   "inPalette": 1,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.2031,
+   "worldH": 2.2344,
+   "pxAt32": [
+    38.5,
+    71.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "客厅",
+   "x": -1.7,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 371,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 1.2031,
+   "worldH_scaled": 2.2344,
+   "area": 2.6882,
+   "opaqueWorldW": 1.1875,
+   "opaqueWorldH": 2.2188,
+   "opaqueArea": 2.6348
+  },
+  {
+   "name": "coat_rack",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_coat_rack.png",
+   "exists": true,
+   "size": [
+    87,
+    108
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    86,
+    106
+   ],
+   "opaqueFill": 0.576,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 4876,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.3594,
+   "worldH": 1.6875,
+   "pxAt32": [
+    43.5,
+    54.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ],
+   "room": "客厅",
+   "x": 4.7,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 372,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 1.3594,
+   "worldH_scaled": 1.6875,
+   "area": 2.294,
+   "opaqueWorldW": 1.3438,
+   "opaqueWorldH": 1.6562,
+   "opaqueArea": 2.2256
+  },
+  {
+   "name": "floor_lamp",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_floor_lamp.png",
+   "exists": true,
+   "size": [
+    35,
+    51
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    35,
+    51
+   ],
+   "opaqueFill": 0.62,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 1031,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.5469,
+   "worldH": 0.7969,
+   "pxAt32": [
+    17.5,
+    25.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "客厅",
+   "x": 3.05,
+   "y": 4.45,
+   "collide": true,
+   "scale": 1.0,
+   "line": 374,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.5469,
+   "worldH_scaled": 0.7969,
+   "area": 0.4358,
+   "opaqueWorldW": 0.5469,
+   "opaqueWorldH": 0.7969,
+   "opaqueArea": 0.4358
+  },
+  {
+   "name": "table_shelf",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_table_shelf.png",
+   "exists": true,
+   "size": [
+    159,
+    98
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    158,
+    98
+   ],
+   "opaqueFill": 0.884,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 9491,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.4844,
+   "worldH": 1.5312,
+   "pxAt32": [
+    79.5,
+    49.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ],
+   "room": "客厅",
+   "x": 8.4,
+   "y": 5.2,
+   "collide": true,
+   "scale": 1.0,
+   "line": 376,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 2.4844,
+   "worldH_scaled": 1.5312,
+   "area": 3.8041,
+   "opaqueWorldW": 2.4688,
+   "opaqueWorldH": 1.5312,
+   "opaqueArea": 3.7802
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "客厅",
+   "x": -12.405,
+   "y": 3.2,
+   "collide": true,
+   "scale": 1.0,
+   "line": 378,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "客厅",
+   "x": 12.405,
+   "y": 3.2,
+   "collide": true,
+   "scale": 1.0,
+   "line": 379,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "small_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_plant.png",
+   "exists": true,
+   "size": [
+    56,
+    65
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    54,
+    64
+   ],
+   "opaqueFill": 0.719,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 2418,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.875,
+   "worldH": 1.0156,
+   "pxAt32": [
+    28.0,
+    32.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "客厅",
+   "x": -12.505,
+   "y": -6.0,
+   "collide": false,
+   "scale": 1.0,
+   "line": 383,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.875,
+   "worldH_scaled": 1.0156,
+   "area": 0.8887,
+   "opaqueWorldW": 0.8438,
+   "opaqueWorldH": 1.0,
+   "opaqueArea": 0.8438
+  },
+  {
+   "name": "tall_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_plant.png",
+   "exists": true,
+   "size": [
+    48,
+    129
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    47,
+    127
+   ],
+   "opaqueFill": 0.666,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 3726,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.75,
+   "worldH": 2.0156,
+   "pxAt32": [
+    24.0,
+    64.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "客厅",
+   "x": 12.505,
+   "y": -6.0,
+   "collide": true,
+   "scale": 1.0,
+   "line": 384,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.75,
+   "worldH_scaled": 2.0156,
+   "area": 1.5117,
+   "opaqueWorldW": 0.7344,
+   "opaqueWorldH": 1.9844,
+   "opaqueArea": 1.4573
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "卧室",
+   "x": -1.4,
+   "y": 4.52,
+   "collide": true,
+   "scale": 1.0,
+   "line": 449,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "floor_lamp",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_floor_lamp.png",
+   "exists": true,
+   "size": [
+    35,
+    51
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    35,
+    51
+   ],
+   "opaqueFill": 0.62,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 1031,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.5469,
+   "worldH": 0.7969,
+   "pxAt32": [
+    17.5,
+    25.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "卧室",
+   "x": -7.6,
+   "y": 4.6,
+   "collide": true,
+   "scale": 1.0,
+   "line": 451,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.5469,
+   "worldH_scaled": 0.7969,
+   "area": 0.4358,
+   "opaqueWorldW": 0.5469,
+   "opaqueWorldH": 0.7969,
+   "opaqueArea": 0.4358
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "卧室",
+   "x": -7.0,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 454,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "low_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_low_cabinet.png",
+   "exists": true,
+   "size": [
+    182,
+    130
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    182,
+    129
+   ],
+   "opaqueFill": 0.802,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 13674,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.8438,
+   "worldH": 2.0312,
+   "pxAt32": [
+    91.0,
+    65.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "卧室",
+   "x": 6.5,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 455,
+   "class": "需减色",
+   "worldW_scaled": 2.8438,
+   "worldH_scaled": 2.0312,
+   "area": 5.7763,
+   "opaqueWorldW": 2.8438,
+   "opaqueWorldH": 2.0156,
+   "opaqueArea": 5.732
+  },
+  {
+   "name": "small_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_plant.png",
+   "exists": true,
+   "size": [
+    56,
+    65
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    54,
+    64
+   ],
+   "opaqueFill": 0.719,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 2418,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.875,
+   "worldH": 1.0156,
+   "pxAt32": [
+    28.0,
+    32.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "卧室",
+   "x": -12.505,
+   "y": -6.0,
+   "collide": false,
+   "scale": 1.0,
+   "line": 457,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.875,
+   "worldH_scaled": 1.0156,
+   "area": 0.8887,
+   "opaqueWorldW": 0.8438,
+   "opaqueWorldH": 1.0,
+   "opaqueArea": 0.8438
+  },
+  {
+   "name": "tall_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_plant.png",
+   "exists": true,
+   "size": [
+    48,
+    129
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    47,
+    127
+   ],
+   "opaqueFill": 0.666,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 3726,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.75,
+   "worldH": 2.0156,
+   "pxAt32": [
+    24.0,
+    64.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "卧室",
+   "x": 12.505,
+   "y": -6.0,
+   "collide": true,
+   "scale": 1.0,
+   "line": 458,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.75,
+   "worldH_scaled": 2.0156,
+   "area": 1.5117,
+   "opaqueWorldW": 0.7344,
+   "opaqueWorldH": 1.9844,
+   "opaqueArea": 1.4573
+  },
+  {
+   "name": "tall_bookshelf",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_bookshelf.png",
+   "exists": true,
+   "size": [
+    119,
+    244
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    118,
+    242
+   ],
+   "opaqueFill": 0.903,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 21051,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.8594,
+   "worldH": 3.8125,
+   "pxAt32": [
+    59.5,
+    122.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ],
+   "room": "书房",
+   "x": 6.4,
+   "y": 2.94,
+   "collide": true,
+   "scale": 1.0,
+   "line": 511,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 1.8594,
+   "worldH_scaled": 3.8125,
+   "area": 7.089,
+   "opaqueWorldW": 1.8438,
+   "opaqueWorldH": 3.7812,
+   "opaqueArea": 6.9718
+  },
+  {
+   "name": "chair",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_chair.png",
+   "exists": true,
+   "size": [
+    120,
+    138
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    120,
+    138
+   ],
+   "opaqueFill": 0.684,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 8504,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.875,
+   "worldH": 2.1562,
+   "pxAt32": [
+    60.0,
+    69.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "书房",
+   "x": -9.8,
+   "y": -4.2,
+   "collide": true,
+   "scale": 1.0,
+   "line": 513,
+   "class": "需减色",
+   "worldW_scaled": 1.875,
+   "worldH_scaled": 2.1562,
+   "area": 4.0429,
+   "opaqueWorldW": 1.875,
+   "opaqueWorldH": 2.1562,
+   "opaqueArea": 4.0429
+  },
+  {
+   "name": "floor_lamp",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_floor_lamp.png",
+   "exists": true,
+   "size": [
+    35,
+    51
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    35,
+    51
+   ],
+   "opaqueFill": 0.62,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 1031,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.5469,
+   "worldH": 0.7969,
+   "pxAt32": [
+    17.5,
+    25.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "书房",
+   "x": -11.3,
+   "y": -4.5,
+   "collide": true,
+   "scale": 1.0,
+   "line": 514,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.5469,
+   "worldH_scaled": 0.7969,
+   "area": 0.4358,
+   "opaqueWorldW": 0.5469,
+   "opaqueWorldH": 0.7969,
+   "opaqueArea": 0.4358
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "书房",
+   "x": -6.2,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 515,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "书房",
+   "x": 12.405,
+   "y": -3.6,
+   "collide": true,
+   "scale": 1.0,
+   "line": 518,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "small_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_plant.png",
+   "exists": true,
+   "size": [
+    56,
+    65
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    54,
+    64
+   ],
+   "opaqueFill": 0.719,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 2418,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.875,
+   "worldH": 1.0156,
+   "pxAt32": [
+    28.0,
+    32.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "书房",
+   "x": 12.2,
+   "y": -6.0,
+   "collide": false,
+   "scale": 1.0,
+   "line": 519,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.875,
+   "worldH_scaled": 1.0156,
+   "area": 0.8887,
+   "opaqueWorldW": 0.8438,
+   "opaqueWorldH": 1.0,
+   "opaqueArea": 0.8438
+  },
+  {
+   "name": "kitchen_island",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_kitchen_island.png",
+   "exists": true,
+   "size": [
+    217,
+    147
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    216,
+    146
+   ],
+   "opaqueFill": 0.866,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 13315,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 3.3906,
+   "worldH": 2.2969,
+   "pxAt32": [
+    108.5,
+    73.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "厨房",
+   "x": -0.5,
+   "y": 1.6,
+   "collide": true,
+   "scale": 1.15,
+   "line": 568,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 3.8992,
+   "worldH_scaled": 2.6414,
+   "area": 10.2993,
+   "opaqueWorldW": 3.8812,
+   "opaqueWorldH": 2.6234,
+   "opaqueArea": 10.1819
+  },
+  {
+   "name": "green_rug",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_green_rug.png",
+   "exists": true,
+   "size": [
+    251,
+    121
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    250,
+    121
+   ],
+   "opaqueFill": 0.954,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 20813,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 3.9219,
+   "worldH": 1.8906,
+   "pxAt32": [
+    125.5,
+    60.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "厨房",
+   "x": 7.5,
+   "y": -3.5,
+   "collide": false,
+   "scale": 1.2,
+   "line": 570,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 4.7063,
+   "worldH_scaled": 2.2687,
+   "area": 10.6772,
+   "opaqueWorldW": 4.6875,
+   "opaqueWorldH": 2.2687,
+   "opaqueArea": 10.6345
+  },
+  {
+   "name": "coffee_table",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_coffee_table.png",
+   "exists": true,
+   "size": [
+    183,
+    100
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    182,
+    100
+   ],
+   "opaqueFill": 0.817,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 9508,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 2.8594,
+   "worldH": 1.5625,
+   "pxAt32": [
+    91.5,
+    50.0
+   ],
+   "pxAt32Int": [
+    false,
+    true
+   ],
+   "room": "厨房",
+   "x": 7.5,
+   "y": -3.5,
+   "collide": true,
+   "scale": 1.0,
+   "line": 571,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 2.8594,
+   "worldH_scaled": 1.5625,
+   "area": 4.4678,
+   "opaqueWorldW": 2.8438,
+   "opaqueWorldH": 1.5625,
+   "opaqueArea": 4.4434
+  },
+  {
+   "name": "floor_lamp",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_floor_lamp.png",
+   "exists": true,
+   "size": [
+    35,
+    51
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    35,
+    51
+   ],
+   "opaqueFill": 0.62,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 1031,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.5469,
+   "worldH": 0.7969,
+   "pxAt32": [
+    17.5,
+    25.5
+   ],
+   "pxAt32Int": [
+    false,
+    false
+   ],
+   "room": "厨房",
+   "x": 10.1,
+   "y": -2.6,
+   "collide": true,
+   "scale": 1.0,
+   "line": 573,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.5469,
+   "worldH_scaled": 0.7969,
+   "area": 0.4358,
+   "opaqueWorldW": 0.5469,
+   "opaqueWorldH": 0.7969,
+   "opaqueArea": 0.4358
+  },
+  {
+   "name": "small_cabinet",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_cabinet.png",
+   "exists": true,
+   "size": [
+    80,
+    134
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    79,
+    133
+   ],
+   "opaqueFill": 0.916,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 7312,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 1.25,
+   "worldH": 2.0938,
+   "pxAt32": [
+    40.0,
+    67.0
+   ],
+   "pxAt32Int": [
+    true,
+    true
+   ],
+   "room": "厨房",
+   "x": -8.0,
+   "y": -6.25,
+   "collide": true,
+   "scale": 1.0,
+   "line": 575,
+   "class": "需减色",
+   "worldW_scaled": 1.25,
+   "worldH_scaled": 2.0938,
+   "area": 2.6172,
+   "opaqueWorldW": 1.2344,
+   "opaqueWorldH": 2.0781,
+   "opaqueArea": 2.5652
+  },
+  {
+   "name": "small_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_small_plant.png",
+   "exists": true,
+   "size": [
+    56,
+    65
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    54,
+    64
+   ],
+   "opaqueFill": 0.719,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 2418,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.875,
+   "worldH": 1.0156,
+   "pxAt32": [
+    28.0,
+    32.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "厨房",
+   "x": -12.505,
+   "y": -6.0,
+   "collide": false,
+   "scale": 1.0,
+   "line": 576,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.875,
+   "worldH_scaled": 1.0156,
+   "area": 0.8887,
+   "opaqueWorldW": 0.8438,
+   "opaqueWorldH": 1.0,
+   "opaqueArea": 0.8438
+  },
+  {
+   "name": "tall_plant",
+   "path": "Assets/Art/Pixel/Generated/HomeReference/Props/home_ref_tall_plant.png",
+   "exists": true,
+   "size": [
+    48,
+    129
+   ],
+   "mode": "RGBA",
+   "opaqueSize": [
+    47,
+    127
+   ],
+   "opaqueFill": 0.666,
+   "alphaValues": 2,
+   "alphaMin": 0,
+   "semiTransparent": false,
+   "colors": 3726,
+   "inPalette": 0,
+   "ppu": 64.0,
+   "meta": {
+    "ppu": 64.0,
+    "textureType": 8,
+    "spriteMode": 1,
+    "filterMode": 0,
+    "textureCompression": 0,
+    "alphaIsTransparency": 1
+   },
+   "worldW": 0.75,
+   "worldH": 2.0156,
+   "pxAt32": [
+    24.0,
+    64.5
+   ],
+   "pxAt32Int": [
+    true,
+    false
+   ],
+   "room": "厨房",
+   "x": 12.505,
+   "y": 4.7,
+   "collide": true,
+   "scale": 1.0,
+   "line": 577,
+   "class": "尺寸档位不对",
+   "worldW_scaled": 0.75,
+   "worldH_scaled": 2.0156,
+   "area": 1.5117,
+   "opaqueWorldW": 0.7344,
+   "opaqueWorldH": 1.9844,
+   "opaqueArea": 1.4573
+  }
+ ],
+ "summary": {
+  "尺寸档位不对": 18,
+  "需减色": 9
+ },
+ "total": 27
+}

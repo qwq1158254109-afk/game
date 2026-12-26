@@ -338,6 +338,89 @@ namespace StudentGrowth
             fridayPlanRoot.SetActive(false);
         }
 
+        // The four summer leaves are optional notes. Only the pencils on the first leaf
+        // write anything; neither browsing nor hiding a wish settles an appointment.
+        private Button[] summerWishes;
+        private Button nextLeaf;
+        private int summerLeaf;
+
+        private void BuildSummerControls()
+        {
+            summerWishes = new Button[SummerStory.WishNotes.Count];
+            for (int i = 0; i < summerWishes.Length; i++)
+            {
+                int index = i;
+                var b = CampusJournalUi.Button(detailRoot, "SummerWish" + i, DetailInset + 192f * i,
+                    322, 182, 44, SummerStory.WishNotes[i], () => MarkWish(index));
+                PrototypeUiKit.Solid((RectTransform)b.transform, "Strike", 20, 22, 142, 2, MapStudyInk.Pen);
+                summerWishes[i] = b;
+            }
+            nextLeaf = CampusJournalUi.Button(detailRoot, "SummerLeaf", 414, 38, 186, 44,
+                "接着翻", () =>
+                {
+                    if (!IsOpen || !SummerHomeOpening.IsActive(sessionState)) return;
+                    summerLeaf++;
+                    ShowSummerLeaf(FindEntry(selectedTaskId));
+                });
+            MapStudyInk.Style(nextLeaf, false);
+        }
+
+        private void MarkWish(int index)
+        {
+            if (!IsOpen || selectedTaskId != "summer_today" || !SummerHomeOpening.IsActive(sessionState)
+                || !ReferenceEquals(sessionState, GameBootstrapper.SharedSession)
+                || AudioSettingsController.DisplayTransitionBlocked || SceneTransitionManager.HasActiveTransition) return;
+            SummerStory.ToggleJournalWish(sessionState, index);
+            Refresh();
+            summerWishes[index].Select();
+            GameApplicationRuntime.Instance?.RequestCampusCheckpoint(sessionState);
+        }
+
+        private void ShowSummerLeaf(TaskBoardEntry entry)
+        {
+            bool summer = entry != null && SummerHomeOpening.IsActive(sessionState);
+            if (summer && summerWishes == null) BuildSummerControls();
+            if (summerWishes == null) return;
+            bool wish = summer && entry.TaskId == "summer_today";
+            for (int i = 0; i < summerWishes.Length; i++)
+            {
+                Button b = summerWishes[i];
+                b.gameObject.SetActive(wish);
+                if (!wish) continue;
+                bool crossed = (sessionState.summerStory.journalStruckWishes & (1 << i)) != 0;
+                b.transform.Find("Strike").gameObject.SetActive(crossed);
+                MapStudyInk.Style(b, false, !crossed);
+            }
+            if (!summer) { nextLeaf.gameObject.SetActive(false); return; }
+
+            // Let the active font measure wrapped Chinese. Never silently cut away an older memory.
+            float height = wish ? 184f : 236f;
+            var box = detailDescriptionText.rectTransform;
+            box.sizeDelta = new Vector2(DetailContentWidth, height);
+            string body = entry.Description;
+            detailDescriptionText.text = body;
+            if (detailDescriptionText.preferredHeight <= height) { nextLeaf.gameObject.SetActive(false); return; }
+            var leaves = new List<string>();
+            string page = "";
+            foreach (string line in body.Split('\n'))
+            {
+                string candidate = page.Length == 0 ? line : page + "\n" + line;
+                detailDescriptionText.text = candidate;
+                if (page.Length > 0 && detailDescriptionText.preferredHeight > height)
+                {
+                    leaves.Add(page);
+                    page = line;
+                }
+                else page = candidate;
+            }
+            leaves.Add(page);
+            summerLeaf %= leaves.Count;
+            detailDescriptionText.text = leaves[summerLeaf];
+            nextLeaf.transform.Find("Label").GetComponent<Text>().text =
+                (summerLeaf + 1 == leaves.Count ? "翻回开头" : "接着翻") + "  " + (summerLeaf + 1) + "/" + leaves.Count;
+            nextLeaf.gameObject.SetActive(leaves.Count > 1);
+        }
+
         private void WritePlan(CampusWeekFridayPlan.Choice pick)
         {
             if (modal == null || !modal.IsOpen || selectedTaskId != CampusWeekFridayPlan.Id
@@ -399,6 +482,7 @@ namespace StudentGrowth
                 : "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod);
             if (CampusWeekV2.IsActive(sessionState))
                 dayPeriod = CampusWeekV2.Weekday(sessionState) + " · " + CampusWeekV2.PhaseName(sessionState);
+            if (SummerHomeOpening.IsActive(sessionState)) dayPeriod = SummerStory.TimeLabel(sessionState);
             string location = CompactLocation(locationName);
             subtitleText.text = string.IsNullOrEmpty(location)
                 ? dayPeriod
@@ -481,6 +565,11 @@ namespace StudentGrowth
                 EntryLabel(entry), 16, accent, TextAnchor.MiddleRight);
             string preview = entry.Description;
             int stop = preview?.IndexOf('。') ?? -1;
+            if (SummerHomeOpening.IsActive(sessionState) && preview != null)
+            {
+                int lineEnd = preview.IndexOf('\n');
+                if (lineEnd >= 0) preview = preview.Substring(0, lineEnd);
+            }
             if (today && stop >= 0) preview = preview.Substring(0, stop + 1);
             Label(rect, "Description", 50, today ? 48 : 36, 346, 24,
                 Truncate(preview, 21), 16, MapStudyInk.Chalk, TextAnchor.MiddleLeft);
@@ -558,7 +647,10 @@ namespace StudentGrowth
 
         private static string EntryLabel(TaskBoardEntry entry)
         {
-            if (entry.TaskId == CampusCalendarId && entry.OptionalNote) return "今天";
+            if (entry.TaskId == "summer_explore") return "见闻";
+            if (entry.TaskId == "summer_people") return "相识";
+            if (entry.TaskId == "summer_memory") return "随笔";
+            if (entry.TaskId == "summer_today" || (entry.TaskId == CampusCalendarId && entry.OptionalNote)) return "今天";
             return StatusLabel(entry.Status);
         }
 
@@ -602,6 +694,10 @@ namespace StudentGrowth
             detailStatusText.text = entry.OptionalNote ? entry.ProgressText : StatusLabel(entry.Status);
             detailStatusText.color = StatusColor(entry.Status);
             detailDescriptionText.text = entry.Description;
+            // Summer pages have no school requirement rows; use the space for the player's own memories.
+            var size = detailDescriptionText.rectTransform.sizeDelta;
+            size.y = SummerHomeOpening.IsActive(sessionState) ? 236f : 66f;
+            detailDescriptionText.rectTransform.sizeDelta = size;
             detailProgressGroup.SetActive(!entry.OptionalNote);
             detailProgressLabelText.text = "进度";
             detailFillRect.parent.gameObject.SetActive(!entry.OptionalNote);
@@ -648,6 +744,8 @@ namespace StudentGrowth
                 : MapStudyInk.Pen;
             RefreshCampusShortcut(entry.TaskId);
             RefreshPlan(entry.TaskId);
+            summerLeaf = 0;
+            ShowSummerLeaf(entry);
         }
 
         private void RefreshCampusShortcut(string taskId)
@@ -769,6 +867,7 @@ namespace StudentGrowth
         {
             RefreshCampusShortcut(null);
             RefreshPlan(null);
+            ShowSummerLeaf(null);
             keepsake.enabled = false;
             pageNumber.text = "随身手账";
             detailKickerText.text = "留白";
@@ -839,6 +938,19 @@ namespace StudentGrowth
                     && campusShortcutRoot.activeSelf && campusShortcutButton.gameObject.activeSelf;
                 Button detail = write ? (planBoard.interactable ? planBoard : planRest)
                     : shortcut ? campusShortcutButton : null;
+                if (row.TaskId == selectedTaskId && summerWishes != null && SummerHomeOpening.IsActive(sessionState))
+                {
+                    var picks = new List<Button>(4);
+                    if (nextLeaf.gameObject.activeSelf) picks.Add(nextLeaf);
+                    foreach (var wish in summerWishes) if (wish.gameObject.activeSelf) picks.Add(wish);
+                    if (picks.Count > 0)
+                    {
+                        detail = picks[0];
+                        for (int j = 0; j < picks.Count; j++)
+                            Navigate(picks[j], j == 0 ? row.Button : picks[j-1],
+                                j + 1 < picks.Count ? picks[j+1] : null, row.Button, closeButton);
+                    }
+                }
                 if (shortcut) Navigate(campusShortcutButton, row.Button, null, row.Button, closeButton);
                 Navigate(row.Button, null, detail, previous, next);
                 if(write) {

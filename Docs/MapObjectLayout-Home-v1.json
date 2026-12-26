@@ -1,0 +1,162 @@
+{
+  "specVersion": 1,
+  "mapId": "home",
+  "unit": "u",
+  "grid": { "placement": 0.25, "size": 0.125 },
+  "defaults": {
+    "rangeFormula": "clamp(max(sizeU)*0.55, 0.75, 2.5)",
+    "requireFacing": true,
+    "timeCost": 1,
+    "maxUsesPerStage": 1,
+    "corridorMinWidth": 2.5,
+    "emptyPadMin": 3.0,
+    "sortBands": {
+      "Background": 0, "Decoration": 10, "Flat": 12, "FurnitureBase": 15,
+      "Props": 22, "Character": 1000, "AbovePlayer": 2000, "UI": 2500
+    },
+    "density": {
+      "interactivePerZone": [3, 5],
+      "interactivePer100u2": [0.8, 1.3],
+      "decorCoverage": [0.06, 0.10]
+    },
+    "overrides": {
+      "Dialogue": { "range": 1.1, "priority": 7, "timeCost": 0, "maxUsesPerStage": -1 },
+      "Portal": { "range": 1.6, "priority": 10, "requireFacing": false, "timeCost": 0, "maxUsesPerStage": -1 },
+      "ReturnToMainUi": { "range": 1.45, "priority": 20, "requireFacing": false, "timeCost": 0, "maxUsesPerStage": -1 }
+    }
+  },
+  "zones": [
+    {
+      "zoneId": "living",
+      "sceneName": "HomeLivingRoomScene",
+      "cameraOrtho": 9.25,
+      "walkSize": [26.11, 13.5],
+      "corridor": [-1.25, -6.75, 2.5, 13.5],
+      "emptyPad": [-1.5, -1.5, 3.0, 3.0],
+      "wallBand": 1.5,
+      "spawnPoints": ["spawn_entry", "spawn_from_bedroom", "spawn_from_study", "spawn_from_kitchen"],
+      "objects": [
+        {"id":"living.sofa_3seat","class":"Decorative","footprint":"Ground","sort":"Props","size":[3,0.875],"anchor":[0,5.75],"asset":"sofa_3seat","ppu":64,"px":[192,56],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"sofa_set","note":"样板人眼未通过"},
+        {"id":"living.sofa_2seat","class":"Decorative","footprint":"Ground","sort":"Props","size":[2,0.875],"anchor":[-9,5.75],"asset":"sofa_2seat","ppu":64,"px":[128,56],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"sofa_set"},
+        {"id":"living.rug_large","class":"Decorative","footprint":"Flat","sort":"Flat","size":[3,2],"anchor":[0,1],"asset":"rug_large","ppu":64,"px":[192,128],"scale":1,"source":"Sample","status":"Sample","collide":false,"group":"sofa_set"},
+        {"id":"living.coffee_table_rect","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.375,0.625],"anchor":[0,1.75],"asset":"coffee_table_rect","ppu":64,"px":[88,40],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"sofa_set"},
+        {"id":"living.coffee_table_side","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.125,0.625],"anchor":[2.5,1.75],"asset":"coffee_table_side","ppu":64,"px":[72,40],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"sofa_set"},
+        {"id":"living.media_console","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.5,0.5],"anchor":[4,-6.25],"asset":"media_console","ppu":64,"px":[96,32],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"media_wall","note":"由 small_cabinet 族归并重画；南墙门洞 x=0 需避开"},
+        {"id":"living.armchair_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.125,0.875],"anchor":[-4,3.5],"asset":"armchair","ppu":64,"px":[72,56],"scale":1,"source":"NewAsset","status":"New","collide":true,"group":"sofa_set"},
+        {"id":"living.armchair_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.125,0.875],"anchor":[5,3.5],"asset":"armchair","ppu":64,"px":[72,56],"scale":1,"source":"NewAsset","status":"New","collide":true,"group":"sofa_set"},
+        {"id":"living.bookshelf_tall","class":"Decorative","footprint":"Ground","sort":"Props","size":[1,2.25],"anchor":[12.25,2],"asset":"bookshelf_tall","ppu":64,"px":[64,144],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"east_wall","gridAligned":true,"note":"现状 12.405 吸附到 12.25"},
+        {"id":"living.painting_wide","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[1,0.625],"anchor":[-8,6],"asset":"painting_wide","ppu":64,"px":[64,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"media_wall"},
+        {"id":"living.cushion_pile_1","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.5,0.375],"anchor":[-1,5.75],"asset":"green_cushion","ppu":64,"px":[32,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"sofa_set"},
+        {"id":"living.cushion_pile_2","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.5,0.375],"anchor":[1,5.75],"asset":"yellow_cushion","ppu":64,"px":[32,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"sofa_set"},
+        {"id":"living.curtain_pair","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[1.5,1.5],"anchor":[8,6],"asset":"curtain_pair","ppu":64,"px":[96,96],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"north_wall"},
+        {"id":"living.magazine_rack","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.5,0.625],"anchor":[-2.5,1.75],"asset":"magazine_rack","ppu":64,"px":[32,40],"scale":1,"source":"NewAsset","status":"New","collide":true,"group":"sofa_set"},
+        {"id":"living.small_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.875,1],"anchor":[-12.5,-6],"asset":"small_plant","ppu":64,"px":[56,64],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"corner"},
+        {"id":"living.wall_clock","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[0.5,0.5],"anchor":[8,5.5],"asset":"wall_clock","ppu":64,"px":[32,32],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"north_wall"},
+        {"id":"living.npc_mother","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-4.4,2.9],"asset":"home_ref_family_npc_black_hair","ppu":64,"px":[32,32],"source":"Prefab","status":"Keep","collide":false,"contentRef":"dialogue:Dialogue_npc_mother_Menu","interactionType":"Dialogue","range":1.1,"priority":7,"requireFacing":true,"timeCost":0,"maxUsesPerStage":-1,"gridAligned":false},
+        {"id":"living.exit_door","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[2,1.5],"anchor":[0,-5.55],"asset":"home_ref_exit_door","ppu":64,"px":[128,96],"source":"Prefab","status":"Keep","collide":false,"contentRef":"scene:StageHubMapScene","interactionType":"ReturnToMainUi","range":1.45,"priority":20,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"gridAligned":false},
+        {"id":"living.sofa_rest","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[0,5.25],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_sofa_rest","interactionType":"LocationAction","range":1.25,"priority":8,"requireFacing":true,"timeCost":1,"maxUsesPerStage":1,"note":"建议新增活动资产；需跑 Rebuild Save Content Catalog"},
+        {"id":"living.door_bedroom","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[0.9,1.9],"anchor":[14.305,0],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeBedroomScene","targetSpawnPointId":"spawn_from_living","gridAligned":false,"note":"现状墙中心坐标，迁移需同步 WallSpec"},
+        {"id":"living.door_study","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[0.9,1.9],"anchor":[-14.305,0],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeStudyRoomScene","targetSpawnPointId":"spawn_from_living","gridAligned":false},
+        {"id":"living.door_kitchen","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[1.9,0.9],"anchor":[-6,8],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeKitchenScene","targetSpawnPointId":"spawn_from_living"},
+        {"id":"living.spawn_entry","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[0,-4.9],"spawnPointId":"spawn_entry","isDefaultSpawn":true,"source":"SceneExisting","status":"Keep","gridAligned":false},
+        {"id":"living.spawn_from_bedroom","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[10.7,0],"spawnPointId":"spawn_from_bedroom","source":"SceneExisting","status":"Keep","gridAligned":false},
+        {"id":"living.spawn_from_study","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[-10.7,0],"spawnPointId":"spawn_from_study","source":"SceneExisting","status":"Keep","gridAligned":false},
+        {"id":"living.spawn_from_kitchen","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[-6,4.5],"spawnPointId":"spawn_from_kitchen","source":"SceneExisting","status":"Keep"}
+      ]
+    },
+    {
+      "zoneId": "bedroom",
+      "sceneName": "HomeBedroomScene",
+      "cameraOrtho": 9.25,
+      "walkSize": [26.11, 13.5],
+      "corridor": [-1.25, -6.75, 2.5, 13.5],
+      "emptyPad": [-1.5, -1.5, 3.0, 3.0],
+      "spawnPoints": ["spawn_from_living"],
+      "objects": [
+        {"id":"bedroom.bed_double","class":"Decorative","footprint":"Ground","sort":"Props","size":[2.5,2],"anchor":[-3.75,4.5],"asset":"bed","ppu":64,"px":[160,128],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"sleep_set"},
+        {"id":"bedroom.nightstand_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.5,0.625],"anchor":[-6.25,4.5],"asset":"nightstand","ppu":64,"px":[32,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"sleep_set"},
+        {"id":"bedroom.nightstand_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.5,0.625],"anchor":[-1.5,4.5],"asset":"nightstand","ppu":64,"px":[32,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"sleep_set"},
+        {"id":"bedroom.wardrobe","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.25,1.75],"anchor":[5,2.5],"asset":"wardrobe","ppu":64,"px":[80,112],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"dress_set"},
+        {"id":"bedroom.rug_bedside","class":"Decorative","footprint":"Flat","sort":"Flat","size":[1.5,1],"anchor":[-3.75,1],"asset":"rug_small","ppu":64,"px":[96,64],"scale":1,"source":"Sample","status":"Sample","collide":false,"group":"sleep_set"},
+        {"id":"bedroom.vanity","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.125,0.875],"anchor":[10,-2],"asset":"low_cabinet","ppu":64,"px":[72,56],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"dress_set"},
+        {"id":"bedroom.table_lamp_1","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.25,0.375],"anchor":[-6.25,5],"asset":"table_lamp","ppu":64,"px":[16,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"sleep_set"},
+        {"id":"bedroom.table_lamp_2","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.25,0.375],"anchor":[-1.5,5],"asset":"table_lamp","ppu":64,"px":[16,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"sleep_set"},
+        {"id":"bedroom.storage_box_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.625,0.5],"anchor":[-8,-6],"asset":"storage_box","ppu":64,"px":[40,32],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"south_wall"},
+        {"id":"bedroom.storage_box_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.625,0.5],"anchor":[-7,-6],"asset":"storage_box","ppu":64,"px":[40,32],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"south_wall"},
+        {"id":"bedroom.plush_pile","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.5,0.5],"anchor":[-3.75,2.25],"asset":"plush_pile","ppu":64,"px":[32,32],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"sleep_set"},
+        {"id":"bedroom.small_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.875,1],"anchor":[-12.5,-6],"asset":"small_plant","ppu":64,"px":[56,64],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"corner"},
+        {"id":"bedroom.tall_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.75,2],"anchor":[12.5,-6],"asset":"tall_plant","ppu":64,"px":[48,128],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"corner"},
+        {"id":"bedroom.books_stack","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.375,0.25],"anchor":[-6.25,4.75],"asset":"books_stack","ppu":64,"px":[24,16],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"sleep_set"},
+        {"id":"bedroom.wall_picture","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[1,0.625],"anchor":[0,6],"asset":"picture","ppu":64,"px":[64,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"north_wall"},
+        {"id":"bedroom.bed_object","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-3.8,2.45],"source":"Prefab","status":"Keep","collide":false,"contentRef":"activity:activity_home_rest_early_sleep","interactionType":"LocationAction","range":1.1,"priority":8,"gridAligned":false},
+        {"id":"bedroom.wardrobe_action","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[5,2.25],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_wardrobe","interactionType":"LocationAction","range":1.1,"priority":8,"note":"建议新增活动资产"},
+        {"id":"bedroom.door_living","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[0.9,1.9],"anchor":[-14.305,0],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeLivingRoomScene","targetSpawnPointId":"spawn_from_bedroom","gridAligned":false},
+        {"id":"bedroom.spawn_from_living","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[-10.7,0],"spawnPointId":"spawn_from_living","isDefaultSpawn":true,"source":"SceneExisting","status":"Keep","gridAligned":false}
+      ]
+    },
+    {
+      "zoneId": "study",
+      "sceneName": "HomeStudyRoomScene",
+      "cameraOrtho": 9.25,
+      "walkSize": [26.11, 13.5],
+      "corridor": [-1.25, -6.75, 2.5, 13.5],
+      "emptyPad": [-1.5, -1.5, 3.0, 3.0],
+      "spawnPoints": ["spawn_from_living"],
+      "objects": [
+        {"id":"study.desk_main","class":"Decorative","footprint":"Ground","sort":"Props","size":[2,1],"anchor":[-2,4.5],"asset":"computer_desk","ppu":64,"px":[128,64],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"work_set"},
+        {"id":"study.chair_desk","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.75,0.875],"anchor":[-2,3.25],"asset":"chair","ppu":64,"px":[48,56],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"work_set"},
+        {"id":"study.bookshelf_tall_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[1,2.25],"anchor":[3.5,4.5],"asset":"bookshelf_tall","ppu":64,"px":[64,144],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"book_wall"},
+        {"id":"study.bookshelf_tall_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[1,2.25],"anchor":[4.75,4.5],"asset":"bookshelf_tall","ppu":64,"px":[64,144],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"book_wall"},
+        {"id":"study.bookshelf_narrow","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.625,1.875],"anchor":[6,4.5],"asset":"bookshelf_narrow","ppu":64,"px":[40,120],"scale":1,"source":"Sample","status":"Sample","collide":true,"group":"book_wall"},
+        {"id":"study.file_cabinet","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.625,1.25],"anchor":[-12.25,-2],"asset":"small_cabinet","ppu":64,"px":[40,80],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"west_wall","gridAligned":true},
+        {"id":"study.desk_lamp","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.25,0.5],"anchor":[-2.75,5],"asset":"table_lamp","ppu":64,"px":[16,32],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"work_set"},
+        {"id":"study.whiteboard","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[1.5,0.75],"anchor":[12.25,0],"asset":"whiteboard","ppu":64,"px":[96,48],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"east_wall","gridAligned":true},
+        {"id":"study.book_stack_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.375,0.25],"anchor":[-9.75,-4],"asset":"books_stack","ppu":64,"px":[24,16],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"reading_corner"},
+        {"id":"study.book_stack_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.375,0.25],"anchor":[-9,-4],"asset":"books_stack","ppu":64,"px":[24,16],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"reading_corner"},
+        {"id":"study.waste_bin","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.375,0.375],"anchor":[-0.75,3.25],"asset":"waste_bin","ppu":64,"px":[24,24],"scale":1,"source":"NewAsset","status":"New","collide":false,"group":"work_set"},
+        {"id":"study.small_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.875,1],"anchor":[12.25,-6],"asset":"small_plant","ppu":64,"px":[56,64],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"corner","gridAligned":true},
+        {"id":"study.green_cushion","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.5,0.375],"anchor":[-9.75,-4.5],"asset":"green_cushion","ppu":64,"px":[32,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"reading_corner"},
+        {"id":"study.round_rug","class":"Decorative","footprint":"Flat","sort":"Flat","size":[2,2],"anchor":[-9.75,-5],"asset":"round_rug","ppu":64,"px":[128,128],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"reading_corner"},
+        {"id":"study.desk_object","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-2,2.31],"source":"Prefab","status":"Keep","collide":false,"contentRef":"activity:activity_home_desk_plan","interactionType":"LocationAction","range":1.25,"priority":8,"gridAligned":false},
+        {"id":"study.computer_point","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-0.2,4.2],"source":"Prefab","status":"Keep","collide":false,"interactionType":"LocationAction","range":1.1,"priority":8,"gridAligned":false},
+        {"id":"study.reading_point","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[3.5,4.25],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_reading","interactionType":"LocationAction","range":1.25,"priority":8,"note":"建议新增活动资产"},
+        {"id":"study.door_living","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[0.9,1.9],"anchor":[14.305,0],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeLivingRoomScene","targetSpawnPointId":"spawn_from_study","gridAligned":false},
+        {"id":"study.spawn_from_living","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[10.7,0],"spawnPointId":"spawn_from_living","isDefaultSpawn":true,"source":"SceneExisting","status":"Keep","gridAligned":false}
+      ]
+    },
+    {
+      "zoneId": "kitchen",
+      "sceneName": "HomeKitchenScene",
+      "cameraOrtho": 9.25,
+      "walkSize": [26.11, 13.5],
+      "corridor": [-1.25, -6.75, 2.5, 13.5],
+      "emptyPad": [-1.5, -1.5, 3.0, 3.0],
+      "spawnPoints": ["spawn_from_living"],
+      "objects": [
+        {"id":"kitchen.counter_run","class":"Decorative","footprint":"Ground","sort":"Props","size":[3,0.75],"anchor":[-8,5.75],"asset":"kitchen_drawer","ppu":64,"px":[192,48],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"counter_set"},
+        {"id":"kitchen.fridge","class":"Decorative","footprint":"Ground","sort":"Props","size":[1,1.5],"anchor":[-11.5,5],"asset":"fridge","ppu":64,"px":[64,96],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"counter_set"},
+        {"id":"kitchen.stove","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.75,0.625],"anchor":[-8,4.75],"asset":"stove","ppu":64,"px":[48,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"counter_set"},
+        {"id":"kitchen.dining_table","class":"Decorative","footprint":"Ground","sort":"Props","size":[1.5,0.875],"anchor":[7.5,-3.5],"asset":"coffee_table","ppu":64,"px":[96,56],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"dining_set"},
+        {"id":"kitchen.chair_dining_1","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.5,0.625],"anchor":[6.25,-3.5],"asset":"stool","ppu":64,"px":[32,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"dining_set"},
+        {"id":"kitchen.chair_dining_2","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.5,0.625],"anchor":[8.75,-3.5],"asset":"stool","ppu":64,"px":[32,40],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"dining_set"},
+        {"id":"kitchen.pot_rack","class":"Decorative","footprint":"Wall","sort":"Decoration","size":[1,0.375],"anchor":[-5,6],"asset":"wall_shelf","ppu":64,"px":[64,24],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"north_wall"},
+        {"id":"kitchen.kitchen_island","class":"Decorative","footprint":"Ground","sort":"Props","size":[3.875,2.625],"anchor":[-0.5,1.5],"asset":"kitchen_island","ppu":64,"px":[248,168],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"island_set","gridAligned":false,"note":"取消现状 scale 1.15；anchor 现状 (-0.5,1.6) 吸附为 1.5"},
+        {"id":"kitchen.green_rug","class":"Decorative","footprint":"Flat","sort":"Flat","size":[4.75,2.25],"anchor":[7.5,-4.5],"asset":"green_rug","ppu":64,"px":[304,144],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"dining_set","note":"取消现状 scale 1.2"},
+        {"id":"kitchen.small_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.875,1],"anchor":[-12.5,-6],"asset":"small_plant","ppu":64,"px":[56,64],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"corner"},
+        {"id":"kitchen.tall_plant","class":"Decorative","footprint":"Ground","sort":"Props","size":[0.75,2],"anchor":[12.5,4.5],"asset":"tall_plant","ppu":64,"px":[48,128],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":true,"group":"corner"},
+        {"id":"kitchen.tea_set","class":"Decorative","footprint":"Overhead","sort":"Props","size":[0.375,0.25],"anchor":[7.5,-3.25],"asset":"tea_set","ppu":64,"px":[24,16],"scale":1,"source":"SpriteFromPropsDir","status":"Replace","collide":false,"group":"dining_set"},
+        {"id":"kitchen.stove_action","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-8,4.25],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_cook","interactionType":"LocationAction","range":1.1,"priority":8,"note":"厨房现状 0 个活动交互点；建议新增"},
+        {"id":"kitchen.dinner_action","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[7.5,-3.75],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_family_dinner","interactionType":"LocationAction","range":1.1,"priority":8,"note":"复用现有活动资产"},
+        {"id":"kitchen.fridge_action","class":"Functional","footprint":"None","sort":"Character","size":[0.5,0.5],"anchor":[-11.5,4.5],"source":"SceneExisting","status":"New","collide":false,"contentRef":"activity:activity_home_night_snack","interactionType":"LocationAction","range":1.1,"priority":8,"note":"建议新增活动资产"},
+        {"id":"kitchen.door_living","class":"Portal","footprint":"Portal","sort":"AbovePlayer","size":[1.9,0.9],"anchor":[0,-8],"source":"SceneExisting","status":"Keep","collide":false,"interactionType":"EnterLocationScene","range":1.6,"priority":10,"requireFacing":false,"timeCost":0,"maxUsesPerStage":-1,"targetScene":"HomeLivingRoomScene","targetSpawnPointId":"spawn_from_kitchen"},
+        {"id":"kitchen.spawn_from_living","class":"Spawn","footprint":"None","sort":"UI","size":[0,0],"anchor":[0,-3.9],"spawnPointId":"spawn_from_living","isDefaultSpawn":true,"source":"SceneExisting","status":"Keep","gridAligned":false}
+      ]
+    }
+  ],
+  "bindings": [
+    {"locationId":"location_home","sceneName":"HomeLivingRoomScene","defaultSpawnPointId":"spawn_entry","returnSpawnPointId":"from_home_door"},
+    {"locationId":"location_home_bedroom","sceneName":"HomeBedroomScene","defaultSpawnPointId":"spawn_from_living"},
+    {"locationId":"location_home_study","sceneName":"HomeStudyRoomScene","defaultSpawnPointId":"spawn_from_living"},
+    {"locationId":"location_home_kitchen","sceneName":"HomeKitchenScene","defaultSpawnPointId":"spawn_from_living"}
+  ]
+}

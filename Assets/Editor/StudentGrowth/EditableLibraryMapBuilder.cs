@@ -806,7 +806,8 @@ namespace StudentGrowthEditor
             CreateProp(parent, "Bookshelf_Row1_B", assets.PropSprites[20], new Vector2(-3f, 1.25f), new Vector2(2.55f, 1.7f));
             CreateProp(parent, "Bookshelf_Row1_C", assets.PropSprites[21], new Vector2(2.7f, 1.24f), new Vector2(2.55f, 1.7f));
             CreateProp(parent, "ReadingTable_BottomLeft", assets.PropSprites[10], new Vector2(-7.45f, -2.05f), new Vector2(2.8f, 1.55f));
-            CreateProp(parent, "Bookshelf_Row2", assets.PropSprites[23], new Vector2(-3f, -2.4f), new Vector2(2.55f, 1.7f));
+            // Reserve the shelf in the layout without blocking the approach to the reading table.
+            CreateProp(parent, "Bookshelf_Row2", assets.PropSprites[23], new Vector2(-3f, -2.4f), new Vector2(2.55f, 1.7f)).SetActive(false);
             CreateProp(parent, "MobileBookshelf", assets.PropSprites[25], new Vector2(3f, -2.15f), new Vector2(1.55f, 2.2f));
             BuildBottomRightTableChair(parent);
             CreateProp(parent, "Plant_TopLeft", assets.PropSprites[26], new Vector2(-10.25f, 4.95f), new Vector2(0.65f, 0.85f), new Vector2(0f, -0.35f));

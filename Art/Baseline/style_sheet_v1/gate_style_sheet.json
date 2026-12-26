@@ -1,0 +1,128 @@
+{
+ "baseline": {
+  "n_true_pixel": 11,
+  "n_total": 49,
+  "chroma_range": [
+   16.87,
+   32.29
+  ],
+  "Lspan_range": [
+   19.44,
+   59.01
+  ],
+  "run1_range": [
+   0.0061,
+   0.2164
+  ],
+  "members": [
+   "home_ref_armchair.png",
+   "home_ref_bench.png",
+   "home_ref_books_stack.png",
+   "home_ref_chair_plain.png",
+   "home_ref_dresser.png",
+   "home_ref_picture.png",
+   "home_ref_rug_small.png",
+   "home_ref_stool.png",
+   "home_ref_table_lamp.png",
+   "home_ref_tea_set.png",
+   "home_ref_wall_clock.png"
+  ]
+ },
+ "asset_stats": {
+  "file": "style_sheet_v1.png",
+  "size": [
+   96,
+   64
+  ],
+  "opaque_px": 2843,
+  "unique_colors": 9,
+  "chroma_mean": 30.25,
+  "L_span": 76.9,
+  "L_std": 21.29,
+  "run1_ratio": 0.134
+ },
+ "tol": 0.15,
+ "rows": [
+  {
+   "metric": "chroma_mean",
+   "class_range": [
+    16.87,
+    32.29
+   ],
+   "asset": 30.25,
+   "bar": [
+    14.34,
+    37.13
+   ],
+   "dev_lo": 79.3,
+   "dev_hi": -6.3,
+   "pass": true
+  },
+  {
+   "metric": "L_span",
+   "class_range": [
+    19.44,
+    59.01
+   ],
+   "asset": 76.9,
+   "bar": [
+    16.52,
+    67.86
+   ],
+   "dev_lo": 295.6,
+   "dev_hi": 30.3,
+   "pass": false
+  },
+  {
+   "metric": "run1_ratio",
+   "class_range": [
+    0.0061,
+    0.2164
+   ],
+   "asset": 0.134,
+   "bar": [
+    0,
+    0.25
+   ],
+   "dev_lo": null,
+   "dev_hi": null,
+   "pass": true
+  }
+ ],
+ "max_step_diag": {
+  "asset": {
+   "pair": [
+    "#1C0F1B",
+    "#FFE5B8"
+   ],
+   "count": 37,
+   "dL": 86.0
+  },
+  "note": "诊断值：相邻色阶对最大 |ΔL*|，不作门槛（跨材质相邻天然大）"
+ },
+ "pass": false,
+ "speck": {
+  "lone_total": 40,
+  "groups": [
+   {
+    "hex": "#1C0F1B",
+    "n": 25,
+    "checker_parity": 0.52,
+    "rows_ratio": 0.0,
+    "kind": "random"
+   },
+   {
+    "hex": "#342216",
+    "n": 11,
+    "kind": "sprinkle(<=24)"
+   },
+   {
+    "hex": "#E2B24C",
+    "n": 4,
+    "kind": "sprinkle(<=24)"
+   }
+  ],
+  "verdict": "random-noise",
+  "pass": false
+ }
+}

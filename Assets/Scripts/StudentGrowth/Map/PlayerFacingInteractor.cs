@@ -29,12 +29,11 @@ namespace StudentGrowth
             for (int i = 0; i < targets.Length; i++)
             {
                 MapInteractionTarget target = targets[i];
-                if (target == null || !target.CanSelect(playerPosition, facingDirection))
+                if (target == null || !target.TrySelectionDistance(playerPosition, facingDirection, out float distance))
                 {
                     continue;
                 }
 
-                float distance = ((Vector2)target.transform.position - playerPosition).sqrMagnitude;
                 if (target.priority > bestPriority || target.priority == bestPriority && distance < bestDistance)
                 {
                     best = target;

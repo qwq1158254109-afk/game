@@ -45,6 +45,9 @@ namespace StudentGrowth
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
         public bool IsMoving => canMove && moveInput.sqrMagnitude > 0f;
         public bool IsRunning => IsMoving && isRunning;
+        // Scene-owned, just like the yard floor. No persistent edits to either base speed.
+        internal SummerWorld StreetRide { get; set; }
+        public bool IsCycling => IsRunning && StreetRide && StreetRide.AllowsCycling(this, moveInput);
 
         private void Awake()
         {
@@ -226,6 +229,7 @@ namespace StudentGrowth
 
             EnsureComponents();
             float speed = moveSpeed * (isRunning ? GetMoveSpeedMultiplier() : WalkSpeedScale);
+            if (IsCycling) speed *= 1.5f;
             Vector2 nextPosition = ClampMovePosition(body.position + moveInput * speed * Time.fixedDeltaTime);
             if (YardFloor != null) nextPosition = YardFloor.Walk(body.position, nextPosition);
             body.MovePosition(nextPosition);
@@ -356,7 +360,8 @@ namespace StudentGrowth
             SetAnimatorFloat("MoveX", FacingDirection.x);
             SetAnimatorFloat("MoveY", FacingDirection.y);
             float speed = moveInput.magnitude;
-            bool isMoving = speed > 0f;
+            // Coast in the existing side pose; do not play running strides through a bicycle.
+            bool isMoving = speed > 0f && !IsCycling;
             SetAnimatorFloat("Speed", isMoving ? GetMoveSpeedMultiplier() : 0f);
             SetAnimatorBool("Moving", isMoving);
             SetAnimatorBool("IsMoving", isMoving);

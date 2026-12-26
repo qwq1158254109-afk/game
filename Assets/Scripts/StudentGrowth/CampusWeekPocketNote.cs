@@ -35,6 +35,7 @@ namespace StudentGrowth
                 v.SetStoryFlag(WrittenDay + day);
             }, out result);
             if (!success) return false;
+            GameToastView.ShowItem(note, s);
             result = "「先看问的是一共，还是多几个。」你折起纸条，背面留白，装进书包。精力 −"
                 + (beforeEnergy - s.playerState.energy) + "，数学 +" + (s.playerState.math - beforeMath)
                 + "。明天起，在背包中使用。";

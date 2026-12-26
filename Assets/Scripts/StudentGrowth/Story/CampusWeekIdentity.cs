@@ -43,11 +43,17 @@ namespace StudentGrowth
             return true;
         }
 
+        // Both named story routes share the protected archive, not the gameplay policy.
+        internal static bool UsesNamedArchive(List<string> flags) =>
+            flags != null && (flags.Contains(ActiveFlag) || flags.Contains(SummerHomeOpening.Version));
+        internal static void StoreName(GameSessionState state, string validatedName) =>
+            state.SetStoryFlag(NamePrefix + validatedName);
+
         // Flag payload survives the existing snapshot, battle rollback and save codec together.
         public static string NameOf(GameSessionState s) => SavedName(s?.storyFlags) ?? "小满";
         internal static string SavedName(List<string> flags)
         {
-            if (flags == null || !flags.Contains(ActiveFlag)) return null;
+            if (!UsesNamedArchive(flags)) return null;
             foreach(var f in flags)
                 if(f!=null && f.StartsWith(NamePrefix,StringComparison.Ordinal) && TryName(f.Substring(NamePrefix.Length),out var valid)) return valid;
             return null;
@@ -57,7 +63,7 @@ namespace StudentGrowth
         {
             if (s == null || s.HasStoryFlag(ActiveFlag) || !TryName(input,out var name)) return false;
             s.SetStoryFlag(ActiveFlag); s.SetStoryFlag(PrimarySameNumbers.Version); s.ClearStoryFlag(PrimarySameNumbers.DemoPacing);
-            s.SetStoryFlag(NamePrefix + name);
+            StoreName(s, name);
             var p=s.playerState;
             p.money=20; p.maxEnergy=100; p.energy=65; p.pressure=20; p.confidence=40; p.ClampAll();
             CampusWeekDeck.InitializeChildhood(s);

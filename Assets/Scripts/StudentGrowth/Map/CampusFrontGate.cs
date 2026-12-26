@@ -11,6 +11,8 @@ namespace StudentGrowth
         public const string HallArrival = "corridor_from_gate";
         public const string BuildingDoor = "gate_to_building";
         public const string Exit = "gate_to_world";
+        public const string FromLibrary = "gate_from_library";
+        private const string LibraryWing = "gate_to_library";
 
         public static void Install(FullscreenMapSceneController map, bool usesCampusWalk)
         {
@@ -39,12 +41,17 @@ namespace StudentGrowth
             stairTarget.promptText = usesCampusWalk ? "按 E：进教学楼" : "按 E：进教室";
             stairTarget.interactionPoint.description = stairTarget.promptText;
 
+            if (usesCampusWalk && SummerHomeOpening.IsActive(map.sessionState) &&
+                Application.CanStreamedLevelBeLoaded(CampusSchoolWalk.Library))
+                InstallLibraryWing(map);
+
             var portalRoot = new GameObject(Exit, typeof(MapExitPortal));
             portalRoot.transform.SetParent(map.transform, false);
             portalRoot.transform.position = new Vector2(0, -4.25f);
-            const string prompt = "按 E：出校门，返回地图";
+            bool summerExit = SummerHomeOpening.IsActive(map.sessionState);
+            string prompt = summerExit ? "按 E：出校门，沿南巷回老街" : "按 E：出校门，返回地图";
             var portal = portalRoot.GetComponent<MapExitPortal>();
-            portal.destinationId = "StageHubMapScene";
+            portal.destinationId = summerExit ? "ParkMapScene" : "StageHubMapScene";
             portal.promptText = prompt;
             var target = portalRoot.GetComponent<MapInteractionTarget>();
             var point = portalRoot.GetComponent<MapInteractionPoint>();
@@ -59,6 +66,20 @@ namespace StudentGrowth
             target.interactionRange = 1.45f;
             target.priority = 100;
         }
+        private static void InstallLibraryWing(FullscreenMapSceneController map)
+        {
+            var sprite = Resources.Load<Sprite>("StudentGrowth/Art/CampusAnnex/school_library_door_overlay");
+            if (!sprite) return; // no invisible door if the art is unavailable
+            var facade = new GameObject("Library wing entrance").AddComponent<SpriteRenderer>();
+            facade.transform.SetParent(map.transform, false);
+            facade.transform.position = new Vector3(-4.1875f, 4.75f, 0f);
+            facade.sprite = sprite;
+            facade.sortingOrder = -99; // the original school-gate background is -100
+            CampusSchoolWalk.Spawn(map, FromLibrary, new Vector2(-4.1875f, 1.70f));
+            CampusSchoolWalk.Link(map, LibraryWing, new Vector2(-4.1875f, 3.65f), CampusSchoolWalk.Library,
+                CampusSchoolWalk.LibraryArrival, "图书馆", "进图书馆");
+        }
+
         private static void Block(FullscreenMapSceneController map, string name, Vector2 p, Vector2 size)
         {
             var solid = new GameObject(name).AddComponent<BoxCollider2D>();

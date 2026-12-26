@@ -19,6 +19,9 @@ namespace StudentGrowth
         public Text locationNameText;
         public Button hitArea;
 
+        // Summer travel paper tags have light paper; the original campaign keeps its dark plaques.
+        internal bool AtlasPaperLabel { get; set; }
+
         public MapLocationPortal Portal { get; private set; }
         public StageMapLocationEntry Entry { get; private set; }
         public StageMapLocationStatus CurrentStatus { get; private set; }
@@ -128,12 +131,12 @@ namespace StudentGrowth
 
             if (selectedOutline != null)
             {
-                selectedOutline.color = PrototypeUiKit.Gold;
+                selectedOutline.color = AtlasPaperLabel ? new Color32(160, 55, 43, 255) : PrototypeUiKit.Gold;
             }
 
             if (locationPin != null)
             {
-                locationPin.color = PrototypeUiKit.Gold;
+                locationPin.color = AtlasPaperLabel ? Color.white : PrototypeUiKit.Gold;
             }
 
             if (selectionSparkles != null)
@@ -153,7 +156,9 @@ namespace StudentGrowth
 
             if (locationNameText != null)
             {
-                locationNameText.color = CanConfirm ? PrototypeUiKit.PaperHi : PrototypeUiKit.Tan;
+                locationNameText.color = AtlasPaperLabel
+                    ? (CanConfirm ? new Color32(69, 48, 38, 255) : new Color32(103, 84, 66, 255))
+                    : (CanConfirm ? PrototypeUiKit.PaperHi : PrototypeUiKit.Tan);
             }
 
             if (rootRect != null)

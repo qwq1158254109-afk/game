@@ -13,7 +13,7 @@ namespace StudentGrowth
             {
                 // The quiz receipt already includes the actual (capped) changes of its own bonus.
                 if(e.Source==ClassroomQuizTactics.HurryEffectSource)continue;
-                if(e.Kind=="Status"||e.Kind==ClassroomQuizTactics.EventKind){parts.Add(e.Reason);continue;}
+                if(e.Kind=="Status"||e.Kind==ClassroomQuizTactics.EventKind||e.Kind==GrowthRelayBattle.Tactic){parts.Add(e.Reason);continue;}
                 if(e.Kind=="Draw"){parts.Add("抽牌 "+e.After);continue;}
                 if((e.Kind!="Value"&&e.Kind!="LegacyStat")||e.After==e.Before)continue;
                 // Energy payment is not a card effect; the cost has its own label.

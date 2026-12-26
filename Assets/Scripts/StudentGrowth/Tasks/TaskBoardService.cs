@@ -77,6 +77,8 @@ namespace StudentGrowth
     {
         public static StageTaskProgress DescribeStage(GameSessionState state)
         {
+            if (SummerHomeOpening.IsActive(state))
+                return new StageTaskProgress(null, SummerRoute.Chapter(state), 0, 0, StageChallengeStatus.Unavailable, SummerStory.Hint(state));
             StageData stage = state?.stageState?.currentStage;
             if (stage == null)
             {
@@ -292,7 +294,7 @@ namespace StudentGrowth
                     : !CampusSchoolWalk.IsAnnex(s, scene) ? "探索，或用「日程」推进"
                     : scene == CampusSchoolWalk.Corridor ? "向右去操场 · 向下去校门"
                     : scene == CampusSchoolWalk.Upper ? "沿窗看展 · 南侧楼梯回一楼"
-                    : scene == CampusSchoolWalk.Field ? "右上器材室借球 · 北侧楼梯回走廊"
+                    : scene == CampusSchoolWalk.Field ? "沿北侧路到器材室借球 · 从北入口回走廊"
                     : "绕长桌参观 · 从左下门返回";
                 if (CampusWeekLife.SketchSubject(scene)!=null && !CampusWeekLife.SketchedToday(s) &&
                     (classroom || scene=="HomeStudyRoomScene"))
@@ -331,6 +333,10 @@ namespace StudentGrowth
                 return entries;
             }
 
+            if (SummerHomeOpening.IsActive(state))
+            {
+                return SummerStory.JournalEntries(state);
+            }
             StageTaskProgress progress = DescribeStage(state);
             if (progress.Stage != null)
             {

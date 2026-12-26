@@ -1,0 +1,134 @@
+RUNNING
+Editor Play start asset before runner: 
+Runner started in Assets/Scenes/StudentGrowth/MainMenuScene.unity
+PASS Isolated save directory
+PASS Play starts at main menu
+SHOT 01-main-menu
+PASS Primary new run starts at painting stage with 8 actions
+SHOT 02-opening
+PASS Map task card points to two activities: 再完成 2 次活动
+PASS Keyboard available in Game view
+PASS Game view resolution 1280x720
+SHOT Map-1280x720
+PASS Pointer hits TaskCard
+PASS Journal acquires gameplay input
+PASS Focus moves to current journal tab
+PASS Journal backdrop intercepts map click targets
+PASS Journal frame stays inside viewport
+PASS Journal renders live session task data
+PASS Pointer hits TabAll
+PASS Selected tab uses sage tint
+SHOT Journal-1280x720
+PASS Game view received RightArrow
+PASS Right arrow stays inside journal navigation
+PASS Game view received Enter
+PASS Enter submits stage filter
+PASS Game view received DownArrow
+PASS Down arrow focuses first task
+PASS Game view received DownArrow
+PASS Game view received Enter
+PASS Enter opens quiz details
+SHOT Journal-Quiz-1280x720
+PASS Game view received Escape
+PASS Escape closes journal and releases gameplay
+PASS Escape restores task-note focus
+PASS Pointer hits TaskCard
+PASS Pointer hits TabGrowth
+PASS Pointer switches to growth tasks
+PASS Pointer hits Close
+PASS Return to map releases gameplay
+PASS Pointer close restores task-note focus
+PASS Another popup prevents journal opening
+PASS Game view resolution 960x540
+SHOT Map-960x540
+PASS Pointer hits TaskCard
+PASS Journal acquires gameplay input
+PASS Focus moves to current journal tab
+PASS Journal backdrop intercepts map click targets
+PASS Journal frame stays inside viewport
+PASS Journal renders live session task data
+PASS Pointer hits TabAll
+PASS Selected tab uses sage tint
+SHOT Journal-960x540
+PASS Game view received RightArrow
+PASS Right arrow stays inside journal navigation
+PASS Game view received Enter
+PASS Enter submits stage filter
+PASS Game view received DownArrow
+PASS Down arrow focuses first task
+PASS Game view received DownArrow
+PASS Game view received Enter
+PASS Enter opens quiz details
+SHOT Journal-Quiz-960x540
+PASS Game view received Escape
+PASS Escape closes journal and releases gameplay
+PASS Escape restores task-note focus
+PASS Pointer hits TaskCard
+PASS Pointer hits TabGrowth
+PASS Pointer switches to growth tasks
+PASS Pointer hits Close
+PASS Return to map releases gameplay
+PASS Pointer close restores task-note focus
+PASS Another popup prevents journal opening
+PASS Escape returned to map without opening pause
+PASS Game view received Escape
+PASS Escape still opens pause from the map
+PASS Game view received Escape
+PASS Escape also closes pause
+PASS Pointer hits TaskCard
+PASS External journal disable releases input
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 8 → 7
+PASS Activity activity_home_desk_plan stage budget 7 → 6
+PASS Painting incident uses actual activity costs
+SHOT 05-painting-incident
+PASS Dialogue choice 继续画
+PASS Promise choice writes route flag
+PASS Activity activity_home_desk_plan stage budget 6 → 5
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Activity activity_home_rest_early_sleep stage budget 5 → 5
+PASS Sleep advances day without stage cost
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 5 → 4
+PASS Activity activity_home_desk_plan stage budget 4 → 3
+PASS Activity activity_home_desk_plan stage budget 3 → 2
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+Finish blocking dialogue before room door HomeBedroomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Activity activity_home_rest_early_sleep stage budget 2 → 2
+PASS Sleep advances day without stage cost
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 2 → 1
+PASS Activity activity_home_desk_plan stage budget 1 → 0
+PASS Eight natural actions unlock quiz
+PASS Classroom quiz overlay uses source map
+SHOT 06-classroom-quiz
+PASS Quiz result applied as defeat
+PASS Defeat advances to five-action prep without recording a win
+Quiz pressure 10 → 15
+PASS Result shows pressure reward and next goal
+SHOT 07-quiz-result
+PASS Return restores same map and position
+PASS HUD updated to exam prep
+SHOT 08-exam-prep
+PASS Journal updated to exam prep
+SHOT 09-exam-prep-journal
+PASS ALL

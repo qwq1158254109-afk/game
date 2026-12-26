@@ -1,0 +1,18 @@
+RUNNING
+Runner started in Assets/Scenes/StudentGrowth/MainMenuScene.unity
+PASS Used a temporary save location in the real project
+PASS Map opens the real character status page
+PASS Status uses common modal and button styles
+SHOT 01-status-1280
+PASS Status switches to the dedicated inventory with one modal open (bag=True, status=False, gate=True)
+PASS Consumables filter exposes the starter energy drink
+SHOT 02-inventory-1280
+PASS Actual item use updates energy 42 -> 57
+PASS Consumed item disappears from stock
+PASS Empty filtered inventory cannot use the same item again
+PASS Status and map HUD show the same post-use energy (bag=False, status=57 / 60, HUD=精力 57 / 60)
+PASS Status links to the task journal
+PASS Esc returns to the map, restores focus and does not open pause
+PASS B still opens inventory from the map
+PASS Esc closes inventory without pausing
+PASS ALL

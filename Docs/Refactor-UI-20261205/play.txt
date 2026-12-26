@@ -1,0 +1,75 @@
+RUNNING
+Runner started in Assets/Scenes/StudentGrowth/MainMenuScene.unity
+PASS Isolated save directory
+PASS Play starts at main menu
+SHOT 01-main-menu
+PASS Primary new run starts at painting stage with 8 actions
+SHOT 02-opening
+PASS Map task card points to two activities: 再完成 2 次活动
+SHOT 03-map-hud
+PASS Map note and journal show the same next step
+SHOT 04-task-journal
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 8 → 7
+PASS Activity activity_home_desk_plan stage budget 7 → 6
+PASS Painting incident uses actual activity costs
+SHOT 05-painting-incident
+PASS Dialogue choice 继续画
+PASS Promise choice writes route flag
+PASS Activity activity_home_desk_plan stage budget 6 → 5
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Activity activity_home_rest_early_sleep stage budget 5 → 5
+PASS Sleep advances day without stage cost
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 5 → 4
+PASS Activity activity_home_desk_plan stage budget 4 → 3
+PASS Activity activity_home_desk_plan stage budget 3 → 2
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+Finish blocking dialogue before room door HomeBedroomScene
+PASS Room door accepted HomeBedroomScene
+PASS One player and same session after HomeBedroomScene
+PASS Activity activity_home_rest_early_sleep stage budget 2 → 2
+PASS Sleep advances day without stage cost
+PASS Room door accepted HomeLivingRoomScene
+PASS One player and same session after HomeLivingRoomScene
+PASS Room door accepted HomeStudyRoomScene
+PASS One player and same session after HomeStudyRoomScene
+PASS Activity activity_home_desk_plan stage budget 2 → 1
+PASS Activity activity_home_desk_plan stage budget 1 → 0
+PASS Eight natural actions unlock quiz
+PASS Map note and challenge entry use the same name
+SHOT 06-quiz-entry
+PASS Challenge entry sits below the task note at 960x540
+SHOT 06-quiz-entry-960x540
+PASS Journal owns the input and hides the challenge button
+PASS Classroom quiz overlay uses source map
+SHOT 07-classroom-quiz
+PASS Quiz result applied as defeat
+PASS Defeat advances to five-action prep without recording a win
+Quiz pressure 10 → 15
+PASS Result shows pressure reward and next goal
+PASS Pressure increases exactly once
+SHOT 08-quiz-result-960x540
+SHOT 08-quiz-result
+PASS Repeating return does not repeat settlement
+PASS Return restores same map and position
+PASS HUD updated to exam prep
+SHOT 09-exam-prep
+PASS Journal updated to exam prep
+PASS Exam prep hint matches on the note and in the journal
+SHOT 10-exam-prep-journal
+PASS ALL

@@ -43,6 +43,9 @@ namespace StudentGrowth
                 return new SaveSlotSummary(slot,false,true,title.Day,title.Seconds,revision: Path.GetFileName(path)) {
                     CampusPlayerName = CampusWeekIdentity.SavedName(record.storyFlags), RunId = record.runId, Sequence = record.saveSequence, SavedAtUtc = record.savedAtUtc,
                     LocationId = record.location?.currentLocationId, ScenePath = record.scenePath, Period = record.time.currentPeriod,
+                    IsSummerOpening = record.storyFlags?.Contains(SummerHomeOpening.Version) == true,
+                    OrdinaryAutumnDay=record.summerChallenge?.growthSeason==GrowthRelay.Season&&record.summerChallenge.dailyLife?.open==true?record.summerChallenge.dailyLife.day:0,
+                    OrdinaryAutumnMinute=record.summerChallenge?.dailyLife?.minute??0,
                     CampusWeekCompleted = record.storyFlags?.Contains(CampusWeekIdentity.ActiveFlag) == true
                         && record.storyFlags.Contains(CampusWeekV2.CompleteFlag) };
             }
@@ -93,7 +96,7 @@ namespace StudentGrowth
                 if (!target.IsEmpty && target.RunId != record.runId)
                 {
                     // A matching display name does not mean this is the same campus run.
-                    if (record.storyFlags?.Contains(CampusWeekIdentity.ActiveFlag) == true)
+                    if (CampusWeekIdentity.UsesNamedArchive(record.storyFlags))
                         throw new IOException(slot.IsAutomatic ? "SAVE_CAMPUS_AUTOMATIC_OTHER_RUN" : "SAVE_CAMPUS_OTHER_RUN");
                     if (slot.IsAutomatic && !replaceAutomatic)
                         throw new IOException("SAVE_AUTOMATIC_OTHER_RUN");

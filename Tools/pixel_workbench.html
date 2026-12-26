@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素工作台 · Pixel Workbench v2</title>
+<style>
+  :root{
+    --bg:#1c1c1c; --panel:#262626; --line:#3a3a3a; --text:#e6e6e6; --muted:#9a9a9a;
+    --accent:#d0d0d0; --ok:#8fbf8f; --warn:#d8b06a; --err:#d98a8a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font:13px/1.5 "Cascadia Mono","Consolas","Microsoft YaHei",monospace;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:center; gap:10px; padding:7px 12px;
+    background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto;
+  }
+  header h1{font-size:13px;margin:0;font-weight:600;letter-spacing:.4px}
+  header .hint{color:var(--muted);font-size:11px}
+  header .spacer{flex:1}
+  main{display:flex; flex:1 1 auto; min-height:0}
+  aside{background:var(--panel); border-right:1px solid var(--line); flex:0 0 auto; overflow:auto}
+  aside.left{width:190px; padding:9px}
+  aside.right{width:360px; border-right:none; border-left:1px solid var(--line); display:flex; flex-direction:column}
+  section.center{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; background:#151515}
+  #scroll{flex:1 1 auto; overflow:auto; display:flex; align-items:flex-start; padding:10px}
+  canvas{image-rendering:pixelated; cursor:crosshair; box-shadow:0 0 0 1px #0006}
+  #status{
+    flex:0 0 auto; display:flex; gap:14px; padding:5px 10px; border-top:1px solid var(--line);
+    color:var(--muted); font-size:11px; background:var(--panel); flex-wrap:wrap
+  }
+  #status b{color:var(--text); font-weight:600}
+  .group{margin-bottom:12px}
+  .group h3{margin:0 0 5px; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+  button{
+    background:#333333; color:var(--text); border:1px solid var(--line); border-radius:5px;
+    padding:4px 8px; cursor:pointer; font:inherit; font-size:11px;
+  }
+  button:hover{background:#3d3d3d}
+  button.on{background:var(--accent); border-color:var(--accent); color:#1b1020; font-weight:700}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex; gap:5px; flex-wrap:wrap; align-items:center}
+  .tools button{flex:1 1 29%}
+  input[type=text],input[type=number],textarea,select{
+    background:#191919; color:var(--text); border:1px solid var(--line); border-radius:5px;
+    padding:4px 6px; font:inherit; font-size:11px; width:100%;
+  }
+  input[type=range]{width:100%; margin:5px 0 2px; accent-color:var(--accent)}
+  textarea{resize:vertical}
+  .swatches{display:grid; grid-template-columns:repeat(6,1fr); gap:3px}
+  .sw{aspect-ratio:1; border-radius:3px; border:1px solid #0006; cursor:pointer}
+  .sw.on{outline:2px solid #fff; outline-offset:1px}
+  .tabs{display:flex; border-bottom:1px solid var(--line); flex:0 0 auto; flex-wrap:wrap}
+  .tabs button{flex:1; border:none; border-radius:0; background:transparent; padding:7px 2px; font-size:11px; color:var(--muted); min-width:56px}
+  .tabs button.on{color:var(--text); box-shadow:inset 0 -2px 0 var(--accent); background:#2d2d2d}
+  .tabpane{display:none; padding:9px; overflow:auto; flex:1 1 auto}
+  .tabpane.on{display:block}
+  .note{color:var(--muted); font-size:10.5px; line-height:1.55; margin:5px 0}
+  pre{background:#191919; border:1px solid var(--line); border-radius:5px; padding:6px; margin:5px 0;
+      font-size:11px; white-space:pre-wrap; word-break:break-all; max-height:160px; overflow:auto}
+  .kbd{background:#111111;border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:10px}
+  .badge{display:inline-block;padding:1px 6px;border-radius:99px;background:#333333;color:var(--muted);font-size:10px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+  hr{border:none;border-top:1px solid var(--line);margin:10px 0}
+  #strip{flex:0 0 auto; display:flex; gap:6px; padding:6px 10px; border-top:1px solid var(--line);
+         background:var(--panel); overflow-x:auto; align-items:center}
+  .thumb{position:relative; border:1px solid var(--line); border-radius:4px; cursor:pointer; background:#151515; padding:2px}
+  .thumb.on{outline:2px solid var(--accent)}
+  .thumb span{position:absolute; left:3px; top:1px; font-size:9px; color:#fff; text-shadow:0 0 2px #000}
+  .checkrow{display:flex; justify-content:space-between; gap:8px; padding:2px 0; border-bottom:1px dashed #303030}
+  .checkrow span:first-child{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>像素工作台 v2</h1>
+  <span class="hint">多帧 · 洋葱皮 · 中文提示词 · 机检 · 1× 导出</span>
+  <span class="spacer"></span>
+  <button id="openBtn">载入 PNG（可多选）</button>
+  <button id="saveProj">保存工程</button>
+  <button id="loadProj">打开工程</button>
+  <button id="undoBtn">撤销</button>
+  <button id="redoBtn">重做</button>
+  <button id="exportPng">导出 PNG</button>
+  <button id="exportSheet">导出序列</button>
+  <input type="file" id="file" accept="image/png" multiple style="display:none">
+  <input type="file" id="projFile" accept="application/json,.json" style="display:none">
+</header>
+
+<main>
+  <aside class="left">
+    <div class="group">
+      <h3>工具</h3>
+      <div class="row tools" id="tools">
+        <button data-tool="pencil" class="on" title="B">画笔</button>
+        <button data-tool="eraser" title="E">橡皮</button>
+        <button data-tool="pick" title="I">取色</button>
+        <button data-tool="fill" title="G">填充</button>
+        <button data-tool="select" title="M">选区</button>
+        <button data-tool="line" title="L">直线</button>
+        <button data-tool="rect" title="R">矩形</button>
+        <button data-tool="none" title="V">只读</button>
+      </div>
+      <div class="note">左键=当前工具 · 右键=橡皮 · 选区可直接拖动</div>
+    </div>
+
+    <div class="group">
+      <h3>缩放 <span class="badge" id="zoomVal">12×</span></h3>
+      <input type="range" id="zoomRange" min="1" max="32" step="1" value="12">
+    </div>
+
+    <div class="group">
+      <h3>当前颜色</h3>
+      <div class="row">
+        <input type="color" id="colorPick" value="#1c0f1b" style="width:36px;height:26px;padding:0;border:1px solid var(--line);background:none">
+        <input type="text" id="colorHex" value="#1C0F1B" style="width:86px">
+      </div>
+      <div class="swatches" id="swatches" style="margin-top:5px"></div>
+    </div>
+
+    <div class="group">
+      <h3>选区</h3>
+      <div class="row">
+        <button id="selAll">全选</button>
+        <button id="selNone">取消</button>
+        <button id="selCopy">复制</button>
+        <button id="selPaste">粘贴</button>
+        <button id="selMirrorH">水平镜像</button>
+        <button id="selMirrorV">垂直镜像</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>画布</h3>
+      <div class="row">
+        <button id="new64">新建 64×64</button>
+        <button id="addFrame">加一帧</button>
+        <button id="delFrame">删当前帧</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="center">
+    <div id="scroll"><canvas id="view"></canvas></div>
+    <div id="strip"></div>
+    <div id="status">
+      <span>帧 <b id="stFrame">1/1</b></span>
+      <span>坐标 <b id="stPos">-</b></span>
+      <span>颜色 <b id="stCol">-</b></span>
+      <span>选区 <b id="stSel">-</b></span>
+      <span>画布 <b id="stSize">64×64</b></span>
+      <span id="stMsg"></span>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="tabs" id="tabs">
+      <button data-tab="prompt" class="on">提示词</button>
+      <button data-tab="span">跨度表</button>
+      <button data-tab="ledger">台账</button>
+      <button data-tab="check">机检</button>
+      <button data-tab="flow">工作流</button>
+      <button data-tab="help">说明</button>
+    </div>
+
+    <div class="tabpane on" id="pane-prompt">
+      <div class="note">先<b>框选部位</b>，再写一句话；解析结果会先列出来，确认后才执行。</div>
+      <textarea id="promptText" rows="4" spellcheck="false" placeholder="收窄 1&#10;下移 2&#10;左侧外扩 1"></textarea>
+      <div class="row" style="margin-top:6px">
+        <button id="promptParse">解析</button>
+        <button id="promptRun">执行</button>
+        <button id="promptClear">清空</button>
+      </div>
+      <pre id="promptPreview">（解析结果会显示在这里）</pre>
+      <div class="note">
+        支持的句子（相对选区，可多行）：<br>
+        <span class="kbd">收窄 N</span> <span class="kbd">加宽 N</span>
+        <span class="kbd">左侧外扩 N</span> <span class="kbd">右侧外扩 N</span><br>
+        <span class="kbd">左移 N</span> <span class="kbd">右移 N</span> <span class="kbd">上移 N</span> <span class="kbd">下移 N</span><br>
+        <span class="kbd">填充 肤</span> <span class="kbd">描边 墨</span> <span class="kbd">清空</span> <span class="kbd">镜像 水平</span><br>
+        绝对语法也保留：<span class="kbd">fill 25-30 58-62 #B33843</span>
+      </div>
+    </div>
+
+    <div class="tabpane" id="pane-span">
+      <div class="note">每行一个「y: x0-x1」。<b>读取</b>取选区（无选区则全图）的不透明跨度；<b>按表重绘</b>用当前颜色覆盖这些行。</div>
+      <textarea id="spanText" rows="12" spellcheck="false" placeholder="51: 27-33&#10;52: 27-33&#10;53: 27-32"></textarea>
+      <div class="row" style="margin-top:6px">
+        <button id="spanRead">读取跨度</button>
+        <button id="spanApply">按表重绘</button>
+        <button id="spanAppend">记入台账</button>
+      </div>
+      <div class="note" id="spanMsg"></div>
+    </div>
+
+    <div class="tabpane" id="pane-ledger">
+      <div class="note">每一步编辑记一行，可复制回聊天复现。</div>
+      <pre id="ledger" style="min-height:200px"></pre>
+      <div class="row">
+        <button id="ledgerCopy">复制台账</button>
+        <button id="ledgerClear">清空</button>
+      </div>
+    </div>
+
+    <div class="tabpane" id="pane-check">
+      <div class="note">当前帧的即时体检（与项目机检同一口径的子集）。</div>
+      <div id="checkBody"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="checkRun">重新体检</button>
+        <button id="onionBtn">洋葱皮：开</button>
+        <button id="playBtn">播放</button>
+      </div>
+    </div>
+
+    <div class="tabpane" id="pane-flow">
+      <div class="note">对应 <b>Docs/PixelAssetPipeline_v1.md</b> 的六阶段：0/1 在这里填规格，2 在画布上做，3 看机检，4 出审核包，5 入库仍走人工五步。</div>
+      <div class="note">项目名</div>
+      <input type="text" id="flowName" placeholder="player_walk_v1/down">
+      <div class="note">剪影关键词（阶段 1 必填）</div>
+      <textarea id="flowSil" rows="2" placeholder="大头 + 齐肩发 + A 字裙 + 两条独立腿 + 梯形鞋"></textarea>
+      <div class="note">结构切分（≥4 个量化值）</div>
+      <textarea id="flowStruct" rows="3" placeholder="裙摆下缘 y46；腿露出 15px；单腿宽 7 / 鞋 6；两腿间隙 3"></textarea>
+      <div class="note">阶段清单</div>
+      <div id="flowStages"></div>
+      <div class="note" id="flowStatus"></div>
+      <div class="row" style="margin-top:6px">
+        <button id="flowSave">保存规格</button>
+        <button id="flowReview">导出审核包</button>
+      </div>
+      <div class="row" style="margin-top:5px">
+        <button id="flowHandoff">导出交接包</button>
+        <button id="flowCopy">复制交接文本</button>
+      </div>
+      <div class="note" id="flowMsg"></div>
+    </div>
+
+    <div class="tabpane" id="pane-help">
+      <div class="note">
+        <b>推荐流程</b><br>
+        1. 载入多张 1× PNG（按文件名排序为帧）。<br>
+        2. 在画布上框选部位，提示词里写「收窄 1 / 下移 2 / 填充 肤」。<br>
+        3. 解析 → 看预览 → 执行 → 机检 → 导出。<br><br>
+        <b>快捷键</b>：B/E/I/G/M/L/R 工具，Ctrl+Z/Y 撤销重做，Ctrl+C/V 复制粘贴，Delete 清空选区，空格播放。<br><br>
+        <b>约定</b>：坐标均为 1× 像素，原点左上；导出不重采样。
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const PALETTE = [
+    ["墨","#1C0F1B"],["暗","#39353E"],["发深","#3A1738"],["发暗","#5A3455"],
+    ["发中","#855378"],["裙","#D37FA0"],["发亮","#F9B1C3"],["肤","#FAE0E1"],
+    ["白","#FFFEFF"],["鞋红","#B33843"],["纸","#F0D9A5"],["木墨","#342216"],
+    ["木中","#6D3E24"],["木亮","#9A6235"],["铜","#E2B24C"],["暖棕","#C8A47E"],
+    ["绿","#4F8061"],["紫","#4A148C"],["高光","#FFE5B8"],["袜灰","#D7D1DE"],
+    ["警示","#A0453E"],["灰紫","#9E8CA4"]
+  ];
+  const NAME2HEX = {}; PALETTE.forEach(([n,h])=>NAME2HEX[n]=h);
+  const PALETTE_SET = new Set(PALETTE.map(([,h])=>h.toUpperCase()));
+  const INK = new Set(["#1C0F1B","#342216"]);
+  const M = 22;
+
+  const view = document.getElementById("view");
+  const ctx = view.getContext("2d", {willReadFrequently:true});
+
+  let frames = [];            // ImageData[]
+  let cur = 0;
+  let W = 64, H = 64;
+  let scale = 12;
+  let tool = "pencil";
+  let color = "#1C0F1B";
+  let sel = null;
+  let clipboard = null;
+  let ledger = [];
+  let baseFrames = [];        // 载入时的原始帧，用于算差异
+  let sourceNames = [];       // 帧来源文件名
+  let strokePts = null, strokeColor = null;
+  let undoStack = [], redoStack = [];
+  let drawing = false, dragging = false, dragStart = null, lastPainted = null;
+  let moveMode = false, moveStart = null, moveDelta = {x:0,y:0};
+  let lineStart = null, linePreview = null;
+  let onion = true, playing = false, playTimer = null;
+
+  // ---------- 工具函数 ----------
+  const clamp = (v,a,b)=>v<a?a:(v>b?b:v);
+  function hexToRgba(hex){
+    hex = String(hex).replace("#","").trim();
+    if(hex.length===3) hex = hex.split("").map(c=>c+c).join("");
+    const n = parseInt(hex,16);
+    return [(n>>16)&255,(n>>8)&255,n&255,255];
+  }
+  function rgbaToHex(d,i){
+    return "#"+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+  }
+  function img(){ return frames[cur]; }
+  function getPx(x,y){
+    if(x<0||y<0||x>=W||y>=H) return null;
+    const i=(y*W+x)*4, d=img().data;
+    return [d[i],d[i+1],d[i+2],d[i+3]];
+  }
+  function setPx(x,y,c){
+    if(x<0||y<0||x>=W||y>=H) return false;
+    const i=(y*W+x)*4, d=img().data;
+    if(d[i]===c[0]&&d[i+1]===c[1]&&d[i+2]===c[2]&&d[i+3]===c[3]) return false;
+    d[i]=c[0]; d[i+1]=c[1]; d[i+2]=c[2]; d[i+3]=c[3];
+    return true;
+  }
+  function snapshot(){
+    undoStack.push(new ImageData(new Uint8ClampedArray(img().data), W, H));
+    if(undoStack.length>50) undoStack.shift();
+    redoStack.length = 0;
+  }
+  function restore(from, to){
+    if(!from.length) return;
+    to.push(new ImageData(new Uint8ClampedArray(img().data), W, H));
+    frames[cur] = from.pop();
+    draw(); refreshThumbs();
+  }
+  function log(line){
+    ledger.push(line);
+    document.getElementById("ledger").textContent = ledger.join("\n");
+  }
+  function msg(t, cls){
+    const el = document.getElementById("stMsg");
+    el.textContent = t; el.className = cls||"";
+    if(t) setTimeout(()=>{ if(el.textContent===t) el.textContent=""; }, 2200);
+  }
+
+  // ---------- 渲染 ----------
+  function draw(){
+    const cw = M + W*scale, ch = M + H*scale;
+    if(view.width!==cw || view.height!==ch){ view.width=cw; view.height=ch; }
+    ctx.clearRect(0,0,cw,ch);
+    ctx.fillStyle="#151515"; ctx.fillRect(0,0,cw,ch);
+
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      ctx.fillStyle = ((x+y)&1) ? "#2a2a2a" : "#242424";
+      ctx.fillRect(M+x*scale, M+y*scale, scale, scale);
+    }
+    // 洋葱皮：上一帧
+    if(onion && cur>0){
+      const prev = document.createElement("canvas");
+      prev.width=W; prev.height=H;
+      prev.getContext("2d").putImageData(frames[cur-1],0,0);
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(prev, M, M, W*scale, H*scale);
+      ctx.globalAlpha = 1;
+    }
+    // 当前帧
+    const off = document.createElement("canvas");
+    off.width=W; off.height=H;
+    off.getContext("2d").putImageData(img(),0,0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, M, M, W*scale, H*scale);
+
+    // 直线预览
+    if(linePreview){
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, scale*0.5);
+      ctx.beginPath();
+      ctx.moveTo(M+(linePreview.x0+.5)*scale, M+(linePreview.y0+.5)*scale);
+      ctx.lineTo(M+(linePreview.x1+.5)*scale, M+(linePreview.y1+.5)*scale);
+      ctx.stroke();
+    }
+
+    // 网格
+    if(scale>=8){
+      ctx.strokeStyle="rgba(255,255,255,.06)"; ctx.lineWidth=1;
+      for(let x=0;x<=W;x++){ ctx.beginPath(); ctx.moveTo(M+x*scale+.5,M); ctx.lineTo(M+x*scale+.5,M+H*scale); ctx.stroke(); }
+      for(let y=0;y<=H;y++){ ctx.beginPath(); ctx.moveTo(M,M+y*scale+.5); ctx.lineTo(M+W*scale,M+y*scale+.5); ctx.stroke(); }
+      ctx.strokeStyle="rgba(255,255,255,.16)";
+      for(let x=0;x<=W;x+=8){ ctx.beginPath(); ctx.moveTo(M+x*scale+.5,M); ctx.lineTo(M+x*scale+.5,M+H*scale); ctx.stroke(); }
+      for(let y=0;y<=H;y+=8){ ctx.beginPath(); ctx.moveTo(M,M+y*scale+.5); ctx.lineTo(M+W*scale,M+y*scale+.5); ctx.stroke(); }
+    }
+    // 坐标尺
+    ctx.fillStyle="#9a90ad"; ctx.font="10px monospace"; ctx.textBaseline="middle"; ctx.textAlign="left";
+    for(let x=0;x<W;x+=8){ ctx.fillText(String(x), M+x*scale+1, M-9); ctx.fillText(String(x), M+x*scale+1, M+H*scale+11); }
+    ctx.textAlign="right";
+    for(let y=0;y<H;y+=8){ ctx.fillText(String(y), M-4, M+y*scale+4); ctx.fillText(String(y), M+W*scale+M-8, M+y*scale+4); }
+    ctx.textAlign="left";
+
+    // 选区
+    if(sel){
+      const ox = moveMode ? moveDelta.x : 0, oy = moveMode ? moveDelta.y : 0;
+      ctx.strokeStyle="#e6e6e6"; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+      ctx.strokeRect(M+(sel.x0+ox)*scale+.5, M+(sel.y0+oy)*scale+.5,
+                     (sel.x1-sel.x0+1)*scale-1, (sel.y1-sel.y0+1)*scale-1);
+      ctx.setLineDash([]);
+    }
+  }
+
+  // ---------- 帧 ----------
+  function syncFrameUI(){
+    document.getElementById("stFrame").textContent = (cur+1)+"/"+frames.length;
+    document.querySelectorAll(".thumb").forEach((el,i)=>el.classList.toggle("on", i===cur));
+  }
+  function refreshThumbs(){
+    const strip = document.getElementById("strip");
+    strip.innerHTML = "";
+    frames.forEach((f,i)=>{
+      const c = document.createElement("canvas");
+      c.width=W; c.height=H;
+      c.getContext("2d").putImageData(f,0,0);
+      c.style.width = "48px"; c.style.height = "48px";
+      const d = document.createElement("div");
+      d.className = "thumb" + (i===cur?" on":"");
+      d.appendChild(c);
+      const s = document.createElement("span"); s.textContent = i+1; d.appendChild(s);
+      d.addEventListener("click", ()=>{ cur=i; sel=null; moveMode=false; syncFrameUI(); updateSel(); draw(); });
+      strip.appendChild(d);
+    });
+    syncFrameUI();
+  }
+  function setFrames(list, w, h, names){
+    frames = list; W = w; H = h; cur = 0; sel = null;
+    baseFrames = list.map(f=>new ImageData(new Uint8ClampedArray(f.data), w, h));
+    sourceNames = names || list.map((_,i)=>`frame_${i+1}`);
+    undoStack=[]; redoStack=[]; ledger=[]; moveMode=false;
+    document.getElementById("ledger").textContent="";
+    document.getElementById("stSize").textContent = W+"×"+H;
+    refreshThumbs(); updateSel(); draw(); runChecks();
+  }
+
+  // ---------- 坐标 ----------
+  function toPixel(e){
+    const r = view.getBoundingClientRect();
+    return { x: Math.floor((e.clientX-r.left-M)/scale), y: Math.floor((e.clientY-r.top-M)/scale) };
+  }
+
+  // ---------- 绘制原语 ----------
+  function paintLine(x0,y0,x1,y1,c){
+    const dx=Math.abs(x1-x0), sx=x0<x1?1:-1;
+    const dy=-Math.abs(y1-y0), sy=y0<y1?1:-1;
+    let err=dx+dy;
+    while(true){
+      setPx(x0,y0,c);
+      if(x0===x1&&y0===y1) break;
+      const e2=2*err;
+      if(e2>=dy){ err+=dy; x0+=sx; }
+      if(e2<=dx){ err+=dx; y0+=sy; }
+    }
+  }
+  function floodFill(x,y,c){
+    const t = getPx(x,y); if(!t) return;
+    if(t[0]===c[0]&&t[1]===c[1]&&t[2]===c[2]&&t[3]===c[3]) return;
+    const st=[[x,y]], seen=new Uint8Array(W*H);
+    while(st.length){
+      const [cx,cy]=st.pop();
+      if(cx<0||cy<0||cx>=W||cy>=H) continue;
+      const k=cy*W+cx; if(seen[k]) continue;
+      const p=getPx(cx,cy);
+      if(!p||p[0]!==t[0]||p[1]!==t[1]||p[2]!==t[2]||p[3]!==t[3]) continue;
+      seen[k]=1; setPx(cx,cy,c);
+      st.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+    }
+  }
+  function finishStroke(){
+    if(!drawing) return;
+    drawing=false; lastPainted=null; refreshThumbs(); runChecks();
+    if(strokePts && strokePts.length){
+      const c = strokeColor || "none";
+      if(strokePts.length===1) log(`px ${strokePts[0].x},${strokePts[0].y} ${c}`);
+      else log(`path ${strokePts.map(q=>q.x+","+q.y).join(" ")} ${c}`);
+    }
+    strokePts=null; strokeColor=null;
+  }
+  function moveRegion(x0,y0,x1,y1,dx,dy){
+    const w=x1-x0+1, h=y1-y0+1;
+    const buf=new Uint8ClampedArray(w*h*4);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const p=getPx(x0+x,y0+y), i=(y*w+x)*4;
+      buf[i]=p[0];buf[i+1]=p[1];buf[i+2]=p[2];buf[i+3]=p[3];
+    }
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) setPx(x0+x,y0+y,[0,0,0,0]);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      if(buf[i+3]===0) continue;
+      setPx(x0+x+dx,y0+y+dy,[buf[i],buf[i+1],buf[i+2],buf[i+3]]);
+    }
+  }
+
+  // ---------- 选区操作 ----------
+  function requireSel(){
+    if(!sel) throw new Error("需要先框选一个区域");
+    return sel;
+  }
+  function opaqueSpan(y,x0,x1){
+    let a=-1,b=-1;
+    for(let x=x0;x<=x1;x++){
+      const p=getPx(x,y);
+      if(p&&p[3]>0){ if(a<0)a=x; b=x; }
+    }
+    return a<0?null:[a,b];
+  }
+  function opNarrow(n){
+    const s=requireSel();
+    for(let y=s.y0;y<=s.y1;y++){
+      const sp=opaqueSpan(y,s.x0,s.x1); if(!sp) continue;
+      const [a,b]=sp, na=a+n, nb=b-n;
+      if(na>nb){ for(let x=a;x<=b;x++) setPx(x,y,[0,0,0,0]); continue; }
+      for(let x=a;x<na;x++) setPx(x,y,[0,0,0,0]);
+      for(let x=nb+1;x<=b;x++) setPx(x,y,[0,0,0,0]);
+    }
+    return `收窄 ${n}`;
+  }
+  function opWiden(n){
+    const s=requireSel();
+    for(let y=s.y0;y<=s.y1;y++){
+      const sp=opaqueSpan(y,s.x0,s.x1); if(!sp) continue;
+      const [a,b]=sp;
+      const cl=getPx(a,y), cr=getPx(b,y);
+      for(let x=Math.max(s.x0,a-n);x<a;x++) setPx(x,y,cl);
+      for(let x=b+1;x<=Math.min(s.x1,b+n);x++) setPx(x,y,cr);
+    }
+    return `加宽 ${n}`;
+  }
+  function opSide(side,n){
+    const s=requireSel();
+    for(let y=s.y0;y<=s.y1;y++){
+      const sp=opaqueSpan(y,s.x0,s.x1); if(!sp) continue;
+      const [a,b]=sp;
+      if(side==="left"){
+        const c=getPx(a,y);
+        for(let x=Math.max(s.x0,a-n);x<a;x++) setPx(x,y,c);
+      }else{
+        const c=getPx(b,y);
+        for(let x=b+1;x<=Math.min(s.x1,b+n);x++) setPx(x,y,c);
+      }
+    }
+    return `${side==="left"?"左侧":"右侧"}外扩 ${n}`;
+  }
+  function opShift(dx,dy){
+    const s=requireSel();
+    moveRegion(s.x0,s.y0,s.x1,s.y1,dx,dy);
+    return `移动 ${dx} ${dy}`;
+  }
+  function opFill(c){
+    const s=requireSel();
+    for(let y=s.y0;y<=s.y1;y++) for(let x=s.x0;x<=s.x1;x++) setPx(x,y,c);
+    return `填充 ${c}`;
+  }
+  function opClear(){
+    const s=requireSel();
+    for(let y=s.y0;y<=s.y1;y++) for(let x=s.x0;x<=s.x1;x++) setPx(x,y,[0,0,0,0]);
+    return "清空";
+  }
+  function opOutline(c){
+    const s=requireSel();
+    const marks=[];
+    for(let y=s.y0;y<=s.y1;y++) for(let x=s.x0;x<=s.x1;x++){
+      const p=getPx(x,y); if(!p||p[3]===0) continue;
+      let edge=false;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const q=getPx(x+dx,y+dy);
+        if(!q||q[3]===0){ edge=true; break; }
+      }
+      if(edge) marks.push([x,y]);
+    }
+    marks.forEach(([x,y])=>setPx(x,y,c));
+    return `描边 ${c}`;
+  }
+  function opMirror(axis){
+    const s=requireSel();
+    const w=s.x1-s.x0+1, h=s.y1-s.y0+1;
+    const buf=new Uint8ClampedArray(w*h*4);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const p=getPx(s.x0+x,s.y0+y), i=(y*w+x)*4;
+      buf[i]=p[0];buf[i+1]=p[1];buf[i+2]=p[2];buf[i+3]=p[3];
+    }
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const sx = axis==="h" ? (w-1-x) : x;
+      const sy = axis==="h" ? y : (h-1-y);
+      const i=(sy*w+sx)*4;
+      setPx(s.x0+x,s.y0+y,[buf[i],buf[i+1],buf[i+2],buf[i+3]]);
+    }
+    return axis==="h" ? "镜像 水平" : "镜像 垂直";
+  }
+
+  // ---------- 提示词解析 ----------
+  function resolveColor(tok){
+    if(!tok) return null;
+    const t = tok.trim();
+    if(/^#[0-9A-Fa-f]{6}$/.test(t)) return t.toUpperCase();
+    return NAME2HEX[t] || null;
+  }
+  function parsePromptLine(line){
+    const s = line.trim();
+    if(!s) return null;
+    let m;
+    if((m=s.match(/^(?:收窄|变窄)\s*(\d+)\s*(?:px|像素)?$/)))
+      return { desc:`收窄 ${m[1]}px`, canon:`narrow ${m[1]}`, run:()=>opNarrow(+m[1]) };
+    if((m=s.match(/^(?:加宽|变宽|外扩)\s*(\d+)\s*(?:px|像素)?$/)))
+      return { desc:`加宽 ${m[1]}px`, canon:`widen ${m[1]}`, run:()=>opWiden(+m[1]) };
+    if((m=s.match(/^左侧(?:外扩|加宽)\s*(\d+)\s*(?:px|像素)?$/)))
+      return { desc:`左侧外扩 ${m[1]}px`, canon:`side left ${m[1]}`, run:()=>opSide("left",+m[1]) };
+    if((m=s.match(/^右侧(?:外扩|加宽)\s*(\d+)\s*(?:px|像素)?$/)))
+      return { desc:`右侧外扩 ${m[1]}px`, canon:`side right ${m[1]}`, run:()=>opSide("right",+m[1]) };
+    if((m=s.match(/^(左移|右移|上移|下移|抬高|下压)\s*(\d+)\s*(?:px|像素)?$/))){
+      const d={左移:[-1,0],右移:[1,0],上移:[0,-1],下移:[0,1],抬高:[0,-1],下压:[0,1]}[m[1]];
+      const n=+m[2];
+      return { desc:`${m[1]} ${n}px`, canon:`shift ${d[0]*n} ${d[1]*n}`, run:()=>opShift(d[0]*n, d[1]*n) };
+    }
+    if((m=s.match(/^(?:填充|涂)\s*(\S+)$/))){
+      const c=resolveColor(m[1]);
+      if(!c) throw new Error("颜色无法识别："+m[1]);
+      return { desc:`填充 ${c}`, canon:`fillall ${c}`, run:()=>{ opFill(hexToRgba(c)); return `填充 ${c}`; } };
+    }
+    if((m=s.match(/^描边\s*(\S+)$/))){
+      const c=resolveColor(m[1]);
+      if(!c) throw new Error("颜色无法识别："+m[1]);
+      return { desc:`描边 ${c}`, canon:`outline ${c}`, run:()=>{ opOutline(hexToRgba(c)); return `描边 ${c}`; } };
+    }
+    if(/^(清空|删除|擦除)$/.test(s))
+      return { desc:"清空选区", canon:"clearsel", run:()=>opClear() };
+    if((m=s.match(/^镜像\s*(水平|垂直|左右|上下)?$/))){
+      const axis = (!m[1]||m[1]==="水平"||m[1]==="左右") ? "h" : "v";
+      return { desc:axis==="h"?"水平镜像":"垂直镜像", canon:`mirror ${axis}`, run:()=>opMirror(axis) };
+    }
+    // 绝对语法
+    if((m=s.match(/^fill\s+(\d+)-(\d+)\s+(\d+)-(\d+)\s+(\S+)$/))){
+      const c=resolveColor(m[5]); if(!c) throw new Error("颜色无法识别："+m[5]);
+      return { desc:`fill ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${c}`,
+               canon:`fill ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${c}`,
+               run:()=>{ const rg=hexToRgba(c);
+                 for(let y=+m[3];y<=+m[4];y++) for(let x=+m[1];x<=+m[2];x++) setPx(x,y,rg);
+                 return `fill ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${c}`; } };
+    }
+    if((m=s.match(/^clear\s+(\d+)-(\d+)\s+(\d+)-(\d+)$/))){
+      return { desc:`clear ${m[1]}-${m[2]} ${m[3]}-${m[4]}`,
+               canon:`clear ${m[1]}-${m[2]} ${m[3]}-${m[4]}`,
+               run:()=>{ for(let y=+m[3];y<=+m[4];y++) for(let x=+m[1];x<=+m[2];x++) setPx(x,y,[0,0,0,0]);
+                 return `clear ${m[1]}-${m[2]} ${m[3]}-${m[4]}`; } };
+    }
+    if((m=s.match(/^move\s+(\d+)-(\d+)\s+(\d+)-(\d+)\s+(-?\d+)\s+(-?\d+)$/))){
+      return { desc:`move ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${m[5]} ${m[6]}`,
+               canon:`move ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${m[5]} ${m[6]}`,
+               run:()=>{ moveRegion(+m[1],+m[3],+m[2],+m[4],+m[5],+m[6]);
+                 return `move ${m[1]}-${m[2]} ${m[3]}-${m[4]} ${m[5]} ${m[6]}`; } };
+    }
+    throw new Error("无法解析："+s);
+  }
+  function parsePrompt(){
+    const text = document.getElementById("promptText").value;
+    const lines = text.split(/\r?\n/).filter(l=>l.trim());
+    if(!lines.length) throw new Error("提示词为空");
+    const ops = [];
+    lines.forEach((l,i)=>{
+      try{ const op = parsePromptLine(l); if(op) ops.push(op); }
+      catch(e){ throw new Error(`第 ${i+1} 行：${e.message}`); }
+    });
+    return ops;
+  }
+  function showParsed(){
+    const out = document.getElementById("promptPreview");
+    try{
+      const ops = parsePrompt();
+      out.innerHTML = ops.map((o,i)=>`${i+1}. ${o.desc}`).join("\n");
+      out.className = "ok";
+      return ops;
+    }catch(e){
+      out.textContent = e.message; out.className = "err";
+      return null;
+    }
+  }
+  function runPrompt(){
+    let ops;
+    try{ ops = parsePrompt(); }
+    catch(e){ document.getElementById("promptPreview").textContent = e.message; document.getElementById("promptPreview").className="err"; return; }
+    snapshot();
+    const usedSel = sel ? `${sel.x0},${sel.y0}-${sel.x1},${sel.y1}` : "none";
+    const done = [];
+    try{
+      ops.forEach(o=>done.push(o.run()));
+    }catch(e){
+      msg("执行失败："+e.message, "err");
+      draw(); runChecks(); return;
+    }
+    draw(); refreshThumbs(); runChecks();
+    done.forEach((d,i)=>log(`${ops[i].canon || d} @${usedSel}`));
+    document.getElementById("promptPreview").textContent = done.map((d,i)=>`${i+1}. ${d}`).join("\n");
+    document.getElementById("promptPreview").className = "ok";
+    msg(`已执行 ${done.length} 条`, "ok");
+  }
+
+  // ---------- 鼠标 ----------
+  view.addEventListener("contextmenu", e=>e.preventDefault());
+  view.addEventListener("pointerdown", e=>{
+    const p = toPixel(e);
+    if(p.x<0||p.y<0||p.x>=W||p.y>=H) return;
+    const right = e.button===2;
+    try{ view.setPointerCapture(e.pointerId); }catch(err){ /* 合成事件没有真实 pointerId 时会抛，忽略 */ }
+
+    if(tool==="select" && !right){
+      if(sel && p.x>=sel.x0 && p.x<=sel.x1 && p.y>=sel.y0 && p.y<=sel.y1){
+        moveMode = true; moveStart = p; moveDelta = {x:0,y:0}; return;
+      }
+      dragging = true; dragStart = p;
+      sel = {x0:p.x,y0:p.y,x1:p.x,y1:p.y}; updateSel(); draw(); return;
+    }
+    if(tool==="line" && !right){ lineStart = p; linePreview = {x0:p.x,y0:p.y,x1:p.x,y1:p.y}; return; }
+    if(tool==="rect" && !right){ lineStart = p; linePreview = {x0:p.x,y0:p.y,x1:p.x,y1:p.y}; return; }
+
+    if(right || tool==="eraser"){ snapshot(); setPx(p.x,p.y,[0,0,0,0]); drawing=true; lastPainted=p;
+      strokePts=[{x:p.x,y:p.y}]; strokeColor=null; draw(); return; }
+    if(tool==="pick"){
+      const c=getPx(p.x,p.y);
+      if(c && c[3]>0) setColor(rgbaToHex(c,0));
+      return;
+    }
+    if(tool==="fill"){
+      snapshot(); floodFill(p.x,p.y,hexToRgba(color)); draw(); runChecks();
+      log(`flood ${p.x},${p.y} ${color.toUpperCase()}`); return;
+    }
+    if(tool==="pencil"){
+      snapshot(); setPx(p.x,p.y,hexToRgba(color)); drawing=true; lastPainted=p;
+      strokePts=[{x:p.x,y:p.y}]; strokeColor=color.toUpperCase(); draw(); return;
+    }
+  });
+
+  view.addEventListener("pointermove", e=>{
+    const p = toPixel(e);
+    updatePos(p, e);
+    if(moveMode){
+      moveDelta = {x:p.x-moveStart.x, y:p.y-moveStart.y};
+      draw(); return;
+    }
+    if(dragging){
+      sel = { x0:Math.min(dragStart.x,p.x), y0:Math.min(dragStart.y,p.y),
+              x1:Math.max(dragStart.x,p.x), y1:Math.max(dragStart.y,p.y) };
+      sel.x0=clamp(sel.x0,0,W-1); sel.x1=clamp(sel.x1,0,W-1);
+      sel.y0=clamp(sel.y0,0,H-1); sel.y1=clamp(sel.y1,0,H-1);
+      updateSel(); draw(); return;
+    }
+    if(lineStart){
+      linePreview = {x0:lineStart.x,y0:lineStart.y,x1:p.x,y1:p.y};
+      draw(); return;
+    }
+    if(drawing && lastPainted){
+      paintLine(lastPainted.x,lastPainted.y,p.x,p.y,
+                (e.buttons&2||tool==="eraser")?[0,0,0,0]:hexToRgba(color));
+      if(strokePts) strokePts.push({x:p.x,y:p.y});
+      lastPainted=p; draw(); return;
+    }
+  });
+
+  view.addEventListener("pointerup", e=>{
+    if(moveMode){
+      const dx=moveDelta.x, dy=moveDelta.y;
+      moveMode=false;
+      if(dx||dy){
+        snapshot();
+        moveRegion(sel.x0,sel.y0,sel.x1,sel.y1,dx,dy);
+        sel = {x0:sel.x0+dx,y0:sel.y0+dy,x1:sel.x1+dx,y1:sel.y1+dy};
+        log(`move ${sel.x0-dx}-${sel.x1-dx} ${sel.y0-dy}-${sel.y1-dy} ${dx} ${dy}`);
+        runChecks();
+      }
+      moveDelta={x:0,y:0}; draw(); updateSel(); return;
+    }
+    if(dragging){ dragging=false; return; }
+    if(lineStart && linePreview){
+      const lp = {x0:linePreview.x0,y0:linePreview.y0,x1:linePreview.x1,y1:linePreview.y1};
+      snapshot();
+      const c=hexToRgba(color);
+      if(tool==="line"){
+        paintLine(lp.x0,lp.y0,lp.x1,lp.y1,c);
+        log(`line ${lp.x0},${lp.y0} ${lp.x1},${lp.y1} ${color.toUpperCase()}`);
+      }else{
+        const x0=Math.min(lp.x0,lp.x1), x1=Math.max(lp.x0,lp.x1);
+        const y0=Math.min(lp.y0,lp.y1), y1=Math.max(lp.y0,lp.y1);
+        paintLine(x0,y0,x1,y0,c); paintLine(x0,y1,x1,y1,c);
+        paintLine(x0,y0,x0,y1,c); paintLine(x1,y0,x1,y1,c);
+        log(`rect ${x0},${y0} ${x1},${y1} ${color.toUpperCase()}`);
+      }
+      lineStart=null; linePreview=null; draw(); runChecks(); refreshThumbs(); return;
+    }
+    if(drawing){ finishStroke(); }
+  });
+  view.addEventListener("pointerleave", ()=>{ finishStroke(); });
+
+  // ---------- 状态 ----------
+  function updatePos(p, e){
+    if(p.x<0||p.y<0||p.x>=W||p.y>=H){ document.getElementById("stPos").textContent="-"; return; }
+    document.getElementById("stPos").textContent = p.x+","+p.y;
+    const c=getPx(p.x,p.y);
+    document.getElementById("stCol").textContent = (c&&c[3]>0)?rgbaToHex(c,0):"透明";
+  }
+  function updateSel(){
+    document.getElementById("stSel").textContent = sel
+      ? `${sel.x0},${sel.y0} → ${sel.x1},${sel.y1} (${sel.x1-sel.x0+1}×${sel.y1-sel.y0+1})` : "-";
+  }
+
+  // ---------- 颜色 ----------
+  function setColor(hex){
+    color = hex.toUpperCase();
+    document.getElementById("colorPick").value = color;
+    document.getElementById("colorHex").value = color;
+    document.querySelectorAll(".sw").forEach(el=>el.classList.toggle("on", el.dataset.hex===color));
+  }
+  function buildPalette(){
+    const box=document.getElementById("swatches"); box.innerHTML="";
+    PALETTE.forEach(([n,h])=>{
+      const d=document.createElement("div");
+      d.className="sw"; d.style.background=h; d.title=n+"  "+h; d.dataset.hex=h;
+      d.addEventListener("click",()=>setColor(h));
+      box.appendChild(d);
+    });
+  }
+
+  // ---------- 机检 ----------
+  function computeChecks(){
+    const d = img().data;
+    let opaque=0, alphaBad=0, offPalette=0, minX=1e9,minY=1e9,maxX=-1,maxY=-1;
+    const colors = new Set();
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const i=(y*W+x)*4, a=d[i+3];
+      if(a===0) continue;
+      if(a!==255) alphaBad++;
+      opaque++;
+      const hex = "#"+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+      colors.add(hex);
+      if(!PALETTE_SET.has(hex)) offPalette++;
+      if(x<minX)minX=x; if(x>maxX)maxX=x;
+      if(y<minY)minY=y; if(y>maxY)maxY=y;
+    }
+    let outlineBad=0;
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const i=(y*W+x)*4;
+      if(d[i+3]===0) continue;
+      let edge=false;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=x+dx, ny=y+dy;
+        if(nx<0||ny<0||nx>=W||ny>=H){ edge=true; break; }
+        if(d[(ny*W+nx)*4+3]===0){ edge=true; break; }
+      }
+      if(edge){
+        const hex = "#"+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+        if(!INK.has(hex)) outlineBad++;
+      }
+    }
+    const rows = [
+      ["尺寸", `${W}×${H}`, W%8===0&&H%8===0],
+      ["不透明像素", String(opaque), true],
+      ["alpha 二值", alphaBad? `${alphaBad} 个半透明` : "OK", alphaBad===0],
+      ["色数", String(colors.size), colors.size<=16],
+      ["出板色", offPalette? `${offPalette} px` : "0", offPalette===0],
+      ["包围盒", maxX<0?"空":`x${minX}..${maxX} y${minY}..${maxY}`, true],
+      ["最低不透明行（锚点）", maxY<0?"-":String(maxY), true],
+      ["描边闭合违规", String(outlineBad), outlineBad===0]
+    ];
+    return { rows, values:{ size:[W,H], opaque, alphaBad, colors:colors.size, offPalette,
+      bbox:[minX,minY,maxX,maxY], anchor:maxY, outlineBad } };
+  }
+  function runChecks(){
+    const r = computeChecks();
+    document.getElementById("checkBody").innerHTML = r.rows.map(([k,v,ok])=>
+      `<div class="checkrow"><span>${k}</span><span class="${ok?"ok":"err"}">${v} ${ok?"":"✗"}</span></div>`
+    ).join("");
+    const fs = document.getElementById("flowStatus");
+    if(fs){
+      const bad = r.rows.filter(x=>!x[2]).length;
+      fs.textContent = bad ? `当前帧机检：${bad} 项未通过` : "当前帧机检：全 PASS";
+      fs.className = "note " + (bad ? "err" : "ok");
+    }
+    return r;
+  }
+
+  // ---------- 跨度表 ----------
+  function parseSpans(text){
+    const out=[];
+    text.split(/\r?\n/).forEach((line,idx)=>{
+      const s=line.trim(); if(!s||s.startsWith("#")) return;
+      const m=s.match(/^(\d+)\s*[:=]?\s*(\d+)\s*-\s*(\d+)/);
+      if(!m) throw new Error(`第 ${idx+1} 行无法解析：${line}`);
+      const y=+m[1],a=+m[2],b=+m[3];
+      if(a>b) throw new Error(`第 ${idx+1} 行 x0 > x1`);
+      out.push([y,a,b]);
+    });
+    return out;
+  }
+  function spanRead(){
+    try{
+      const area = sel || {x0:0,y0:0,x1:W-1,y1:H-1};
+      const lines=[];
+      for(let y=area.y0;y<=area.y1;y++){
+        const sp=opaqueSpan(y,area.x0,area.x1);
+        if(sp) lines.push(`${y}: ${sp[0]}-${sp[1]}`);
+      }
+      document.getElementById("spanText").value = lines.join("\n");
+      document.getElementById("spanMsg").textContent = `读取 ${lines.length} 行`;
+    }catch(e){ document.getElementById("spanMsg").textContent = "读取失败："+e.message; }
+  }
+  function spanApply(){
+    try{
+      const rows = parseSpans(document.getElementById("spanText").value);
+      if(!rows.length){ document.getElementById("spanMsg").textContent="没有可用的行"; return; }
+      snapshot();
+      const area = sel || {x0:0,y0:0,x1:W-1,y1:H-1};
+      const c = hexToRgba(color);
+      rows.forEach(([y,a,b])=>{
+        if(y<0||y>=H) return;
+        for(let x=area.x0;x<=area.x1;x++) setPx(x,y,[0,0,0,0]);
+        for(let x=a;x<=b;x++) setPx(x,y,c);
+      });
+      draw(); refreshThumbs(); runChecks();
+      rows.forEach(([y,a,b])=>log(`span ${y} ${a}-${b} ${color}`));
+      document.getElementById("spanMsg").textContent = `已重绘 ${rows.length} 行`;
+    }catch(e){ document.getElementById("spanMsg").textContent = "重绘失败："+e.message; }
+  }
+
+  // ---------- 导入导出 ----------
+  function loadFiles(files){
+    const list = Array.from(files).sort((a,b)=>a.name.localeCompare(b.name));
+    const loaded=[]; let w=0,h=0,done=0,sizeBad=null;
+    if(!list.length) return;
+    list.forEach(file=>{
+      const url=URL.createObjectURL(file);
+      const im=new Image();
+      im.onload=()=>{
+        if(!w){ w=im.width; h=im.height; }
+        else if(im.width!==w || im.height!==h){ sizeBad=`${file.name} 是 ${im.width}×${im.height}，与首帧 ${w}×${h} 不一致`; }
+        const c=document.createElement("canvas"); c.width=im.width; c.height=im.height;
+        const g=c.getContext("2d"); g.imageSmoothingEnabled=false;
+        g.drawImage(im,0,0);
+        loaded.push({name:file.name, data:g.getImageData(0,0,im.width,im.height)});
+        URL.revokeObjectURL(url);
+        if(++done===list.length){
+          if(sizeBad){ msg("载入取消："+sizeBad, "err"); return; }
+          loaded.sort((a,b)=>a.name.localeCompare(b.name));
+          setFrames(loaded.map(x=>x.data), w, h, loaded.map(x=>x.name));
+          msg(`载入 ${loaded.length} 帧`, "ok");
+        }
+      };
+      im.src=url;
+    });
+  }
+  function exportPng(){
+    const c=document.createElement("canvas"); c.width=W; c.height=H;
+    c.getContext("2d").putImageData(img(),0,0);
+    const a=document.createElement("a");
+    a.download=`frame_${String(cur+1).padStart(2,"0")}.png`;
+    a.href=c.toDataURL("image/png"); a.click();
+  }
+  function exportSheet(){
+    const c=document.createElement("canvas"); c.width=W*frames.length; c.height=H;
+    const g=c.getContext("2d");
+    frames.forEach((f,i)=>{
+      const t=document.createElement("canvas"); t.width=W; t.height=H;
+      t.getContext("2d").putImageData(f,0,0);
+      g.drawImage(t,i*W,0);
+    });
+    const a=document.createElement("a");
+    a.download=`sheet_${frames.length}x_${W}x${H}.png`;
+    a.href=c.toDataURL("image/png"); a.click();
+  }
+  function saveProject(){
+    const data = { version:2, size:[W,H], ledger,
+      frames: frames.map(f=>{
+        const c=document.createElement("canvas"); c.width=W; c.height=H;
+        c.getContext("2d").putImageData(f,0,0);
+        return c.toDataURL("image/png");
+      })
+    };
+    const a=document.createElement("a");
+    a.download="workbench_project.json";
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+    a.click();
+  }
+  function loadProject(file){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(!d.frames||!d.frames.length) throw new Error("没有帧数据");
+        const imgs=[]; let done=0;
+        d.frames.forEach((url,i)=>{
+          const im=new Image();
+          im.onload=()=>{
+            const c=document.createElement("canvas");
+            c.width=d.size[0]; c.height=d.size[1];
+            const g=c.getContext("2d"); g.imageSmoothingEnabled=false;
+            g.drawImage(im,0,0);
+            imgs[i]=g.getImageData(0,0,d.size[0],d.size[1]);
+            if(++done===d.frames.length){
+              setFrames(imgs, d.size[0], d.size[1]);
+              ledger = d.ledger || [];
+              document.getElementById("ledger").textContent = ledger.join("\n");
+              msg("工程已载入","ok");
+            }
+          };
+          im.src=url;
+        });
+      }catch(e){ msg("载入失败："+e.message,"err"); }
+    };
+    r.readAsText(file);
+  }
+
+  // ---------- 播放 ----------
+  function togglePlay(){
+    playing=!playing;
+    document.getElementById("playBtn").textContent = playing ? "暂停" : "播放";
+    if(playing){
+      playTimer=setInterval(()=>{
+        cur=(cur+1)%frames.length; syncFrameUI(); draw();
+      }, 1000/8);
+    }else{
+      clearInterval(playTimer); playTimer=null;
+    }
+  }
+
+  // ---------- 绑定 ----------
+  document.getElementById("openBtn").onclick=()=>document.getElementById("file").click();
+  document.getElementById("file").onchange=e=>{ if(e.target.files.length) loadFiles(e.target.files); e.target.value=""; };
+  document.getElementById("saveProj").onclick=saveProject;
+  document.getElementById("loadProj").onclick=()=>document.getElementById("projFile").click();
+  document.getElementById("projFile").onchange=e=>{ if(e.target.files[0]) loadProject(e.target.files[0]); e.target.value=""; };
+  document.getElementById("undoBtn").onclick=()=>restore(undoStack,redoStack);
+  document.getElementById("redoBtn").onclick=()=>restore(redoStack,undoStack);
+  document.getElementById("exportPng").onclick=exportPng;
+  document.getElementById("exportSheet").onclick=exportSheet;
+
+  document.getElementById("tools").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    tool=b.dataset.tool;
+    document.querySelectorAll("#tools button").forEach(x=>x.classList.toggle("on",x===b));
+  };
+  document.getElementById("zoomRange").oninput=e=>{
+    scale=+e.target.value;
+    document.getElementById("zoomVal").textContent=scale+"×";
+    draw();
+  };
+  document.getElementById("colorPick").oninput=e=>setColor(e.target.value);
+  document.getElementById("colorHex").onchange=e=>{
+    if(/^#?[0-9a-fA-F]{6}$/.test(e.target.value))
+      setColor(e.target.value.startsWith("#")?e.target.value:"#"+e.target.value);
+  };
+
+  document.getElementById("selAll").onclick=()=>{ sel={x0:0,y0:0,x1:W-1,y1:H-1}; updateSel(); draw(); };
+  document.getElementById("selNone").onclick=()=>{ sel=null; moveMode=false; updateSel(); draw(); };
+  document.getElementById("selCopy").onclick=()=>{
+    if(!sel) return msg("先框选","warn");
+    const w=sel.x1-sel.x0+1,h=sel.y1-sel.y0+1;
+    const buf=new Uint8ClampedArray(w*h*4);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const p=getPx(sel.x0+x,sel.y0+y),i=(y*w+x)*4;
+      buf[i]=p[0];buf[i+1]=p[1];buf[i+2]=p[2];buf[i+3]=p[3];
+    }
+    clipboard={w,h,buf}; msg(`已复制 ${w}×${h}`,"ok");
+  };
+  document.getElementById("selPaste").onclick=()=>{
+    if(!clipboard) return msg("剪贴板为空","warn");
+    const x0=sel?sel.x0:0, y0=sel?sel.y0:0;
+    snapshot();
+    for(let y=0;y<clipboard.h;y++) for(let x=0;x<clipboard.w;x++){
+      const i=(y*clipboard.w+x)*4;
+      if(clipboard.buf[i+3]===0) continue;
+      setPx(x0+x,y0+y,[clipboard.buf[i],clipboard.buf[i+1],clipboard.buf[i+2],clipboard.buf[i+3]]);
+    }
+    draw(); refreshThumbs(); runChecks(); log(`paste ${x0},${y0} ${clipboard.w}x${clipboard.h}`);
+  };
+  document.getElementById("selMirrorH").onclick=()=>{ if(!sel) return msg("先框选","warn"); const s0={...sel}; snapshot(); opMirror("h"); draw(); runChecks(); log(`mirror h @${s0.x0},${s0.y0}-${s0.x1},${s0.y1}`); };
+  document.getElementById("selMirrorV").onclick=()=>{ if(!sel) return msg("先框选","warn"); const s0={...sel}; snapshot(); opMirror("v"); draw(); runChecks(); log(`mirror v @${s0.x0},${s0.y0}-${s0.x1},${s0.y1}`); };
+
+  document.getElementById("new64").onclick=()=>{
+    frames=[new ImageData(64,64)]; W=64;H=64;cur=0;sel=null;moveMode=false;
+    baseFrames=[new ImageData(64,64)]; sourceNames=["untitled"];
+    undoStack=[];redoStack=[];ledger=[];document.getElementById("ledger").textContent="";
+    document.getElementById("stSize").textContent="64×64"; refreshThumbs(); updateSel(); draw(); runChecks();
+  };
+  document.getElementById("addFrame").onclick=()=>{
+    const copy=new ImageData(new Uint8ClampedArray(img().data),W,H);
+    frames.splice(cur+1,0,copy);
+    baseFrames.splice(cur+1,0,new ImageData(new Uint8ClampedArray(copy.data),W,H));
+    sourceNames.splice(cur+1,0,`frame_${frames.length}`);
+    cur++; refreshThumbs(); draw();
+  };
+  document.getElementById("delFrame").onclick=()=>{
+    if(frames.length<=1) return msg("至少保留一帧","warn");
+    frames.splice(cur,1); baseFrames.splice(cur,1); sourceNames.splice(cur,1);
+    if(cur>=frames.length) cur=frames.length-1;
+    refreshThumbs(); draw();
+  };
+
+  document.getElementById("promptParse").onclick=showParsed;
+  document.getElementById("promptRun").onclick=runPrompt;
+  document.getElementById("promptClear").onclick=()=>{document.getElementById("promptText").value="";document.getElementById("promptPreview").textContent="";};
+  document.getElementById("spanRead").onclick=spanRead;
+  document.getElementById("spanApply").onclick=spanApply;
+  document.getElementById("spanAppend").onclick=()=>{
+    const t=document.getElementById("spanText").value.trim();
+    if(t) log("SPAN\n"+t);
+  };
+  document.getElementById("ledgerCopy").onclick=()=>{
+    const t=ledger.join("\n");
+    const done=()=>msg("台账已复制","ok");
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));
+    else fallbackCopy(t,done);
+  };
+  function fallbackCopy(text,done){
+    const ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ msg("复制失败，请手动选中","err"); }
+    ta.remove();
+  }
+  document.getElementById("ledgerClear").onclick=()=>{ledger=[];document.getElementById("ledger").textContent="";};
+  document.getElementById("tabs").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".tabpane").forEach(p=>p.classList.remove("on"));
+    document.getElementById("pane-"+b.dataset.tab).classList.add("on");
+    if(b.dataset.tab==="check") runChecks();
+  };
+  document.getElementById("checkRun").onclick=runChecks;
+  document.getElementById("flowSave").onclick=saveFlow;
+  document.getElementById("flowReview").onclick=exportReview;
+  document.getElementById("flowHandoff").onclick=exportHandoff;
+  document.getElementById("flowCopy").onclick=()=>{
+    const t=handoffText();
+    const done=()=>msg("交接文本已复制","ok");
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));
+    else fallbackCopy(t,done);
+  };
+  ["flowName","flowSil","flowStruct"].forEach(id=>{
+    document.getElementById(id).addEventListener("change", persistFlow);
+  });
+  document.getElementById("onionBtn").onclick=e=>{
+    onion=!onion; e.target.textContent="洋葱皮："+(onion?"开":"关"); draw();
+  };
+  document.getElementById("playBtn").onclick=togglePlay;
+
+  document.addEventListener("keydown", e=>{
+    if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT") return;
+    const k=e.key.toLowerCase();
+    if(e.ctrlKey&&k==="z"){ e.preventDefault(); restore(undoStack,redoStack); return; }
+    if(e.ctrlKey&&k==="y"){ e.preventDefault(); restore(redoStack,undoStack); return; }
+    if(e.ctrlKey&&k==="c"){ document.getElementById("selCopy").click(); return; }
+    if(e.ctrlKey&&k==="v"){ document.getElementById("selPaste").click(); return; }
+    const map={b:"pencil",e:"eraser",i:"pick",g:"fill",m:"select",l:"line",r:"rect",v:"none"};
+    if(map[k]){
+      tool=map[k];
+      document.querySelectorAll("#tools button").forEach(x=>x.classList.toggle("on",x.dataset.tool===tool));
+    }
+    if(k==="delete"||k==="backspace"){ if(sel){ snapshot(); opClear(); draw(); runChecks(); log("清空"); } }
+    if(k===" "){ e.preventDefault(); togglePlay(); }
+  });
+
+  // ---------- 工作流 ----------
+  const FLOW_KEY = "pixel_workbench_flow_v1";
+  const STAGES = [
+    "0 输入：一句话需求",
+    "1 规格：剪影关键词 + 结构切分 ≥4 值",
+    "2 生产：本工作台完成编辑",
+    "3 机检：当前帧全 PASS",
+    "4 人眼：8× / 1:1 / 剪影看过",
+    "5 入库：Assets 五步（工作台不写 Assets）"
+  ];
+  let flow = { name:"", sil:"", struct:"", stages:[false,false,false,false,false,false] };
+
+  function loadFlow(){
+    try{
+      const s = localStorage.getItem(FLOW_KEY);
+      if(s) flow = Object.assign(flow, JSON.parse(s));
+    }catch(e){}
+    document.getElementById("flowName").value = flow.name || "";
+    document.getElementById("flowSil").value = flow.sil || "";
+    document.getElementById("flowStruct").value = flow.struct || "";
+    renderStages();
+  }
+  function renderStages(){
+    const box = document.getElementById("flowStages");
+    box.innerHTML = "";
+    STAGES.forEach((label,i)=>{
+      const row = document.createElement("label");
+      row.className = "checkrow";
+      row.style.cursor = "pointer";
+      const sp = document.createElement("span");
+      sp.textContent = label;
+      sp.style.color = "var(--text)";
+      const cb = document.createElement("input");
+      cb.type="checkbox"; cb.checked = !!flow.stages[i];
+      cb.style.width="auto";
+      cb.onchange = ()=>{ flow.stages[i]=cb.checked; persistFlow(); };
+      row.appendChild(sp); row.appendChild(cb);
+      box.appendChild(row);
+    });
+  }
+  function persistFlow(){
+    flow.name = document.getElementById("flowName").value.trim();
+    flow.sil = document.getElementById("flowSil").value.trim();
+    flow.struct = document.getElementById("flowStruct").value.trim();
+    try{ localStorage.setItem(FLOW_KEY, JSON.stringify(flow)); }catch(e){}
+  }
+  function saveFlow(){
+    persistFlow();
+    document.getElementById("flowMsg").textContent = "规格已保存到本地（浏览器 localStorage）";
+  }
+  function downloadCanvas(c, filename){
+    const a=document.createElement("a");
+    a.download=filename;
+    a.href=c.toDataURL("image/png");
+    a.click();
+  }
+  function exportReview(){
+    persistFlow();
+    const name = (flow.name || "asset").replace(/[^\w\-.]+/g,"_");
+    const s8=8, pad=16, gap=10;
+    const w8=W*s8, h8=H*s8;
+    const cw = Math.max(W,w8) + pad*2;
+    const ch = pad + 14 + H + gap + 14 + h8 + gap + 14 + h8 + pad;
+    const c=document.createElement("canvas"); c.width=cw; c.height=ch;
+    const g=c.getContext("2d");
+    g.fillStyle="#f6f6f6"; g.fillRect(0,0,cw,ch);
+    g.imageSmoothingEnabled=false;
+    g.fillStyle="#555"; g.font="12px monospace";
+
+    const src=document.createElement("canvas"); src.width=W; src.height=H;
+    src.getContext("2d").putImageData(img(),0,0);
+    let y=pad;
+    g.fillText("1×", pad, y+10); y+=14;
+    g.drawImage(src, Math.floor((cw-W)/2), y, W, H); y += H + gap;
+    g.fillText("8×", pad, y+10); y+=14;
+    g.drawImage(src, Math.floor((cw-w8)/2), y, w8, h8); y += h8 + gap;
+    g.fillText("silhouette 8×", pad, y+10); y+=14;
+
+    const sil=document.createElement("canvas"); sil.width=W; sil.height=H;
+    const sg=sil.getContext("2d");
+    const sd=sg.createImageData(W,H);
+    const d=img().data;
+    for(let i=0;i<d.length;i+=4){
+      sd.data[i]=30; sd.data[i+1]=30; sd.data[i+2]=30; sd.data[i+3]= d[i+3]>0?255:0;
+    }
+    sg.putImageData(sd,0,0);
+    g.drawImage(sil, Math.floor((cw-w8)/2), y, w8, h8);
+
+    downloadCanvas(c, `review_${name}.png`);
+
+    const r = computeChecks();
+    const data = { name, size:[W,H], flow, checks:r.values, ledger };
+    const blob = new Blob([JSON.stringify(data,null,1)], {type:"application/json"});
+    const a=document.createElement("a");
+    a.download = `checks_${name}.json`;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    document.getElementById("flowMsg").textContent =
+      `已导出 review_${name}.png 与 checks_${name}.json（浏览器可能询问是否允许下载多个文件）`;
+  }
+
+  function diffRows(){
+    const bd = baseFrames[cur] ? baseFrames[cur].data : null;
+    const d = img().data;
+    const rows = []; let count = 0;
+    if(!bd) return { count:0, rows };
+    for(let y=0;y<H;y++){
+      let a=-1,z=-1;
+      for(let x=0;x<W;x++){
+        const i=(y*W+x)*4;
+        const same = d[i]===bd[i]&&d[i+1]===bd[i+1]&&d[i+2]===bd[i+2]&&d[i+3]===bd[i+3];
+        if(!same){ if(a<0)a=x; z=x; count++; }
+      }
+      if(a>=0) rows.push([y,a,z]);
+    }
+    return { count, rows };
+  }
+  function dataUrlOf(im){
+    const c=document.createElement("canvas"); c.width=W; c.height=H;
+    c.getContext("2d").putImageData(im,0,0);
+    return c.toDataURL("image/png");
+  }
+  function exportDiff(name){
+    const s8=8;
+    const c=document.createElement("canvas"); c.width=W*s8; c.height=H*s8;
+    const g=c.getContext("2d"); g.imageSmoothingEnabled=false;
+    const src=document.createElement("canvas"); src.width=W; src.height=H;
+    src.getContext("2d").putImageData(img(),0,0);
+    g.drawImage(src,0,0,W*s8,H*s8);
+    const bd = baseFrames[cur] ? baseFrames[cur].data : null;
+    const d = img().data;
+    if(bd){
+      g.globalAlpha=0.55; g.fillStyle="#ff3b6b";
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+        const i=(y*W+x)*4;
+        if(d[i]!==bd[i]||d[i+1]!==bd[i+1]||d[i+2]!==bd[i+2]||d[i+3]!==bd[i+3])
+          g.fillRect(x*s8,y*s8,s8,s8);
+      }
+      g.globalAlpha=1;
+    }
+    downloadCanvas(c, `diff_${name}.png`);
+  }
+  function handoffText(){
+    const r = computeChecks(), df = diffRows();
+    const lines = [
+      "[像素工作台交接]",
+      `源：${sourceNames[cur]||"未命名"}（${W}×${H}，第 ${cur+1}/${frames.length} 帧）`,
+      `选区：${sel?`${sel.x0},${sel.y0}-${sel.x1},${sel.y1}`:"无"}`,
+      `差异：${df.count} px`,
+      `机检：色数 ${r.values.colors} / 锚点 ${r.values.anchor} / 描边违规 ${r.values.outlineBad} / 出板 ${r.values.offPalette}`,
+      "操作（按顺序）："
+    ];
+    ledger.forEach((l,i)=>lines.push(`${i+1}. ${l}`));
+    lines.push(`规格：剪影=${flow.sil||"未填"}；结构=${flow.struct||"未填"}`);
+    return lines.join("\n");
+  }
+  function exportHandoff(){
+    persistFlow();
+    const name = (flow.name || "asset").replace(/[^\w\-.]+/g,"_");
+    const r = computeChecks();
+    const df = diffRows();
+    const data = {
+      tool:"pixel_workbench", version:3,
+      size:[W,H], frames:frames.length, currentFrame:cur+1,
+      source: sourceNames, selection: sel,
+      ops: ledger.slice(),
+      diff: df,
+      flow, checks: r.values,
+      final_png: dataUrlOf(img())
+    };
+    const blob = new Blob([JSON.stringify(data,null,1)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.download = `handoff_${name}.json`;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    exportDiff(name);
+    document.getElementById("flowMsg").textContent =
+      `已导出 handoff_${name}.json 与 diff_${name}.png（浏览器可能询问是否允许下载多个文件）`;
+  }
+
+  // ---------- 启动 ----------
+  buildPalette();
+  setColor("#1C0F1B");
+  frames=[new ImageData(64,64)];
+  loadFlow();
+  refreshThumbs(); updateSel(); draw(); runChecks();
+})();
+</script>
+</body>
+</html>

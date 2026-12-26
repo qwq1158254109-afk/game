@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace StudentGrowth
@@ -47,6 +48,323 @@ namespace StudentGrowth
         }
     }
 
+    // Local to the summer HUD and its satchel; the school-term theme stays intact.
+    internal static class SummerSchoolInk
+    {
+        internal static readonly Color Paper = new Color32(255, 241, 213, 255);
+        internal static readonly Color Blue = new Color32(53, 92, 135, 255);
+        internal static readonly Color Denim = new Color32(37, 62, 92, 255);
+        internal static readonly Color Thread = new Color32(193, 214, 223, 255);
+        internal static readonly Color Brick = new Color32(170, 70, 57, 255);
+
+        internal static void Tag(Button button, bool marked = false)
+        {
+            var c = button.colors;
+            c.normalColor = marked ? (Color)new Color32(255, 220, 154, 255) : Paper;
+            c.highlightedColor = marked ? (Color)new Color32(255, 233, 188, 255) : DeskCollectionUi.Ivory;
+            c.pressedColor = new Color32(231, 186, 122, 255);
+            c.selectedColor = marked ? (Color)new Color32(255, 209, 126, 255) : Thread;
+            c.disabledColor = new Color32(223, 212, 191, 255);
+            c.fadeDuration = .1f;
+            button.image.color = Color.white;
+            button.colors = c;
+        }
+    }
+
+
+    // Small native-resolution printed pictograms and stretchable stationery. Only instantiated
+    // by the summer HUD. The one-texel ink edge is never stretched at the corners.
+    internal static class SummerHudPrint
+    {
+        internal static readonly Color32 Ink = new Color32(68, 48, 49, 255), Paper = new Color32(255,242,209,255),
+            Blue = new Color32(57,87,146,255), Brick = new Color32(156,65,58,255), Pale = new Color32(255,245,217,255);
+        internal static RectTransform Part(RectTransform parent,string name,float x,float y,float w,float h)
+            => PrototypeUiKit.Place(parent,name,x,y,w,h);
+        static readonly System.Collections.Generic.Dictionary<string,Sprite> pool = new System.Collections.Generic.Dictionary<string,Sprite>();
+        private static Font summerTypeface;
+        private static bool resolvedTypeface;
+
+        // The shipped Fusion Pixel face is the same OFL font as the journal and bag.
+        // Prefer it on every platform. OS fonts are only a fallback for unsupported text;
+        // do not change the shared atlas or a project-wide theme from this view.
+        static bool Covers(Font font,string text)
+        {
+            if(!font) return false;
+            if(string.IsNullOrEmpty(text)) return true;
+            foreach(char c in text) if(!char.IsWhiteSpace(c) && !font.HasCharacter(c)) return false;
+            return true;
+        }
+        static Font Face(string value)
+        {
+            var theme=GameUiStyle.ResolveTheme(null);
+            if(theme.font && Covers(theme.font,value)) return theme.font;
+            if(!resolvedTypeface)
+            {
+                resolvedTypeface=true;
+                var installed=new System.Collections.Generic.HashSet<string>(Font.GetOSInstalledFontNames(),
+                    System.StringComparer.OrdinalIgnoreCase);
+                foreach (string family in new[]{"Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","PingFang SC","WenQuanYi Micro Hei","SimHei"})
+                {
+                    if(!installed.Contains(family))continue;
+                    var candidate=Font.CreateDynamicFontFromOSFont(family,18);
+                    if(Covers(candidate,"书纸得")){summerTypeface=candidate;summerTypeface.hideFlags=HideFlags.HideAndDontSave;break;}
+                    if(candidate) Object.Destroy(candidate);
+                }
+            }
+            return summerTypeface && Covers(summerTypeface,value) ? summerTypeface : theme.ResolveFont();
+        }
+        internal static void SetFace(Text label,string value){ if(label)label.font=Face(value); }
+
+        internal static void Type(Text label,int size,Color color,TextAnchor anchor)
+        {
+            if(!label)return;
+            SetFace(label,label.text);
+            label.fontStyle=FontStyle.Normal;label.fontSize=size;
+            label.color=color;label.alignment=anchor;label.supportRichText=false;
+            label.horizontalOverflow=HorizontalWrapMode.Wrap;label.verticalOverflow=VerticalWrapMode.Truncate;
+            // Use a short fit range only for names/narrative and small panels. The clock and
+            // shortcut captions retain their fixed hierarchy anywhere there is ample room.
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=Mathf.Min(12,size);
+            label.resizeTextMaxSize=size;label.raycastTarget=false;
+        }
+        static Sprite Make(string name,int w,int h,Color32[] pixels,Vector4 border)
+        {
+            var tex=new Texture2D(w,h,TextureFormat.RGBA32,false){name="SummerHud."+name,filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+            tex.SetPixels32(pixels); tex.Apply(false,true);
+            var sprite=Sprite.Create(tex,new Rect(0,0,w,h),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,border);
+            sprite.name=tex.name; sprite.hideFlags=HideFlags.HideAndDontSave; pool[name]=sprite; return sprite;
+        }
+        private static void ApplyStock(Image image,string stock)
+        {
+            Color32 body=Paper, rim=Ink, light=new Color32(255,249,226,255), foot=new Color32(213,178,130,255);
+            switch(stock)
+            {
+                case "red": body=Brick; light=new Color32(190,94,77,255); foot=new Color32(127,54,52,255); break;
+                case "blue": body=Blue; light=new Color32(91,126,176,255); foot=new Color32(46,71,118,255); break;
+                case "note": body=new Color32(246,214,145,255); foot=new Color32(201,158,95,255); light=new Color32(255,231,174,255); break;
+                case "tape": body=new Color32(194,143,80,255); foot=new Color32(161,108,71,255); light=new Color32(219,175,112,255);rim=new Color32(123,85,57,255);break;
+                case "photo": body=new Color32(213,224,229,255);light=new Color32(238,239,224,255);foot=new Color32(155,179,197,255);rim=new Color32(112,123,131,255);break;
+                case "seal": body=new Color32(252,227,191,255);foot=body; light=body;rim=new Color32(177,85,74,255);break;
+                case "key": body=new Color32(83,65,59,255);foot=Ink;light=new Color32(113,88,74,255);break;
+            }
+            if(!pool.TryGetValue("native-frame-mask",out var mask)||!mask)
+                mask=Make("native-frame-mask",1,1,new[]{(Color32)Color.white},Vector4.zero);
+            image.sprite=mask;
+            image.type=Image.Type.Simple;
+            image.color=Color.white;
+            if(!image.TryGetComponent(out SummerHudSteppedEdge edge)) edge=image.gameObject.AddComponent<SummerHudSteppedEdge>();
+            edge.Print(mask,body,rim,light,foot,stock=="paper"||stock=="blue"||stock=="red"||stock=="note");
+        }
+        internal static Image Press(RectTransform rect,string stock)
+        {
+            var im=rect.GetComponent<Image>()??rect.gameObject.AddComponent<Image>();
+            ApplyStock(im,stock);
+            foreach(string n in new[]{"BorderTop","BorderBottom","BorderLeft","BorderRight"})
+                if(rect.Find(n) is Transform old)old.gameObject.SetActive(false);
+            return im;
+        }
+        internal static RectTransform Plate(RectTransform parent,string name,int x,int y,int w,int h,string stock)
+        {
+            var rect=Part(parent,name,x,y,w,h);
+            Press(rect,stock).raycastTarget=false;return rect;
+        }
+        internal static void BindButton(Button button,string stock="paper")
+        {
+            var image=Press(button.transform as RectTransform,stock);image.raycastTarget=true;
+            button.targetGraphic=image;button.transition=Selectable.Transition.ColorTint;
+            var c=button.colors;c.normalColor=Color.white;c.highlightedColor=new Color32(255,242,212,255);
+            c.pressedColor=new Color32(224,193,160,255);c.selectedColor=new Color32(251,220,178,255);c.disabledColor=new Color32(190,180,169,255);c.fadeDuration=.06f;button.colors=c;
+            var state=button.GetComponent<SummerHudPaperFeedback>()??button.gameObject.AddComponent<SummerHudPaperFeedback>();
+            state.Bind(button);
+        }
+        static string Pattern(string tag)
+        {
+            switch(tag)
+            {
+                case "bag":return
+                    "......kkkk....../.....kbgwbk...../....kkbkkbkk..../...kBBBbbgBBk.../..kBggggggbgBk../..kgbbgggbbbBk../.kBgbbbbbbgbBBk./.kBkkkkkkkkbBBk./.kBgwwwwgggbBBk./.kBgBBbBBbgbBBk./.kBgggkGkggbBBk./.kBbbbbGbbbbBBk./.kBbkkkkkkkbBBk./..kBbbggggbbBk../..kkBBBBBBBBkk../...kkkkkkkkkk...";
+                case "map":return
+                    "..........kkk.../..kkk....ktttk../.ktwtkkkktTtTk../.kwwtTtkkTtTtk../.kwwtTtTtttTtk../.ktatTtTtttttk../.kaatTtTckkkTk../.kwatTaakrrrk.../.kwwtTackrPrk.../.kwatTakkrrrk.../.kaaattTtkrrk.../.ktttTtTttrkTk../.ktwtTtTtttTtk../.ktwkktTtkkttk../..kk..kkk..kk.../................";
+                case "book":return
+                    "....kkkkkkkkk.../...ktttttttttk../..krrrrrrrrrrk../..kRrRRRRRrrrk../..kRrRRRRRrrrk../..kRrRRRPRRrrk../..kRrRRPtPRrrk../..kRrRPtGtPRrk../..kRrRRPtPRrrk../..kRrRRRPRRrrk../..kRrRRRRRRrrk../..kRrRRRRRRrrk../..krrrrrrrrrrk../..ktttttttttkk../...kkkkkkkkkrr../............r...";
+                case "purse":return
+                    "....kk.kk.../...kGGkGGk../....kGGGk.../....kkkkk.../...kGGggGk../..kGGGggGGk./.kGGGGkkgGGk/.kGGGkGGkgGk/.kGGGkGGkgGk/.kkGGGkkGGkk/..kkGGGGGkk./....kkkkk...";
+                case "fold-glint":return "..p../..P../pPPpp/..P../..p..";
+                case "sun":return "...G.G.G.../....GGG..../..G.....G../...GgggG.../..GgpppgG../GGGgpppgGGG/..GgpppgG../...GgggG.../..G.....G../....GGG..../...G.G.G...";
+                case "moon":return "....GGG..../...GppG..../..GppG...../..GppG...../.GpppG...G./.GpppgG..../..GpppgGGG./..GgppppgG./...GGggGG../.....GG..../...........";
+                case "cloud":return ".........../....bbb..../...bwwwb.../..bwwwwbb../.bwwwwwwwb./.bwwwwwwwb./..bbbbbbb../...b..b..../..b..b..b../.......b.../...........";
+                default:return ".....k...../....kGk..../..kkGpGkk../.kGpppppGk./..kkGpGkk../....kGk..../.....k.....";
+            }
+        }
+        static Color32 Swatch(char c)
+        {
+            switch(c){case 'k':return Ink;case 'B':return new Color32(52,69,107,255);case 'b':return new Color32(91,123,157,255);
+            case 'g':return new Color32(144,172,187,255);case 'w':return new Color32(228,232,215,255);case 't':return new Color32(240,214,160,255);
+            case 'T':return new Color32(183,156,114,255);case 'G':return new Color32(209,148,69,255);case 'p':return new Color32(255,209,111,255);
+            case 'a':return new Color32(130,146,109,255);case 'c':return new Color32(161,188,186,255);case 'r':return new Color32(154,64,56,255);
+            case 'R':return new Color32(196,87,70,255);case 'P':return new Color32(252,229,188,255);default:return new Color32(0,0,0,0);}
+        }
+        internal static Sprite IconSprite(string tag)
+        {
+            if(pool.TryGetValue(tag,out var s)&&s)return s;
+            string[] rows=Pattern(tag).Split('/');int n=rows[0].Length,h=rows.Length;var p=new Color32[n*h];
+            for(int y=0;y<h;y++)for(int x=0;x<Mathf.Min(n,rows[y].Length);x++)p[(h-1-y)*n+x]=Swatch(rows[y][x]);
+            return Make(tag,n,h,p,Vector4.zero);
+        }
+        internal static Image Icon(RectTransform parent,string name,int x,int y,int w,int h,string tag)
+        {
+            var rect=Part(parent,name,x,y,w,h);var im=rect.gameObject.AddComponent<Image>();
+            im.raycastTarget=false;im.sprite=IconSprite(tag);im.preserveAspect=true;return im;
+        }
+    }
+
+    // Shape feedback supplements tint: the folded corner and press mark stay readable
+    // without colour. Decorative only; never handles a click/submit or changes its hit box.
+    internal sealed class SummerHudPaperFeedback : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,
+        IPointerDownHandler,IPointerUpHandler,ISelectHandler,IDeselectHandler
+    {
+        Button owner;
+        RectTransform corner,pressedInk;
+        bool hover,selected,pressed,enabledState;
+        internal void Bind(Button button)
+        {
+            owner=button;
+            if(!corner)
+            {
+                var host=(RectTransform)button.transform;
+                corner=SummerHudPrint.Part(host,"FocusFold",6,5,6,6);
+                var warm=(Color)new Color32(149,90,45,255);
+                PrototypeUiKit.Solid(corner,"Lip",0,0,6,2,warm).raycastTarget=false;
+                PrototypeUiKit.Solid(corner,"Step",0,2,3,2,warm).raycastTarget=false;
+                PrototypeUiKit.Solid(corner,"Tip",0,4,1,2,warm).raycastTarget=false;
+                pressedInk=SummerHudPrint.Part(host,"PressInset",13,3,38,2);
+                PrototypeUiKit.Solid(pressedInk,"Ink",0,0,38,2,SummerHudPrint.Ink).raycastTarget=false;
+            }
+            Paint();
+        }
+        void Paint()
+        {
+            if(!owner||!corner)return;
+            enabledState=owner.IsInteractable();
+            corner.gameObject.SetActive(enabledState && !pressed && (hover||selected));
+            pressedInk.gameObject.SetActive(enabledState && pressed);
+        }
+        void LateUpdate(){if(owner && enabledState!=owner.IsInteractable())Paint();}
+        void OnDisable(){hover=selected=pressed=false;Paint();}
+        public void OnPointerEnter(PointerEventData _){hover=true;Paint();}
+        public void OnPointerExit(PointerEventData _){hover=false;pressed=false;Paint();}
+        public void OnPointerDown(PointerEventData e){if(e.button==PointerEventData.InputButton.Left){pressed=true;Paint();}}
+        public void OnPointerUp(PointerEventData e){if(e.button==PointerEventData.InputButton.Left){pressed=false;Paint();}}
+        public void OnSelect(BaseEventData _){selected=true;Paint();}
+        public void OnDeselect(BaseEventData _){selected=pressed=false;Paint();}
+    }
+
+    // These HUD layers use screen-pixel geometry, not a scaled UI sprite. The
+    // four corners are clipped with discrete horizontal terraces; the ink rule
+    // is one physical pixel, including at non-integer CanvasScaler values.
+    [DisallowMultipleComponent]
+    internal sealed class SummerHudSteppedEdge : BaseMeshEffect
+    {
+        private static readonly int[] Large = { 9, 7, 5, 4, 3, 2, 1, 1 };
+        private static readonly int[] Medium = { 6, 4, 3, 2, 1 };
+        private static readonly int[] Small = { 3, 2, 1 };
+        private Color32 body, rim, upperInk, foot;
+        private Sprite marker;
+        private bool accent;
+        private float drawnScale;
+        private Vector2 drawnSize;
+
+        internal void Print(Sprite mask, Color32 paper, Color32 ink, Color32 highlight, Color32 underside, bool printAccent)
+        {
+            marker = mask;
+            body = paper;
+            rim = ink;
+            upperInk = highlight;
+            foot = underside;
+            accent = printAccent;
+            graphic.SetVerticesDirty();
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsActive() || !graphic.canvas || !(graphic is Image image) || image.sprite != marker) return;
+            // A preview camera can change resolution without resizing the logical canvas.
+            var pixelSize = graphic.canvas.pixelRect.size;
+            if (Mathf.Approximately(drawnScale, graphic.canvas.scaleFactor) && drawnSize == pixelSize) return;
+            graphic.SetVerticesDirty();
+        }
+
+        public override void ModifyMesh(VertexHelper mesh)
+        {
+            if (!IsActive() || !(graphic is Image image) || image.sprite != marker || !graphic.canvas) return;
+            var canvas = graphic.canvas;
+            drawnScale = canvas.scaleFactor;
+            drawnSize = canvas.pixelRect.size;
+            var rect = image.rectTransform;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var a = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.min));
+            var b = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.max));
+            var min = new Vector2(Mathf.Round(a.x), Mathf.Round(a.y));
+            var max = new Vector2(Mathf.Round(b.x), Mathf.Round(b.y));
+            int w = (int)(max.x - min.x), h = (int)(max.y - min.y);
+            if (w < 4 || h < 4 ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, min, camera, out var lo) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, max, camera, out var hi)) return;
+            var unit = new Vector2((hi.x-lo.x)/w,(hi.y-lo.y)/h);
+            int[] cut = w >= 51 && h >= 45 ? Large : w >= 35 && h >= 26 ? Medium : Small;
+            mesh.Clear();
+            for (int y=0; y<h; )
+            {
+                int outer = Inset(y,w,h,cut);
+                int inner = Inner(y,w,h,cut,outer);
+                byte tone = Tone(y,h);
+                int next = y+1;
+                while (next<h && Tone(next,h)==tone && Inset(next,w,h,cut)==outer && Inner(next,w,h,cut,outer)==inner) next++;
+                if (inner*2>=w)
+                    Quad(mesh,lo,unit,outer,y,w-outer,next,rim);
+                else
+                {
+                    Quad(mesh,lo,unit,outer,y,inner,next,rim);
+                    Quad(mesh,lo,unit,w-inner,y,w-outer,next,rim);
+                    Color32 fill=tone==1?foot:tone==2?upperInk:body;
+                    if (tone==2 && accent && w>=50 && inner+18<w-inner)
+                    {
+                        int split = inner + Mathf.Clamp(w/7,8,21);
+                        Quad(mesh,lo,unit,inner,y,split,next,fill);
+                        Quad(mesh,lo,unit,split,y,split+3,next,body);
+                        Quad(mesh,lo,unit,split+3,y,w-inner,next,fill);
+                    }
+                    else Quad(mesh,lo,unit,inner,y,w-inner,next,fill);
+                }
+                y=next;
+            }
+        }
+
+        private static int Inset(int y,int width,int height,int[] cut)
+        {
+            int depth=Mathf.Min(y,height-y-1);
+            return depth<cut.Length ? Mathf.Min(cut[depth],(width-2)/2) : 0;
+        }
+
+        private static int Inner(int y,int width,int height,int[] cut,int outer)
+        {
+            if (y==0 || y==height-1) return (width+1)/2;
+            return Mathf.Max(outer+1, Mathf.Max(Inset(y-1,width,height,cut), Inset(y+1,width,height,cut)));
+        }
+
+        private static byte Tone(int y,int height) => (byte)(y==1?1:y==height-2?2:0);
+
+        private static void Quad(VertexHelper mesh,Vector2 lo,Vector2 unit,int x,int y,int endX,int endY,Color32 color)
+        {
+            int start=mesh.currentVertCount;
+            float l=lo.x+unit.x*x, b=lo.y+unit.y*y, r=lo.x+unit.x*endX, t=lo.y+unit.y*endY;
+            var uv=new Vector2(.5f,.5f);
+            mesh.AddVert(new Vector3(l,b),color,uv); mesh.AddVert(new Vector3(l,t),color,uv);
+            mesh.AddVert(new Vector3(r,t),color,uv); mesh.AddVert(new Vector3(r,b),color,uv);
+            mesh.AddTriangle(start,start+1,start+2); mesh.AddTriangle(start+2,start+3,start);
+        }
+    }
+
     /// <summary>探索地图的日期、行动点、地点、精力与任务便签。</summary>
     public sealed class PrototypeMapHudView : MonoBehaviour
     {
@@ -89,8 +407,12 @@ namespace StudentGrowth
         private bool classroomHeader;
         private Button campusScheduleButton;
         private UnityAction openCampusSchedule;
+        private Button worldMapButton;
+        private UnityAction openWorldMap;
         private Sprite portraitSprite;
         internal bool HoldingExerciseBooks { get; set; }
+        private GameSessionState summerSession;
+        private Button backpackButton;
         private string activeWarning;
         private float warningHideAt;
 
@@ -129,11 +451,11 @@ namespace StudentGrowth
             ApplyLabel(legacyActionLabel, LabelSize, WoodDark);
             ApplyLabel(campusActionText, LabelSize, WoodDark);
             ApplyLabel(taskKickerText, TaskKickerSize, WoodDark);
-            ApplyLabel(taskObjectiveText, TaskObjectiveSize, Ink);
+            ApplyLabel(taskObjectiveText, summerHeader ? DateSize : TaskObjectiveSize, summerHeader ? MapStudyInk.Dark : Ink);
             ApplyLabel(taskRemainingText, TaskRemainingSize, WoodDark);
             if (taskObjectiveText != null)
             {
-                taskObjectiveText.fontStyle = classroomHeader || guideLayout ? FontStyle.Normal : FontStyle.Bold;
+                taskObjectiveText.fontStyle = summerHeader || classroomHeader || guideLayout ? FontStyle.Normal : FontStyle.Bold;
                 if (classroomHeader) taskObjectiveText.fontSize = DateSize;
                 taskObjectiveText.verticalOverflow = VerticalWrapMode.Truncate;
             }
@@ -141,6 +463,7 @@ namespace StudentGrowth
             Sprite face = Resources.Load<Sprite>("StudentGrowth/Art/Portraits/XiaomanHudFace");
             portraitSprite = face != null ? face : Resources.Load<Sprite>("StudentGrowth/Art/Portraits/pink_player_idle_256");
             ApplyLabel(periodBadgeText, 24, Gold);
+            if (summerHeader) ApplySummerInk();
 
             // 头像只取上半身：用 RawImage 的 uvRect 裁头部，避免整只小人缩在 68×68 里。
             if (portraitImage != null && portraitSprite != null)
@@ -171,6 +494,11 @@ namespace StudentGrowth
             SetClassroomHeader((liveCampus || (gameObject.scene.name == "SchoolMapScene" && CampusWeekV2.IsActive(state)
                 && state.HasStoryFlag(CampusWeekV2.Prologue) && !CampusWeekV2.IsComplete(state)
                 && CampusWeekV2.Moment(state) == TimePeriod.Morning)) && !CampusWeekV2.IsExamDue(state), liveCampus);
+            if (SummerHomeOpening.IsActive(state))
+            {
+                summerSession = state;
+                ArrangeSummerHeader();
+            }
             RefreshIdentity(state, time);
             SetText(locationText, ShortLocation(locationName));
             SetText(moneyText, player == null ? "¥0" : "¥" + player.money);
@@ -182,8 +510,9 @@ namespace StudentGrowth
             {
                 RectTransform fill = energyFill.rectTransform;
                 float ratio = Mathf.Clamp01((float)energy / maxEnergy);
-                fill.sizeDelta = new Vector2(Mathf.Round(156f * ratio), 4f);
-                energyFill.color = ratio < 0.25f ? Gold : MapStudyInk.Mint;
+                fill.sizeDelta = new Vector2(Mathf.Round(((RectTransform)fill.parent).sizeDelta.x * ratio), summerHeader ? 8f : 4f);
+                energyFill.color = summerHeader ? (ratio < 0.25f ? SummerSchoolInk.Brick : SummerSchoolInk.Blue)
+                    : ratio < 0.25f ? Gold : MapStudyInk.Mint;
             }
 
             if (periodBadgeText != null)
@@ -192,7 +521,7 @@ namespace StudentGrowth
             }
 
             FaceState face = ResolveFace(player);
-            SetText(faceLabelText, FaceLabel(face));
+            SetText(faceLabelText, (summerHeader ? "心情·" : "") + FaceLabel(face));
 
             string warning = ResolveWarning(state, player);
             if (!string.Equals(warning, activeWarning))
@@ -212,16 +541,26 @@ namespace StudentGrowth
 
         private void RefreshIdentity(GameSessionState state, TimeActionState time)
         {
+            bool summer = SummerHomeOpening.IsActive(state);
             bool campus = CampusWeekV2.IsActive(state) && state.HasStoryFlag(CampusWeekV2.Prologue);
             string phase = !campus ? string.Empty
                 : classroomHeader && CampusWeekV2.Moment(state) == TimePeriod.Morning && !CampusWeekV2.IsExamDue(state)
                     ? "课前" : CampusWeekV2.PhaseName(state);
-            SetText(dateText, campus
+            if (summer) {
+                RefreshSummerClock(state);
+                string actualName=CampusWeekIdentity.NameOf(state);
+                if(studentName && studentName.text!=actualName)
+                {
+                    SummerHudPrint.SetFace(studentName,actualName);
+                    studentName.text=actualName;
+                }
+            }
+            else SetText(dateText, campus
                 ? CampusWeekV2.TermWeekday(state) + " · " + phase
                 : time == null ? "第 1 天 · 早晨"
                 : "第 " + time.currentDay + " 天 · " + TimeActionRules.GetPeriodDisplayName(time.currentPeriod));
 
-            if (legacyActionLabel != null) legacyActionLabel.gameObject.SetActive(!campus);
+            if (legacyActionLabel != null) legacyActionLabel.gameObject.SetActive(!campus && !summer);
             if (campusActionText != null)
             {
                 campusActionText.gameObject.SetActive(campus && !classroomHeader);
@@ -236,7 +575,7 @@ namespace StudentGrowth
             foreach (Image dot in dotFills)
             {
                 if (dot == null) continue;
-                dot.transform.parent.gameObject.SetActive(!campus);
+                dot.transform.parent.gameObject.SetActive(!campus && !summer);
             }
             if (!campus)
             {
@@ -305,10 +644,191 @@ namespace StudentGrowth
             openJournalText.fontSize = compact ? LabelSize : SmallSize;
         }
 
+        // Each exploration scene owns its own HUD. Reuse its controls and callbacks;
+        // the school timetable and school-day action dots have no place on this route.
+        private bool summerHeader;
+        private bool summerOverlayOpen;
+        private Text summerClock, studentName;
+        private Image skyEmblem;
+        private RectTransform summerNote;
+        private string summerDateLabel;
+        private bool noteWanted;
+        private static void Box(RectTransform r,float x,float y,float w,float h)
+        {
+            r.anchorMin=r.anchorMax=r.pivot=Vector2.up;
+            r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h);
+        }
+        private static void Letters(Text t,float x,float y,float w,float h,int size,Color color,TextAnchor alignment)
+        {
+            Box(t.rectTransform,x,y,w,h);
+            SummerHudPrint.Type(t,size,color,alignment);
+        }
+        private static void Quiet(RectTransform r, params string[] names)
+        {
+            foreach(var n in names)if(r.Find(n) is Transform el)el.gameObject.SetActive(false);
+        }
+        private void ArrangeSummerHeader()
+        {
+            if(summerHeader)return;
+            summerHeader=true;
+            var id=(RectTransform)dateText.transform.parent;
+            id.anchoredPosition=new Vector2(18,-18);id.sizeDelta=new Vector2(166,94);
+            SummerHudPrint.Press(id,"paper");Quiet(id,"Ribbon","Spine","PeriodBadge");
+            var red=SummerHudPrint.Plate(id,"CalendarRedCap",0,0,166,31,"red");
+            red.SetAsFirstSibling();
+            foreach(int x in new[]{10,147})
+            {
+                var clip=SummerHudPrint.Plate(id,"Binder"+x,x,-5,9,14,"key");
+                RectImage(clip,"Glint",3,2,3,6,new Color32(234,206,157,255));
+            }
+            skyEmblem=SummerHudPrint.Icon(id,"Daylight",21,37,23,23,"sun");
+            summerClock=CampusJournalUi.Label(id,"Clock",52,33,99,31,"",22,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            Letters(summerClock,49,31,105,34,24,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            RectImage(id,"Perforation",13,65,140,1,new Color32(213,182,137,255));
+            Letters(locationText,9,68,148,22,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            Letters(dateText,18,2,130,27,16,SummerHudPrint.Pale,TextAnchor.MiddleCenter);
+
+            // The sticky note is a witnessed fact, not the opener: the red journal
+            // below remains accessible even when there is no outstanding clue.
+            var root=(RectTransform)transform;
+            summerNote=Panel(root,"WitnessedNote",Vector2.one,Vector2.one,new Vector2(-21,-67),new Vector2(236,36));
+            SummerHudPrint.Press(summerNote,"note");summerNote.GetComponent<Image>().raycastTarget=false;
+            SummerHudPrint.Plate(summerNote,"Tape",100,-4,33,9,"tape");
+            SummerHudPrint.Icon(summerNote,"Glint",9,10,13,15,"star");
+            taskObjectiveText.rectTransform.SetParent(summerNote,false);
+            Letters(taskObjectiveText,28,5,201,27,16,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+            taskObjectiveText.fontStyle=FontStyle.Normal;
+            taskKickerText.gameObject.SetActive(false);taskRemainingText.gameObject.SetActive(false);
+            SetText(taskRemainingText,string.Empty);
+            summerNote.gameObject.SetActive(false);
+
+            ArrangeSummerStatus();ArrangeSummerControls(); ApplySummerInk();
+        }
+
+        private void RefreshSummerClock(GameSessionState state)
+        {
+            var label=SummerStory.TimeLabel(state);
+            if(summerDateLabel==label)return;
+            summerDateLabel=label;
+            int split=label.LastIndexOf(' ');
+            bool hasClock=split>=0 && split+6==label.Length && label[split+3]==':';
+            SetText(dateText,hasClock?label.Substring(0,split):label);
+            string clock=hasClock?label.Substring(split+1):"";
+            SetText(summerClock,clock);summerClock.gameObject.SetActive(hasClock);skyEmblem.gameObject.SetActive(hasClock);
+            if(hasClock)
+            {
+                int hour=(clock[0]-'0')*10+clock[1]-'0';
+                skyEmblem.sprite=SummerHudPrint.IconSprite(SummerStory.IsWet(state.summerStory)?"cloud":hour>=19||hour<6?"moon":"sun");
+            }
+        }
+        private void ApplySummerInk()
+        {
+            SummerHudPrint.Type(dateText,16,SummerHudPrint.Pale,TextAnchor.MiddleCenter);
+            SummerHudPrint.Type(locationText,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            SummerHudPrint.Type(moneyText,18,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+            SummerHudPrint.Type(energyValueText,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            SummerHudPrint.Type(faceLabelText,14,SummerHudPrint.Brick,TextAnchor.MiddleCenter);
+            SummerHudPrint.Type(taskObjectiveText,16,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+        }
+
+        private void ArrangeSummerStatus()
+        {
+            var place=(RectTransform)moneyText.transform.parent;
+            place.anchoredPosition=new Vector2(-18,-18);place.sizeDelta=new Vector2(261,40);
+            SummerHudPrint.Press(place,"paper"); Quiet(place,"Coin","CoinRim","CoinInner");
+            SummerHudPrint.Icon(place,"CoinPurse",11,7,25,25,"purse");
+            Letters(moneyText,41,5,56,30,18,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+            RectImage(place,"Divider",99,7,1,26,new Color32(181,147,115,255));
+            energyValueText.rectTransform.SetParent(place,false);
+            Letters(energyValueText,108,1,142,22,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            var track=(RectTransform)energyFill.transform.parent;track.SetParent(place,false);
+            Box(track,111,25,137,8);track.GetComponent<Image>().color=new Color32(168,151,131,255);
+            // Keep one continuous live fill. Thin divisions above it aid reading,
+            // but each individual divider never adds stamina or quantises the value.
+            Quiet(track,"Tick1","Tick2","Tick3");
+            for (int i=1;i<5;i++)
+                RectImage(track,"GaugeDivision"+i,Mathf.Round(137f*i/5f)-1,0,2,8,new Color32(255,242,209,255));
+            var trackRim=SummerHudPrint.Plate(place,"GaugeRim",109,23,141,12,"key");trackRim.SetSiblingIndex(track.GetSiblingIndex());
+
+            var badge=(RectTransform)energyCorner.transform;
+            badge.anchoredPosition=new Vector2(18,18);badge.sizeDelta=new Vector2(187,91);
+            SummerHudPrint.Press(badge,"paper");
+            var bar=SummerHudPrint.Plate(badge,"CardHeader",0,0,187,24,"blue");
+            var cardTitle=CampusJournalUi.Label(bar,"StudentIdTitle",9,0,115,24,"学生证",15,SummerHudPrint.Pale,TextAnchor.MiddleLeft);
+            Letters(cardTitle,9,0,115,24,15,SummerHudPrint.Pale,TextAnchor.MiddleLeft);
+            // Printed register lines are visual texture, not fake personal identifiers.
+            RectImage(bar,"Register1",144,10,29,1,new Color32(186,204,211,255));
+            RectImage(bar,"Register2",151,14,22,1,new Color32(146,168,191,255));
+            var photo=(RectTransform)portraitImage.transform.parent; Box(photo,8,29,52,54);
+            SummerHudPrint.Press(photo,"photo").enabled=true;
+            portraitImage.rectTransform.offsetMin=new Vector2(2,2);portraitImage.rectTransform.offsetMax=new Vector2(-2,-2);
+            studentName=CampusJournalUi.Label(badge,"StudentName",69,28,109,25,CampusWeekIdentity.NameOf(summerSession),18,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+            Letters(studentName,69,28,109,25,18,SummerHudPrint.Ink,TextAnchor.MiddleLeft);
+            RectImage(badge,"NameRule",70,55,106,1,new Color32(195,166,134,255));
+            SummerHudPrint.Plate(badge,"MoodStamp",68,60,83,23,"seal");
+            faceLabelText.transform.SetAsLastSibling();
+            Letters(faceLabelText,70,59,79,25,14,SummerHudPrint.Brick,TextAnchor.MiddleCenter);
+            warningRoot.anchoredPosition=new Vector2(18,115);
+        }
+
+        private void ArrangeSummerControls()
+        {
+            var root=(RectTransform)transform;
+            var bag=Panel(root,"BackpackButton",Vector2.right,Vector2.right,Vector2.zero,Vector2.zero);
+            backpackButton=CampusJournalUi.Button(bag);
+            backpackButton.navigation=new Navigation{mode=Navigation.Mode.None};
+            backpackButton.onClick.AddListener(OpenSummerBag);
+            var bagText=CampusJournalUi.Label(bag,"Label",0,0,1,1,"书包",16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+            Shell(backpackButton,bagText,2,"Satchel","bag","书包");
+            Shell(worldMapButton,worldMapButton.transform.Find("WorldMapLabel").GetComponent<Text>(),1,"FoldedMap","map","地图");
+            Shell(taskButton,openJournalText,0,"Diary","book","手账");
+        }
+        private static void Shell(Button btn,Text caption,int index,string child,string glyph,string label)
+        {
+            var r=(RectTransform)btn.transform;r.anchorMin=r.anchorMax=r.pivot=Vector2.right;
+            r.anchoredPosition=new Vector2(-18-index*75,18);r.sizeDelta=new Vector2(67,65);
+            SummerHudPrint.BindButton(btn); SummerHudPrint.Icon(r,child,15,3,37,37,glyph);
+            RectImage(r,"PrintRule",12,41,43,1,new Color32(214,191,153,255));
+            caption.text=label; Letters(caption,3,42,61,21,16,SummerHudPrint.Ink,TextAnchor.MiddleCenter);
+        }
+
+        private void OpenSummerBag()
+        {
+            if (summerSession == null || GameplayInputGate.IsBlocked || SceneTransitionManager.HasActiveTransition
+                || SummerWorldMap.IsOpen || AudioSettingsController.DisplayTransitionBlocked) return;
+            var panel = InventoryPanelView.Ensure();
+            if (!panel.CanOpen || panel.IsOpen) return;
+            panel.OpenTab(summerSession, false, backpackButton);
+            if (panel.IsOpen) Sfx.Ui.Open();
+        }
+
+        internal void ConfigureWorldMap(UnityAction open)
+        {
+            if (!worldMapButton || openWorldMap == open) return;
+            if (openWorldMap != null) worldMapButton.onClick.RemoveListener(openWorldMap);
+            openWorldMap = open;
+            if (openWorldMap != null) worldMapButton.onClick.AddListener(openWorldMap);
+            worldMapButton.gameObject.SetActive(openWorldMap != null);
+        }
+
+        private void RefreshSummerTab(string clue)
+        {
+            noteWanted=!string.IsNullOrEmpty(clue);
+            SetText(taskObjectiveText,clue);
+            if(summerNote && summerNote.gameObject.activeSelf!=(noteWanted&&!summerOverlayOpen))
+                summerNote.gameObject.SetActive(noteWanted&&!summerOverlayOpen);
+        }
+
         private void RefreshTaskCard(GameSessionState state)
         {
             if (taskObjectiveText == null || taskRemainingText == null)
             {
+                return;
+            }
+
+            if (SummerHomeOpening.IsActive(state))
+            {
+                RefreshSummerTab(SummerStory.Glance(state));
                 return;
             }
 
@@ -368,14 +888,43 @@ namespace StudentGrowth
             }
         }
 
-        // Both overlays cut across the lower-left portrait. Watch only these owners,
-        // not the shared input gate (which is also held by transitions and other menus).
+        // The summer event paper, journal, map and other modal sheets own all
+        // four corners. Do not let input's one-frame dismissal guard hide the HUD.
         private void LateUpdate()
         {
             var conversation = MapEventChoiceView.Instance;
-            bool covered = (conversation && conversation.IsOpen) || (Journal && Journal.IsOpen);
+            bool covered = (conversation && conversation.IsOpen) || (Journal && Journal.IsOpen)
+                || (summerHeader && (SummerWorldMap.IsOpen || GameplayInputGate.IsHeldByOthers(null)));
             if (energyCorner && energyCorner.activeSelf == covered)
                 energyCorner.SetActive(!covered);
+            if (!summerHeader) return;
+            if (taskButton && taskButton.gameObject.activeSelf == covered)
+                taskButton.gameObject.SetActive(!covered);
+            if (backpackButton)
+            {
+                bool visible = !covered && !SceneTransitionManager.HasActiveTransition;
+                if (backpackButton.gameObject.activeSelf != visible) backpackButton.gameObject.SetActive(visible);
+                backpackButton.interactable = !GameplayInputGate.IsBlocked;
+            }
+            if (worldMapButton)
+            {
+                bool visible = openWorldMap != null && !covered;
+                if (worldMapButton.gameObject.activeSelf != visible) worldMapButton.gameObject.SetActive(visible);
+                worldMapButton.interactable = !GameplayInputGate.IsBlocked && !SceneTransitionManager.HasActiveTransition;
+            }
+            if (warningRoot)
+            {
+                bool show = !covered && !string.IsNullOrEmpty(activeWarning) && Time.unscaledTime <= warningHideAt;
+                if (warningRoot.gameObject.activeSelf != show) warningRoot.gameObject.SetActive(show);
+            }
+            if(summerNote && summerNote.gameObject.activeSelf != (noteWanted&&!covered))
+                summerNote.gameObject.SetActive(noteWanted&&!covered);
+            if (covered != summerOverlayOpen)
+            {
+                summerOverlayOpen = covered;
+                dateText.transform.parent.gameObject.SetActive(!covered);
+                moneyText.transform.parent.gameObject.SetActive(!covered);
+            }
         }
 
         private void Build(RectTransform root)
@@ -418,6 +967,15 @@ namespace StudentGrowth
             RectImage(place, "CoinRim", 11f, 13f, 14f, 10f, Gold);
             RectImage(place, "CoinInner", 16f, 16f, 4f, 4f, MapStudyInk.Dark);
             moneyText = Label(place, "MoneyText", new Vector2(30f, 4f), new Vector2(70f, 28f), "¥0", TextAnchor.MiddleRight);
+
+            RectTransform worldMap = Panel(root, "WorldMapButton", Vector2.one, Vector2.one,
+                new Vector2(-Margin - 120f, -12f), new Vector2(76f, 36f));
+            worldMapButton = CampusJournalUi.Button(worldMap);
+            worldMapButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            MapStudyInk.Style(worldMapButton, true);
+            CampusJournalUi.Label(worldMap, "WorldMapLabel", 0f, 0f, 76f, 36f,
+                "地图", DateSize, MapStudyInk.Paper, TextAnchor.MiddleCenter);
+            worldMap.gameObject.SetActive(false);
 
             RectTransform task = Panel(root, "TaskCard", new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-Margin, -(Margin + 42f + 8f)), new Vector2(256f, 84f));

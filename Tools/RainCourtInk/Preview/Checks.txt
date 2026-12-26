@@ -1,0 +1,28 @@
+Ink 1.2.1: 9 cue traces, 32 JSON loads, 8 unique lines, longest 19 / 22. PASS
+
+不敲窗，等他们自己开始 : Start Retry Window
+  「放学后，我们约在……操场？」 → 「等等，操场不是还积着水吗？」 → 「从头来。窗外的同学，下午好！」
+
+只看公告，不代玩家传话 : Read Window
+  「广播剧社试演：操场改至西廊。」 → 「从头来。窗外的同学，下午好！」
+
+只敲两拍，不知道换场 : Start Tap Tap
+  「放学后，我们约在……操场？」 → 「咚，咚。对，就踩着这两拍！」 → 「咚，咚。对，就踩着这两拍！」
+
+先听再看，回来提醒 : Start Read Move West Agreement
+  「放学后，我们约在……操场？」 → 「广播剧社试演：操场改至西廊。」 → 「改西廊了？快，把话筒带上！」 → 「嘘，给你留了最前面的位置。」 → 「放学后，我们约在西廊。你果然来了。」
+
+先看到公告，可直接提醒 : Read Move West
+  「广播剧社试演：操场改至西廊。」 → 「改西廊了？快，把话筒带上！」 → 「嘘，给你留了最前面的位置。」
+
+先帮忙打拍子，仍能折返 : Tap Read Move Agreement
+  「咚，咚。对，就踩着这两拍！」 → 「广播剧社试演：操场改至西廊。」 → 「改西廊了？快，把话筒带上！」 → 「放学后，我们约在西廊。你果然来了。」
+
+排练已自行开始，仍可交谈 : Window Tap Read Move West Agreement
+  「从头来。窗外的同学，下午好！」 → 「咚，咚。对，就踩着这两拍！」 → 「广播剧社试演：操场改至西廊。」 → 「改西廊了？快，把话筒带上！」 → 「嘘，给你留了最前面的位置。」 → 「放学后，我们约在西廊。你果然来了。」
+
+空窗不会再说原台词 : （静默）
+
+未换场，西廊不可提前应答 : （静默）
+Yarn Spinner 3.2.8: 8 compiled nodes match all 8 C# constants by stable line ID and text. PASS
+RainState: 79 checks on 7 paths using actual map C# and Unity math; no renderer or scene loaded. PASS

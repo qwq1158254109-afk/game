@@ -1,0 +1,123 @@
+青春卡牌 · LPC 四向试走 / Pixel art credits
+
+用途：只在 Unity Editor 手动打开试走对照，无正式场景、Resources 或 Build Settings 接入。
+入口：Tools > Student Growth > Dev > LPC 四向试走。按住方向键或 WASD 试走，松开站定；空格播放/暂停；点帧格检查。
+
+四行自上而下：向上、向左、向下、向右。每行第 0 格是本试样采用的站姿，不是完整待机动画；1–8 格为原生 walk 循环。
+画布：576×256，每格 64×64；24 PPU，脚线 y=62（自 0 计），Unity pivot (32,1) px。按雨后庭院试场标尺，不是旧版角色标尺。
+改动：官方 teen 部件按 zPos 分层，采用上游换色表，原眼睛改用 brown；上衣 ice / yellow。无缩放、补画或左右镜像。
+每格只垂直整体移动 -1 至 +2 像素，保留两只脚和源图全部非透明像素。素材是公开部件的组合与改色，并非手绘原创角色。
+
+Universal LPC Spritesheet Character Generator • LiberatedPixelCup
+https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/README.md
+https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/CREDITS.csv
+Generator project source and its license are separate from each individual art asset. No generator code is bundled.
+License chosen for these components: OGA-BY 3.0 where offered; CC0 1.0 for the bun. No rights in the rest of the game are implied.
+If sharing the artwork or a modification, keep the artist credits, work/source links, license link, notices and description of changes. Do not imply endorsement.
+若将试样带入发行版本，须将这些署名、来源、许可和改动说明随作品提供；不代表其他游戏资产已获许可。
+https://static.opengameart.org/OGA-BY-3.0.txt
+https://creativecommons.org/publicdomain/zero/1.0/
+License text files: OGA-BY-3.0.txt / CC0-1.0.txt
+
+[10] Body Color / body/bodies/teen/walk.png
+Authors: bluecarrot16,Evert,TheraHedwig,Benjamin K. Smith (BenCreating),MuffinElZangano,Durrani,Pierre Vigier (pvigier),Eliza Wyatt (ElizaWy),Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+Color: light
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/body/bodies/teen/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/body/body.json
+Source: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+Source: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Source: https://opengameart.org/content/lpc-ladies
+Source: https://opengameart.org/content/lpc-teen-unisex-base-clothes
+Source: https://opengameart.org/content/lpc-jump-expanded
+Source: https://opengameart.org/content/lpc-revised-character-basics
+Source: https://opengameart.org/content/lpc-be-seated
+Source: https://gitlab.com/vagabondgame/lpc-characters
+Source: https://opengameart.org/content/lpc-male-jumping-animation-by-durrani
+
+[14] High Socks / feet/socks/high/thin/walk.png
+Authors: ElizaWy,JaidynReiman
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0
+Color: white
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/feet/socks/high/thin/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/feet/socks/feet_socks_high.json
+Upstream notes: original by ElizaWy, remaining frames by JaidynReiman
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+Source: https://opengameart.org/content/lpc-expanded-socks-shoes
+
+[15] Revised Shoes / feet/shoes/revised/thin/walk.png
+Authors: ElizaWy,JaidynReiman
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0
+Color: charcoal
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/feet/shoes/revised/thin/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/feet/shoes/feet_shoes_revised.json
+Upstream notes: original by ElizaWy, remaining frames by JaidynReiman
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+Source: https://opengameart.org/content/lpc-expanded-socks-shoes
+
+[20] Pants / legs/pants/thin/walk.png
+Authors: bluecarrot16,JaidynReiman,ElizaWy,Joe White,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0
+Color: denim
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/legs/pants/thin/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/legs/pants/legs_pants.json
+Upstream notes: original male pants by wulax, edited for female by Joe White, recolors and edits to v3 base by bluecarrot16, teen legs by ElizaWy derived from base, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised
+Source: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+Source: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Source: http://opengameart.org/content/lpc-clothing-updates
+Source: https://opengameart.org/content/lpc-expanded-pants
+
+[35] Longsleeve Polo / torso/clothes/longsleeve/longsleeve2_polo/teen/walk.png
+Authors: ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0
+Color: ice / yellow
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/torso/clothes/longsleeve/longsleeve2_polo/teen/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/torso/shirts/longsleeve/torso_clothes_longsleeve2_polo.json
+Upstream notes: original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman
+Source: http://opengameart.org/content/lpc-revised-character-basics
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+Source: https://opengameart.org/content/lpc-expanded-simple-shirts
+
+[90] Bowtie 2 / neck/tie/bowtie2/adult/walk.png
+Authors: ElizaWy
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0
+Color: coral
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/neck/tie/bowtie2/adult/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/headwear/neck/neck_bowtie2.json
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing/Feminine%2C%20Thin/Accessories
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing/Masculine%2C%20Thin/Accessories/Neckwear%2001%20-%20Bowtie
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+[100] Human Female / head/heads/human/female/walk.png
+Authors: bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike)
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+Color: light + brown eyes
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/head/heads/human/female/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/head/heads/human/heads_human_female.json
+Upstream notes: original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16
+Source: https://opengameart.org/content/
+Source: https://opengameart.org/content/lpc-character-bases
+
+[106] Thin Eyebrows / eyes/eyebrows/thin/adult/walk.png
+Authors: ElizaWy
+Selected: OGA-BY 3.0 | Offered: OGA-BY 3.0
+Color: charcoal
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/eyes/eyebrows/thin/adult/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/head/eyebrows/eyebrows_thin.json
+Source: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+[120] Bangs bun / hair/bangs_bun/adult/walk.png
+Authors: ElizaWy,bluecarrot16
+Selected: CC0 | Offered: CC0
+Color: charcoal
+Component: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/spritesheets/hair/bangs_bun/adult/walk.png
+Definition: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/5062450da9533a28e24c80fb5da959af3c225b82/sheet_definitions/hair/braids/hair_bangs_bun.json
+Upstream notes: Original by bluecarrot16, animated by ElizaWy.
+Source: https://opengameart.org/content/lpc-hair
+Source: https://github.com/ElizaWy/LPC/blob/main/Characters/Hair
+Source: https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+

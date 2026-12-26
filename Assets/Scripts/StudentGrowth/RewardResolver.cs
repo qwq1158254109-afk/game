@@ -55,7 +55,7 @@ namespace StudentGrowth
                     sessionState.itemInventory.AddItem(reward.item);
                     if (notifyItemToast)
                     {
-                        GameToastView.ShowItem(reward.item);
+                        GameToastView.ShowItem(reward.item, sessionState);
                     }
                     break;
                 case RewardType.RemoveItem:

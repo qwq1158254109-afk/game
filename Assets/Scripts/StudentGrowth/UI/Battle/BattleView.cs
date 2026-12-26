@@ -47,7 +47,9 @@ namespace StudentGrowth
             bool monday=state.Definition.Id==CampusWeekMondayLesson.Id;
             bool review=state.Definition.Id==CampusWeekPractice.Id;
             bool split=state.Definition.IsSplitPractice;
+            bool relay=state.Definition.Id==GrowthRelayBattle.Id;
             bool campusStudy=monday||review||campusQuiz;
+            bool hasNav=campusStudy||relay;
             content=Rect("BattleContent",transform,new Vector2(0,0),new Vector2(1920,1080));
             var backdrop=content.gameObject.AddComponent<Image>();backdrop.color=PrototypeUiKit.Deep;
             var header=Panel("Header",content,new Vector2(0,438),new Vector2(1770,140),"hud_notice_plate");
@@ -55,7 +57,7 @@ namespace StudentGrowth
             heading.alignment=TextAnchor.MiddleLeft;
             Label("Turns",header,"回合 "+state.Turn+" / "+state.Definition.MaxTurns,
                 new Vector2(-544,-38),new Vector2(344,32),22,PrototypeUiKit.PaperHi).alignment=TextAnchor.MiddleLeft;
-            string scoreName=campusQuiz?"得分":"完成度";
+            string scoreName=relay?"交棒把握":campusQuiz?"得分":"完成度";
             string score=scoreName+" "+state.Progress+" / "+state.Definition.Target;
             if (split) score=$"已完成 {state.SolvedQuestions} / {CampusWeekPractice.QuestionCount} 题";
             if (campusQuiz)
@@ -70,7 +72,7 @@ namespace StudentGrowth
             {
                 BuildResult(campusQuiz,engine.Result);
                 var back=content.Find("BattleResult/Return")?.GetComponent<Button>();
-                if(campusStudy && back!=null)
+                if(hasNav && back!=null)
                     navigation=new CampusStudyNavigation(content,back,new List<BattleCardView>(),new List<Button>(),null);
                 return;
             }
@@ -88,7 +90,7 @@ namespace StudentGrowth
                 :"长期精力 "+state.LegacyStats[PlayerStatKey.Energy]+" / "+state.LegacyStats[PlayerStatKey.MaxEnergy];
             Label("PlayerStats",player,endurance+" "+state.Hp+" / "+state.MaxHp,
                 new Vector2(94,72),new Vector2(345,58),34,PrototypeUiKit.Deep).alignment=TextAnchor.MiddleLeft;
-            Label("PlayerGuard",player,"格挡 "+state.Block+"    ·    "+secondary,
+            Label("PlayerGuard",player,relay?"赛场手牌 · 不扣生活精力":"格挡 "+state.Block+"    ·    "+secondary,
                 new Vector2(94,12),new Vector2(345,45),23,PrototypeUiKit.WoodDark).alignment=TextAnchor.MiddleLeft;
 
             target=Panel("BattleTarget",content,new Vector2(459,154),new Vector2(820,308),"hud_tooltip_panel");
@@ -103,6 +105,12 @@ namespace StudentGrowth
                 lastBeads=beads;
             }
             else if(split) CampusStudyDesk.Questions(target,state);
+            else if(relay)
+            {
+                Label("IntentTitle",target,"北直道 · 交棒线",new Vector2(0,102),new Vector2(730,44),26,PrototypeUiKit.WoodDark)
+                    .alignment=TextAnchor.MiddleLeft;
+                BuildRelayCue(target,state,false);
+            }
             else
             {
                 Label("IntentTitle",target,studyMatch?"这一回合":"本回合读题",new Vector2(0,102),new Vector2(730,44),26,PrototypeUiKit.WoodDark)
@@ -122,9 +130,10 @@ namespace StudentGrowth
             if(campusStudy && message==null)
                 instruction=monday?"读题再算，可以这回合写完；先稳住呼吸，下回合还能数。"
                     :"点击或拖动出牌。键盘左右选牌，上下切换操作，回车确认。";
-            Label("Message",content,instruction,new Vector2(0,campusStudy?-39:-61),new Vector2(1690,54),23,PrototypeUiKit.Paper)
+            if(relay && message==null)instruction="先看队友的手有没有伸过线。点击卡牌，或用方向键和回车；出牌不走钟。";
+            Label("Message",content,instruction,new Vector2(0,hasNav?-39:-61),new Vector2(1690,54),23,PrototypeUiKit.Paper)
                 .alignment=TextAnchor.MiddleLeft;
-            var preview=campusStudy?Label("StudyPreview",content,"",new Vector2(0,-87),new Vector2(1690,42),22,PrototypeUiKit.Gold):null;
+            var preview=hasNav?Label("StudyPreview",content,"",new Vector2(0,-87),new Vector2(1690,42),22,PrototypeUiKit.Gold):null;
             if(preview!=null) preview.alignment=TextAnchor.MiddleLeft;
             string endEffect=finalTurn
                 ? (campusQuiz?"按当前分数交卷":"按当前进度结算")
@@ -133,10 +142,11 @@ namespace StudentGrowth
                 endEffect=predicted.Hp<=0?$"专注将减 {loss}，珠子滚开，练习结束":"珠子稳住了，下回合接着数";
             if(review) endEffect=split?CampusStudyPaper.PageConsequence(state)
                 :finalTurn?"按当前进度交卷":"进度保留，换一手牌";
+            if(relay)endEffect="没有接稳便结束，本场由替补接手。";
             int row=state.CanClip?-147:-177;
             Label("TurnConsequence",content,endEffect,new Vector2(143,row),new Vector2(748,60),23,
                 predicted.Hp<=0&&!finalTurn?PrototypeUiKit.Gold:PrototypeUiKit.PaperHi).alignment=TextAnchor.MiddleRight;
-            string action=finalTurn?(studyMatch?"交卷":"结算"):split?"翻到第二题":"结束回合";
+            string action=relay?"让替补接手":finalTurn?(studyMatch?"交卷":"结算"):split?"翻到第二题":"结束回合";
             var end=Button("EndTurn",action,content,new Vector2(715,row),new Vector2(300,state.CanClip?64:75),
                 ()=>Handle(controller.EndEngineTurn(Request(state)),origin:state),26);
             Label("Piles",content,"抽牌 "+state.InPile(BattlePile.Draw).Count+"   ·   弃牌 "+state.InPile(BattlePile.Discard).Count
@@ -151,14 +161,14 @@ namespace StudentGrowth
             var tooltip=tooltipRoot.gameObject.AddComponent<BattleTooltipView>();tooltip.Initialize(tooltipRoot,tooltipTitle,tooltipBody,canvas,config);
             BuildStatuses(player,state,tooltip);
             // On the campus table, put previews in the reserved reading line instead of covering buttons.
-            var layout=hand.gameObject.AddComponent<HandLayoutController>();layout.Initialize(hand,drag,canvas,config,campusStudy?null:tooltip);
+            var layout=hand.gameObject.AddComponent<HandLayoutController>();layout.Initialize(hand,drag,canvas,config,hasNav?null:tooltip);
             layout.UseStudyTableLayout();
             layout.TryPlayDraggedCard=Play;
             var cards=new List<BattleCardView>();
             foreach(var card in state.InPile(BattlePile.Hand))
                 cards.Add(CreateCard(hand,layout,artwork.TryGetValue(card.DefinitionId,out var art)?art:null,engine.GetCardPreview(card.InstanceId)));
             layout.RefreshLayout(true);
-            if(!campusStudy) return;
+            if(!hasNav) return;
             var clips=new List<Button>();
             if(state.CanClip)
             {
@@ -189,11 +199,13 @@ namespace StudentGrowth
             bool monday = applied && final?.Definition.Id == CampusWeekMondayLesson.Id;
             bool review = applied && final?.Definition.Id == CampusWeekPractice.Id;
             var panel = Panel("BattleResult", content, new Vector2(0,-37), new Vector2(1440,monday?652:530), "hud_tooltip_panel");
+            bool relay=final?.Definition.Id==GrowthRelayBattle.Id;
             bool fridayReceipt = applied && campusQuiz && engineResult != null && result.Plan != null;
             string title = applied
                 ? StageProgression.ChallengeName(result.Challenge) + " · "
                     + (fridayReceipt ? CampusWeekV2.GradeLabel(result.FinalProgress) : ResultLabel(result))
                 : "战斗恢复";
+            if(applied && relay) title=result.Success?"正式接棒 · 棒在手里":"正式接棒 · 替补接手";
             if(review && final.Definition.IsSplitPractice)
                 title = final.Definition.Name + $" · 完成 {final.SolvedQuestions} / {CampusWeekPractice.QuestionCount} 题";
             Label("ResultTitle", panel, title, new Vector2(0,monday?261:186), new Vector2(1250,60), 39, PrototypeUiKit.Ink)
@@ -201,6 +213,7 @@ namespace StudentGrowth
 
             ChallengeData followUp = applied ? flow.FollowUpChallenge : null;
             string detail = fridayReceipt ? BattlePresentationText.CampusWeekQuizReceipt(engineResult,result.Plan)
+                : applied && relay ? string.Join("\n",result.Plan.Rewards)+"\n结算本场 5 分钟。"
                 : applied ? BuildReceipt(result,followUp) : flow.Failure ?? "正在结算……";
             if(monday)
             {
@@ -218,7 +231,9 @@ namespace StudentGrowth
                 if(shelf.Length>0) detail+="\n"+shelf;
                 if(flow.Phase==BattleFlowPhase.RecoveryRequired) detail+="\n"+flow.Failure;
             }
-            var receipt=Label("ResultDetail",panel,detail,new Vector2(0,monday?114:20),new Vector2(1250,monday?186:236),25,PrototypeUiKit.Deep);
+            if (applied && relay) BuildRelayCue(panel,final,true);
+            var receipt=Label("ResultDetail",panel,detail,new Vector2(applied&&relay?-190:0,monday?114:20),
+                new Vector2(applied&&relay?870:1250,monday?186:236),25,PrototypeUiKit.Deep);
             if(monday) receipt.supportRichText=true;
             receipt.alignment=TextAnchor.UpperLeft;
             receipt.horizontalOverflow=HorizontalWrapMode.Wrap;
@@ -232,7 +247,7 @@ namespace StudentGrowth
                 }
                 else
                 {
-                    string label = fridayReceipt ? "回教室 · 放学" :
+                    string label = relay ? "回操场" : fridayReceipt ? "回教室 · 放学" :
                         followUp == null ? "返回地图" : "参加" + StageProgression.ChallengeName(followUp);
                     if (flow.Phase == BattleFlowPhase.RecoveryRequired)
                     {
@@ -387,7 +402,8 @@ namespace StudentGrowth
             else if(!TrySplitPracticeArt(rect,binding) && sprite!=null){var image=Rect("Artwork",rect,new Vector2(12,49),new Vector2(110,69)).gameObject.AddComponent<Image>();image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;}
             var name=Label("Name",rect,binding.Card.Definition.Name,new Vector2(0,-7),new Vector2(184,41),24,PrototypeUiKit.Deep);
             name.alignment=TextAnchor.MiddleLeft;
-            var effect=Label("Effects",rect,binding.Summary,new Vector2(0,-67),new Vector2(184,64),19,PrototypeUiKit.Deep);
+            string shown=binding.State.Definition.Id==GrowthRelayBattle.Id?GrowthRelayBattle.CardText(binding):binding.Summary;
+            var effect=Label("Effects",rect,shown,new Vector2(0,-67),new Vector2(184,64),19,PrototypeUiKit.Deep);
             effect.alignment=TextAnchor.UpperLeft;
             effect.horizontalOverflow=HorizontalWrapMode.Wrap;
             var cost=Label("Cost",rect,"费用 "+binding.Cost,new Vector2(-45,97),new Vector2(96,31),20,PrototypeUiKit.WoodDark);
@@ -407,7 +423,7 @@ namespace StudentGrowth
             if (carried) CampusWeekClipPreview.Attach(rect,binding);
             if(!binding.Playable)Label("CardUnavailable",rect,clipped?"先解除夹牌":"不可出牌",new Vector2(0,-111),new Vector2(184,20),16,PrototypeUiKit.Red)
                 .alignment=TextAnchor.MiddleLeft;
-            var view=rect.gameObject.AddComponent<BattleCardView>();view.Initialize(art,button,background,cost,binding.Summary,binding.Playable,config);view.BindInstance(binding);
+            var view=rect.gameObject.AddComponent<BattleCardView>();view.Initialize(art,button,background,cost,shown,binding.Playable,config);view.BindInstance(binding);
             cost.fontSize=20;
             if(carried) rect.GetComponent<CanvasGroup>().alpha=1f;
             button.onClick.AddListener(()=>Play(view,null));layout.RegisterCard(view);
@@ -424,7 +440,7 @@ namespace StudentGrowth
         private void Handle(BattleActionReceipt receipt,int priorEventCount=-1,BattleSnapshot origin=null)
         {
             var response=receipt.Accepted && priorEventCount>=0
-                ? receipt.State.Events.Skip(priorEventCount).FirstOrDefault(e=>e.Kind==ClassroomQuizTactics.EventKind) : null;
+                ? receipt.State.Events.Skip(priorEventCount).FirstOrDefault(e=>e.Kind==ClassroomQuizTactics.EventKind||e.Kind==GrowthRelayBattle.Tactic) : null;
             var s=receipt.State;
             if(!receipt.Accepted) message=receipt.Failure==BattleFailure.WrongPhase && s?.CanClip==true
                 ?"这张已夹好，想出牌请先解除夹牌。":BattlePresentationText.Failure(receipt.Failure);
@@ -468,6 +484,25 @@ namespace StudentGrowth
                 row.gameObject.AddComponent<BattleTooltipTarget>().Initialize(tooltip,BattlePresentationText.StatusName(status.Kind),BattlePresentationText.StatusDetail(status,state.Turn));
             }
         }
+        void BuildRelayCue(RectTransform panel, BattleSnapshot state, bool settled)
+        {
+            var zone = PrototypeUiKit.Place(panel,"RelayCue",settled?930:50,settled?140:88,settled?420:720,144);
+            var diagram = PrototypeUiKit.Place(zone,"BatonDiagram",settled?40:0,0,316,96);
+            var pose = GrowthRelayReadability.Read(state,settled);
+            GrowthRelayReadability.ShowSprite(diagram,pose);
+            var label = Label("RelayCueState",zone,GrowthRelayReadability.Head(pose),
+                settled?new Vector2(-10,-42):new Vector2(194,34),
+                new Vector2(settled?368:330,38),settled?24:28,PrototypeUiKit.Ink);
+            label.alignment = settled?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
+            if (!settled)
+            {
+                var detail = Label("RelayCueDetail",zone,GrowthRelayReadability.Detail(state,pose),
+                    new Vector2(194,-16),new Vector2(330,60),23,PrototypeUiKit.Deep);
+                detail.alignment = TextAnchor.UpperLeft;
+                detail.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
+        }
+
         private static BattleRequest Request(BattleSnapshot state,string card=null,string target=null)
             =>new BattleRequest(state.RuntimeSessionId,state.BattleId,state.Revision,Guid.NewGuid().ToString("N"),card,target);
         private static RectTransform Rect(string name,Transform parent,Vector2 position,Vector2 size)

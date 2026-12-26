@@ -11,7 +11,8 @@ namespace StudentGrowth
         public BattlePreparation StartEngineSandbox(ChallengeData challenge,IEnumerable<CardData> deck,PlayerState baseline,
             uint seed,IEnumerable<BattleEffect> opening=null)
         {
-            var prepared=BattleCompiler.Prepare(challenge,deck,opening,sessionState.itemInventory.ownedItems);
+            var prepared=BattleCompiler.Prepare(challenge,deck,opening,
+                GrowthRelayBattle.Match(challenge)?null:sessionState.itemInventory.ownedItems);
             if(!prepared.Success)return prepared;
             string session=GameApplicationRuntime.CurrentRuntimeSessionId;
             if(string.IsNullOrEmpty(session)){prepared.Errors.Add("RuntimeSessionId: no active existing game session");return prepared;}

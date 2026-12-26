@@ -1,0 +1,74 @@
+{
+ "version": "2.0 / 2026-11-09",
+ "generated_by": "Tools/palette_scan.py analyze（原始聚类见 palette_raw.md）+ 人工语义归并",
+ "note": "主色 16 + 扩展色 6 = 22 封顶。扩展色只允许用于高光与描边，一色一用途，见《ArtStyleGuide-13-风格锁定与色板》§13.3。",
+ "source_files": 476,
+ "measurement": {
+  "raw_color_entries": 1332252,
+  "clusters": 16,
+  "method": "逐文件等权的精确颜色直方图 → CIE Lab 加权 k-means(k=16)",
+  "category_file_counts": {"UI": 22, "卡面": 54, "图标": 34, "地图壳": 22, "家具道具": 257, "立绘": 22, "角色帧": 65}
+ },
+ "main": [
+  {"rank": 1, "hex": "#0E0B0A", "rgb": [14, 11, 10], "group": "地图/场景", "role": "场景最深处阴影",
+   "usage": "地板/墙脚 AO、门洞内侧；单张房间底图占比 ≤ 8%", "measured_from": "实测簇 #08090C（19.1%，权重第一）→ 向暖色收 4 阶，去掉纯黑味"},
+  {"rank": 2, "hex": "#4E342E", "rgb": [78, 52, 46], "group": "地图/场景", "role": "暗部木色",
+   "usage": "家具背光面、墙裙、门框暗部", "measured_from": "实测簇 #4E342E（6.0%，原样保留）"},
+  {"rank": 3, "hex": "#7B5A3E", "rgb": [123, 90, 62], "group": "地图/场景", "role": "中间木色",
+   "usage": "木家具主体、门板", "measured_from": "实测簇 #7B5A3E（9.6%，原样保留）"},
+  {"rank": 4, "hex": "#AB6736", "rgb": [171, 103, 54], "group": "地图/场景", "role": "亮木/砖面",
+   "usage": "家具受光面、砖面高亮块", "measured_from": "实测簇 #AB6736（9.6%，原样保留）"},
+  {"rank": 5, "hex": "#C9B98F", "rgb": [201, 185, 143], "group": "地图/场景", "role": "奶白墙面",
+   "usage": "墙面大面色、地毯底", "measured_from": "实测簇 #C9B98F（11.2%，原样保留）"},
+
+  {"rank": 6, "hex": "#FAE0E1", "rgb": [250, 224, 225], "group": "角色与立绘", "role": "皮肤",
+   "usage": "所有角色与立绘的脸/手", "measured_from": "主角子色板（已定案，16 色内）"},
+  {"rank": 7, "hex": "#F48FB1", "rgb": [244, 143, 177], "group": "角色与立绘", "role": "粉色亮面",
+   "usage": "主角头发亮面、粉色主题点缀", "measured_from": "主角子色板（已定案）"},
+  {"rank": 8, "hex": "#BA688F", "rgb": [186, 104, 143], "group": "角色与立绘", "role": "粉色暗面",
+   "usage": "头发中/暗面、粉饰阴影", "measured_from": "主角子色板（已定案）"},
+  {"rank": 9, "hex": "#FFFEFF", "rgb": [255, 254, 255], "group": "角色与立绘", "role": "衬衫白/眼白",
+   "usage": "角色白衬衫、眼白", "measured_from": "主角子色板（16 色内）"},
+
+  {"rank": 10, "hex": "#F5E7C7", "rgb": [245, 231, 199], "group": "UI", "role": "纸底/卡面主体",
+   "usage": "面板纸底、卡面底色；单面板 ≤ 80%", "measured_from": "实测扩展候选 #F5E7C7（卡面）"},
+  {"rank": 11, "hex": "#C59B64", "rgb": [197, 155, 100], "group": "UI", "role": "纸暗部",
+   "usage": "凹陷、投影、分隔线", "measured_from": "ArtStyleGuide §3.1"},
+  {"rank": 12, "hex": "#9A6235", "rgb": [154, 98, 53], "group": "UI", "role": "按钮受光面",
+   "usage": "按钮上沿 1–2px 亮边", "measured_from": "ArtStyleGuide §3.1"},
+  {"rank": 13, "hex": "#6D3E24", "rgb": [109, 62, 36], "group": "UI", "role": "按钮底",
+   "usage": "按钮主体、标题栏", "measured_from": "ArtStyleGuide §3.1"},
+
+  {"rank": 14, "hex": "#E2B24C", "rgb": [226, 178, 76], "group": "强调色", "role": "强调金",
+   "usage": "选中态、数值高亮，单屏 ≤ 8%", "measured_from": "ArtStyleGuide §3.1"},
+  {"rank": 15, "hex": "#B6483C", "rgb": [182, 72, 60], "group": "强调色", "role": "危险红",
+   "usage": "仅压力/警告/减益", "measured_from": "实测簇 #9A3F3F（1.2%）→ 提亮一阶"},
+  {"rank": 16, "hex": "#6F8F5A", "rgb": [111, 143, 90], "group": "强调色", "role": "成功绿",
+   "usage": "仅属性增益/正面反馈", "measured_from": "ArtStyleGuide §3.1"}
+ ],
+ "ext": [
+  {"rank": 1, "hex": "#FFE5B8", "rgb": [255, 229, 184], "group": "扩展色", "ext_role": "highlight",
+   "role": "UI 纸底高光", "usage": "仅面板/按钮受光面，单块 ≤ 20% 面板面积", "max_px_per_frame": 0,
+   "measured_from": "ArtStyleGuide §3.1"},
+  {"rank": 2, "hex": "#E0E0E0", "rgb": [224, 224, 224], "group": "扩展色", "ext_role": "highlight",
+   "role": "角色高光", "usage": "仅角色帧白衬衫硬高光与眼睛反光，单帧 ≤ 6 px", "max_px_per_frame": 6,
+   "measured_from": "实测簇 #E0E0E0（1.3%，权重第一的高光色）"},
+  {"rank": 3, "hex": "#4A148C", "rgb": [74, 20, 140], "group": "扩展色", "ext_role": "outline",
+   "role": "角色外轮廓", "usage": "仅角色 SpriteRenderer 外轮廓 1px", "max_px_per_frame": 0,
+   "measured_from": "实测簇 #4A148C（0.4%）+ 主角定案描边色"},
+  {"rank": 4, "hex": "#342216", "rgb": [52, 34, 22], "group": "扩展色", "ext_role": "outline",
+   "role": "UI 轮廓/文字", "usage": "仅 UI 面板、按钮、文字 1px 轮廓", "max_px_per_frame": 0,
+   "measured_from": "ArtStyleGuide §3.1"},
+  {"rank": 5, "hex": "#360B07", "rgb": [54, 11, 7], "group": "扩展色", "ext_role": "outline",
+   "role": "角色内部深描边", "usage": "仅角色帧内部结构分隔线（≠ 外轮廓），单帧 ≤ 40 px", "max_px_per_frame": 40,
+   "measured_from": "实测扩展候选 #360B07（角色帧）"},
+  {"rank": 6, "hex": "#472A0A", "rgb": [71, 42, 10], "group": "扩展色", "ext_role": "outline",
+   "role": "卡面边框/家具缝线", "usage": "仅卡框与家具接缝，不得用于角色", "max_px_per_frame": 0,
+   "measured_from": "实测扩展候选 #472A0A（卡面）"}
+ ],
+ "pending": [
+  "立绘背景色：现状是 CRT 深绿 #1E332C（实测 8.2%，权重第 6），既不是高光也不是描边，6 个扩展色已满。需拍板：改透明底 / 新增第 7 个用途色。",
+  "卡面暗底：#24262B（11.3%，权重第 2）与 #40444C（4.4%）来自 54 张卡面（512×768），是冷灰，目标色板无对位；量化会压成暖褐，卡面的「屏幕/赛博」语汇会丢，需拍板是否另立卡面子色板。",
+  "冷色残留：地图壳的 #2A463A（2.4%）与 #7AA889（1.8%）在目标色板只有「成功绿」可对位，重映射会把景观绿压成 UI 绿；若某处是叙事需要的冷色（夜/雨），需单独申请。"
+ ]
+}

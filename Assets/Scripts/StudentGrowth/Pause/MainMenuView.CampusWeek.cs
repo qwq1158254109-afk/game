@@ -30,7 +30,7 @@ namespace StudentGrowth
             bool deskCover = BuildDeskCover(font, bar);
             if (!deskCover)
             {
-                weekEntry = MakeAction(bar, font, 28, 64, 450, 84, "进入校园首周  ›", () => WeekMenuRequested?.Invoke(), true);
+                weekEntry = MakeAction(bar, font, 28, 64, 450, 84, "开始《盛夏》  ›", () => WeekMenuRequested?.Invoke(), true);
                 weekEntry.name = "CampusWeekEntry";
                 weekMainActions = bar.GetComponent<CanvasGroup>();
                 if (weekMainActions == null) weekMainActions = bar.gameObject.AddComponent<CanvasGroup>();
@@ -59,7 +59,7 @@ namespace StudentGrowth
             Block(card, "Pollen", 58, 63, 10, 10, CoverGold);
 
             nameSheet = PrototypeUiKit.Place(card, "NameSheet", 0, 0, 780, 444);
-            WeekLabel(nameSheet, font, 98, 39, 428, 56, 30, "春季学期 · 课桌名签");
+            WeekLabel(nameSheet, font, 98, 39, 428, 56, 30, "盛夏 · 写下你的名字");
             moreSaves = WeekButton(nameSheet, font, 540, 34, 202, 68, "CampusWeekArchives", "更多存档  ›",
                 () => { Sfx.Ui.Open(); SetArchiveOpen(true); }, link: true);
             WeekLabel(nameSheet, font, 49, 152, 112, 88, 35, "姓名");
@@ -103,9 +103,9 @@ namespace StudentGrowth
             WeekButton(archiveSheet, font, 530, 34, 216, 68, "CampusWeekArchiveBack", "‹  返回名签", BackFromSheet, link: true);
             archiveFeedback = WeekLabel(archiveSheet, font, 45, 116, 690, 86, 23, "");
             weekContinue = WeekButton(archiveSheet, font, 45, 221, 333, 76, "CampusWeekContinue",
-                "继续校园首周", () => { Sfx.Ui.Confirm(); WeekContinueRequested?.Invoke(); });
+                "继续最新故事", () => { Sfx.Ui.Confirm(); WeekContinueRequested?.Invoke(); });
             weekLoad = WeekButton(archiveSheet, font, 402, 221, 333, 76, "CampusWeekLoad",
-                "读取首周存档", () => { Sfx.Ui.Open(); WeekLoadRequested?.Invoke(); });
+                "读取故事存档", () => { Sfx.Ui.Open(); WeekLoadRequested?.Invoke(); });
             if (deskCover)
             {
                 WeekButton(archiveSheet, font, 45, 322, 333, 76, "TitleClassicStart", "新开经典小学章",
@@ -220,10 +220,10 @@ namespace StudentGrowth
             weekMainActions.alpha = 0;
             weekPanel.gameObject.SetActive(true);
             weekPanel.SetAsLastSibling();
-            string progress = latest == null ? "暂无可继续的首周存档。" : "最近：" + latest.CampusPlayerName + " · "
-                + (latest.CampusWeekCompleted ? "首周完成" : "第 " + latest.Day + " 天");
-            archiveFeedback.text = progress + "\n" + (notice ?? "经典小学章与校园首周分开保存。");
-            weekSaveNotice = !canStart ? "首周存档已满，请从「更多存档」继续或读取。"
+            string progress = latest == null ? "暂无可继续的故事存档。" : "最近：" + latest.CampusPlayerName + " · "
+                + (latest.OrdinaryAutumnDay>0?"六年级秋 · 第 "+latest.OrdinaryAutumnDay+" 天 "+GrowthSchoolAfternoon.Clock(latest.OrdinaryAutumnMinute):latest.IsSummerOpening ? "盛夏" : latest.CampusWeekCompleted ? "首周完成" : "第 " + latest.Day + " 天");
+            archiveFeedback.text = progress + "\n" + (notice ?? "经典小学章另存；盛夏与旧首周保留在故事存档里。");
+            weekSaveNotice = !canStart ? "故事存档已满，请从「更多存档」继续或读取。"
                 : needsManualSave ? "自动存档已占用，本次请在暂停菜单手动保存。"
                 : notice ?? "名字可以写 1–12 个字。";
             ShowNameHint(weekSaveNotice);

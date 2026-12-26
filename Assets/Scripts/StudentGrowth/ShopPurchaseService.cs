@@ -74,7 +74,7 @@ namespace StudentGrowth
             }
 
             sessionState.itemInventory.AddItem(item);
-            GameToastView.ShowItem(item);
+            GameToastView.ShowItem(item, sessionState);
             result.moneyAfter = sessionState.playerState.money;
             result.success = true;
             result.message = "已购买 " + ResolveItemName(item) + "，花费 " + result.price + "。";

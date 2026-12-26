@@ -1,7 +1,7 @@
 -- 书房的初始布局规格（由 room_layout_build.lua 读取）。坐标一律是世界单位，画布中心 = 原点。
 -- 字段含义见 room_layout_build.lua 顶部。
 --
--- 与卧室、客厅、厨房同尺寸：24 x 14 格，可走区 19 x 9（x ±9.5，y ±4.5），相机 ortho 6.75。
+-- 与卧室、客厅、厨房同尺寸：28 x 16 格，可走区 23 x 11（x ±11.5，y ±5.5），相机 ortho 8。
 -- 只有东墙一扇门，通客厅（客厅那边是西墙 y = 0 的门）。
 --
 -- 两个交互物（场景里已有，带着活动配置，这里只定位置和贴图）：
@@ -14,10 +14,12 @@
 --   北墙西段：小柜 + 壁灯 | 书桌 + 转椅（椅下一块地毯）
 --   北墙东段：书墙 —— 矮书柜 | 高书柜 x2 | 墙角绿植
 --   西南：阅读角 —— 圆毯 + 坐垫 + 带台灯的边几
---   南墙：矮柜、小柜，两个墙角各一盆绿植
+--   南墙：一张收纳矮柜；西侧阅读角保留绿植，右侧留净地面
 --   东侧 y -1.25..1.25 是门，门前留空
 return {
-  canvas = { 1536, 896 },
+  canvas = { 1792, 1024 }, -- 28 x 16 格，可走区 23 x 11
+  homeFinish = true,
+  sideDoorAsset = "home_ref_living_door_side.png", -- 西墙原向、东墙镜像，门槛都朝屋内。
 
   doors = {
     -- 对象名, 所在墙, 沿墙方向的中心坐标, 其余 User Data
@@ -26,38 +28,36 @@ return {
 
   rugs = {
     -- 图层名（= Unity 对象名）, sprite, 中心 x, 中心 y
-    { "StudyDeskRug",    "home_ref_green_rug", -4.0,  1.0 },
-    { "StudyReadingRug", "home_ref_round_rug", -6.3, -2.7 },
+    { "StudyDeskRug",    "home_ref_green_rug", -5.25, 2 },
+    { "StudyReadingRug", "home_ref_round_rug", -7.55, -3.7 },
   },
 
   furniture = {
     -- 图层名（= Unity 对象名）, sprite, 底边中心 x, 底边 y, 碰撞
     -- ── 北墙墙面上的壁挂（不挡路）──
-    { "Decor_WallLamp",       "home_ref_floor_lamp",     -7.4,  5.20, "none" },
+    { "Decor_WallLamp",       "home_ref_floor_lamp",     -8.65, 6.2, "none" },
     -- ── 北墙西段 ──
-    { "StudyTallPlant",       "home_ref_tall_plant",     -8.9,  2.90, "foot" },
-    { "StudySideCabinet",     "home_ref_small_cabinet",  -7.4,  2.80, "foot" },
+    { "StudyTallPlant",       "home_ref_tall_plant",     -10.68, 3.9, "foot" },
+    { "StudySideCabinet",     "home_ref_small_cabinet",  -8.65, 3.8, "foot" },
     -- 书桌贴图 3.44 x 4.44（上半截是窗和窗帘，贴在墙面上）；碰撞只挡下面 42%
-    { "DeskObject",           "home_ref_computer_desk",  -4.0,  2.20, "foot" },
+    { "DeskObject",           "home_ref_computer_desk",  -5.25, 3.2, "foot" },
     -- 转椅塞进桌下一点（椅背顶 2.91 > 桌底 2.2），靠 Y 排序压在书桌前面
-    { "ComputerStudyPoint",   "home_ref_chair",          -4.0,  0.75, "foot" },
+    { "ComputerStudyPoint",   "home_ref_chair",          -5.25, 1.75, "foot" },
     -- ── 北墙东段：书墙 ──
-    { "StudyBookshelf",       "home_ref_left_bookshelf",  0.6,  2.70, "foot" },
-    { "StudyTallBookshelfA",  "home_ref_tall_bookshelf",  3.2,  2.40, "foot" },
-    { "StudyTallBookshelfB",  "home_ref_tall_bookshelf",  5.2,  2.40, "foot" },
-    { "Decor_CornerPlant",    "home_ref_small_plant",     8.85, 3.00, "foot" },
+    { "StudyBookshelf",       "home_ref_left_bookshelf",  1.85, 3.7, "foot" },
+    { "StudyTallBookshelfA",  "home_ref_tall_bookshelf",  4.45, 3.4, "foot" },
+    { "StudyTallBookshelfB",  "home_oak_library",  6.45, 3.4, "foot" },
+    { "Decor_CornerPlant",    "home_ref_small_plant",     8.23, 3.51, "foot" },
     -- ── 西南阅读角 ──
-    { "ReadingCushion",       "home_ref_green_cushion",  -6.3, -3.30, "foot" },
-    { "ReadingSideTable",     "home_ref_sofa_side_table", -7.8, -3.00, "foot" },
+    { "ReadingCushion",       "home_ref_green_cushion",  -7.55, -4.3, "foot" },
+    { "ReadingSideTable",     "home_ref_sofa_side_table", -9.05, -4, "foot" },
     -- ── 南墙 ──
-    { "StudyLowCabinet",      "home_ref_low_cabinet",    -1.0, -4.30, "foot" },
-    { "StudySmallCabinet",    "home_ref_small_cabinet",   3.0, -4.30, "foot" },
-    { "Decor_SmallPlant",     "home_ref_small_plant",    -8.9, -4.30, "foot" },
-    { "Decor_TallPlant",      "home_ref_tall_plant",      8.9, -4.30, "foot" },
+    { "StudyLowCabinet",      "home_ref_low_cabinet",    1.35, -5.25, "foot" },
+    { "Decor_SmallPlant",     "home_ref_small_plant",    -10.68, -5.3, "foot" },
   },
 
   spawns = {
     -- 东门触发区 x 8.15..9.05；运行时碰撞半宽 0.2656 → 中心 ≤ 7.88，取 7.7。
-    { "spawn_from_living", 7.7, 0 },
+    { "spawn_from_living", 9.5, 0 },
   },
 }

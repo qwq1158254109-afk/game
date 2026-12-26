@@ -61,6 +61,9 @@ namespace StudentGrowth
                 }
             }
 
+            bool relay=GrowthRelayBattle.Match(challenge);
+            if(relay && (source!=null || !GrowthRelayBattle.CanAttempt(session)))
+            {error="正式交棒只在比赛名单和时间有效时开放。";return false;}
             if(CampusWeekMondayLesson.IsMatch(session,challenge) && !CampusWeekMondayLesson.Available(session))
             {error="周一摆珠子练习已经结束。";return false;}
             if(challenge!=null && challenge.challengeId==CampusWeekPractice.Id &&
@@ -77,7 +80,7 @@ namespace StudentGrowth
                     CampusWeekV2.ChargeClass(session); // rollback restores the pre-start checkpoint
                 var deskOpening = PrimarySameNumbers.GetQuizOpeningEffect(session, challenge);
                 var opening = deskOpening == null ? null : new[] { deskOpening };
-                var prepared=BattleCompiler.Prepare(challenge,battleDeck,opening,session.itemInventory.ownedItems);
+                var prepared=BattleCompiler.Prepare(challenge,battleDeck,opening,relay?null:session.itemInventory.ownedItems);
                 if(!prepared.Success)throw new InvalidOperationException(string.Join("\n",prepared.Errors));
                 int cost=challenge.isBoss?0:Math.Max(0,source?.timeCost??0);
                 if(session.stageState.remainingTime<cost||time!=null&&!time.PreviewAction(cost).canConsume)
@@ -86,7 +89,7 @@ namespace StudentGrowth
                 Phase=BattleFlowPhase.Starting;batch=time?.DeferNotifications();
                 if(time!=null && !time.TryConsumeAction(cost,out var preview))throw new InvalidOperationException(preview.message);
                 session.stageState.remainingTime-=cost;
-                PendingBoss=!CampusWeekV2.IsActive(session) && !challenge.isBoss && session.stageState.currentStage?.bossChallenge!=null
+                PendingBoss=!relay && !CampusWeekV2.IsActive(session) && !challenge.isBoss && session.stageState.currentStage?.bossChallenge!=null
                     && (session.stageState.bossUnlocked||session.stageState.remainingTime<=0);
                 if(PendingBoss)session.stageState.bossUnlocked=true;
                 StartupProbe?.Invoke("CostConsumed");
@@ -187,6 +190,8 @@ namespace StudentGrowth
                 if (CampusWeekMondayLesson.IsMatch(session,previousResult?.Challenge) && session.HasStoryFlag(CampusWeekMondayLesson.Done))
                     GameApplicationRuntime.Instance?.RequestCampusCheckpoint(session);
                 if (CampusWeekPractice.IsMatch(session,previousResult?.Challenge) && session.HasStoryFlag(CampusWeekPractice.Done))
+                    GameApplicationRuntime.Instance?.RequestCampusCheckpoint(session);
+                if (GrowthRelayBattle.Match(previousResult?.Challenge) && previousResult.Consumption==BattleResultConsumption.Applied)
                     GameApplicationRuntime.Instance?.RequestCampusCheckpoint(session);
                 if (previousResult?.Challenge?.isBoss==true && CampusWeekV2.IsActive(session) && session.HasStoryFlag(CampusWeekV2.QuizSettled))
                     GameApplicationRuntime.Instance?.RequestCampusCheckpoint(session);

@@ -324,6 +324,13 @@ namespace StudentGrowth
                 SetGraphicActive(dateLogoBackground, false);
             }
             ApplyPeriodVisual(state.currentPeriod);
+            if (SummerHomeOpening.IsActive(sessionState))
+            {
+                SetText(dayText,SummerStory.TimeLabel(sessionState));SetText(periodText,string.Empty);
+                SetText(actionPointText,"自由探索");SetText(remainingDailyText,string.Empty);SetText(sleepWarningText,string.Empty);
+                foreach (var icon in actionPointIcons) if (icon!=null) icon.enabled=false;
+                return;
+            }
             if (CampusWeekV2.IsActive(sessionState))
             {
                 SetText(dayText,CampusWeekV2.Weekday(sessionState));SetText(periodText,CampusWeekV2.PhaseName(sessionState));

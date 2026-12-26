@@ -11,6 +11,9 @@ namespace StudentGrowth
         [NonSerialized] private BattleSessionFlow battleFlow;
         public BattleSessionFlow BattleFlow => battleFlow ?? (battleFlow = new BattleSessionFlow(this));
         public string runId;
+        // Kept separate from the school stage deck. Only a named summer route uses these values.
+        public SummerStoryState summerStory = new SummerStoryState();
+        public SummerChallengeState summerChallenge = new SummerChallengeState();
         public bool tutorialSeen;
         /// <summary>扭蛋首抽保底是否已用掉（每局一次，进存档）。</summary>
         public bool capsulePityUsed;
